@@ -20,6 +20,7 @@ How the user spends the team's time between matches. Every slot given to one thi
 - The user makes one plan for the whole team, and can set exceptions for single players.
 - The plan repeats every week until the user changes it.
 - The user can delegate filling it in.
+- If an exception leaves too few players for a scrim, the game warns the user when they set it. If they don't fix it, the scrim is cancelled, and that team is less willing next time.
 
 ### Activities
 
@@ -92,4 +93,4 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-1. **What happens when an exception leaves too few players for a scrim?** Recommended: warn the user when they set it, and cancel the scrim if they don't fix it. Cancelling makes that team less willing next time.
+None.

@@ -22,9 +22,11 @@ How the user talks to players and what comes of it. Two Openfoot Manager bugs sh
 - The user sees the reaction in words, not numbers.
 - A talk must change something in matches, practice or contract talks. A test proves each effect.
 
+- The user can delegate a 1on1 to the assistant. The player then trusts the assistant more, not the user.
+
 ### Limits
 
-- The user can hold two 1on1s a day.
+- The user can start two 1on1s a day. A talk that a player starts doesn't count.
 - Repeating a topic with the same player soon has no effect, and then annoys them.
 - A talk or an answer takes effect once, even if the user presses the button twice.
 
@@ -55,7 +57,7 @@ None yet. Mockups follow once the design sessions end.
 
 ### TALK-001: The day's limit
 
-- **Given** the user has held two 1on1s today
+- **Given** the user has started two 1on1s today
 - **When** they try to start a third
 - **Then** the game refuses and says they can talk again tomorrow
 
@@ -79,5 +81,4 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-1. **Can the assistant hold a 1on1?** Recommended: yes, and then the player trusts the assistant more, not the user.
-2. **Does a talk that the player starts count towards the two a day?** Recommended: no, so that the user never has to ignore someone because of the limit.
+None.
