@@ -19,3 +19,6 @@ The design sessions write these, one topic at a time.
 | `TALK` | [Talks](talks.md) | Draft |
 | `DRFT` | [Champions and draft](draft.md) | Draft |
 | `MTCH` | [MOBA match](match.md) | Draft |
+| `STAF` | [Staff](staff.md) | Draft |
+| `TLNT` | [Talent and academy](talent.md) | Draft |
+| `TRAN` | [Transfers](transfers.md) | Draft |
