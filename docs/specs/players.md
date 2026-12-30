@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Players
 
 - **Prefix:** `PLYR`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 

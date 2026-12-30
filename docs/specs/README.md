@@ -13,7 +13,9 @@ The design sessions write these, one topic at a time.
 | Prefix | Spec | Status |
 |---|---|---|
 | `LOOP` | [Core loop](core-loop.md) | Accepted |
-| `PLYR` | [Players](players.md) | Draft |
+| `PLYR` | [Players](players.md) | Accepted |
 | `FIN` | [Finance](finance.md) | Draft |
 | `PRAC` | [Practice and scrims](practice.md) | Draft |
 | `TALK` | [Talks](talks.md) | Draft |
+| `DRFT` | [Champions and draft](draft.md) | Draft |
+| `MTCH` | [MOBA match](match.md) | Draft |
