@@ -120,15 +120,16 @@ enum Contract { Offered(Offer), Active(Terms), Expired(Terms) }
 
 *Check:* the TypeScript compiler, Biome, and a tool that fails on unused files, exports and packages.
 
-## Text and accessibility
+## Every screen
 
-Neither is a later step. A screen isn't finished until both pass.
+None of these is a later step. A screen isn't finished until all of them pass.
 
 - Every string is a message, in English and Brazilian Portuguese. See [ADR 0006](docs/adr/0006-i18n.md).
 - Every screen works with a keyboard and a screen reader. See [ADR 0007](docs/adr/0007-accessibility.md).
+- Every screen has a wide and a compact design, and works by touch. See [ADR 0010](docs/adr/0010-desktop-and-mobile.md).
 - Mockups come before screens, and use the shared design language.
 
-*Check:* message coverage, the pseudo-locale, axe, contrast and keyboard-only tests.
+*Check:* message coverage, the pseudo-locale, axe, contrast, keyboard-only and touch-size tests.
 
 ## Tests
 
