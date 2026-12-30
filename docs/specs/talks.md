@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Talks
 
 - **Prefix:** `TALK`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 

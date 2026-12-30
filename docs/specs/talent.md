@@ -24,7 +24,7 @@ How the user finds players nobody knows yet, and where young players grow.
 
 ### Tryouts
 
-- The user can invite someone without a team to a tryout, which is a few days of scrims with the team.
+- The user can invite someone without a team to a tryout, which is three days of scrims with the team. A team can hold one tryout at a time.
 - A tryout shows their skills, their personality and how they fit with the others. It uses the team's scrim slots.
 
 ### Academy
@@ -67,4 +67,4 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-1. **How long is a tryout?** Recommended: three days, for one invited player at a time.
+None.

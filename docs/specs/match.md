@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # MOBA match
 
 - **Prefix:** `MTCH`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 

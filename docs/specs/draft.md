@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Champions and draft
 
 - **Prefix:** `DRFT`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 
