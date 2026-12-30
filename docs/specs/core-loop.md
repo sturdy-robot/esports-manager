@@ -20,7 +20,7 @@ The game is about people first and the draft second. When two systems compete fo
 ### Role
 
 - The user is both head coach and general manager of one team.
-- The user can delegate any job to their assistant, including taking part in matches. How long a season takes to play therefore depends on how much the user delegates, so the game has no target length.
+- The user can delegate any job to their assistant by pressing a button, including taking part in matches. The result depends on how good the assistant is at that job. How long a season takes to play therefore depends on how much the user delegates, so the game has no target length.
 - The board sets goals and judges the user on them.
 
 ### Time
@@ -29,20 +29,40 @@ The game is about people first and the draft second. When two systems compete fo
 - Scrims, solo queue, streaming and rest compete for those slots.
 - **Continue** moves time forward to the next thing that needs the user.
 
+### Season
+
+- A season has three splits. Each split is followed by an international event.
+- A transfer window opens between seasons.
+- Each league has its own format, and every format is package data, so a package can recreate an older season.
+- The game simulates every league, not only the user's.
+
 ### Matches
 
 - The user's work happens before the match: studying the opponent, preparing a strategy and drafting.
-- Once a game starts, its result depends on how both teams execute. The user is meant to feel helpless at times.
+- Between the games of a series, the user can talk to the team, change the plan, substitute players or move them to another role, and then draft.
+- Text commentary shows the game. A 2D map comes later and adds to the commentary instead of replacing it.
+- The user can't act during a game. Its result depends on how both teams execute. The user is meant to feel helpless at times.
 
 ### Career
 
+- The user creates a coach with a name, a nationality and a background, such as former pro or analyst. The background sets their reputation and how players first treat them.
+- They then choose any team, or start unemployed.
 - The board can fire the user. The world carries on, and other teams can offer the user a job.
+
+### Money
+
+- Money is real from the first version, and a team can go bankrupt. The finance spec will define the rules, and it comes before any code that moves money.
+
+### World
+
+- The first version has five leagues inspired by LCK, LPL, CBLOL, LCS and LEC.
+- Leagues, teams and players have satirical names that refer to real ones. Packages can replace them all.
 
 ### First playable version
 
-- One genre, MOBA, played over whole seasons in several regions.
+- One genre, MOBA, played over whole seasons in those five leagues.
 - It has New Game, Load Game, Settings, schedules, scrims, practice, talking to players, talent discovery in solo queue, and transfers.
-- A feature can start as a placeholder while we work on another one. None is postponed to a later version.
+- A feature can start as a placeholder: the simplest version that works, even if its result is random. A button that does nothing isn't a placeholder. No feature in this list is postponed to a later version.
 - The World Editor gets its own design session.
 
 ### Ownership
@@ -77,13 +97,13 @@ None yet. Mockups follow once the design sessions end.
 - **When** the board fires them
 - **Then** the user has no team, the same world carries on, and they can accept a job at another team
 
+### LOOP-004: Nothing changes a game once it starts
+
+- **Given** a game between two teams has started
+- **When** the user watches it to the end, or skips to the result
+- **Then** the result is the same
+
 ## Open questions
 
-1. **Real or invented leagues?** Riot's policy bans its trademarks and game content in other games. Recommended: ship invented leagues with the same structure as LCK, LPL, CBLOL, LCS and LEC.
-2. **What is a season?** Recommended: three splits, each followed by an international event, with every format defined as data.
-3. **What can the user do between the games of a series?** Recommended: talk to the team, change the plan, substitute and draft. Nothing during a game.
-4. **What does the user see during a game?** Recommended: a live map with commentary, with speed controls and a skip.
-5. **How does delegation work?** Recommended: each job is set to "me", "suggest to me" or "delegate", and the result depends on the staff member's skill.
-6. **Can a team go bankrupt?** Recommended: money is real from the first version, and debt gets the user fired before it closes a team.
-7. **How does a career start?** Recommended: create a coach with a background, then choose any team or start unemployed.
-8. **What is a placeholder?** Recommended: a simple rule that works, never a button that does nothing.
+1. **Does delegation last?** Recommended: the button delegates one task, and an "always do this" option keeps it delegated until the user takes it back.
+2. **What happens to a bankrupt team?** The finance spec answers this.
