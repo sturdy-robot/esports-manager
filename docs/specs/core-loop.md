@@ -33,7 +33,7 @@ The game is about people first and the draft second. When two systems compete fo
 ### Season
 
 - A season has three splits. Each split is followed by an international event.
-- A transfer window opens between seasons.
+- The main transfer window opens between seasons. A short one opens between splits.
 - Each league has its own format, and every format is package data, so a package can recreate an older season.
 - The game simulates every league, not only the user's.
 
