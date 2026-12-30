@@ -20,7 +20,8 @@ A save grows for years of matches, statistics and news. Openfoot Manager kept th
 - **Diesel** checks queries at compile time. It must not appear outside `db`.
 - `domain` never sees a database row. `db` converts at its edge.
 - No JSON inside columns for game data.
-- Each migration has a test that opens a save made by the previous version.
+- **Migrations use `diesel_migrations`.** They are plain SQL files built into the game. Each save records which ones have run, so opening an old save runs only the missing ones, after copying the file as a backup.
+- Each migration has a test that opens a save made by the previous version. A released migration is never edited. A fix is a new migration.
 - SQLite is bundled, so every platform runs the same version.
 
 ## Alternatives
