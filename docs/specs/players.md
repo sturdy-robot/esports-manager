@@ -23,7 +23,7 @@ What a player is good at, who they are, how they feel today, and how that change
 - **MOBA:** laning, farming, reflexes, accuracy, kiting, positioning, improvisation, support, objective control and game sense.
 - "Mechanics" is the name of the group that holds reflexes, accuracy and kiting. It isn't a skill.
 - Shotcalling isn't a skill either. It comes from communication and game sense.
-- OVR is an average of skills, weighted by role. It is for display. The match reads the skills themselves.
+- OVR is an average of skills, weighted by role.
 
 ### Traits
 
@@ -77,6 +77,8 @@ What a player is good at, who they are, how they feel today, and how that change
 - Experience fades slowly when a champion goes unplayed. A player drops a tier only once they are clearly below its limit, so a tier doesn't flicker.
 
 - **Combined OVR** is the player's OVR plus the boosted champion OVR. Nothing caps the boost or the sum.
+- A match calculation starts from the combined OVR and adds the individual skills that matter for it. A lane fight adds laning, for example. How much each skill adds is package data, tuned with the measuring tool in the [finance spec](finance.md).
+- Each tier needs twice the experience of the one before.
 - An unfamiliar champion has no penalty. It stays at Novice.
 - Moving a player to another role works, but they perform worse until they learn it.
 
@@ -144,7 +146,12 @@ None yet. Mockups follow once the design sessions end.
 - **When** training raises one of their skills to 99
 - **Then** they still have no traits
 
+### PLYR-007: Skills still matter when the combined OVR is equal
+
+- **Given** two players with the same combined OVR and the same other skills, one with higher laning
+- **When** the game calculates a lane fight for each
+- **Then** the player with higher laning has the higher value
+
 ## Open questions
 
-1. **Are these the right tiers and boosts?** The tier names and the rule that tiers only ever help come from the October 2026 Rust version, which had no numbers. The top boost of 30% is the maintainer's. The steps in between are a proposal. Recommended: keep them, and make each tier need twice the experience of the one before. All of it is package data, tuned once matches run.
-2. **How does a match use the combined OVR?** Recommended: the same sum, one skill at a time. A lane fight adds the player's laning to the champion's boosted strength in lane. The combined OVR is the summary the user sees.
+1. **How do skills grow?** Recommended: slowly, through practice and matches. The practice session answers this.
