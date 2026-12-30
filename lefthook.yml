@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Optional fast checks before a commit. Install them with `just hooks`.
+pre-commit:
+  parallel: true
+  jobs:
+    - name: rust format
+      glob: "*.rs"
+      run: cargo fmt --all --check
+    - name: biome
+      glob: "*.{ts,tsx,json,css}"
+      run: pnpm exec biome check --no-errors-on-unmatched {staged_files}

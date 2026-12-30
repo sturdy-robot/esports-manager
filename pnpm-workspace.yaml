@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Packages can't run install scripts unless listed here.
+allowBuilds:
+  edgedriver: false
+  geckodriver: false
+  lefthook: false
+
+saveExact: true

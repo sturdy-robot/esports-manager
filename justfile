@@ -1,0 +1,124 @@
+# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# `just check` runs every gate, and CI runs the same recipes.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+# What `mutants` compares with.
+base := "origin/develop"
+
+default:
+    @just --list
+
+# Every gate. The groups run side by side.
+[parallel]
+check: rust frontend e2e reuse
+
+# Every gate, and then the two slow ones.
+check-all: check smoke mutants
+
+# Cargo commands share one build lock, so these run in order.
+rust: fmt-check clippy repo coverage mobile deny machete
+
+[parallel]
+frontend: typecheck lint knip duplicates unit
+
+install:
+    pnpm install --frozen-lockfile
+
+# Optional checks before each commit.
+hooks:
+    pnpm exec lefthook install
+
+dev:
+    pnpm tauri dev
+
+fmt:
+    cargo fmt --all
+    pnpm exec biome check --write .
+
+# Rewrites src/bindings.ts after a command or view changes.
+bindings:
+    UPDATE_BINDINGS=1 cargo test --locked -p esports-manager typescript_bindings
+
+# Fast test run.
+[parallel]
+test: test-rust unit
+
+test-rust:
+    mkdir -p dist
+    cargo test --workspace --locked --no-fail-fast
+
+fmt-check:
+    cargo fmt --all --check
+
+clippy:
+    mkdir -p dist
+    cargo clippy --workspace --all-targets --locked -- -D warnings
+
+# Layers, forbidden text, file size, messages and spec links.
+repo:
+    cargo xtask check
+
+# Runs the Rust tests and checks each crate's minimum in quality.toml.
+coverage:
+    mkdir -p dist
+    cargo llvm-cov clean --workspace  # or deleted files stay in the report
+    cargo llvm-cov --workspace --exclude xtask --locked --json --summary-only --output-path target/coverage.json
+    cargo test --locked -p xtask
+    cargo xtask coverage target/coverage.json
+
+# The game compiles for Android and iOS (ADR 0010).
+mobile:
+    cargo check --locked --lib -p app -p domain -p moba -p packages -p db --target aarch64-linux-android --target aarch64-apple-ios
+
+deny:
+    cargo deny --locked check
+
+machete:
+    cargo machete
+
+typecheck:
+    pnpm exec tsc
+
+lint:
+    pnpm exec biome ci --error-on-warnings .
+
+knip:
+    pnpm exec knip
+
+duplicates:
+    pnpm exec jscpd
+
+unit:
+    pnpm exec vitest run --coverage
+
+# First run: `pnpm exec playwright install chromium`.
+e2e:
+    pnpm exec playwright test
+
+reuse:
+    reuse lint
+
+# Starts the real desktop app and reads its screen.
+smoke:
+    pnpm tauri build --debug --no-bundle
+    {{ if os() == "linux" { "env -u WAYLAND_DISPLAY GDK_BACKEND=x11 xvfb-run -a node smoke/app.smoke.ts" } else { "node smoke/app.smoke.ts" } }}
+
+# It builds a copy, which can be too big for a /tmp kept in memory.
+# Changes the code you touched and fails if no test notices.
+mutants:
+    mkdir -p target/mutants dist
+    git diff "$(git merge-base {{base}} HEAD)" > target/changes.diff
+    TMPDIR="$PWD/target/mutants" cargo mutants --workspace --in-diff target/changes.diff
+
+mutants-all:
+    mkdir -p target/mutants dist
+    TMPDIR="$PWD/target/mutants" cargo mutants --workspace
+
+# Where to refactor first. Run it before you plan a feature.
+quality: coverage
+    cargo xtask quality target/coverage.json
+    pnpm exec jscpd --similarity --threshold 100

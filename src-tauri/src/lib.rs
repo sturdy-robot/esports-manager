@@ -1,0 +1,57 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The desktop app: a window around the use cases in `app` (ADR 0001).
+
+mod commands;
+
+/// The commands React can call. The TypeScript bindings come from this list.
+fn commands() -> tauri_specta::Builder<tauri::Wry> {
+    tauri_specta::Builder::new().commands(tauri_specta::collect_commands![commands::get_about])
+}
+
+/// Opens the game window.
+///
+/// # Errors
+///
+/// Returns an error if the window can't be created.
+// `generate_context!` builds Tauri's own table of files with a `HashMap`. It
+// holds no game state, so ADR 0005 doesn't apply.
+#[allow(clippy::disallowed_types)]
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() -> tauri::Result<()> {
+    tauri::Builder::default()
+        .invoke_handler(commands().invoke_handler())
+        .run(tauri::generate_context!())
+}
+
+#[cfg(test)]
+mod tests {
+    use std::{env, fs, process};
+
+    use specta_typescript::Typescript;
+
+    // REUSE-IgnoreStart
+    const HEADER: &str = "// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>\n//\n// SPDX-License-Identifier: GPL-3.0-or-later\n";
+    // REUSE-IgnoreEnd
+
+    /// `just bindings` sets `UPDATE_BINDINGS` to rewrite the file.
+    #[test]
+    fn typescript_bindings_are_up_to_date() {
+        let committed = concat!(env!("CARGO_MANIFEST_DIR"), "/../src/bindings.ts");
+        let fresh = env::temp_dir().join(format!("esm-bindings-{}.ts", process::id()));
+        super::commands()
+            .export(Typescript::default().header(HEADER), &fresh)
+            .unwrap();
+        let generated = fs::read_to_string(&fresh).unwrap();
+        fs::remove_file(&fresh).unwrap();
+        if env::var_os("UPDATE_BINDINGS").is_some() {
+            fs::write(committed, &generated).unwrap();
+        }
+        assert!(
+            fs::read_to_string(committed).unwrap_or_default() == generated,
+            "src/bindings.ts is out of date, run `just bindings`"
+        );
+    }
+}

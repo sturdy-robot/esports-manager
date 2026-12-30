@@ -1,0 +1,39 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+@import "tailwindcss";
+@import "./tokens.css";
+
+@theme inline {
+  --color-surface: var(--surface-base);
+  --color-raised: var(--surface-raised);
+  --color-primary: var(--text-primary);
+  --color-muted: var(--text-muted);
+  --color-control: var(--border-control);
+}
+
+body {
+  background: var(--surface-base);
+  color: var(--text-primary);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    /* biome-ignore lint/complexity/noImportantStyles: must win over every animation (ADR 0007) */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must win over every animation (ADR 0007) */
+    transition-duration: 0.01ms !important;
+  }
+}

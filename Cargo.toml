@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[workspace]
+resolver = "3"
+members = ["crates/*", "src-tauri", "xtask"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.101"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/esports-manager/esports-manager"
+publish = false
+
+[workspace.dependencies]
+app = { path = "crates/app" }
+
+anyhow = "1.0"
+cargo_metadata = "0.23.1"
+clap = { version = "4.6", features = ["derive"] }
+fluent-bundle = "0.16.0"
+fluent-syntax = "0.12.0"
+regex = "1.12"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0"
+# Release candidates that pin each other exactly, so upgrade them together.
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+specta-typescript = "=0.0.16"
+tauri = "2.13"
+tauri-build = "2.8"
+tauri-specta = { version = "=2.0.0-rc.30", features = ["derive", "typescript"] }
+thiserror = "2.0"
+toml = "1.2"
+unic-langid = "0.9.6"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+unreachable_pub = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+cognitive_complexity = "deny"
+excessive_nesting = "deny"
+expect_used = "deny"
+panic = "deny"
+redundant_clone = "deny"
+unwrap_used = "deny"
+wildcard_enum_match_arm = "deny"
+# `app::About` reads better than a renamed type.
+module_name_repetitions = "allow"

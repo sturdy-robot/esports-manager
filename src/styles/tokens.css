@@ -1,0 +1,20 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/*
+ * The only place that defines a colour (ADR 0007). Placeholder values until
+ * the mockups settle the design language. Each --text-* colour must be
+ * readable on each --surface-* colour; tokens.test.ts checks it.
+ */
+:root {
+  color-scheme: dark;
+  --surface-base: #101418;
+  --surface-raised: #1c232a;
+  --text-primary: #eef2f5;
+  --text-muted: #b3bec8;
+  --focus-ring: #ffd166;
+  --border-control: #84919d;
+}

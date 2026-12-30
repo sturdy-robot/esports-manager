@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "esports-manager"
+description = "The desktop app (ADR 0001)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lib]
+name = "desktop"
+# Android and iOS load the game as a library.
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+app.workspace = true
+# `collect_commands!` refers to it by name.
+specta.workspace = true
+tauri.workspace = true
+tauri-specta.workspace = true
+
+[dev-dependencies]
+specta-typescript.workspace = true
+
+# Only a macro mentions it, which cargo-machete can't see.
+[package.metadata.cargo-machete]
+ignored = ["specta"]
+
+[lints]
+workspace = true
