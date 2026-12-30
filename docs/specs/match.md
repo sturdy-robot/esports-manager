@@ -38,8 +38,14 @@ How a MOBA game plays out once the draft is over. Every result has a cause that 
 ### How long games last
 
 - A game between equal teams lasts about 33 minutes on average.
-- The bigger the gap between the teams, the shorter the game. A strong team takes objectives sooner and ends the game with its lead.
+- The bigger the gap between the teams, the shorter the game: about 29 minutes on average with a 10-point lead, and 25 with a 20-point lead. The most one-sided games end in 20 to 25 minutes.
+- A strong team takes objectives sooner and ends the game with its lead.
 - This comes from the engine itself. It has no rule that ends a one-sided game early.
+
+### Sides
+
+- One side of the map can have an advantage. The current patch sets how big it is and which side has it.
+- The base package's first patch gives blue side about 52% between equal teams.
 
 ### Strategy
 
@@ -78,7 +84,7 @@ None yet. Mockups follow once the design sessions end.
 
 - **Given** a pair of equal teams, and a pair where one leads by 20 combined OVR in every role
 - **When** each pair plays 10,000 games
-- **Then** the second pair's games are shorter on average
+- **Then** the first pair's games average 32 to 34 minutes, and the second pair's average 24 to 26
 
 ### MTCH-003: The same seed gives the same game
 
@@ -98,7 +104,12 @@ None yet. Mockups follow once the design sessions end.
 - **When** a game is played
 - **Then** the game ends normally, and nobody takes a Baron
 
+### MTCH-006: A patch moves the side advantage
+
+- **Given** two equal teams, and a patch that gives blue side a bigger advantage than the patch before it
+- **When** they play 10,000 games on each patch
+- **Then** blue side wins more often on the new patch
+
 ## Open questions
 
-1. **How long should a one-sided game last?** Recommended: about 29 minutes with a 10-point lead and 25 minutes with a 20-point lead, tuned with the measuring tool.
-2. **Is one side of the map better?** At Worlds 2026, blue side won 57%. Recommended: a small edge, about 52%, so that First Selection is a real choice. Packages can change it.
+None.

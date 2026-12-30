@@ -19,7 +19,7 @@ What a champion is, and how two teams choose them. The draft is the last thing t
 
 - A champion has an OVR, the roles it suits, a class such as tank or assassin, and a strength for the early, mid and late game.
 - The class sets the champion's other strengths, such as engage or poke. A package can change them for a single champion.
-- A patch can change champion OVRs between splits.
+- Patches tune the game between splits and shift which champions are strong. A patch can change champion OVRs and how much each side of the map helps, which the [match spec](match.md) uses.
 - The base package has about 100 invented champions. Some refer to real ones in a satirical way.
 
 ### Format
