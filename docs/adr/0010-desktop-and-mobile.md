@@ -35,7 +35,7 @@ Each screen costs a second design and a second set of tests. Mobile performance 
 
 ## Enforcement
 
-- The code must compile for Android and iOS on every pull request.
+- The shared Rust crates must compile for Android and iOS on every pull request. Once `db` includes SQLite, which is C code, that check needs the Android NDK, and iOS moves to a macOS job.
 - E2E tests run every screen at desktop, phone and 320-pixel sizes, and fail on sideways scrolling, cut-off text or small touch targets.
 - Real Android and iOS builds run in CI once there is a screen worth playing.
 - Only review can tell whether compact is missing something that wide has.

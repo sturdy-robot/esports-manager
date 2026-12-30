@@ -121,4 +121,5 @@ mutants-all:
 # Where to refactor first. Run it before you plan a feature.
 quality: coverage
     cargo xtask quality target/coverage.json
+    pnpm exec jscpd --complexity
     pnpm exec jscpd --similarity --threshold 100
