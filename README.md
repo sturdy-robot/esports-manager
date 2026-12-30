@@ -16,50 +16,26 @@ License-Filename: LICENSES/GPL-3.0-or-later
 
 **A free and open source esports management game**
 
-⚠️ **Development status:** the game is being rewritten from scratch in Rust, Tauri and React/TypeScript. Nothing is playable yet. The previous Python implementation is preserved at the [`python-final`](https://github.com/esports-manager/esports-manager/tree/python-final) tag. ⚠️
+⚠️ **Development status:** the project is starting again from scratch. Nothing is playable yet. ⚠️
 
 </div>
 
 ---
 
-**eSports Manager** is a single-player management game in the tradition of Football Manager and Bygfoot, set in the world of competitive gaming. You take charge of a professional esports team and guide it to glory:
+**eSports Manager** is a single-player management game in the tradition of Football Manager and [Openfoot Manager](https://github.com/openfootmanager/openfootmanager), set in competitive gaming. You run a professional team: plan scrims and practice, manage each player's schedule, find talent in solo queue, hire players and staff, talk to your players, and prepare the draft.
 
-- Build your roster, and find new talent in solo queue
-- Plan the week: scrims with other teams, solo queue, rest. Watch your players' stamina
-- Develop your players and teach them new champions
-- Study and call the draft, set the game plan, and adjust it live
-- Talk to your players between games of a series
-- Compete in leagues and tournaments to meet your board's objectives
+The game is planned around three genres, a MOBA, an FPS and an RTS, all of them moddable. It is being built with Rust, Tauri, React and Tailwind, and designed to be accessible and translatable from the first screen.
 
-The first genre is a **MOBA**, with other MOBAs, RTS and FPS games planned to follow. The world is entirely **fictional**, and **modding is first-class**: the base game is itself a content package, and you can build your own worlds with your own regions, leagues, teams, players and champions.
+## Earlier versions
 
-The game will be available in English and Brazilian Portuguese, on Linux, Windows and macOS, with Android planned.
+- [`backup/rust-rewrite-2026-10`](https://github.com/sturdy-robot/esports-manager/tree/backup/rust-rewrite-2026-10): the October 2026 Rust rewrite.
+- [`python-final`](https://github.com/sturdy-robot/esports-manager/tree/python-final): the Python implementation.
 
-## Documentation
-
-- [Game design overview](docs/game-design/overview.md) and [MVP scope](docs/game-design/mvp.md)
-- [Roadmap](docs/roadmap.md)
-- [Architecture Decision Records](docs/adr/README.md)
-- [Specs](docs/specs/README.md)
-
-## Building from source
-
-There is nothing to play yet. To build the workspace and run the tests, install [rustup](https://rustup.rs/), [`just`](https://just.systems/), Node.js with pnpm, and the [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your OS, then:
-
-```bash
-git clone https://github.com/esports-manager/esports-manager.git
-cd esports-manager
-rustup toolchain install   # installs the pinned toolchain
-just install               # frontend dependencies
-just test
-just dev                   # opens the (still empty) desktop app
-```
-
-[CONTRIBUTING.md](CONTRIBUTING.md#development-setup) covers the full development setup and `just check`.
+They are kept for reference only.
 
 ## Contributing
 
-Contributions are welcome: code, design, writing, translation, testing and ideas. Start with [CONTRIBUTING.md](CONTRIBUTING.md), which covers the architecture, the workflow (spec → tests → implementation) and the quality gates every change must pass.
+The project's rules and architecture are being written now. Until they land, open an issue or a discussion before you start on code. We follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Contact
 

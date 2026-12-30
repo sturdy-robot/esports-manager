@@ -1,6 +1,0 @@
-{
-  "$schema": "../../schemas/nationality.schema.json",
-  "id": "nationality:br",
-  "code": "BR",
-  "name_order": "given_first"
-}
