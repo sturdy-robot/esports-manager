@@ -35,7 +35,7 @@ They are kept for reference only.
 
 ## Contributing
 
-The project's rules and architecture are being written now. Until they land, open an issue or a discussion before you start on code. We follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+Start with [CONTRIBUTING.md](CONTRIBUTING.md), and see [docs/](docs/README.md) for the architecture decisions and specs. The design is still being worked out, so open an issue or a discussion before you start on code. We follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Contact
 
