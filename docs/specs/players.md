@@ -154,4 +154,4 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-1. **How do skills grow?** Recommended: slowly, through practice and matches. The practice session answers this.
+None. The [practice spec](practice.md) defines how skills grow.

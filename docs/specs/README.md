@@ -15,3 +15,5 @@ The design sessions write these, one topic at a time.
 | `LOOP` | [Core loop](core-loop.md) | Accepted |
 | `PLYR` | [Players](players.md) | Draft |
 | `FIN` | [Finance](finance.md) | Draft |
+| `PRAC` | [Practice and scrims](practice.md) | Draft |
+| `TALK` | [Talks](talks.md) | Draft |
