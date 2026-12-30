@@ -14,3 +14,4 @@ The design sessions write these, one topic at a time.
 |---|---|---|
 | `LOOP` | [Core loop](core-loop.md) | Draft |
 | `PLYR` | [Players](players.md) | Draft |
+| `FIN` | [Finance](finance.md) | Draft |

@@ -19,12 +19,18 @@ What a player is good at, who they are, how they feel today, and how that change
 
 - Skills go from 1 to 99. There are two groups: general skills, which every genre uses, and genre skills.
 - **General:** mentality, focus, tilt resistance and communication.
-- **MOBA:** mechanics, laning, farming, reflexes, accuracy, map awareness, kiting, positioning, improvisation, support and objective control.
+- Mentality is playing well under pressure. Tilt resistance is recovering after mistakes.
+- **MOBA:** laning, farming, reflexes, accuracy, kiting, positioning, improvisation, support, objective control and game sense.
+- "Mechanics" is the name of the group that holds reflexes, accuracy and kiting. It isn't a skill.
+- Shotcalling isn't a skill either. It comes from communication and game sense.
 - OVR is an average of skills, weighted by role. It is for display. The match reads the skills themselves.
 
 ### Traits
 
-- A trait is a special quality that isn't a skill. Examples:
+- A trait is a special quality that isn't a skill. A player has up to three.
+- A player starts with some traits and earns others through what happens in their career. A high skill never gives a trait.
+- A trait can be bad for the player.
+- Examples:
   - **Quick Learner** gains champion experience twice as fast.
   - **Captain** makes the player's shotcalling more effective.
   - **Killer Instinct** makes the player more likely to get kills.
@@ -45,15 +51,30 @@ What a player is good at, who they are, how they feel today, and how that change
 ### Condition
 
 - **Stamina** affects how the player performs, and rest restores it.
+- **Free solo queue** restores a little stamina and morale, and gives a little practice.
+- **Assigned champion practice** in solo queue costs stamina, but less than a scrim, and earns experience with that champion.
 - **Morale** is how the player feels about the team and their situation.
 - **Burnout** builds over weeks of low stamina. It takes far longer to recover from, and can force a break.
-- **Form** rises as the player plays matches.
+- **Form** rises with good recent matches. It drops when the player sits out or performs badly, for example after a bad matchup or in a team with bad synergy.
 
 ### Champions and roles
 
-- Each player has a champion pool based on their role.
+- Each player has a champion pool based on their role. The user can choose which champion a player practises.
 - Playing a champion earns experience with it. Experience is divided into tiers, and each tier is harder to reach than the one before.
-- A higher tier boosts the player in games on that champion, by up to 30% at the top tier.
+- Champions have an OVR too. The player's tier with a champion boosts that champion's OVR:
+
+  | Tier | Boost |
+  |---|---|
+  | Bronze | 0% |
+  | Silver | 5% |
+  | Gold | 10% |
+  | Platinum | 15% |
+  | Diamond | 20% |
+  | Master | 25% |
+  | Grandmaster | 30% |
+
+- **Combined OVR** is the player's OVR plus the boosted champion OVR. Nothing caps the boost or the sum.
+- An unfamiliar champion has no penalty. It stays at Bronze.
 - Moving a player to another role works, but they perform worse until they learn it.
 
 ### What the user knows
@@ -73,8 +94,9 @@ What a player is good at, who they are, how they feel today, and how that change
 
 ## Moddable data
 
-- Packages define players, their starting champion pools and the weight of each skill in each role's OVR.
-- The base package's players are inspired by real ones, enough for a fan to recognise them.
+- Packages define players, their starting traits and champion pools, and the weight of each skill in each role's OVR.
+- Packages can add traits, built from a fixed list of effects.
+- The base package's players are inspired by real ones, enough for a fan to recognise them. Skills follow how the real player plays. Personality is generated, so the game makes no claim about a real person.
 
 ## Screens
 
@@ -100,10 +122,25 @@ None yet. Mockups follow once the design sessions end.
 - **When** the user opens their profile
 - **Then** each skill is a range, and their potential is an estimate
 
+### PLYR-004: Champion experience boosts the champion
+
+- **Given** a player with an OVR of 70, and a champion with an OVR of 85
+- **When** the player's tier with that champion is Grandmaster
+- **Then** the boosted champion OVR is 110.5, and the combined OVR is 180.5
+
+### PLYR-005: The boost has no cap
+
+- **Given** a player with an OVR of 99, and a champion with an OVR of 99
+- **When** the player's tier with that champion is Grandmaster
+- **Then** the combined OVR is 227.7
+
+### PLYR-006: A high skill doesn't give a trait
+
+- **Given** a player with no traits
+- **When** training raises one of their skills to 99
+- **Then** they still have no traits
+
 ## Open questions
 
-1. **Which skills overlap?** Mechanics covers reflexes, accuracy and kiting. Every skill needs its own effect in a match. Recommended: drop mechanics and show it as the name of that group.
-2. **How does a player get a trait?** Recommended: some are there from the start, and others are earned through what happens in the career.
-3. **How do the champion tiers work?** Recommended: six tiers, with only a few champions per player reaching the top one.
-4. **What does solo queue do to stamina, and what is form exactly?** Recommended: free solo queue restores a little, assigned practice costs stamina. Form combines how much and how well a player has played recently.
-5. **How are players based on real ones written?** Recommended: skills reflect how the real player plays, and personality is generated.
+1. **Are these the right tiers?** They come from the 2024 `picksbans` branch. Recommended: keep them, make each tier need twice the experience of the one before, and let experience fade slowly when a champion goes unplayed. Both numbers are tuned once matches run.
+2. **How does a match use the combined OVR?** Recommended: the same sum, one skill at a time. A lane fight adds the player's laning to the champion's boosted strength in lane. The combined OVR is the summary the user sees.
