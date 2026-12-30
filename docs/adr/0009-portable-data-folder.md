@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # 0009. Portable by default
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-30
 
 ## Context

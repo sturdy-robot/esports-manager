@@ -26,5 +26,5 @@ Numbering restarted on 2026-12-30. The ADRs on `backup/rust-rewrite-2026-10` hav
 | 0006 | [Translatable from the first string](0006-i18n.md) | Accepted |
 | 0007 | [Accessible from the first screen](0007-accessibility.md) | Accepted |
 | 0008 | [Specs come first and tests point back to them](0008-specs-and-traceability.md) | Accepted |
-| 0009 | [Portable by default](0009-portable-data-folder.md) | Proposed |
-| 0010 | [Designed for desktop and mobile](0010-desktop-and-mobile.md) | Proposed |
+| 0009 | [Portable by default](0009-portable-data-folder.md) | Accepted |
+| 0010 | [Designed for desktop and mobile](0010-desktop-and-mobile.md) | Accepted |

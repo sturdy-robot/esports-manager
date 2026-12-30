@@ -8,4 +8,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 A spec says what a feature must do. [ADR 0008](../adr/0008-specs-and-traceability.md) describes the process. Copy [`TEMPLATE.md`](TEMPLATE.md) to start one.
 
-There are no specs yet. The design sessions will write them, one topic at a time.
+The design sessions write these, one topic at a time.
+
+| Prefix | Spec | Status |
+|---|---|---|
+| `LOOP` | [Core loop](core-loop.md) | Draft |
