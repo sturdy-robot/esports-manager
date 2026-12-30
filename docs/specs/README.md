@@ -12,6 +12,6 @@ The design sessions write these, one topic at a time.
 
 | Prefix | Spec | Status |
 |---|---|---|
-| `LOOP` | [Core loop](core-loop.md) | Draft |
+| `LOOP` | [Core loop](core-loop.md) | Accepted |
 | `PLYR` | [Players](players.md) | Draft |
 | `FIN` | [Finance](finance.md) | Draft |
