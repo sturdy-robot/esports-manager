@@ -65,16 +65,19 @@ What a player is good at, who they are, how they feel today, and how that change
 
   | Tier | Boost |
   |---|---|
-  | Bronze | 0% |
-  | Silver | 5% |
-  | Gold | 10% |
-  | Platinum | 15% |
-  | Diamond | 20% |
-  | Master | 25% |
-  | Grandmaster | 30% |
+  | Novice | 0% |
+  | Practiced | 4% |
+  | Proficient | 9% |
+  | Expert | 15% |
+  | Master | 22% |
+  | Signature | 30% |
+
+- Most players reach Signature with one to three champions.
+- A player learns a champion faster when it is similar to ones they already know.
+- Experience fades slowly when a champion goes unplayed. A player drops a tier only once they are clearly below its limit, so a tier doesn't flicker.
 
 - **Combined OVR** is the player's OVR plus the boosted champion OVR. Nothing caps the boost or the sum.
-- An unfamiliar champion has no penalty. It stays at Bronze.
+- An unfamiliar champion has no penalty. It stays at Novice.
 - Moving a player to another role works, but they perform worse until they learn it.
 
 ### What the user knows
@@ -94,6 +97,7 @@ What a player is good at, who they are, how they feel today, and how that change
 
 ## Moddable data
 
+- Packages define the champion tiers, with their names, limits and boosts.
 - Packages define players, their starting traits and champion pools, and the weight of each skill in each role's OVR.
 - Packages can add traits, built from a fixed list of effects.
 - The base package's players are inspired by real ones, enough for a fan to recognise them. Skills follow how the real player plays. Personality is generated, so the game makes no claim about a real person.
@@ -125,13 +129,13 @@ None yet. Mockups follow once the design sessions end.
 ### PLYR-004: Champion experience boosts the champion
 
 - **Given** a player with an OVR of 70, and a champion with an OVR of 85
-- **When** the player's tier with that champion is Grandmaster
+- **When** the player's tier with that champion is Signature
 - **Then** the boosted champion OVR is 110.5, and the combined OVR is 180.5
 
 ### PLYR-005: The boost has no cap
 
 - **Given** a player with an OVR of 99, and a champion with an OVR of 99
-- **When** the player's tier with that champion is Grandmaster
+- **When** the player's tier with that champion is Signature
 - **Then** the combined OVR is 227.7
 
 ### PLYR-006: A high skill doesn't give a trait
@@ -142,5 +146,5 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-1. **Are these the right tiers?** They come from the 2024 `picksbans` branch. Recommended: keep them, make each tier need twice the experience of the one before, and let experience fade slowly when a champion goes unplayed. Both numbers are tuned once matches run.
+1. **Are these the right tiers and boosts?** The tier names and the rule that tiers only ever help come from the October 2026 Rust version, which had no numbers. The top boost of 30% is the maintainer's. The steps in between are a proposal. Recommended: keep them, and make each tier need twice the experience of the one before. All of it is package data, tuned once matches run.
 2. **How does a match use the combined OVR?** Recommended: the same sum, one skill at a time. A lane fight adds the player's laning to the champion's boosted strength in lane. The combined OVR is the summary the user sees.
