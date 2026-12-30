@@ -13,3 +13,4 @@ The design sessions write these, one topic at a time.
 | Prefix | Spec | Status |
 |---|---|---|
 | `LOOP` | [Core loop](core-loop.md) | Draft |
+| `PLYR` | [Players](players.md) | Draft |

@@ -20,7 +20,8 @@ The game is about people first and the draft second. When two systems compete fo
 ### Role
 
 - The user is both head coach and general manager of one team.
-- The user can delegate any job to their assistant by pressing a button, including taking part in matches. The result depends on how good the assistant is at that job. How long a season takes to play therefore depends on how much the user delegates, so the game has no target length.
+- The user can delegate a task to their assistant by pressing a button, including taking part in a match. The button hands over that one task only. The result depends on how good the assistant is at it. Each feature's spec says which of its tasks can be delegated.
+- How long a season takes to play therefore depends on how much the user delegates, so the game has no target length.
 - The board sets goals and judges the user on them.
 
 ### Time
@@ -56,7 +57,8 @@ The game is about people first and the draft second. When two systems compete fo
 ### World
 
 - The first version has five leagues inspired by LCK, LPL, CBLOL, LCS and LEC.
-- Leagues, teams and players have satirical names that refer to real ones. Packages can replace them all.
+- Team names, logos and player nicknames are satirical and refer to real ones. The game never uses a real name, nickname or logo. Packages can replace them all.
+- News can include satirical references too.
 
 ### First playable version
 
@@ -85,10 +87,10 @@ None yet. Mockups follow once the design sessions end.
 - **When** the user chooses Continue
 - **Then** the game plays both days and stops on the day of the match
 
-### LOOP-002: A delegated job doesn't stop time
+### LOOP-002: A delegated task doesn't stop time
 
-- **Given** the user has delegated a job to the assistant, and nothing else needs the user
-- **When** that job comes up while time moves forward
+- **Given** the user has delegated a task to the assistant, and nothing else needs the user
+- **When** that task comes up while time moves forward
 - **Then** the assistant does it, and time doesn't stop for it
 
 ### LOOP-003: Being fired doesn't end the save
@@ -105,5 +107,4 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-1. **Does delegation last?** Recommended: the button delegates one task, and an "always do this" option keeps it delegated until the user takes it back.
-2. **What happens to a bankrupt team?** The finance spec answers this.
+1. **What happens to a bankrupt team?** The finance spec answers this.
