@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Core loop
 
 - **Prefix:** `LOOP`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 
