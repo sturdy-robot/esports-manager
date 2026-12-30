@@ -52,7 +52,7 @@ The game is about people first and the draft second. When two systems compete fo
 
 ### Money
 
-- Money is real from the first version, and a team can go bankrupt. The finance spec will define the rules, and it comes before any code that moves money.
+- Money is real from the first version, and a team can go bankrupt. The [finance spec](finance.md) defines the rules, and no code moves money before it is accepted.
 
 ### World
 
@@ -107,4 +107,4 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-1. **What happens to a bankrupt team?** The finance spec answers this.
+None.
