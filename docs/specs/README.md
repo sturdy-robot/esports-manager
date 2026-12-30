@@ -15,10 +15,15 @@ The design sessions write these, one topic at a time.
 | `LOOP` | [Core loop](core-loop.md) | Accepted |
 | `PLYR` | [Players](players.md) | Accepted |
 | `FIN` | [Finance](finance.md) | Draft |
-| `PRAC` | [Practice and scrims](practice.md) | Draft |
-| `TALK` | [Talks](talks.md) | Draft |
-| `DRFT` | [Champions and draft](draft.md) | Draft |
-| `MTCH` | [MOBA match](match.md) | Draft |
-| `STAF` | [Staff](staff.md) | Draft |
+| `PRAC` | [Practice and scrims](practice.md) | Accepted |
+| `TALK` | [Talks](talks.md) | Accepted |
+| `DRFT` | [Champions and draft](draft.md) | Accepted |
+| `MTCH` | [MOBA match](match.md) | Accepted |
+| `STAF` | [Staff](staff.md) | Accepted |
 | `TLNT` | [Talent and academy](talent.md) | Draft |
 | `TRAN` | [Transfers](transfers.md) | Draft |
+| `COMP` | [Competitions and calendar](competitions.md) | Draft |
+| `PTCH` | [Patches](patches.md) | Draft |
+| `BORD` | [Board](board.md) | Draft |
+| `GAME` | [New game and saving](new-game.md) | Draft |
+| `NEWS` | [Inbox and news](news.md) | Draft |

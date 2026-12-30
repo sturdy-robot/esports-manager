@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Staff
 
 - **Prefix:** `STAF`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 

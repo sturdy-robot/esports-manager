@@ -18,7 +18,7 @@ How players and staff move between teams. The [finance spec](finance.md) defines
 ### Agreeing a move
 
 1. **With the team:** the buyer agrees a fee, or pays the release fee, which the team can't refuse. A free agent skips this step.
-2. **With the player:** they negotiate salary, length, bonuses and promised role over a few rounds.
+2. **With the player:** they negotiate salary, length, bonuses and promised role over up to three rounds. If they don't agree, the player won't talk to that team again for a month.
 
 - The player weighs salary, promised role, how strong the team is, and who they know there. Personality changes what matters most to them.
 - Several teams can bid for the same player at once.
@@ -27,6 +27,7 @@ How players and staff move between teams. The [finance spec](finance.md) defines
 ### Foreign players
 
 - Each league sets how many foreign starters a team can use. The default is two.
+- A player stops counting as foreign after four years in the region. A package can change that.
 
 ### AI teams
 
@@ -67,5 +68,4 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-1. **How many rounds of negotiation?** Recommended: up to three. After that the player walks away and won't talk again for a month.
-2. **When is a player no longer foreign?** Recommended: after four years in the region. The league's package can change it.
+None.
