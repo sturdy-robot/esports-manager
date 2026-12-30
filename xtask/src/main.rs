@@ -9,13 +9,14 @@ mod coverage;
 mod files;
 mod forbidden;
 mod layers;
+mod links;
 mod messages;
 mod quality;
 mod size;
 mod trace;
 
 use std::io::{self, Write};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::Result;
@@ -31,7 +32,7 @@ struct Arguments {
 
 #[derive(Subcommand)]
 enum Command {
-    /// Layers, forbidden text, file size, messages and spec links.
+    /// Layers, forbidden text, file size, messages, spec links and Markdown links.
     Check,
     /// Minimum coverage per crate, from a `cargo llvm-cov` JSON report.
     Coverage { report: PathBuf },
@@ -46,6 +47,7 @@ fn check(config: &Config) -> Result<Vec<String>> {
     problems.extend(size::check(config.size.max_file_lines, &sources));
     problems.extend(messages::check(&sources)?);
     problems.extend(trace::check(&sources)?);
+    problems.extend(links::check(&sources, Path::exists)?);
     Ok(problems)
 }
 

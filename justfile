@@ -58,7 +58,7 @@ clippy:
     mkdir -p dist
     cargo clippy --workspace --all-targets --locked -- -D warnings
 
-# Layers, forbidden text, file size, messages and spec links.
+# Layers, forbidden text, file size, messages, spec links and Markdown links.
 repo:
     cargo xtask check
 
