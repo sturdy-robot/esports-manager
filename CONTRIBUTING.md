@@ -107,7 +107,7 @@ struct Contract { signed: bool, expired: bool }
 enum Contract { Offered(Offer), Active(Terms), Expired(Terms) }
 ```
 
-*Check:* `rustfmt`, and Clippy with pedantic lints as errors. That covers redundant clones and arguments taken by value for no reason. Whether a clone could be designed away is **review**.
+*Check:* `rustfmt`, and Clippy with pedantic lints as errors, which catch arguments taken by value for no reason. The `redundant_clone` lint is turned on separately. Whether a clone could be designed away is **review**.
 
 ## TypeScript and React
 
