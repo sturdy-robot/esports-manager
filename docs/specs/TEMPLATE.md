@@ -25,7 +25,7 @@ What a package can define or change, and what happens when it is wrong.
 
 ## Screens
 
-Link the approved mockup, wide and compact. Describe the keyboard path and what a screen reader announces.
+Link the approved mockups, wide and compact. Say what compact does differently. Describe the keyboard path and what a screen reader announces.
 
 ## Scenarios
 

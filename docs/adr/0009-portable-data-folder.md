@@ -1,0 +1,44 @@
+<!--
+SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+# 0009. Portable by default
+
+- **Status:** Proposed
+- **Date:** 2026-12-30
+
+## Context
+
+Openfoot Manager is installed and keeps its files in a fixed system folder. We want to unpack this game anywhere, including a USB stick, and move it to another computer with everything in it.
+
+## Decision
+
+- **The game runs from the folder it was unpacked in.** The main downloads need no installer.
+- **Everything the game writes goes in one `data` folder** next to the program: saves, settings, packages, logs and the web view's cache.
+- **The user can put that folder elsewhere.** The first of these that is set wins:
+  1. the `--data-dir` option
+  2. the `ESM_DATA_DIR` environment variable
+  3. `data_dir` in `esm.ron` next to the program
+  4. the `data` folder next to the program
+- **The game never switches folders silently.** If it can't write to the chosen folder, it says so and asks for another. That happens when someone puts it in a protected folder, or when macOS runs a downloaded app from a temporary read-only copy.
+- Files inside `data` refer to each other by relative path, so the folder can be moved.
+- The desktop app and the CLI find the folder with the same code.
+- **Android and iOS** only allow an app its own private folder, so the game uses that. Users move saves and packages in and out with the system's file picker.
+
+## Alternatives
+
+- **The system folder, with portable mode as an option.** The usual choice, and what the October version did. It hides the user's files by default.
+- **An installer.** Can come later for people who prefer one. It would set `data_dir`.
+
+## Consequences
+
+- Replacing the program folder during an update must not touch `data`.
+- The game still needs the system's web view. Windows 11 includes it. Linux builds need it bundled or installed.
+
+## Enforcement
+
+- One module resolves the folder. A lint bans asking the system for its folders anywhere else.
+- Tests cover the order above and a folder that can't be written.
+- The desktop smoke test runs the game from a temporary folder and fails if it writes outside it.
