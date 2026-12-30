@@ -1,0 +1,7 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["smoke/app.smoke.ts"],
+  "ignoreBinaries": ["tauri-driver"],
+  "ignoreDependencies": ["jscpd", "lefthook"],
+  "ignoreIssues": { "src/bindings.ts": ["exports", "types"] }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": { "includes": ["**", "!src/bindings.ts", "!**/*.md", "!docs"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 100 },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": { "maxAllowedComplexity": 15 }
+        },
+        "noExcessiveLinesPerFunction": { "level": "error", "options": { "maxLines": 60 } }
+      },
+      "style": {
+        "noExcessiveLinesPerFile": { "level": "error", "options": { "maxLines": 400 } },
+        "noJsxLiterals": { "level": "error", "options": { "noStrings": false } },
+        "noNonNullAssertion": "error",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "@tauri-apps/api/core": "ADR 0001: call the backend through src/bindings.ts",
+              "radix-ui": "ADR 0007: use a component from src/components/ui"
+            }
+          }
+        }
+      },
+      "suspicious": { "noExplicitAny": "error" }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/components/ui/**"],
+      "linter": { "rules": { "style": { "noRestrictedImports": "off" } } }
+    },
+    {
+      "includes": ["**/*.test.ts", "e2e/**", "smoke/**"],
+      "linter": {
+        "rules": {
+          "complexity": { "noExcessiveLinesPerFunction": "off" },
+          "style": { "noExcessiveLinesPerFile": "off" }
+        }
+      }
+    }
+  ],
+  "css": { "parser": { "tailwindDirectives": true } }
+}

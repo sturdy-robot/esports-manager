@@ -10,14 +10,14 @@ This file says how we work. The reasons behind the structure are in the [ADRs](d
 
 Many changes here are written with AI agents. The code must still be easy for a person to change without one, so agent files only point to these documents.
 
-> The project is restarting. Until the tooling pull request lands, CI checks only licences and pull request titles. The other checks named below arrive with it.
+> The project is restarting. A few checks arrive with the first code they apply to: migration tests with saves, the generated package reference with packages, same-seed tests with the first simulation, and the data-folder checks with that feature.
 
 ## How a change happens
 
 1. **Plan.** Find or write the spec, and get it approved. A structural change also needs an ADR.
 2. **Test.** Write a test for each scenario, and watch it fail.
 3. **Build.** Write the smallest code that passes, then clean it up.
-4. **Check.** Run `just check`. CI runs the same command.
+4. **Check.** Run `just check` as you work and `just check-all` before you open a pull request. CI runs the same recipes.
 5. **Open a pull request** to `develop`, linking the spec.
 
 A bug fix starts with a test that reproduces the bug.
@@ -31,7 +31,7 @@ A rule counts when a tool can fail the build for breaking it. Where no tool can 
 A module does one job, and things that change together live together. If you need "and" to describe a file, split it.
 
 - *Example:* booking a scrim, playing it and paying for travel are three modules.
-- *Check:* limits of 400 lines per file, 60 lines per function and 15 for cognitive complexity. Tests are exempt from the file limit.
+- *Check:* limits of 400 lines per file, 60 lines per function and 15 for complexity, plus 4 levels of nesting in Rust. Tests are exempt from the file limit.
 
 ### Dependencies point inward
 
@@ -146,6 +146,29 @@ None of these is a later step. A screen isn't finished until all of them pass.
 `just quality` reports complexity, duplication, file size and coverage, worst first. Run it before you plan a feature, and clean up the area you are about to change before you add to it. Refactors go in their own commits.
 
 A limit can be wrong. Change it in a pull request that says why. Don't work around it.
+
+## Setup
+
+Install these once:
+
+- [rustup](https://rustup.rs/), [Node.js](https://nodejs.org/) (the version in `.node-version`), [pnpm](https://pnpm.io/) and [just](https://just.systems/)
+- the [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your system
+- `cargo install --locked cargo-llvm-cov cargo-mutants cargo-deny cargo-machete tauri-driver` and `pipx install reuse`
+- on Linux, WebKitWebDriver and `xvfb-run` for the desktop smoke test
+
+Then:
+
+```bash
+just install                            # frontend packages
+pnpm exec playwright install chromium   # browser for the E2E tests
+just dev                                # run the game
+just test                               # fast tests
+just check                              # every quick gate
+just check-all                          # those, the desktop smoke test and mutation tests
+just quality                            # what to refactor first
+```
+
+`just` lists the rest. `src/bindings.ts` is generated, so run `just bindings` after you change a command or view.
 
 ## Commits, branches and licences
 

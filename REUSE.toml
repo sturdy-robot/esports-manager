@@ -1,0 +1,19 @@
+version = 1
+
+# Only files that can't hold a comment. Everything else needs its own header.
+[[annotations]]
+path = [
+    ".jscpd.json",
+    ".node-version",
+    "Cargo.lock",
+    "biome.json",
+    "knip.json",
+    "package.json",
+    "pnpm-lock.yaml",
+    "tsconfig.json",
+    "src-tauri/tauri.conf.json",
+    "src-tauri/capabilities/*.json",
+    "src-tauri/icons/*",
+]
+SPDX-FileCopyrightText = "2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>"
+SPDX-License-Identifier = "GPL-3.0-or-later"

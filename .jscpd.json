@@ -1,0 +1,10 @@
+{
+  "path": ["crates", "src", "src-tauri/src", "xtask/src"],
+  "format": ["rust", "typescript", "tsx", "css"],
+  "ignore": ["**/bindings.ts", "**/target/**", "**/node_modules/**"],
+  "ignorePattern": ["SPDX-[^\\n]*"],
+  "minTokens": 60,
+  "minLines": 6,
+  "threshold": 0,
+  "reporters": ["console"]
+}

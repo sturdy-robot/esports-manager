@@ -1,0 +1,62 @@
+# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# The limits and boundaries that `cargo xtask` enforces. Changing one needs a
+# pull request that says why, and an ADR change if an ADR sets it.
+
+# Workspace crates each crate may use (ADR 0001).
+[layers]
+domain = []
+moba = ["domain"]
+app = ["domain", "moba"]
+packages = ["domain", "moba", "app"]
+db = ["domain", "moba", "app"]
+cli = ["app", "packages", "db"]
+esports-manager = ["app", "packages", "db"]
+
+# External crates that must not appear anywhere below these crates (ADR 0001).
+[banned]
+crates = ["domain", "moba"]
+dependencies = ["diesel", "libsqlite3-sys", "rusqlite", "tauri", "tokio"]
+
+# Diesel stays in `db` (ADR 0004). A direct dependency elsewhere fails.
+[only_in]
+diesel = "db"
+diesel_migrations = "db"
+
+# Lowest accepted line coverage, in percent.
+[coverage]
+domain = 90
+moba = 90
+app = 90
+packages = 80
+db = 80
+cli = 60
+esports-manager = 60
+
+# Longest accepted Rust source file. `*/tests/*` files are exempt. Biome
+# applies the same limit to TypeScript.
+[size]
+max_file_lines = 400
+
+# Text that must not appear in some files.
+[[forbidden]]
+paths = ["crates/domain/"]
+pattern = '(?i)\b(baron|champions?|dragons?|herald|inhibitor|junglers?|jungle|lanes?|minions?|moba|nexus)\b'
+reason = "ADR 0002: `domain` holds only what every genre shares"
+
+[[forbidden]]
+paths = ["crates/packages/src/convert"]
+pattern = '\.\.\s*\}'
+reason = "ADR 0003: name every field, so none is read and then ignored"
+
+[[forbidden]]
+paths = ["src/"]
+pattern = '''["'\s:](-?(ml|mr|pl|pr|left|right)-[\w\[]|text-(left|right)\b|border-[lr]\b|rounded-[lr]\b)'''
+reason = "ADR 0006: use start and end (ms-, me-, ps-, pe-, text-start), not left and right"
+
+[[forbidden]]
+paths = ["src/components/", "src/screens/", "src/App.tsx"]
+pattern = '#[0-9a-fA-F]{3,8}\b|\b(rgb|hsl|oklch)a?\('
+reason = "ADR 0007: use a design token, not a raw colour"

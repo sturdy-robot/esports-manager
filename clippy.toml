@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+
+# Keep these equal to the limits in quality.toml and biome.json.
+too-many-lines-threshold = 60
+# Clippy counts branches but not nesting, so nesting has its own limit.
+cognitive-complexity-threshold = 15
+excessive-nesting-threshold = 4
+
+# ADR 0005. An adapter that needs one allows it at the call site, with a reason.
+disallowed-methods = [
+    { path = "std::time::SystemTime::now", reason = "ADR 0005: game code never reads the clock" },
+    { path = "std::time::Instant::now", reason = "ADR 0005: game code never reads the clock" },
+    { path = "rand::rng", reason = "ADR 0005: take a random stream as an argument", allow-invalid = true },
+    { path = "rand::random", reason = "ADR 0005: take a random stream as an argument", allow-invalid = true },
+]
+disallowed-types = [
+    { path = "std::collections::HashMap", reason = "ADR 0005: order must be repeatable, use BTreeMap" },
+    { path = "std::collections::HashSet", reason = "ADR 0005: order must be repeatable, use BTreeSet" },
+]

@@ -1,0 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# The entry points only start a program, and xtask has its own tests.
+exclude_globs = ["xtask/**", "**/main.rs"]
+exclude_re = ['src-tauri/src/lib\.rs.*replace run -> ']
