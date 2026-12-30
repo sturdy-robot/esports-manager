@@ -54,7 +54,7 @@ impl ScrimCalendar for SqliteSave { /* ... */ }
 Search before you write. When two places need the same rule, move it to the innermost crate both can use.
 
 - *Example:* Rust calculates a player's overall. React shows the number it receives.
-- *Check:* duplicate-code detection, generated TypeScript types and generated JSON Schemas.
+- *Check:* duplicate-code detection, TypeScript types generated from Rust, and a package reference generated from the same types.
 
 ### Small interface, hidden details
 

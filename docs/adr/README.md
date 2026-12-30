@@ -18,11 +18,11 @@ Numbering restarted on 2026-12-30. The ADRs on `backup/rust-rewrite-2026-10` hav
 
 | # | Title | Status |
 |---|---|---|
-| 0001 | [Layers and crate boundaries](0001-layers-and-crate-boundaries.md) | Proposed |
-| 0002 | [Genre boundary](0002-genre-boundary.md) | Proposed |
-| 0003 | [Everything moddable is a package](0003-packages.md) | Proposed |
-| 0004 | [One SQLite file per save](0004-sqlite-saves.md) | Proposed |
-| 0005 | [Deterministic simulation](0005-deterministic-simulation.md) | Proposed |
-| 0006 | [Translatable from the first string](0006-i18n.md) | Proposed |
-| 0007 | [Accessible from the first screen](0007-accessibility.md) | Proposed |
-| 0008 | [Specs come first and tests point back to them](0008-specs-and-traceability.md) | Proposed |
+| 0001 | [Layers and crate boundaries](0001-layers-and-crate-boundaries.md) | Accepted |
+| 0002 | [Genre boundary](0002-genre-boundary.md) | Accepted |
+| 0003 | [Everything moddable is a package](0003-packages.md) | Accepted |
+| 0004 | [One SQLite file per save](0004-sqlite-saves.md) | Accepted |
+| 0005 | [Deterministic simulation](0005-deterministic-simulation.md) | Accepted |
+| 0006 | [Translatable from the first string](0006-i18n.md) | Accepted |
+| 0007 | [Accessible from the first screen](0007-accessibility.md) | Accepted |
+| 0008 | [Specs come first and tests point back to them](0008-specs-and-traceability.md) | Accepted |
