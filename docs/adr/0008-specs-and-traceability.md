@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # 0008. Specs come first and tests point back to them
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-30
 
 ## Context
