@@ -1,5 +1,5 @@
 ---
-# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+# SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: moddable-data
 description: Add or change content or rules that packages can define in eSports Manager. Use for package types, RON files, the loader, or when a game value is about to be hard-coded.

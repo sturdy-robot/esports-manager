@@ -1,5 +1,5 @@
 ---
-# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+# SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: rust
 description: Write or review Rust in eSports Manager. Use for any change under crates/, src-tauri/ or xtask/, and when a clone, lifetime or error type is in question.
