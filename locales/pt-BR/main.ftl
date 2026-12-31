@@ -56,6 +56,13 @@ number-wrong = Escreva um número inteiro de { $least } a { $most }.
 # Embaixo de uma busca que não achou nada
 search-none-help = Confira a escrita ou limpe a busca.
 
+# People, and the states of a list
+player-ovr = OVR
+view-label = Mostrar como
+view-list = Lista
+view-cards = Cards
+state-retry = Tentar de novo
+
 # O que o `esm validate` diz.
 world-package = { $title } { $version }
 world-authors = Autoria: { $authors }

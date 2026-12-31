@@ -47,7 +47,10 @@ export async function expectAllTranslated(page: Page, allowed: readonly string[]
     }
     return found;
   });
-  const plain = texts.filter((text) => !text.includes("~") && !allowed.includes(text));
+  const plain = texts
+    // A number on its own is the same in every language.
+    .filter((text) => /\p{Letter}/u.test(text))
+    .filter((text) => !text.includes("~") && !allowed.includes(text));
   expect(texts.length).toBeGreaterThan(0);
   expect(plain).toEqual([]);
 }

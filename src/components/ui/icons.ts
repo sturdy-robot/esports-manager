@@ -91,6 +91,10 @@ export const ICONS = {
   "star-half": STAR,
   "star-full": STAR,
   crown: "M4 7.5 L8.3 11.5 L12 5 L15.7 11.5 L20 7.5 L18.5 18.5 H5.5 Z",
+  // Views
+  list: "M9 6.5 H20 M9 12 H20 M9 17.5 H20 M4.5 6.5 H5 M4.5 12 H5 M4.5 17.5 H5",
+  cards:
+    "M4 4.5 H10.5 V10.5 H4 Z M13.5 4.5 H20 V10.5 H13.5 Z M4 13.5 H10.5 V19.5 H4 Z M13.5 13.5 H20 V19.5 H13.5 Z",
   // Themes
   light:
     "M12 16 A4 4 0 1 0 12 8 A4 4 0 0 0 12 16 M12 2.8 V5 M12 19 V21.2 M2.8 12 H5 M19 12 H21.2 M5.5 5.5 L7 7 M17 17 L18.5 18.5 M18.5 5.5 L17 7 M7 17 L5.5 18.5",

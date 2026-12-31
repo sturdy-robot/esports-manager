@@ -32,7 +32,7 @@ for (const colorScheme of ["dark", "light"] as const) {
 test("every text is translated and longer text fits", async ({ page }) => {
   await page.getByRole("combobox", { name: "Language" }).click();
   await page.getByRole("option", { name: "Pseudo" }).click();
-  await expectAllTranslated(page, ["Pseudo"]);
+  await expectAllTranslated(page, ["Pseudo", "Tijolo", "Abraço", "Jacaré Esports"]);
   await expectNothingClipped(page);
 });
 

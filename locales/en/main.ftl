@@ -56,6 +56,13 @@ number-wrong = Write a whole number from { $least } to { $most }.
 # Under a search that found nothing
 search-none-help = Check the spelling, or clear the search.
 
+# People, and the states of a list
+player-ovr = OVR
+view-label = Show as
+view-list = List
+view-cards = Cards
+state-retry = Try again
+
 # What `esm validate` says.
 world-package = { $title } { $version }
 world-authors = Authors: { $authors }

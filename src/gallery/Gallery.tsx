@@ -3,9 +3,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { LocalizationProvider, useLocalization } from "@fluent/react";
-import { type ReactNode, useId } from "react";
+import type { ReactNode } from "react";
 import { LanguageSelect } from "../components/LanguageSelect";
 import { ThemeSwitch } from "../components/ThemeSwitch";
+import { Card } from "../components/ui/Card";
 import { FORM_LEVELS, Form } from "../components/ui/Form";
 import { Icon } from "../components/ui/Icon";
 import { ICONS, type IconName } from "../components/ui/icons";
@@ -19,6 +20,7 @@ import { Buttons } from "./Buttons";
 import { Fields } from "./Fields";
 import { Lists } from "./Lists";
 import { galleryMessagesFor } from "./messages";
+import { People } from "./People";
 
 /** Every shared component on one page, for the browser tests and for us. */
 export function Gallery() {
@@ -54,6 +56,7 @@ function Samples({ language, onLanguageChange }: SamplesProps) {
       <Group title={l10n.getString("gallery-lists")}>
         <Lists />
       </Group>
+      <People />
       <Group title={l10n.getString("gallery-morale")}>
         {MORALE_LEVELS.map((level) => (
           <Morale key={level} level={level} showWord />
@@ -97,13 +100,9 @@ function Samples({ language, onLanguageChange }: SamplesProps) {
 }
 
 function Group({ title, children }: { readonly title: string; readonly children: ReactNode }) {
-  const id = useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 bg-raised p-5">
-      <h2 id={id} className="font-semibold text-card">
-        {title}
-      </h2>
+    <Card title={title}>
       <div className="flex flex-wrap items-start gap-4">{children}</div>
-    </section>
+    </Card>
   );
 }
