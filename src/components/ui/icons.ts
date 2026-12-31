@@ -78,6 +78,8 @@ export const ICONS = {
   collapse: "M6 14.5 L12 8.5 L18 14.5",
   sidebar: "M4 5 H20 V19 H4 Z M9.5 5 V19",
   menu: "M5 7 H19 M5 12 H19 M5 17 H19",
+  resume: "M7 4.5 L19 12 L7 19.5 Z",
+  quit: "M13 4 H5 V20 H13 M10 12 H20 M16.5 8.5 L20 12 L16.5 15.5",
   // Signals
   warning: "M12 4 L21 20 H3 Z M12 10 V14.5 M12 17 V17.4",
   help: "M12 21 A9 9 0 1 0 12 3 A9 9 0 0 0 12 21 M12 11 V16 M12 7.8 V8",

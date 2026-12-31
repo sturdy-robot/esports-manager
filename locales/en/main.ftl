@@ -4,11 +4,16 @@
 
 app-title = eSports Manager
 app-version = Version { $version }
-app-restarting = The game is being rebuilt. There is nothing to play yet.
+app-restarting = The game is being rebuilt. You can look around, but not play yet.
 app-loading = Loading
 app-failed = The game could not start this screen.
 language-label = Language
 
+theme-label = Theme
+theme-help = System follows your device.
+theme-system = System
+theme-light = Light
+theme-dark = Dark
 theme-to-light = Use light colours
 theme-to-dark = Use dark colours
 
@@ -131,8 +136,6 @@ role-bot = Bot
 role-support = Support
 
 # The user's own team
-squad-title = Squad
-squad-back = Back
 squad-failed = The squad couldn't be read.
 squad-failed-help = Nothing was changed.
 squad-players = Players
@@ -176,3 +179,10 @@ place-group-market = Market
 place-group-scene = Scene
 # Read after a place's name, such as "Inbox, 3 need you"
 place-waiting = { $count } need you
+
+settings-display = Display
+settings-leave = Main menu
+home-resume = Resume
+
+# The day it is in the game
+career-today = { DATETIME($day, weekday: "long", day: "numeric", month: "long") }

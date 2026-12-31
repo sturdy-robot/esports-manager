@@ -13,6 +13,7 @@ import { Shell } from "../components/ui/Shell";
 import { useAddress } from "../hooks/useAddress";
 import { useLanguage } from "../hooks/useLanguage";
 import { useTheme } from "../hooks/useTheme";
+import { useTitleFocus } from "../hooks/useTitleFocus";
 import { galleryMessagesFor } from "./messages";
 
 const TEAM = "Jacaré Esports";
@@ -35,6 +36,7 @@ function Sample() {
   const { l10n } = useLocalization();
   const { theme, switchTheme } = useTheme();
   const address = useAddress();
+  useTitleFocus(address);
   const place = (id: string, icon: IconName, name: string): Place => ({
     name,
     icon,
@@ -85,7 +87,7 @@ function Sample() {
         />
       }
     >
-      <PageHeader title={title}>{null}</PageHeader>
+      <PageHeader title={title} />
       {Array.from({ length: LINKS }, (_, index) => `row-${index}`).map((row) => (
         <a
           key={row}

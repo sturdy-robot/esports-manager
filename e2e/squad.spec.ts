@@ -10,7 +10,15 @@ import {
   expectTouchSized,
 } from "./checks";
 
-const NAMES = ["Jacaré Esports", "Tijolo", "Pavio", "Pipa", "Faísca", "Roamer"];
+const NAMES = [
+  "Jacaré Esports",
+  "Tijolo",
+  "Pavio",
+  "Pipa",
+  "Faísca",
+  "Roamer",
+  "Wednesday 10 February",
+];
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 600;
 
 /** The players under a title, as a table or as a list. */
@@ -19,10 +27,17 @@ const players = (page: Page, title: string) =>
     ? page.getByRole("list", { name: title }).getByRole("listitem")
     : page.getByRole("table", { name: title }).getByRole("rowgroup").last().getByRole("row");
 
-async function openSquad(page: Page, address = "/"): Promise<void> {
-  await page.goto(address);
-  await page.getByRole("button", { name: "Squad" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Squad" })).toBeFocused();
+async function openSquad(page: Page, answer = ""): Promise<void> {
+  await page.goto(`/${answer}#/squad`);
+  await expect(page.getByRole("heading", { level: 1, name: "Squad" })).toBeVisible();
+}
+
+/** Opens the squad in another language. */
+async function openSquadIn(page: Page, language: string): Promise<void> {
+  await page.goto("/#/settings");
+  await page.getByRole("combobox").click();
+  await page.getByRole("option", { name: language }).click();
+  await page.locator('a[href="#/squad"]').click();
 }
 
 for (const colorScheme of ["dark", "light"] as const) {
@@ -59,40 +74,12 @@ test("the columns of both tables line up", async ({ page }) => {
 
 // spec: PKGE-016
 test("a role from a mod keeps its name in every language", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("combobox").click();
-  await page.getByRole("option", { name: "Português" }).click();
-  await page.getByRole("button", { name: "Equipe" }).click();
+  await openSquadIn(page, "Português");
   await expect(players(page, "Titulares")).toHaveText([/Topo/, /Meio/, /Roamer/]);
 });
 
-// spec: SETT-007
-test("the colours of the OVR follow the user's choice", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("radio", { name: "Coloured tiles" }).click();
-  await page.getByRole("button", { name: "Squad" }).click();
-  await expect(players(page, "Starters").first().getByText("78", { exact: true })).toHaveCSS(
-    "background-color",
-    "rgb(242, 207, 74)",
-  );
-});
-
-test("the way back keeps the choices and the focus", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Use light colours" }).click();
-  await page.getByRole("button", { name: "Squad" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await page.getByRole("button", { name: "Back" }).press("Enter");
-  await expect(page.getByRole("heading", { name: "eSports Manager" })).toBeFocused();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-});
-
 test("translates everything and fits longer text", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("combobox").click();
-  await page.getByRole("option", { name: "Pseudo" }).click();
-  await page.getByRole("button", { name: /S.úád/i }).click();
+  await openSquadIn(page, "Pseudo");
   for (const view of [0, 1]) {
     await page.getByRole("radio").nth(view).click();
     await expectAllTranslated(page, NAMES);
@@ -109,7 +96,7 @@ test("fits text at 200%", async ({ page }) => {
 });
 
 test("a team without players says so", async ({ page }) => {
-  await openSquad(page, "/?squad=empty");
+  await openSquad(page, "?squad=empty");
   await expect(page.getByText("No players yet")).toBeVisible();
   await expect(page.getByText("No substitutes yet")).toBeVisible();
   await expect(page.getByText("Average age")).toBeHidden();
@@ -117,24 +104,15 @@ test("a team without players says so", async ({ page }) => {
 });
 
 test("a squad that can't be read can be tried again", async ({ page }) => {
-  await openSquad(page, "/?squad=broken");
+  await openSquad(page, "?squad=broken");
   await expect(page.getByRole("alert")).toContainText("The squad couldn't be read.");
   await expectAccessible(page);
-  await page.evaluate(() => window.history.replaceState(null, "", "/"));
+  await page.evaluate(() => window.history.replaceState(null, "", "/#/squad"));
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(players(page, "Starters")).toHaveCount(3);
 });
 
 test("a squad that is gone is an error, not a wait", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("button", { name: "Squad" })).toBeVisible();
-  await page.evaluate(() => window.history.replaceState(null, "", "/?squad=none"));
-  await page.getByRole("button", { name: "Squad" }).click();
+  await openSquad(page, "?squad=none");
   await expect(page.getByRole("alert")).toContainText("The squad couldn't be read.");
-});
-
-test("outside a career there is no squad to open", async ({ page }) => {
-  await page.goto("/?squad=none");
-  await expect(page.getByText(/1\.2\.3/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Squad" })).toBeHidden();
 });

@@ -16,6 +16,7 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
         .disable_serde_phases()
         .commands(tauri_specta::collect_commands![
             commands::get_about,
+            commands::get_career,
             commands::get_squad
         ])
 }

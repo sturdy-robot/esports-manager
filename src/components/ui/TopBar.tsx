@@ -22,7 +22,7 @@ export function TopBar({ team, detail, showCrest, children }: TopBarProps) {
       {showCrest && <Crest />}
       <div className="min-w-0 grow basis-24">
         <p className="break-words font-semibold text-card">{team}</p>
-        <p className="break-words text-muted">{detail}</p>
+        <p className="break-words text-muted first-letter:uppercase">{detail}</p>
       </div>
       <div className="ms-auto flex items-center gap-4">{children}</div>
     </header>

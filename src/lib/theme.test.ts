@@ -6,8 +6,8 @@ import { expect, test } from "vitest";
 import { otherTheme, themeInUse } from "./theme";
 
 test("follows the system until the user chooses", () => {
-  expect(themeInUse(undefined, true)).toBe("dark");
-  expect(themeInUse(undefined, false)).toBe("light");
+  expect(themeInUse("system", true)).toBe("dark");
+  expect(themeInUse("system", false)).toBe("light");
 });
 
 test("the user's choice wins over the system", () => {

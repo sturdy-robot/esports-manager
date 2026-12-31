@@ -3,10 +3,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 export type Theme = "light" | "dark";
+export type ThemeChoice = Theme | "system";
 
-/** The user's choice, or the system's when there is none. */
-export function themeInUse(chosen: Theme | undefined, systemIsDark: boolean): Theme {
-  return chosen ?? (systemIsDark ? "dark" : "light");
+export function themeInUse(choice: ThemeChoice, systemIsDark: boolean): Theme {
+  if (choice !== "system") {
+    return choice;
+  }
+  return systemIsDark ? "dark" : "light";
 }
 
 export function otherTheme(theme: Theme): Theme {

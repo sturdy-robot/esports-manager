@@ -1,0 +1,59 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { useLocalization } from "@fluent/react";
+import { CareerShell } from "../components/CareerShell";
+import { Button } from "../components/ui/Button";
+import { useAddress } from "../hooks/useAddress";
+import { useCareer } from "../hooks/useCareer";
+import { useTitleFocus } from "../hooks/useTitleFocus";
+import type { Theme } from "../lib/theme";
+import { Home } from "./Home";
+import { Settings, type SettingsInUse } from "./Settings";
+import { Squad } from "./Squad";
+
+interface PagesProps {
+  readonly settings: SettingsInUse;
+  readonly theme: Theme;
+  readonly onThemeSwitch: () => void;
+}
+
+function open(address: string): void {
+  window.location.hash = address;
+}
+
+/** The page that the address names. An unknown one is Home. */
+export function Pages({ settings, theme, onThemeSwitch }: PagesProps) {
+  const { l10n } = useLocalization();
+  const address = useAddress();
+  const career = useCareer();
+  useTitleFocus(address);
+
+  // Rust answers at once, so waiting shows nothing instead of a menu that changes.
+  if (career.isPending) {
+    return null;
+  }
+  const isSettings = address === "#/settings";
+  if (!isSettings && !(address === "#/squad" && career.data)) {
+    return (
+      <Home
+        hasCareer={Boolean(career.data)}
+        onResume={() => open("/squad")}
+        onOpenSettings={() => open("/settings")}
+      />
+    );
+  }
+  const leave = (
+    <Button label={l10n.getString("settings-leave")} icon="quit" onPress={() => open("")} />
+  );
+  const page = isSettings ? <Settings settings={settings} leave={leave} /> : <Squad />;
+  if (!career.data) {
+    return <main className="mx-auto flex max-w-3xl flex-col gap-4 p-6">{page}</main>;
+  }
+  return (
+    <CareerShell career={career.data} address={address} theme={theme} onThemeSwitch={onThemeSwitch}>
+      {page}
+    </CareerShell>
+  );
+}

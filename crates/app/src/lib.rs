@@ -7,14 +7,16 @@
 //! The desktop app and the CLI call this crate and add no rules (ADR 0001).
 
 mod about;
+mod career;
 mod problem;
 mod squad;
 mod version;
 mod world;
 
 pub use about::{About, about};
+pub use career::{Career, TeamSummary, career};
 pub use problem::{Grammar, Place, Problem, Reason, Rule, ValueType};
-pub use squad::{RoleSummary, Squad, SquadPlayer, TeamSummary, squad};
+pub use squad::{RoleSummary, Squad, SquadPlayer, squad};
 pub use version::{NotAVersion, Version};
 pub use world::{
     GenreContent, PackageId, PackageInfo, PackageKind, World, WorldSource, WorldSummary, validate,
