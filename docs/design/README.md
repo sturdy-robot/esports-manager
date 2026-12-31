@@ -58,6 +58,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
   | 60s | `#f0964a` | `#8f4500` |
   | Below 60 | `#f2968d` | `#a4332a` |
 - Team crests keep their own colours.
+- **A team's main colour appears only in the scene of a news article.** Scenes are dark in both themes, so white scores and logos read well on them.
 
 ## Type
 
@@ -102,6 +103,7 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 - In tables, lists and cards, the user chooses in the [settings](../specs/settings.md) which groups of icons have a word beside them.
 - Packages supply team crests, as SVG files. A team without one gets an empty square.
 - Packages can supply player pictures. A player without one gets a silhouette.
+- Packages supply news portals' logos and the scenes behind articles, as SVG files. A scene is decoration, so screen readers skip it.
 - Packages can supply champion pictures. A champion without one gets a figure for its class, with a symbol behind it.
 
 | Group | Icons |
@@ -169,6 +171,27 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ![The inbox on a phone](mockups/inbox-compact-dark.webp)
 ![A message on a phone](mockups/inbox-message-compact-dark.webp)
 ![Choosing Continue on a phone](mockups/inbox-continue-compact-dark.webp)
+
+### News
+
+![Articles, dark](mockups/news-articles-dark.webp)
+![Articles, light](mockups/news-articles-light.webp)
+![One article](mockups/news-story-dark.webp)
+![The feed, choosing an answer, dark](mockups/news-feed-dark.webp)
+![The feed, choosing an answer, light](mockups/news-feed-light.webp)
+![The feed with no answers left](mockups/news-used-dark.webp)
+![The forum, dark](mockups/news-forum-dark.webp)
+![The forum, light](mockups/news-forum-light.webp)
+![The portals, and the scenes for each kind of news](mockups/news-pictures-dark.webp)
+![No news yet](mockups/news-empty-dark.webp)
+![Articles while they load](mockups/news-loading-dark.webp)
+![The feed can't open](mockups/news-error-dark.webp)
+![Articles on a phone](mockups/news-articles-compact-dark.webp)
+![One article on a phone](mockups/news-story-compact-dark.webp)
+![The feed on a phone](mockups/news-feed-compact-dark.webp)
+![Choosing an answer on a phone](mockups/news-answer-compact-dark.webp)
+![The forum on a phone](mockups/news-forum-compact-dark.webp)
+![A thread on a phone](mockups/news-thread-compact-dark.webp)
 
 ### Match day
 

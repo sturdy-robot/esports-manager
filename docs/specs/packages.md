@@ -39,6 +39,8 @@ How the files of a world are laid out, and what the game says when one of them i
 - For the same reason, a file that isn't `.ron` or a kind of picture named below is a problem. `README.md`, names that start with `LICENSE` and names that start with a dot are allowed, and the game doesn't look inside those folders.
 - **A team's logo is an SVG file of the same package,** written as its path from the package's folder: `logo: "teams/jacare.svg"`. A logo can't be over 100 KB, because every save keeps a copy. A file that isn't an SVG picture is a problem.
 - **A person's picture is a PNG, JPEG, WebP or SVG file of the same package.** It is square, at most 512 × 512 pixels and 100 KB, for the same reason as a logo. The game reports a picture that breaks this and doesn't change the modder's file.
+- **A portal's logo follows the rules of a team's logo.**
+- **A scene is an SVG file of at most 100 KB, twice as wide as it is high.** It writes its two team colours as `var(--a)` and `var(--b)`, and the game fills them in. The other colours are its own. Its middle stays dark and calm, because logos and a score go on top of it, and it has no words.
 - What is in the file says its kind, not its name. An SVG has no size in pixels, so the game only checks that it isn't over 100 KB, and shows its middle if it isn't square.
 - The World Editor shrinks a larger picture when the user adds it, in the same way as [the coach's own](new-game.md#the-coachs-picture).
 - The game shows a logo or an SVG picture as an image, so one from a mod can't run scripts or load anything.
@@ -74,10 +76,12 @@ How the files of a world are laid out, and what the game says when one of them i
 
 ## Moddable data
 
-This version reads regions, teams, players, roles and backgrounds. Champions, mastery tiers and translations come next, each with the screen that uses it.
+This version reads regions, teams, players, roles and backgrounds. Main colours, portals, scenes, champions, mastery tiers and translations come next, each with the screen that uses it.
 
 - **Region:** its name. New Game groups the teams by region.
-- **Team:** name, a tag of two to four capital letters or digits, its region, and a logo if it has one. A square logo looks best. It must read well at 24 pixels, on dark and on light.
+- **Team:** name, a tag of two to four capital letters or digits, its region, a main colour such as `"#e5203a"`, and a logo if it has one. News scenes use the colour, and a team without one gets grey. A square logo looks best. It must read well at 24 pixels, on dark and on light.
+- **Portal:** its name, logo, and the kinds of news it writes.
+- **Scene:** its picture, the kind of news it is for, and the event if it is only for one. The kinds are in the [news spec](news.md#articles).
 - **Player:** nickname, a full name if they have one (`full_name: "Rafael Moraes"`), birth date (`"2006-03-14"`), a picture if they have one (`"players/pavio.webp"`), how people refer to them (`She`, `He` or `They`), country (`"BR"`, or `"GB-ENG"` for England), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. A player whose file has no `pronouns` gets They. The game generates the personality, so a package can't set it.
 - **Role:** its name, its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
 - **Background:** its name, and what it means for a new coach in one line of up to 160 characters. `effects` lists what it changes, from the ones that the game knows. Pluses are `CloseRivalRanges`, `CloseSoloQueueRanges`, `MoreTrust`, `BetterFirstTalks`, `BetterTeamTalks`, `PatientBoard`, `GainFans`. Minuses are `LessTrust`, `LessTrustFromVeterans`, `FewerOffers`, `HarsherNews`, `ImpatientBoard`, `LoseFans`. A mod can't set how strong an effect is.
@@ -251,6 +255,18 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a base package whose player has a picture, and a mod that replaces the player and gives them none
 - **When** the game loads the base package, and then both
 - **Then** the player has their picture, and then none
+
+### PKGE-028: A colour that isn't one
+
+- **Given** a team whose main colour is `"red"`
+- **When** the user validates the package
+- **Then** the problem names `color`, and shows how to write one, such as `"#e5203a"`
+
+### PKGE-029: A scene from a mod
+
+- **Given** a mod with a scene for transfers
+- **When** a transfer happens in a career with that mod
+- **Then** its article can show that scene, in the teams' colours
 
 ## Open questions
 
