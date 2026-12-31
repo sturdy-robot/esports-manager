@@ -217,3 +217,112 @@ menu-no-browser-help = Go to { $address } yourself, or try again.
 
 # The day it is in the game
 career-today = { DATETIME($day, weekday: "long", day: "numeric", month: "long") }
+
+# New game. The world and its people come from a package.
+new-leave = Main menu
+new-steps = Steps
+# Read after a step that is finished
+steps-done = { $step }, done
+new-back = Back
+new-next = Next
+new-start = Start
+new-starting = Starting your career
+new-failed = Your career didn't start.
+new-world-changed = The world changed or can't be read. Go back to the main menu and start again.
+new-no-world = The game couldn't read its world.
+new-no-world-help = Check that the folder called worlds is next to the game, then try again.
+new-world = World
+new-world-question = Which world?
+new-world-base = Base world
+new-world-ours = Comes with the game
+new-world-season = { DATETIME($day, year: "numeric") } season, MOBA
+new-world-size =
+    { $leagues ->
+        [one] One league
+       *[other] { $leagues } leagues
+    }, { $teams ->
+        [one] { $teams } team
+       *[other] { $teams } teams
+    }.
+new-world-teams =
+    { $teams ->
+        [one] { $teams } team
+       *[other] { $teams } teams
+    }
+new-world-licence = Licence
+new-world-install = Install a world
+new-world-edit = Edit
+region-brazil = Brazil
+new-coach = Coach
+new-coach-question = Who are you?
+new-coach-picture = Picture
+new-coach-own-picture = Use my own
+new-coach-name = Name
+new-coach-name-empty = Write your name.
+new-coach-name-long = Write at most { $most } characters.
+new-coach-pronouns = How should people refer to you?
+new-coach-pronouns-help = Your picture doesn't change this.
+new-coach-pronouns-empty = Choose one.
+new-coach-country = Nationality
+new-coach-country-example = Type a country
+new-coach-country-empty = Choose a country from the list.
+new-coach-country-count =
+    { $count ->
+        [one] { $count } country
+       *[other] { $count } countries
+    }
+new-coach-country-none = No country called “{ $typed }”
+new-coach-background = Your background
+# How people refer to someone
+pronouns-she = She
+pronouns-he = He
+pronouns-they = They
+background-former-pro = Former pro
+background-former-pro-about = Known in your region. Players respect you at once, and boards expect results.
+background-analyst = Analyst
+background-analyst-about = Known by coaches. Players wait to see what you can do.
+background-new-face = New face
+background-new-face-about = Nobody knows you. Trust is slow to earn, and boards are patient.
+# What each picture of a coach shows, for people who can't see it
+picture-coach-1 = Black hair parted in the middle, black hoodie
+picture-coach-2 = Black bob with a fringe, navy jacket
+picture-coach-3 = Short dark curls, white T-shirt
+picture-coach-4 = Long wavy brown hair, navy jersey
+picture-coach-5 = Messy blond hair, headphones around the neck
+picture-coach-6 = Long braids tied up, grey sweatshirt
+picture-coach-7 = Dark hair swept back and a short beard, navy polo shirt
+picture-coach-8 = Grey headscarf, navy sweatshirt
+picture-coach-9 = Red hair in a bun, grey hoodie
+picture-coach-10 = Short platinum hair and a hearing aid, green jacket
+picture-coach-11 = Short hair, a beard and round glasses, grey sweatshirt
+picture-coach-12 = Grey curls, green polo shirt
+picture-coach-13 = Short black hair and thin glasses, white hoodie
+picture-coach-14 = Copper-blonde ponytail and freckles, grey track jacket
+picture-coach-15 = Shaved head and a goatee, green T-shirt
+picture-coach-16 = Wavy pink hair to the shoulders, black T-shirt
+picture-coach-17 = Dark wavy hair to the shoulders and a full beard, black denim jacket
+picture-coach-18 = Rounded afro and large round glasses, white polo shirt
+picture-coach-19 = Long straight black hair in a low ponytail, navy jersey
+picture-coach-20 = Greying brown hair with a side parting, grey jumper over a shirt
+picture-silhouette = Silhouette { $number }
+new-team = Team
+new-team-question = Which team?
+new-team-region = Region
+new-team-none = No teams
+new-team-none-help = This world has no team to coach.
+new-team-unemployed = No team
+new-team-starters = Starting five
+new-team-ranges = These are ranges until you work with them.
+# An OVR that isn't known exactly
+ovr-range = { $least }–{ $most }
+new-when = Start
+new-when-question = When do you start?
+new-when-season = With the season
+new-when-season-about = Play soon, with the roster as it is.
+new-when-roster = Build the roster
+new-when-roster-about = The transfer window is open. Scrims are rare in December, and the first match is in January.
+new-when-day = { DATETIME($day, weekday: "long", day: "numeric", month: "long", year: "numeric") }
+new-summary = Your career
+new-summary-coach = { $name }, { $background }
+# $what is the name of a step, such as World
+new-summary-change = Change: { $what }

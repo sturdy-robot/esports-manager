@@ -6,13 +6,17 @@ import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type {
   About,
   Career,
+  Choices,
   NoBrowser,
   NotSaved,
+  NotStarted,
+  Offer,
   RoleSummary,
   SettingsAtStart,
   Squad,
   SquadPlayer,
 } from "../bindings";
+import { OFFER } from "./offer";
 import { TEAM } from "./team";
 
 const about: About = { version: "1.2.3" };
@@ -44,12 +48,35 @@ const wanted = (what: string) => new URLSearchParams(window.location.search).get
 function answerCareer(): Career | null {
   switch (wanted("career")) {
     case "none":
-      return null;
+      return isStarted ? career : null;
     case "broken":
       throw new Error("the save is broken");
     default:
       return career;
   }
+}
+
+/** A career that a test starts is the one in progress until the page reloads. */
+let isStarted = false;
+/** With `/?start=full`, the disk has no space until the second try. */
+let isStartFull = wanted("start") === "full";
+
+function answerOffer(): Offer {
+  if (wanted("offer") === "broken") {
+    throw new Error("the world is broken");
+  }
+  return OFFER;
+}
+
+function answerStart(args: unknown): null {
+  if (isStartFull) {
+    isStartFull = false;
+    const reason: NotStarted = "full";
+    throw reason;
+  }
+  isStarted = true;
+  sessionStorage.setItem("started", JSON.stringify((args as { choices: Choices }).choices));
+  return null;
 }
 
 function answerSquad(): Squad | null {
@@ -111,6 +138,10 @@ export function answerCommands(): void {
         return about;
       case "get_career":
         return answerCareer();
+      case "get_offer":
+        return answerOffer();
+      case "start_career":
+        return answerStart(args);
       case "get_settings":
         return answerSettings();
       case "save_settings":

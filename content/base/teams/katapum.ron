@@ -15,6 +15,7 @@
         "player:carne": (
             nickname: "Carnê",
             born: "2005-02-08",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -41,6 +42,7 @@
         "player:assombracao": (
             nickname: "Assombração",
             born: "2003-07-21",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -68,6 +70,7 @@
         "player:carimbo": (
             nickname: "Carimbo",
             born: "2000-04-12",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -95,6 +98,7 @@
         "player:enredo": (
             nickname: "Enredo",
             born: "2004-01-26",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -121,6 +125,7 @@
         "player:guincho": (
             nickname: "Guincho",
             born: "2002-08-03",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -148,6 +153,7 @@
         "player:parafuso": (
             nickname: "Parafuso",
             born: "2001-05-19",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,

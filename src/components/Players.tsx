@@ -6,12 +6,12 @@ import { useLocalization } from "@fluent/react";
 import type { ReactNode } from "react";
 import type { SquadPlayer } from "../bindings";
 import { mobaRole } from "./mobaRole";
+import { playerColumns } from "./playerColumns";
 import { Card } from "./ui/Card";
 import { DataTable } from "./ui/DataTable";
 import { Ovr } from "./ui/Ovr";
 import { PlayerCard, PlayerDeck } from "./ui/PlayerCard";
-import { PlayerName, PlayerRow } from "./ui/PlayerRow";
-import { RoleIcon } from "./ui/RoleIcon";
+import { PlayerRow } from "./ui/PlayerRow";
 import type { View } from "./ui/ViewSwitch";
 
 interface PlayersProps {
@@ -47,11 +47,7 @@ export function Players({ title, players, view, empty }: PlayersProps) {
         rows={players}
         keyOf={(player) => player.id}
         columns={[
-          { name: l10n.getString("squad-player"), cell: (player) => <PlayerName {...player} /> },
-          {
-            name: l10n.getString("squad-role"),
-            cell: (player) => <RoleIcon {...mobaRole(l10n, player.role)} />,
-          },
+          ...playerColumns(l10n),
           {
             name: l10n.getString("squad-age"),
             isNumber: true,
@@ -64,7 +60,13 @@ export function Players({ title, players, view, empty }: PlayersProps) {
             cell: (player) => <Ovr value={player.ovr} />,
           },
         ]}
-        compact={(player) => <PlayerRow {...player} role={mobaRole(l10n, player.role)} />}
+        compact={(player) => (
+          <PlayerRow
+            {...player}
+            role={mobaRole(l10n, player.role)}
+            ovr={<Ovr value={player.ovr} />}
+          />
+        )}
       />
     </Card>
   );

@@ -18,6 +18,8 @@ What a player is good at, who they are, how they feel today, and how that change
 ### Who they are
 
 - A player has a nickname, an age, a nationality and the languages they speak, each with a level.
+- People refer to a player as She, He or They. This only changes words. It never changes skills, money or who can play where, and every team is open to everyone.
+- "They" is for people who chose it, and for a player whose package doesn't say. [ADR 0006](../adr/0006-i18n.md) says how each language writes it.
 - A package can give a player a picture. Without one, the game shows a silhouette.
 - **Value** is what other teams would probably pay. It is an estimate, like potential, and follows OVR, potential, age, contract length and fans.
 

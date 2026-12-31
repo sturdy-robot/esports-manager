@@ -11,8 +11,8 @@ use app::{PackageInfo, Svg};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 use domain::{
-    Country, Id, Kind, Language, LanguageLevel, Name, Person, PlayerId, Region, RegionId, Tag,
-    Team, TeamId,
+    Country, Id, Kind, Language, LanguageLevel, Name, Person, PlayerId, Pronouns, Region, RegionId,
+    Tag, Team, TeamId,
 };
 
 use crate::SaveError;
@@ -118,6 +118,7 @@ pub(crate) struct PlayerRow {
     pub(crate) id: String,
     nickname: String,
     born: String,
+    pronouns: String,
     country: String,
     team: Option<String>,
 }
@@ -128,6 +129,7 @@ impl PlayerRow {
         let Person {
             nickname,
             born,
+            pronouns,
             country,
             languages: _,
         } = person;
@@ -135,6 +137,7 @@ impl PlayerRow {
             id: id.to_string(),
             nickname: nickname.to_string(),
             born: born.to_string(),
+            pronouns: pronouns_text(*pronouns).to_owned(),
             country: country.as_str().to_owned(),
             team: team.map(ToString::to_string),
         }
@@ -149,6 +152,7 @@ impl PlayerRow {
         let person = Person {
             nickname: name(&self.nickname, of)?,
             born: born.map_err(|_| bad(&self.born, "birth date", of))?,
+            pronouns: read_pronouns(&self.pronouns, of)?,
             country: Country::new(&self.country)
                 .ok_or_else(|| bad(&self.country, "country", of))?,
             languages,
@@ -164,6 +168,21 @@ pub(crate) struct LanguageRow {
     pub(crate) player: String,
     language: String,
     level: String,
+}
+
+pub(crate) const fn pronouns_text(pronouns: Pronouns) -> &'static str {
+    match pronouns {
+        Pronouns::She => "she",
+        Pronouns::He => "he",
+        Pronouns::They => "they",
+    }
+}
+
+pub(crate) fn read_pronouns(text: &str, of: &str) -> Result<Pronouns, SaveError> {
+    [Pronouns::She, Pronouns::He, Pronouns::They]
+        .into_iter()
+        .find(|pronouns| pronouns_text(*pronouns) == text)
+        .ok_or_else(|| bad(text, "pronouns", of))
 }
 
 const LEVELS: [LanguageLevel; 5] = [

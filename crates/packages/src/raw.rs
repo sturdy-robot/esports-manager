@@ -179,6 +179,8 @@ pub(crate) struct Player {
     pub(crate) nickname: Checked<Name>,
     /// Their birth date, as `"2006-03-14"`.
     pub(crate) born: Checked<Date>,
+    /// How people refer to them. Without it, texts avoid words with a gender.
+    pub(crate) pronouns: Option<Pronouns>,
     /// The country they represent, such as `"BR"`.
     pub(crate) country: Checked<Country>,
     /// The languages they speak, such as `{"pt": Native}`.
@@ -189,6 +191,13 @@ pub(crate) struct Player {
     pub(crate) role: Checked<RoleId>,
     /// Every skill, from 1 to 99.
     pub(crate) skills: Skills<Checked<Skill>>,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub(crate) enum Pronouns {
+    She,
+    He,
+    They,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]

@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import type { ReactNode } from "react";
 import type { IconName } from "./icons";
-import { Ovr } from "./Ovr";
 import { PlayerPicture } from "./PlayerPicture";
 import { RoleIcon } from "./RoleIcon";
 
@@ -24,7 +24,8 @@ export function PlayerName({ id, nickname }: PlayerNameProps) {
 
 interface PlayerRowProps extends PlayerNameProps {
   readonly role: { readonly icon: IconName; readonly word: string };
-  readonly ovr: number;
+  /** An `Ovr`, or a range in words. */
+  readonly ovr: ReactNode;
 }
 
 /** A player in a list with no room for columns, as on a phone. */
@@ -36,9 +37,7 @@ export function PlayerRow({ id, nickname, role, ovr }: PlayerRowProps) {
         <p className="break-words font-semibold">{nickname}</p>
         <RoleIcon {...role} />
       </div>
-      <p className="ms-auto text-name">
-        <Ovr value={ovr} />
-      </p>
+      <p className="ms-auto text-name">{ovr}</p>
     </div>
   );
 }

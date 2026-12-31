@@ -12,6 +12,7 @@ use std::path::PathBuf;
 use app::{
     GenreContent, Grammar, Place, Problem, Reason, Rule, ValueType, World, WorldSource, validate,
 };
+use domain::Pronouns;
 use packages::Folders;
 
 use disk::{BACKGROUND, Disk, MANIFEST, PLAYER, REGION, ROLE, TEAM, needs_base, one, player_with};
@@ -43,6 +44,19 @@ fn the_sample_is_a_good_world() {
     let squad = ["tijolo", "cipo", "pavio", "gatilho", "abraco"];
     let shown = squad.map(|name| ovr(&format!("player:{name}")));
     assert_eq!(shown, [78, 81, 86, 83, 76]);
+}
+
+// spec: PKGE-026
+#[test]
+fn a_player_can_leave_out_their_pronouns() {
+    let sample = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/sample");
+    let content = moba(Folders(vec![sample]).load().unwrap());
+    let pronouns = ["tijolo", "cipo", "pavio", "abraco"].map(|name| {
+        let id = format!("player:{name}").parse().unwrap();
+        content.players[&id].person.pronouns
+    });
+    let expected = [Pronouns::She, Pronouns::He, Pronouns::They, Pronouns::They];
+    assert_eq!(pronouns, expected);
 }
 
 // spec: PKGE-002

@@ -6,7 +6,9 @@
 
 use std::collections::BTreeMap;
 
-use domain::{About, Background, Country, Name, Person, Region, Skill, StartDates, Tag, Team};
+use domain::{
+    About, Background, Country, Name, Person, Pronouns, Region, Skill, StartDates, Tag, Team,
+};
 use moba::{Content, Player, Role, Skills, Weights};
 
 use crate::{GenreContent, PackageInfo, World};
@@ -21,6 +23,7 @@ pub(crate) fn player(nickname: &str, born: &str, team: &str, skill: i64) -> Play
         person: Person {
             nickname: name(nickname),
             born: born.parse().unwrap(),
+            pronouns: Pronouns::They,
             country: Country::new("BR").unwrap(),
             languages: BTreeMap::new(),
         },

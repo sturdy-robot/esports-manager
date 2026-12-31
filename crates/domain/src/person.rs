@@ -15,6 +15,8 @@ pub struct Person {
     pub nickname: Name,
     /// The day they were born.
     pub born: Date,
+    /// How people refer to them.
+    pub pronouns: Pronouns,
     /// The country they represent.
     pub country: Country,
     /// The languages they speak. Sharing one helps two people work together.
@@ -29,6 +31,18 @@ impl Person {
         let is_before_birthday = (day.month(), day.day()) < (self.born.month(), self.born.day());
         day.year() - self.born.year() - i16::from(is_before_birthday)
     }
+}
+
+/// How people refer to someone. Only the words change, never what they can do.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Pronouns {
+    /// "She" in English and "ela" in Portuguese.
+    She,
+    /// "He" in English and "ele" in Portuguese.
+    He,
+    /// "They" in English. Other languages avoid words with a gender where they can.
+    #[default]
+    They,
 }
 
 /// A country, as its two-letter ISO 3166 code, such as `BR`.
@@ -91,7 +105,7 @@ mod tests {
 
     use jiff::civil::date;
 
-    use super::{Country, Language, Person};
+    use super::{Country, Language, Person, Pronouns};
     use crate::Name;
 
     #[test]
@@ -99,6 +113,7 @@ mod tests {
         let born = |year, month, day| Person {
             nickname: Name::new("Pavio").unwrap(),
             born: date(year, month, day),
+            pronouns: Pronouns::He,
             country: Country::new("BR").unwrap(),
             languages: BTreeMap::new(),
         };

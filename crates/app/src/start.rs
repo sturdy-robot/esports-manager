@@ -14,6 +14,8 @@ use crate::{NoWorld, NotSaved, Now, World};
 pub struct Choices {
     /// The coach's name, as the user typed it.
     pub name: String,
+    /// How people refer to the coach.
+    pub pronouns: Pronouns,
     /// The coach's country, such as `BR`.
     pub country: String,
     /// The id of the coach's picture.
@@ -24,6 +26,28 @@ pub struct Choices {
     pub team: String,
     /// When the career begins.
     pub start: Start,
+}
+
+/// How people refer to the coach.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Type)]
+#[serde(rename_all = "lowercase")]
+pub enum Pronouns {
+    /// "She" in English and "ela" in Portuguese.
+    She,
+    /// "He" in English and "ele" in Portuguese.
+    He,
+    /// "They" in English. Other languages avoid words with a gender where they can.
+    They,
+}
+
+impl From<Pronouns> for domain::Pronouns {
+    fn from(pronouns: Pronouns) -> Self {
+        match pronouns {
+            Pronouns::She => Self::She,
+            Pronouns::He => Self::He,
+            Pronouns::They => Self::They,
+        }
+    }
 }
 
 /// When a career begins.
@@ -91,6 +115,7 @@ pub fn start(world: &World, choices: &Choices, careers: &impl Careers) -> Result
 fn chosen(world: &World, choices: &Choices, name: Name) -> Option<(Coach, Now)> {
     let Choices {
         name: _,
+        pronouns,
         country,
         picture,
         background,
@@ -99,6 +124,7 @@ fn chosen(world: &World, choices: &Choices, name: Name) -> Option<(Coach, Now)> 
     } = choices;
     let coach = Coach {
         name,
+        pronouns: (*pronouns).into(),
         country: Country::new(country)?,
         picture: picture.parse().ok()?,
         background: background.parse().ok()?,
@@ -122,7 +148,7 @@ mod tests {
 
     use domain::Coach;
 
-    use super::{Careers, Choices, NotStarted, Start, start};
+    use super::{Careers, Choices, NotStarted, Pronouns, Start, start};
     use crate::test_world::world;
     use crate::{NotSaved, Now, World};
 
@@ -148,6 +174,7 @@ mod tests {
     fn choices() -> Choices {
         Choices {
             name: " Rafa Moraes ".to_owned(),
+            pronouns: Pronouns::They,
             country: "BR".to_owned(),
             picture: "picture:silhouette_1".to_owned(),
             background: "background:analyst".to_owned(),
@@ -176,6 +203,25 @@ mod tests {
             assert_eq!(coach.country.as_str(), "BR");
             assert_eq!(coach.picture.to_string(), "picture:silhouette_1");
             assert_eq!(coach.background.to_string(), "background:analyst");
+        }
+    }
+
+    // spec: GAME-015
+    #[test]
+    fn the_coach_keeps_the_pronouns_that_the_user_chose() {
+        for (chosen, kept_as) in [
+            (Pronouns::She, domain::Pronouns::She),
+            (Pronouns::He, domain::Pronouns::He),
+            (Pronouns::They, domain::Pronouns::They),
+        ] {
+            let careers = kept(Ok(()));
+            let choices = Choices {
+                pronouns: chosen,
+                ..choices()
+            };
+            assert_eq!(start(&world(), &choices, &careers), Ok(()));
+            let coaches = careers.careers.into_inner();
+            assert_eq!(coaches[0].0.pronouns, kept_as);
         }
     }
 

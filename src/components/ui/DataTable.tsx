@@ -24,6 +24,8 @@ interface DataTableProps<Row> {
   readonly keyOf: (row: Row) => string;
   /** The first one names the row. */
   readonly columns: readonly [Column<Row>, ...Column<Row>[]];
+  /** Few and short columns fit beside something else, so they stay for longer. */
+  readonly isSmall?: boolean;
   /** The row where there is no room for columns, as on a phone. */
   readonly compact: (row: Row) => ReactNode;
 }
@@ -35,11 +37,21 @@ const looks = <Row,>({ isNumber = false, shown = "always" }: Column<Row>) =>
  * Rows to compare. It measures its own space, and never scrolls sideways. Its
  * columns share the width, so two tables with the same columns line up.
  */
-export function DataTable<Row>({ label, rows, keyOf, columns, compact }: DataTableProps<Row>) {
+export function DataTable<Row>({
+  label,
+  rows,
+  keyOf,
+  columns,
+  compact,
+  isSmall = false,
+}: DataTableProps<Row>) {
   const [first, ...others] = columns;
   return (
     <div className="@container">
-      <table aria-label={label} className="@xl:table hidden w-full table-fixed border-collapse">
+      <table
+        aria-label={label}
+        className={`hidden w-full table-fixed border-collapse ${isSmall ? "@sm:table" : "@xl:table"}`}
+      >
         <thead className="text-label text-muted">
           <tr className="border-divider border-b">
             {columns.map((column) => (
@@ -64,7 +76,7 @@ export function DataTable<Row>({ label, rows, keyOf, columns, compact }: DataTab
           ))}
         </tbody>
       </table>
-      <ul aria-label={label} className="@xl:hidden">
+      <ul aria-label={label} className={isSmall ? "@sm:hidden" : "@xl:hidden"}>
         {rows.map((row) => (
           <li key={keyOf(row)} className="border-divider border-b py-3 last:border-b-0">
             {compact(row)}

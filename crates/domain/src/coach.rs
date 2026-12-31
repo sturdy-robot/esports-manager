@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use crate::{About, Country, Id, Kind, Name};
+use crate::{About, Country, Id, Kind, Name, Pronouns};
 
 /// Marks the id of a coach's background.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -40,6 +40,8 @@ pub type PictureId = Id<PictureKind>;
 pub struct Coach {
     /// What everyone calls them.
     pub name: Name,
+    /// How people refer to them.
+    pub pronouns: Pronouns,
     /// The country they are from.
     pub country: Country,
     /// Their face.

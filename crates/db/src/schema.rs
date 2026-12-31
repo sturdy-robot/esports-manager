@@ -42,6 +42,7 @@ diesel::table! {
     coach (id) {
         id -> Integer,
         name -> Text,
+        pronouns -> Text,
         country -> Text,
         picture -> Text,
         background -> Text,
@@ -70,6 +71,7 @@ diesel::table! {
         id -> Text,
         nickname -> Text,
         born -> Text,
+        pronouns -> Text,
         country -> Text,
         team -> Nullable<Text>,
     }

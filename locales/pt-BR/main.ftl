@@ -217,3 +217,112 @@ menu-no-browser-help = Acesse { $address } por conta própria ou tente de novo.
 
 # The day it is in the game
 career-today = { DATETIME($day, weekday: "long", day: "numeric", month: "long") }
+
+# New game. The world and its people come from a package.
+new-leave = Menu inicial
+new-steps = Etapas
+# Read after a step that is finished
+steps-done = { $step }, pronto
+new-back = Voltar
+new-next = Avançar
+new-start = Começar
+new-starting = Começando sua carreira
+new-failed = Sua carreira não começou.
+new-world-changed = O mundo mudou ou não pode ser lido. Volte ao menu inicial e comece de novo.
+new-no-world = O jogo não conseguiu ler o mundo dele.
+new-no-world-help = Confira se a pasta chamada worlds está ao lado do jogo e tente de novo.
+new-world = Mundo
+new-world-question = Qual mundo?
+new-world-base = Mundo base
+new-world-ours = Vem com o jogo
+new-world-season = Temporada { DATETIME($day, year: "numeric") }, MOBA
+new-world-size =
+    { $leagues ->
+        [one] Uma liga
+       *[other] { $leagues } ligas
+    }, { $teams ->
+        [one] { $teams } time
+       *[other] { $teams } times
+    }.
+new-world-teams =
+    { $teams ->
+        [one] { $teams } time
+       *[other] { $teams } times
+    }
+new-world-licence = Licença
+new-world-install = Instalar um mundo
+new-world-edit = Editar
+region-brazil = Brasil
+new-coach = Perfil
+new-coach-question = Quem é você?
+new-coach-picture = Foto
+new-coach-own-picture = Usar a minha
+new-coach-name = Nome
+new-coach-name-empty = Escreva seu nome.
+new-coach-name-long = Escreva no máximo { $most } caracteres.
+new-coach-pronouns = Como devem se referir a você?
+new-coach-pronouns-help = Sua foto não muda isso.
+new-coach-pronouns-empty = Escolha uma opção.
+new-coach-country = Nacionalidade
+new-coach-country-example = Digite um país
+new-coach-country-empty = Escolha um país da lista.
+new-coach-country-count =
+    { $count ->
+        [one] { $count } país
+       *[other] { $count } países
+    }
+new-coach-country-none = Nenhum país chamado “{ $typed }”
+new-coach-background = Sua história
+# How people refer to someone
+pronouns-she = Ela
+pronouns-he = Ele
+pronouns-they = Neutro, sem gênero quando possível
+background-former-pro = Ex-profissional
+background-former-pro-about = Sua região conhece você. Os jogadores respeitam você de cara, e a diretoria cobra resultados.
+background-analyst = Analista
+background-analyst-about = Os técnicos conhecem você. Os jogadores esperam para ver do que você é capaz.
+background-new-face = Rosto novo
+background-new-face-about = Ninguém conhece você. A confiança demora, e a diretoria tem paciência.
+# What each picture of a coach shows, for people who can't see it
+picture-coach-1 = Cabelo preto repartido ao meio, moletom preto
+picture-coach-2 = Cabelo preto curto com franja, jaqueta azul-marinho
+picture-coach-3 = Cachos escuros curtos, camiseta branca
+picture-coach-4 = Cabelo castanho longo e ondulado, camisa de time azul-marinho
+picture-coach-5 = Cabelo loiro bagunçado, fones no pescoço
+picture-coach-6 = Tranças longas presas, moletom cinza
+picture-coach-7 = Cabelo escuro para trás e barba curta, camisa polo azul-marinho
+picture-coach-8 = Véu cinza, moletom azul-marinho
+picture-coach-9 = Cabelo ruivo em coque, moletom cinza com capuz
+picture-coach-10 = Cabelo platinado curto e aparelho auditivo, jaqueta verde
+picture-coach-11 = Cabelo curto, barba e óculos redondos, moletom cinza
+picture-coach-12 = Cachos grisalhos, camisa polo verde
+picture-coach-13 = Cabelo preto curto e óculos finos, moletom branco com capuz
+picture-coach-14 = Rabo de cavalo loiro-acobreado e sardas, jaqueta esportiva cinza
+picture-coach-15 = Cabeça raspada e cavanhaque, camiseta verde
+picture-coach-16 = Cabelo rosa ondulado até os ombros, camiseta preta
+picture-coach-17 = Cabelo escuro ondulado até os ombros e barba cheia, jaqueta jeans preta
+picture-coach-18 = Cabelo black power e óculos redondos grandes, camisa polo branca
+picture-coach-19 = Cabelo preto liso e longo preso baixo, camisa de time azul-marinho
+picture-coach-20 = Cabelo castanho grisalho repartido de lado, suéter cinza sobre camisa
+picture-silhouette = Silhueta { $number }
+new-team = Time
+new-team-question = Qual time?
+new-team-region = Região
+new-team-none = Nenhum time
+new-team-none-help = Este mundo não tem nenhum time para treinar.
+new-team-unemployed = Sem time
+new-team-starters = Time titular
+new-team-ranges = São faixas até você trabalhar com eles.
+# An OVR that isn't known exactly
+ovr-range = { $least }–{ $most }
+new-when = Início
+new-when-question = Quando você começa?
+new-when-season = Com a temporada
+new-when-season-about = Jogue logo, com o elenco que já existe.
+new-when-roster = Montar o elenco
+new-when-roster-about = A janela de transferências está aberta. Em dezembro quase não há scrims, e a primeira partida é em janeiro.
+new-when-day = { DATETIME($day, weekday: "long", day: "numeric", month: "long", year: "numeric") }
+new-summary = Sua carreira
+new-summary-coach = { $name }, { $background }
+# $what is the name of a step, such as World
+new-summary-change = Mudar: { $what }
