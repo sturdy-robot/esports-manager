@@ -119,7 +119,7 @@ problem-tag = { $found } isn't a tag. Write two to four capital letters or digit
 problem-skill = A skill goes from { $least } to { $most }, and this is { $found }.
 problem-date = { $found } isn't a date. Write the year, month and day, such as 2006-03-14.
 problem-start-dates = The roster date has to come before the season date, and { $found } doesn't.
-problem-country = { $found } isn't a country code. Write two capital letters, such as BR.
+problem-country = { $found } isn't a country in the game. Write its ISO code, such as BR. For the United Kingdom, write GB-ENG, GB-SCT, GB-WLS or GB-NIR.
 problem-language = { $found } isn't a language code. Write two or three lowercase letters, such as pt.
 problem-region-id = { $found } isn't a region's id. Write it like region:brazil.
 problem-background-id = { $found } isn't a background's id. Write it like background:analyst.
@@ -274,6 +274,11 @@ new-coach-country-count =
     }
 new-coach-country-none = No country called “{ $typed }”
 new-coach-background = Your background
+# The system has the names of all other countries
+country-england = England
+country-scotland = Scotland
+country-wales = Wales
+country-northern-ireland = Northern Ireland
 # How people refer to someone
 pronouns-she = She
 pronouns-he = He

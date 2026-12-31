@@ -51,6 +51,26 @@ async function withGame(check: (app: WebdriverIO.Browser) => Promise<void>): Pro
   }
 }
 
+/** Only the real app has the whole list, which comes from Rust. */
+async function checkCountries(app: WebdriverIO.Browser): Promise<void> {
+  await app.$('input[role="combobox"]').click();
+  await app.$("[role=listbox]").waitForDisplayed();
+  const { count, wrong } = await app.execute(() => {
+    const options = [...document.querySelectorAll("[role=option]")];
+    const isWrong = (option: Element) =>
+      !option.querySelector("img")?.getAttribute("src") ||
+      /^[A-Z]{2}(-|$)/.test(option.textContent.trim());
+    return {
+      count: options.length,
+      wrong: options.filter(isWrong).map((option) => option.textContent),
+    };
+  });
+  if (count < 200 || wrong.length > 0) {
+    throw new Error(`${count} countries, without a name or a flag: ${wrong.join(", ")}`);
+  }
+  console.log(`${count} countries have a name and a flag`);
+}
+
 /** The choices come from the files of the world that comes with the game. */
 async function startCareer(app: WebdriverIO.Browser): Promise<string> {
   const next = app.$("footer").$("button*=Next");
@@ -59,6 +79,7 @@ async function startCareer(app: WebdriverIO.Browser): Promise<string> {
   await next.click();
   await app.$('input[type="text"]:not([role])').setValue("Rafa Moraes");
   await app.$("label=She").click();
+  await checkCountries(app);
   await app.$('input[role="combobox"]').setValue("Brazil");
   await app.$("[role=option]").click();
   await next.click();

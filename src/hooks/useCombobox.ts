@@ -2,12 +2,16 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useState } from "react";
 import { findMatch, type Match } from "../lib/search";
 
 export interface ComboboxOption {
   readonly value: string;
   readonly label: string;
+  /** Goes before the label, such as a flag. */
+  readonly picture?: ReactNode;
+  /** Another name that finds it. */
+  readonly alias?: string;
   /** One more thing to choose by, such as a class or a place. */
   readonly fact?: string;
   /** Options of one group must follow each other. */
@@ -34,7 +38,11 @@ export function useCombobox({ options, value, onChange }: Chosen) {
 
   const found = options.flatMap((option): readonly FoundOption[] => {
     const match = findMatch(option.label, typed ?? "");
-    return match ? [{ ...option, match }] : [];
+    if (match) {
+      return [{ ...option, match }];
+    }
+    const isAlias = findMatch(option.alias ?? "", typed ?? "") !== undefined;
+    return isAlias ? [{ ...option, match: [option.label, "", ""] }] : [];
   });
   const chosen = options.findIndex((option) => option.value === value);
 

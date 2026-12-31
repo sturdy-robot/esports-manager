@@ -119,7 +119,7 @@ problem-tag = { $found } não é uma sigla. Escreva de duas a quatro letras mai�
 problem-skill = Uma habilidade vai de { $least } a { $most }, e esta é { $found }.
 problem-date = { $found } não é uma data. Escreva o ano, o mês e o dia, como 2006-03-14.
 problem-start-dates = A data de roster tem que vir antes da data de season, e { $found } não vem.
-problem-country = { $found } não é um código de país. Escreva duas letras maiúsculas, como BR.
+problem-country = { $found } não é um país do jogo. Escreva o código ISO, como BR. Para o Reino Unido, escreva GB-ENG, GB-SCT, GB-WLS ou GB-NIR.
 problem-language = { $found } não é um código de idioma. Escreva duas ou três letras minúsculas, como pt.
 problem-region-id = { $found } não é o id de uma região. Escreva como region:brazil.
 problem-background-id = { $found } não é o id de uma história. Escreva como background:analyst.
@@ -274,6 +274,11 @@ new-coach-country-count =
     }
 new-coach-country-none = Nenhum país chamado “{ $typed }”
 new-coach-background = Sua história
+# O sistema tem os nomes de todos os outros países
+country-england = Inglaterra
+country-scotland = Escócia
+country-wales = País de Gales
+country-northern-ireland = Irlanda do Norte
 # How people refer to someone
 pronouns-she = Ela
 pronouns-he = Ele

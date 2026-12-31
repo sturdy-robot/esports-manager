@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use jiff::civil::Date;
 
-use crate::Name;
+use crate::{Country, Name};
 
 /// Someone in the esports world, apart from what they are good at.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,25 +43,6 @@ pub enum Pronouns {
     /// "They" in English. Other languages avoid words with a gender where they can.
     #[default]
     They,
-}
-
-/// A country, as its two-letter ISO 3166 code, such as `BR`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Country(String);
-
-impl Country {
-    /// Checks the form of a code, and not that the country exists.
-    #[must_use]
-    pub fn new(code: &str) -> Option<Self> {
-        let is_code = code.len() == 2 && code.bytes().all(|byte| byte.is_ascii_uppercase());
-        is_code.then(|| Self(code.to_owned()))
-    }
-
-    /// The code as text.
-    #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
-    }
 }
 
 /// A language, as its ISO 639 code, such as `pt`.
@@ -105,8 +86,8 @@ mod tests {
 
     use jiff::civil::date;
 
-    use super::{Country, Language, Person, Pronouns};
-    use crate::Name;
+    use super::{Language, Person, Pronouns};
+    use crate::{Country, Name};
 
     #[test]
     fn a_birthday_makes_someone_a_year_older() {
@@ -128,14 +109,6 @@ mod tests {
         assert_eq!(leap.age_on(date(2027, 2, 28)), 22);
         assert_eq!(leap.age_on(date(2027, 3, 1)), 23);
         assert_eq!(leap.age_on(date(2028, 2, 29)), 24);
-    }
-
-    #[test]
-    fn a_country_is_two_capital_letters() {
-        assert_eq!(Country::new("BR").unwrap().as_str(), "BR");
-        for wrong in ["", "B", "BRA", "br", "B1", "É"] {
-            assert_eq!(Country::new(wrong), None, "{wrong}");
-        }
     }
 
     #[test]
