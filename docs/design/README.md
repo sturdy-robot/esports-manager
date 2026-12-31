@@ -89,7 +89,8 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 - Line icons on a 24 by 24 grid, 1.7 thick.
 - One icon has one meaning in the whole game.
 - What an icon stands for is explained once, on the [Help page](../specs/help.md). Screens don't repeat it. Mastery shows its icon and name, for example, and never "+30%".
-- An icon alone has a name. It shows on hover, focus and a long press, and screen readers say it.
+- Every icon has a name. It shows on hover, focus and a long press, and screen readers say it.
+- In tables, lists and cards, the user chooses in the [settings](../specs/settings.md) which groups of icons have a word beside them.
 - Packages supply team crests. A team without one gets an empty square.
 - Packages can supply player pictures. A player without one gets a silhouette.
 
@@ -170,6 +171,7 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ### Settings
 
 ![General settings](mockups/settings-general-dark.webp)
+![The champion list without words, pointing at a role](mockups/champions-icons-dark.webp)
 ![Accessibility settings](mockups/settings-accessibility-dark.webp)
 ![Files](mockups/settings-files-dark.webp)
 ![Settings on a phone](mockups/settings-compact-dark.webp)
