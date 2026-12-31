@@ -98,6 +98,9 @@ What a player is good at, who they are, how they feel today, and how that change
 ### What the user knows
 
 - The user sees exact skills for their own players, and ranges for everyone else. Scouting and matches narrow the ranges.
+- **A range starts five points wide,** such as 79–83. The real number can be any of the five, so the middle gives nothing away.
+- A player's number always has the same place in its range, so looking again reveals nothing. Ranges stay between 1 and 99.
+- **A team's OVR** is the average of its starters, rounded. For another team it is a range too.
 - Potential is always an estimate, even for the user's own players.
 
 ### Careers
@@ -140,6 +143,12 @@ The [design language](../design/README.md#pictures) has the pictures of the Squa
 - **Given** a player on another team
 - **When** the user opens their profile
 - **Then** each skill is a range, and their potential is an estimate
+
+### PLYR-010: The middle of a range says nothing
+
+- **Given** many players on other teams, all with an OVR of 81
+- **When** the user looks at each of them, more than once
+- **Then** each range is five wide and has 81, some start at 77 and some at 81, and a player's range never changes
 
 ### PLYR-004: Champion experience boosts the champion
 

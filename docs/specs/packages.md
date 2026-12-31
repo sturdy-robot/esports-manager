@@ -44,12 +44,15 @@ How the files of a world are laid out, and what the game says when one of them i
 - It has the package's id, title, version, authors, licence and genre, the version of the format, and the packages it needs.
 - **A version is three numbers,** such as `1.2.0`, so the game can tell which of two is newer.
 - **A package says the oldest version it accepts of each package it needs,** as in `needs: {"package:base": "1.2.0"}`. The game refuses the world if a needed package is missing, older, or comes later.
+- **It can say when a career starts,** as in `start: (season: "2027-01-04", roster: "2026-11-16")`. The roster date comes first. The [New Game spec](new-game.md#starting) says what each one is for.
 - The format is version 1. The game refuses a version it doesn't know, and doesn't report anything else about that package.
 
 ### Several packages
 
 - A world is one or more packages, in order.
 - A thing with a new id is added. **A thing with the id of an earlier package replaces all of it.** A mod that moves a player to another team has the whole player, and the World Editor can copy it.
+- **The last package with start dates decides them,** so a mod with an older season brings its own year. A mod without dates keeps those before it.
+- A world needs start dates and at least one background, because a career can't begin without them.
 - The cost is that a mod keeps its old copy when the base game later improves the same player. Changing only one field can come later, and packages written before that will still work.
 
 ### Problems
@@ -66,12 +69,15 @@ How the files of a world are laid out, and what the game says when one of them i
 
 ## Moddable data
 
-This version reads teams, players and roles. Champions, mastery tiers, translations and pictures come next, each with the screen that uses it.
+This version reads regions, teams, players, roles and backgrounds. Champions, mastery tiers, translations and pictures come next, each with the screen that uses it.
 
-- **Team:** name, and a tag of two to four capital letters or digits.
+- **Region:** its name. New Game groups the teams by region.
+- **Team:** name, a tag of two to four capital letters or digits, and its region.
 - **Player:** nickname, birth date (`"2006-03-14"`), country (`"BR"`), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. The game generates the personality, so a package can't set it.
 - **Role:** its name, its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
+- **Background:** its name, and what it means for a new coach in one line of up to 160 characters. It has no effects until reputation and trust exist.
 - The game has its own icon and translated name for top, jungle, mid, bot and support, and shows those even when a mod changes one of these roles. Any other role shows the name from its package, with a general icon. Package translations will change this.
+- The same goes for the regions Brazil, China, Europe, Korea and North America, and for the backgrounds Former pro, Analyst and New face.
 
 ## Screens
 
@@ -81,7 +87,7 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 
 ### PKGE-001: A good world
 
-- **Given** a package with a role, a team and a player
+- **Given** a package with start dates, a background, a region, a role, a team and a player
 - **When** the user validates it
 - **Then** the game shows its title, version and authors, and how many teams and players the world has
 
@@ -174,6 +180,36 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a mod that adds a role called "Roamer", and a player with that role
 - **When** the user opens that player's squad
 - **Then** the player's role says "Roamer", in every language
+
+### PKGE-017: A mod with another season
+
+- **Given** a base package that starts in 2027, and a mod after it that starts in 2015
+- **When** the game loads both
+- **Then** a career starts in 2015
+
+### PKGE-018: A world that can't start a career
+
+- **Given** a package without start dates or backgrounds
+- **When** the user validates it
+- **Then** each one is a problem of its manifest
+
+### PKGE-019: The roster date comes first
+
+- **Given** a manifest whose roster date is the same as its season date, or later
+- **When** the user validates the package
+- **Then** the problem is on that line, and has the roster date
+
+### PKGE-020: A team in a region that doesn't exist
+
+- **Given** a team in `region:nowhere`, and no region with that id
+- **When** the user validates the package
+- **Then** the problem is on that line
+
+### PKGE-021: A region or background the game doesn't know
+
+- **Given** a mod that adds a region called "Oceania" and a background called "Streamer"
+- **When** the user starts a new game
+- **Then** both show the text of the package, in every language
 
 ## Open questions
 

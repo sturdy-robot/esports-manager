@@ -93,6 +93,10 @@ pub enum Reason {
     NoSuchThing(String),
     /// Every skill of a role has a weight of zero.
     NoWeights,
+    /// No package says when a career starts.
+    NoStart,
+    /// No package has a background for the user's coach.
+    NoBackground,
 }
 
 /// A mistake in how a file is written.
@@ -131,6 +135,11 @@ pub enum Rule {
         /// The longest one, in characters.
         most: usize,
     },
+    /// [`domain::About`].
+    About {
+        /// The longest one, in characters.
+        most: usize,
+    },
     /// [`domain::Tag`].
     Tag,
     /// [`domain::Skill`].
@@ -142,10 +151,16 @@ pub enum Rule {
     },
     /// [`domain::Date`].
     Date,
+    /// [`domain::StartDates`].
+    StartDates,
     /// [`domain::Country`].
     Country,
     /// [`domain::Language`].
     Language,
+    /// [`domain::RegionId`].
+    RegionId,
+    /// [`domain::BackgroundId`].
+    BackgroundId,
     /// [`domain::TeamId`].
     TeamId,
     /// [`domain::PlayerId`].

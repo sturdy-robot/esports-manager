@@ -114,11 +114,15 @@ problem-missing-field = Falta o campo { $field }.
 problem-repeated = { $found } foi escrito duas vezes.
 problem-unknown-option = { $found } não é uma opção. As opções são { $known }.
 problem-name = Escreva um nome de 1 a { $most } caracteres, sem espaço no começo ou no fim.
+problem-about = Escreva de 1 a { $most } caracteres em uma linha, sem espaço no começo ou no fim.
 problem-tag = { $found } não é uma sigla. Escreva de duas a quatro letras maiúsculas ou números, como JAC.
 problem-skill = Uma habilidade vai de { $least } a { $most }, e esta é { $found }.
 problem-date = { $found } não é uma data. Escreva o ano, o mês e o dia, como 2006-03-14.
+problem-start-dates = A data de roster tem que vir antes da data de season, e { $found } não vem.
 problem-country = { $found } não é um código de país. Escreva duas letras maiúsculas, como BR.
 problem-language = { $found } não é um código de idioma. Escreva duas ou três letras minúsculas, como pt.
+problem-region-id = { $found } não é o id de uma região. Escreva como region:brazil.
+problem-background-id = { $found } não é o id de uma história. Escreva como background:analyst.
 problem-team-id = { $found } não é o id de um time. Escreva como team:jacare.
 problem-role-id = { $found } não é o id de uma função. Escreva como role:mid.
 problem-player-id = { $found } não é o id de um jogador. Escreva assim: player:pavio.
@@ -126,6 +130,8 @@ problem-package-id = { $found } não é o id de um pacote. Escreva como package:
 problem-version = { $found } não é uma versão. Escreva três números, como 1.2.0.
 problem-no-such-thing = Nada neste mundo tem o id { $id }.
 problem-no-weights = Dê um peso acima de 0 a pelo menos uma habilidade.
+problem-no-start = Nada neste mundo diz quando uma carreira começa. Escreva aqui, por exemplo start: (season: "2027-01-04", roster: "2026-11-16").
+problem-no-background = Este mundo não tem uma história para o técnico do usuário. Um pacote precisa de pelo menos uma, em backgrounds.
 
 # The five roles of a MOBA. A mod can add others, with their own names.
 role-top = Topo

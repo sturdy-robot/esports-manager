@@ -26,11 +26,12 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 ### Starting
 
 1. The user picks a world.
-2. They create their coach: a picture, a name, a nationality and a background.
+2. They create their coach: a picture, a name, a nationality and a background. The base game's backgrounds are Former pro, Analyst and New face.
 3. They choose a team, or start unemployed. OVRs are ranges here, because the user hasn't worked with anyone yet.
 4. They choose when to start:
-   - **Start with the season** begins in early January, with the roster as it is. This is the default.
-   - **Build the roster** begins in mid-November, when the transfer window opens.
+   - **Start with the season** begins just before the first match, with the roster as it is. This is the default.
+   - **Build the roster** begins when the transfer window opens.
+   - The world sets both days, so an older season starts in its own year. In the base world they are 4 January 2027 and 16 November 2026.
 
 ### Saving
 
@@ -50,7 +51,7 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 
 ## Moddable data
 
-A world is one or more packages.
+A world is one or more packages. It has the two start dates, the regions and the backgrounds of a coach. The [packages spec](packages.md) has the details.
 
 ## Screens
 

@@ -14,7 +14,7 @@ use app::{
 };
 use packages::Folders;
 
-use disk::{Disk, MANIFEST, PLAYER, ROLE, TEAM, needs_base, one, player_with};
+use disk::{BACKGROUND, Disk, MANIFEST, PLAYER, REGION, ROLE, TEAM, needs_base, one, player_with};
 
 fn at(line: usize, column: usize) -> Place {
     Place { line, column }
@@ -149,7 +149,7 @@ fn a_later_package_replaces_a_thing() {
         .write("mod/manifest.ron", MANIFEST.replace("base", "mod"))
         .write(
             "mod/teams/jacare.ron",
-            one("team:jacare", r#"(name: "Old Jacaré", tag: "OLD")"#),
+            one("team:jacare", &TEAM.replace("Jacaré Esports", "Old Jacaré")),
         )
         .load(&["base", "mod"])
         .unwrap();
@@ -169,7 +169,9 @@ fn a_misspelled_list_shows_the_real_ones() {
         .write("base/players/pavio.ron", text)
         .problem();
     assert_eq!(problem.place, Some(at(1, 2)));
-    let known = ["teams", "roles", "players"].map(str::to_owned).to_vec();
+    let known = ["regions", "teams", "roles", "players", "backgrounds"]
+        .map(str::to_owned)
+        .to_vec();
     let found = "player".to_owned();
     assert_eq!(problem.reason, Reason::UnknownField { found, known });
 }
@@ -187,6 +189,8 @@ fn a_file_the_game_does_not_read_is_named() {
 #[test]
 fn files_and_folders_can_have_any_name() {
     let lists = [
+        one("region:brazil", REGION),
+        one("background:analyst", BACKGROUND),
         one("team:jacare", TEAM),
         one("role:mid", ROLE),
         one("player:pavio", PLAYER),
@@ -196,9 +200,11 @@ fn files_and_folders_can_have_any_name() {
         "base/Everything I made.ron",
         format!("({})", inside.join(", ")),
     );
-    let [team, role, player] = lists;
+    let [region, background, team, role, player] = lists;
     let apart = Disk::new()
         .write("base/manifest.ron", MANIFEST)
+        .write("base/where.ron", region)
+        .write("base/who/where.ron", background)
         .write("base/a/b/Seleção.ron", team)
         .write("base/a/roles.ron", role)
         .write("base/teams/x.ron", player)
@@ -225,9 +231,9 @@ fn an_id_is_in_a_package_once() {
 #[test]
 fn an_id_is_in_a_file_once() {
     let twice = r#"(teams: {
-      "team:jacare": (name: "Jacaré", tag: "JAC"),
+      "team:jacare": (name: "Jacaré", tag: "JAC", region: "region:brazil"),
       // "team:jacare" again
-      "team:jacare": (name: "Jacaré", tag: "JAC"),
+      "team:jacare": (name: "Jacaré", tag: "JAC", region: "region:brazil"),
     })"#;
     let problem = Disk::with_base()
         .write("base/teams/jacare.ron", twice)
@@ -245,7 +251,7 @@ fn each_thing_in_a_file_shows_its_mistake() {
     let good = r#"(teams: {
       "team:jacare": (name: "Jacaré", tag: "jac"), "team:b": (name: "É", tag: "b"),
       // The next one is good.
-      "team:c": (name: "C", tag: "CC"),
+      "team:c": (name: "C", tag: "CC", region: "region:brazil"),
       "team:D": (
         name: "D",
         tag: "d",
@@ -378,6 +384,8 @@ fn each_rule_is_checked_and_named() {
         ("players", "Pavio", Rule::PlayerId, PLAYER),
         ("teams", "Jacare", Rule::TeamId, TEAM),
         ("roles", "Mid", Rule::RoleId, ROLE),
+        ("regions", "Brazil", Rule::RegionId, REGION),
+        ("backgrounds", "Analyst", Rule::BackgroundId, BACKGROUND),
     ];
     for (list, found, rule, text) in cases {
         let text = format!("({list}: {{\"{found}\": {text}}})");
@@ -503,7 +511,7 @@ fn a_role_needs_a_name() {
 
 #[test]
 fn a_package_needs_a_manifest_of_a_known_format() {
-    let disk = Disk::new().write("base/teams/jacare.ron", one("team:jacare", TEAM));
+    let disk = Disk::without_manifest();
     assert_eq!(disk.problem().reason, Reason::NoManifest);
 
     let older = MANIFEST.replace("  format: 1,\n", "");
@@ -552,4 +560,120 @@ fn a_package_is_in_a_world_once() {
     let repeated = Reason::RepeatedPackage("package:base".to_owned());
     assert_eq!(problems.len(), 1);
     assert_eq!(problems[0].reason, repeated);
+}
+
+fn start(world: &World) -> [String; 2] {
+    [world.start.season(), world.start.roster()].map(|day| day.to_string())
+}
+
+// spec: PKGE-017
+#[test]
+fn the_last_start_dates_count() {
+    let older = MANIFEST
+        .replace("base", "mod")
+        .replace("2027-01-04", "2015-01-05")
+        .replace("2026-11-16", "2014-11-17");
+    let silent = needs_base("1.0.0").replace("package:mod", "package:silent");
+    let line = "  start: (season: \"2027-01-04\", roster: \"2026-11-16\"),\n";
+    assert!(silent.contains(line));
+    let disk = Disk::with_base()
+        .write("mod/manifest.ron", older)
+        .write("silent/manifest.ron", silent.replace(line, ""));
+    let world = disk.load(&["base", "silent"]).unwrap();
+    assert_eq!(start(&world), ["2027-01-04", "2026-11-16"]);
+    let world = disk.load(&["base", "mod", "silent"]).unwrap();
+    assert_eq!(start(&world), ["2015-01-05", "2014-11-17"]);
+}
+
+// spec: PKGE-018
+#[test]
+fn a_world_says_when_it_starts_and_who_a_coach_can_be() {
+    let line = "  start: (season: \"2027-01-04\", roster: \"2026-11-16\"),\n";
+    let missing = |reason| Problem {
+        file: "base/manifest.ron".to_owned(),
+        place: None,
+        field: None,
+        reason,
+    };
+    let disk = Disk::with_base()
+        .write("base/manifest.ron", MANIFEST.replace(line, ""))
+        .write("base/backgrounds/analyst.ron", "()");
+    let expected = [Reason::NoStart, Reason::NoBackground].map(missing);
+    assert_eq!(disk.problems(&["base"]), expected);
+}
+
+#[test]
+fn a_broken_background_or_date_is_not_missing_too() {
+    let nameless = one("background:analyst", "(about: \"Known by coaches.\")");
+    let disk = Disk::with_base().write("base/backgrounds/analyst.ron", nameless);
+    let missing = Reason::MissingField("name".to_owned());
+    assert_eq!(disk.problem().reason, missing);
+
+    let disk = Disk::with_base().write("base/manifest.ron", MANIFEST.replace("2027-01-04", "soon"));
+    let problem = disk.problem();
+    assert_eq!(problem.field, Some("start.season".to_owned()));
+}
+
+// spec: PKGE-019
+#[test]
+fn the_roster_date_comes_first() {
+    for (roster, season) in [("2027-01-04", "2027-01-04"), ("2027-02-01", "2027-01-04")] {
+        let dates = format!("(season: \"{season}\", roster: \"{roster}\")");
+        let good = "(season: \"2027-01-04\", roster: \"2026-11-16\")";
+        let disk = Disk::with_base().write("base/manifest.ron", MANIFEST.replace(good, &dates));
+        let expected = Problem {
+            file: "base/manifest.ron".to_owned(),
+            place: Some(at(9, 53)),
+            field: Some("start".to_owned()),
+            reason: Reason::NotAllowed {
+                rule: Rule::StartDates,
+                found: roster.to_owned(),
+            },
+        };
+        assert_eq!(disk.problem(), expected);
+    }
+}
+
+// spec: PKGE-020
+#[test]
+fn a_team_is_in_a_region_that_exists() {
+    let team = TEAM.replace("region:brazil", "region:nowhere");
+    let disk = Disk::with_base().write("base/teams/jacare.ron", one("team:jacare", &team));
+    let problem = disk.problem();
+    assert_eq!(problem.field, Some("region".to_owned()));
+    let missing = "region:nowhere".to_owned();
+    assert_eq!(problem.reason, Reason::NoSuchThing(missing));
+}
+
+#[test]
+fn a_mod_alone_only_misses_its_base() {
+    let problems = Disk::new()
+        .write("mod/manifest.ron", needs_base("1.0.0"))
+        .write("mod/team.ron", one("team:jacare", TEAM))
+        .problems(&["mod"]);
+    let reasons: Vec<Reason> = problems.into_iter().map(|found| found.reason).collect();
+    let missing = "package:base".to_owned();
+    assert_eq!(reasons, [Reason::MissingPackage(missing)]);
+}
+
+#[test]
+fn a_background_says_what_it_is_in_one_line() {
+    let long = BACKGROUND.replace("Known by coaches.", &"a".repeat(161));
+    let disk = Disk::with_base().write(
+        "base/backgrounds/analyst.ron",
+        one("background:analyst", &long),
+    );
+    let problem = disk.problem();
+    assert_eq!(problem.field, Some("about".to_owned()));
+    let Reason::NotAllowed { rule, .. } = problem.reason else {
+        panic!("{problem:?}");
+    };
+    assert_eq!(rule, Rule::About { most: 160 });
+}
+
+#[test]
+fn a_world_without_packages_is_a_problem() {
+    let problems = Folders(Vec::new()).load().unwrap_err();
+    let reasons: Vec<Reason> = problems.into_iter().map(|found| found.reason).collect();
+    assert_eq!(reasons, [Reason::NoStart, Reason::NoBackground]);
 }

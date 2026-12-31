@@ -13,26 +13,37 @@ use std::fmt;
 use std::marker::PhantomData;
 
 use app::{PackageId, Reason, Rule, Version};
-use domain::{Country, Date, Language, Name, PlayerId, Skill, Tag, TeamId};
+use domain::{
+    About, BackgroundId, Country, Date, Language, Name, PlayerId, RegionId, Skill, StartDates, Tag,
+    TeamId,
+};
 use moba::RoleId;
 use serde::de::{Deserialize, Deserializer, Error, MapAccess, Unexpected, Visitor};
+
+use crate::raw;
 
 const REPEATED: &str = "repeated";
 
 const NAME: Rule = Rule::Name { most: Name::MOST };
+
+const ABOUT: Rule = Rule::About { most: About::MOST };
 
 const SKILL: Rule = Rule::Skill {
     least: Skill::LEAST,
     most: Skill::MOST,
 };
 
-const RULES: [Rule; 11] = [
+const RULES: [Rule; 15] = [
     NAME,
+    ABOUT,
     Rule::Tag,
     SKILL,
     Rule::Date,
+    Rule::StartDates,
     Rule::Country,
     Rule::Language,
+    Rule::RegionId,
+    Rule::BackgroundId,
     Rule::TeamId,
     Rule::RoleId,
     Rule::PackageId,
@@ -89,6 +100,18 @@ impl Check for Skill {
     }
 }
 
+impl Check for StartDates {
+    type Written = raw::Start;
+    const RULE: Rule = Rule::StartDates;
+    fn check(written: &raw::Start) -> Option<Self> {
+        let raw::Start {
+            season: Checked(season),
+            roster: Checked(roster),
+        } = written;
+        Self::new(*season, *roster)
+    }
+}
+
 /// Every other rule is about a text.
 macro_rules! check_text {
     ($($type:ty, $rule:expr, $check:expr;)+) => {$(
@@ -104,10 +127,13 @@ macro_rules! check_text {
 
 check_text! {
     Name, NAME, Name::new;
+    About, ABOUT, About::new;
     Tag, Rule::Tag, Tag::new;
     Country, Rule::Country, Country::new;
     Language, Rule::Language, Language::new;
     Date, Rule::Date, date;
+    RegionId, Rule::RegionId, |text: &str| text.parse().ok();
+    BackgroundId, Rule::BackgroundId, |text: &str| text.parse().ok();
     TeamId, Rule::TeamId, |text: &str| text.parse().ok();
     RoleId, Rule::RoleId, |text: &str| text.parse().ok();
     PackageId, Rule::PackageId, |text: &str| text.parse().ok();

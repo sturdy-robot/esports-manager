@@ -8,7 +8,10 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use app::{GenreContent, PackageId, PackageInfo, Problem, Reason, Version, World, WorldSource};
-use domain::{Id, Kind, PlayerKind, Team, TeamKind};
+use domain::{
+    Background, BackgroundId, BackgroundKind, Id, Kind, PlayerKind, Region, RegionKind, StartDates,
+    Team, TeamKind,
+};
 use moba::{Player, Role, RoleKind};
 use serde::Deserialize;
 
@@ -66,6 +69,13 @@ struct Draft<'a> {
     /// Each package so far. A broken one may have no version.
     versions: BTreeMap<PackageId, Option<Version>>,
     packages: Vec<PackageInfo>,
+    /// The first package's manifest, which is where the world is described.
+    first: Option<&'a str>,
+    start: Option<StartDates>,
+    /// A manifest couldn't be read, or isn't there, so it may have had the dates.
+    has_hidden_start: bool,
+    regions: Entries<'a, RegionKind, Region>,
+    backgrounds: Entries<'a, BackgroundKind, Background>,
     teams: Entries<'a, TeamKind, Team>,
     roles: Entries<'a, RoleKind, Role>,
     players: Entries<'a, PlayerKind, Player>,
@@ -75,6 +85,8 @@ impl<'a> Draft<'a> {
     fn add(&mut self, package: &'a PackageFiles, problems: Vec<Problem>) {
         self.count += 1;
         let manifest = package.manifest.as_ref().map(Piece::whole);
+        self.has_hidden_start |= manifest.is_none();
+        self.first = self.first.or(manifest.map(Piece::path));
         if manifest.is_some_and(|manifest| !self.add_manifest(manifest)) {
             self.has_hidden_ids = true;
             return;
@@ -91,6 +103,7 @@ impl<'a> Draft<'a> {
     /// Returns whether the game knows how to read the rest of the package.
     fn add_manifest(&mut self, piece: Piece<'a>) -> bool {
         let (is_known, version) = self.check_manifest(piece);
+        self.has_hidden_start |= version.is_none();
         // Even a broken package is there for those that need it.
         if let Some(raw::ManifestId { id: Checked(id) }) = piece.read(&mut Vec::new()) {
             self.versions.insert(id, version);
@@ -111,9 +124,19 @@ impl<'a> Draft<'a> {
         let Some(manifest) = piece.read(&mut self.problems) else {
             return (true, None);
         };
-        let (id, needs, info) = convert::manifest(manifest);
+        let convert::Manifest {
+            id,
+            needs,
+            start,
+            info,
+        } = convert::manifest(manifest);
+        self.start = start.or(self.start);
         for (needed, oldest) in needs {
             if let Some(reason) = self.unmet(&needed, oldest) {
+                // What isn't here may have everything that seems to be missing.
+                let is_missing = matches!(reason, Reason::MissingPackage(_));
+                self.has_hidden_ids |= is_missing;
+                self.has_hidden_start |= is_missing;
                 let found = piece.mentions(Some("needs"), &needed.to_string(), &reason);
                 self.problems.extend(found);
             }
@@ -144,9 +167,11 @@ impl<'a> Draft<'a> {
     fn add_file(&mut self, file: &'a SourceFile) {
         let whole = Piece::whole(file);
         let Some(raw::File {
+            regions,
             teams,
             roles,
             players,
+            backgrounds,
         }) = whole.read(&mut self.problems)
         else {
             self.has_hidden_ids = true;
@@ -158,6 +183,12 @@ impl<'a> Draft<'a> {
             problems: &mut self.problems,
             ids: &mut self.ids,
         };
+        reader.add(regions, &mut self.regions, |region| {
+            Ok(convert::region(region))
+        });
+        reader.add(backgrounds, &mut self.backgrounds, |background| {
+            Ok(convert::background(background))
+        });
         reader.add(teams, &mut self.teams, |team| Ok(convert::team(team)));
         reader.add(roles, &mut self.roles, convert::role);
         reader.add(players, &mut self.players, |player| {
@@ -169,28 +200,57 @@ impl<'a> Draft<'a> {
         if self.has_hidden_ids {
             return;
         }
-        for Entry { value, piece } in self.players.values() {
-            let team = value.team.as_ref().map(|team| ("team", team.to_string()));
-            let missing = team
-                .into_iter()
-                .chain([("role", value.role.to_string())])
-                .filter(|(_, id)| !self.ids.contains_key(id));
-            for (field, id) in missing {
-                let reason = Reason::NoSuchThing(id.clone());
-                self.problems
-                    .extend(piece.mentions(Some(field), &id, &reason));
-            }
+        let teams = self
+            .teams
+            .values()
+            .map(|Entry { value, piece }| (piece, "region", value.region.to_string()));
+        let players = self.players.values().flat_map(|Entry { value, piece }| {
+            let team = value.team.as_ref();
+            let team = team.map(|team| (piece, "team", team.to_string()));
+            let role = (piece, "role", value.role.to_string());
+            team.into_iter().chain([role])
+        });
+        let missing = teams
+            .chain(players)
+            .filter(|(_, _, id)| !self.ids.contains_key(id));
+        for (piece, field, id) in missing {
+            let reason = Reason::NoSuchThing(id.clone());
+            self.problems
+                .extend(piece.mentions(Some(field), &id, &reason));
         }
+    }
+
+    /// Reports what a career can't start without.
+    fn check_new_game(&mut self) {
+        let is_background = |id: &String| id.parse::<BackgroundId>().is_ok();
+        let has_start = self.has_hidden_start || self.start.is_some();
+        let has_background = self.has_hidden_ids || self.ids.keys().any(is_background);
+        let missing = [
+            (has_start, Reason::NoStart),
+            (has_background, Reason::NoBackground),
+        ];
+        let missing = missing.into_iter().filter(|(is_there, _)| !is_there);
+        self.problems.extend(missing.map(|(_, reason)| Problem {
+            file: self.first.unwrap_or_default().to_owned(),
+            place: None,
+            field: None,
+            reason,
+        }));
     }
 
     fn finish(mut self) -> Result<World, Vec<Problem>> {
         self.check_references();
-        if !self.problems.is_empty() {
+        self.check_new_game();
+        // Without dates there is always a problem.
+        let Some(start) = self.start.filter(|_| self.problems.is_empty()) else {
             self.problems.sort();
             return Err(self.problems);
-        }
+        };
         Ok(World {
             packages: self.packages,
+            start,
+            backgrounds: values(self.backgrounds),
+            regions: values(self.regions),
             teams: values(self.teams),
             genre: GenreContent::Moba(moba::Content {
                 roles: values(self.roles),

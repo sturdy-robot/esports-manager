@@ -117,6 +117,7 @@ mod tests {
         let team = |name, tag| Team {
             name: Name::new(name).unwrap(),
             tag: Tag::new(tag).unwrap(),
+            region: "region:brazil".parse().unwrap(),
         };
         let role = Role {
             name: Name::new("Mid").unwrap(),
@@ -124,7 +125,6 @@ mod tests {
             weights: Weights::new(Skills::all(1)).unwrap(),
         };
         World {
-            packages: Vec::new(),
             teams: BTreeMap::from([
                 ("team:us".parse().unwrap(), team("Us", "US")),
                 ("team:new".parse().unwrap(), team("New", "NEW")),
@@ -136,6 +136,7 @@ mod tests {
                     ("player:b".parse().unwrap(), player("Bia", "2003-03-14")),
                 ]),
             }),
+            ..World::empty()
         }
     }
 

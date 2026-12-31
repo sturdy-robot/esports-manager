@@ -114,11 +114,15 @@ problem-missing-field = The field { $field } is missing.
 problem-repeated = { $found } is written twice.
 problem-unknown-option = { $found } isn't an option. The options are { $known }.
 problem-name = Write a name of 1 to { $most } characters, with no space at either end.
+problem-about = Write 1 to { $most } characters in one line, with no space at either end.
 problem-tag = { $found } isn't a tag. Write two to four capital letters or digits, such as JAC.
 problem-skill = A skill goes from { $least } to { $most }, and this is { $found }.
 problem-date = { $found } isn't a date. Write the year, month and day, such as 2006-03-14.
+problem-start-dates = The roster date has to come before the season date, and { $found } doesn't.
 problem-country = { $found } isn't a country code. Write two capital letters, such as BR.
 problem-language = { $found } isn't a language code. Write two or three lowercase letters, such as pt.
+problem-region-id = { $found } isn't a region's id. Write it like region:brazil.
+problem-background-id = { $found } isn't a background's id. Write it like background:analyst.
 problem-team-id = { $found } isn't a team's id. Write it like team:jacare.
 problem-role-id = { $found } isn't a role's id. Write it like role:mid.
 problem-player-id = { $found } isn't a player's id. Write it like player:pavio.
@@ -126,6 +130,8 @@ problem-package-id = { $found } isn't a package's id. Write it like package:base
 problem-version = { $found } isn't a version. Write three numbers, such as 1.2.0.
 problem-no-such-thing = Nothing in this world has the id { $id }.
 problem-no-weights = Give at least one skill a weight above 0.
+problem-no-start = Nothing in this world says when a career starts. Write it here, such as start: (season: "2027-01-04", roster: "2026-11-16").
+problem-no-background = This world has no background for the user's coach. A package needs at least one, in backgrounds.
 
 # The five roles of a MOBA. A mod can add others, with their own names.
 role-top = Top

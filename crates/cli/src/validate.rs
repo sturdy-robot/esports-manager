@@ -123,6 +123,8 @@ fn reason(texts: &Texts, reason: &Reason) -> Result<String, TextError> {
             texts.text("problem-no-such-thing", &[("id", id.as_str().into())])
         }
         Reason::NoWeights => texts.text("problem-no-weights", &[]),
+        Reason::NoStart => texts.text("problem-no-start", &[]),
+        Reason::NoBackground => texts.text("problem-no-background", &[]),
     }
 }
 
@@ -149,14 +151,18 @@ fn not_allowed(texts: &Texts, rule: Rule, found: &str) -> Result<String, TextErr
     let value = ("found", found.into());
     match rule {
         Rule::Name { most } => texts.text("problem-name", &[("most", most.into())]),
+        Rule::About { most } => texts.text("problem-about", &[("most", most.into())]),
         Rule::Tag => texts.text("problem-tag", &[value]),
         Rule::Skill { least, most } => texts.text(
             "problem-skill",
             &[value, ("least", least.into()), ("most", most.into())],
         ),
         Rule::Date => texts.text("problem-date", &[value]),
+        Rule::StartDates => texts.text("problem-start-dates", &[value]),
         Rule::Country => texts.text("problem-country", &[value]),
         Rule::Language => texts.text("problem-language", &[value]),
+        Rule::RegionId => texts.text("problem-region-id", &[value]),
+        Rule::BackgroundId => texts.text("problem-background-id", &[value]),
         Rule::TeamId => texts.text("problem-team-id", &[value]),
         Rule::RoleId => texts.text("problem-role-id", &[value]),
         Rule::PackageId => texts.text("problem-package-id", &[value]),
@@ -172,13 +178,17 @@ mod tests {
     use super::{bad, reason};
     use crate::{Language, Texts};
 
-    const RULES: [Rule; 11] = [
+    const RULES: [Rule; 15] = [
         Rule::Name { most: 40 },
+        Rule::About { most: 160 },
         Rule::Tag,
         Rule::Skill { least: 1, most: 99 },
         Rule::Date,
+        Rule::StartDates,
         Rule::Country,
         Rule::Language,
+        Rule::RegionId,
+        Rule::BackgroundId,
         Rule::TeamId,
         Rule::RoleId,
         Rule::PackageId,
@@ -235,6 +245,8 @@ mod tests {
             },
             Reason::NoSuchThing(text()),
             Reason::NoWeights,
+            Reason::NoStart,
+            Reason::NoBackground,
         ];
         all.extend(grammar.map(Reason::Grammar));
         all.extend(types.map(Reason::WrongType));

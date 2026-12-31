@@ -1,0 +1,24 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// What a new career needs besides teams and players.
+(
+    regions: {
+        "region:brazil": (name: "Brazil"),
+    },
+    backgrounds: {
+        "background:former_pro": (
+            name: "Former pro",
+            about: "Known in your region. Players respect you at once, and boards expect results.",
+        ),
+        "background:analyst": (
+            name: "Analyst",
+            about: "Known by coaches. Players wait to see what you can do.",
+        ),
+        "background:new_face": (
+            name: "New face",
+            about: "Nobody knows you. Trust is slow to earn, and boards are patient.",
+        ),
+    },
+)

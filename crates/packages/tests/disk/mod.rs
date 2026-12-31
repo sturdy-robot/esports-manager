@@ -19,9 +19,14 @@ pub(crate) const MANIFEST: &str = r#"(
   authors: ["Someone"],
   licence: "CC0-1.0",
   genre: Moba,
+  start: (season: "2027-01-04", roster: "2026-11-16"),
 )"#;
 
-pub(crate) const TEAM: &str = r#"(name: "Jacaré Esports", tag: "JAC")"#;
+pub(crate) const REGION: &str = r#"(name: "Brazil")"#;
+
+pub(crate) const BACKGROUND: &str = r#"(name: "Analyst", about: "Known by coaches.")"#;
+
+pub(crate) const TEAM: &str = r#"(name: "Jacaré Esports", tag: "JAC", region: "region:brazil")"#;
 
 pub(crate) const ROLE: &str = "(name: \"Mid\", place: 3, weights: (laning: 1))";
 
@@ -66,8 +71,16 @@ impl Disk {
 
     /// A package that has nothing wrong.
     pub(crate) fn with_base() -> Self {
+        Self::without_manifest().write("base/manifest.ron", MANIFEST)
+    }
+
+    pub(crate) fn without_manifest() -> Self {
         Self::new()
-            .write("base/manifest.ron", MANIFEST)
+            .write("base/regions/brazil.ron", one("region:brazil", REGION))
+            .write(
+                "base/backgrounds/analyst.ron",
+                one("background:analyst", BACKGROUND),
+            )
             .write("base/teams/jacare.ron", one("team:jacare", TEAM))
             .write("base/roles/mid.ron", one("role:mid", ROLE))
             .write("base/players/pavio.ron", one("player:pavio", PLAYER))
