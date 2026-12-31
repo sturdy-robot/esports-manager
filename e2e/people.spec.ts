@@ -65,6 +65,20 @@ test("cards are translated and fit longer words", async ({ page }) => {
   await expectNothingClipped(page);
 });
 
+// spec: SETT-007
+test("the OVR can be coloured numbers or tiles", async ({ page }) => {
+  const people = isPhone(page)
+    ? page.getByRole("list", { name: "Players" })
+    : page.getByRole("table", { name: "Players" });
+  const ovr = people.getByText("78", { exact: true });
+  const background = () => ovr.evaluate((element) => getComputedStyle(element).backgroundColor);
+  expect(await background()).toBe("rgba(0, 0, 0, 0)");
+  await page.getByRole("radio", { name: "Coloured tiles" }).click();
+  expect(await background()).toBe("rgb(242, 207, 74)");
+  await expectAccessible(page);
+  await expectNothingClipped(page);
+});
+
 test("an error can be tried again", async ({ page }) => {
   const error = page.getByRole("alert").filter({ hasText: "couldn't save" });
   await error.getByRole("button", { name: "Try again" }).click();

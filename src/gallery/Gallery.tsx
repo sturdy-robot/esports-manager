@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { LocalizationProvider, useLocalization } from "@fluent/react";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { LanguageSelect } from "../components/LanguageSelect";
 import { ThemeSwitch } from "../components/ThemeSwitch";
 import { Card } from "../components/ui/Card";
@@ -12,6 +12,7 @@ import { Icon } from "../components/ui/Icon";
 import { ICONS, type IconName } from "../components/ui/icons";
 import { MORALE_LEVELS, Morale } from "../components/ui/Morale";
 import { NameTips } from "../components/ui/NameTip";
+import { type OvrLook, OvrLookContext } from "../components/ui/Ovr";
 import { PageHeader } from "../components/ui/PageHeader";
 import { PERFORMANCE_MARKS, Performance } from "../components/ui/Performance";
 import { LastFive, RESULTS, Result } from "../components/ui/Result";
@@ -20,6 +21,7 @@ import { Buttons } from "./Buttons";
 import { Fields } from "./Fields";
 import { Lists } from "./Lists";
 import { galleryMessagesFor } from "./messages";
+import { Ovrs } from "./Ovrs";
 import { People } from "./People";
 
 /** Every shared component on one page, for the browser tests and for us. */
@@ -41,6 +43,7 @@ interface SamplesProps {
 
 function Samples({ language, onLanguageChange }: SamplesProps) {
   const { l10n } = useLocalization();
+  const [ovrLook, setOvrLook] = useState<OvrLook>("numbers");
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-8 p-6">
       <PageHeader title={l10n.getString("gallery-title")}>
@@ -56,7 +59,12 @@ function Samples({ language, onLanguageChange }: SamplesProps) {
       <Group title={l10n.getString("gallery-lists")}>
         <Lists />
       </Group>
-      <People />
+      <OvrLookContext value={ovrLook}>
+        <People />
+        <Group title={l10n.getString("player-ovr")}>
+          <Ovrs look={ovrLook} onLookChange={setOvrLook} />
+        </Group>
+      </OvrLookContext>
       <Group title={l10n.getString("gallery-morale")}>
         {MORALE_LEVELS.map((level) => (
           <Morale key={level} level={level} showWord />

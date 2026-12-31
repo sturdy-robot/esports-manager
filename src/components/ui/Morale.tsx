@@ -38,7 +38,7 @@ interface MoraleProps {
   readonly showWord?: boolean;
 }
 
-/** How a player feels about the team. Only morale and results have colours. */
+/** How a player feels about the team. */
 export function Morale({ level, showWord = false }: MoraleProps) {
   const { l10n } = useLocalization();
   const { tile, arrow } = LOOKS[level];

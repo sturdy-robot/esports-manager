@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { IconName } from "./icons";
+import { Ovr } from "./Ovr";
 import { PlayerPicture } from "./PlayerPicture";
 import { RoleIcon } from "./RoleIcon";
 
@@ -35,7 +36,9 @@ export function PlayerRow({ id, nickname, role, ovr }: PlayerRowProps) {
         <p className="break-words font-semibold">{nickname}</p>
         <RoleIcon {...role} />
       </div>
-      <p className="ms-auto font-semibold text-name">{ovr}</p>
+      <p className="ms-auto text-name">
+        <Ovr value={ovr} />
+      </p>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { Crest } from "../components/ui/Crest";
 import { DataTable } from "../components/ui/DataTable";
 import { Facts } from "../components/ui/Facts";
 import type { IconName } from "../components/ui/icons";
+import { Ovr } from "../components/ui/Ovr";
 import { PlayerCard, PlayerDeck } from "../components/ui/PlayerCard";
 import { PlayerName, PlayerRow } from "../components/ui/PlayerRow";
 import { RoleIcon } from "../components/ui/RoleIcon";
@@ -77,7 +78,7 @@ export function People() {
               {
                 name: l10n.getString("player-ovr"),
                 isNumber: true,
-                cell: (player) => <strong className="font-semibold">{player.ovr}</strong>,
+                cell: (player) => <Ovr value={player.ovr} />,
               },
             ]}
             compact={(player) => <PlayerRow {...player} />}
