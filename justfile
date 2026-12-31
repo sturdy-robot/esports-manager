@@ -76,9 +76,12 @@ phone := "-p app -p domain -p moba -p packages -p db -p data-folder"
 # The oldest Android that Tauri supports, as an API level.
 android := "24"
 
+# The folder of the Android NDK.
+ndk := env("ANDROID_NDK_HOME", "")
+
 # The shared crates compile for Android (ADR 0010). SQLite is C, so this needs
 # the Android NDK.
-android ndk=env("ANDROID_NDK_HOME", ""):
+android:
     #!/usr/bin/env bash
     set -euo pipefail
     tools=("{{ ndk }}"/toolchains/llvm/prebuilt/*/bin)
