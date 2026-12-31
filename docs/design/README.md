@@ -46,8 +46,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 - The logo's cyan is too pale for text on light grey, so light links use a deeper shade.
 - Each `--text-*` colour has a contrast of at least 4.5 on each `--surface-*`. Borders of controls and the focus ring have at least 3.
-- **Only morale and results use a coloured scale.** For morale, from very high to very low, its tiles are `#4fc37a`, `#b4cf4a`, `#f2cf4a`, `#f0964a` and `#ee6a62`, with an arrow in `#14161a`, in both themes. The arrow turns from up to down, so the scale also reads without colour.
+- **Only morale, results and OVR use a coloured scale.** For morale, from very high to very low, its tiles are `#4fc37a`, `#b4cf4a`, `#f2cf4a`, `#f0964a` and `#ee6a62`, with an arrow in `#14161a`, in both themes. The arrow turns from up to down, so the scale also reads without colour.
 - **Results** are a green `#4fc37a` tile for a win, a grey `#b9c0c8` one for a draw and a red `#ee6a62` one for a loss. Each always has its letter, in the user's language.
+- **OVR** has five steps: 90 and up, the 80s, the 70s, the 60s, and below 60. The user chooses between coloured numbers, which is the default, and coloured tiles. The number is always there, so the colour is only a help. Tiles use the five morale colours with `#14161a` text. Numbers use these:
+
+  | Step | Dark | Light |
+  |---|---|---|
+  | 90 and up | `#4fc37a` | `#17693a` |
+  | 80s | `#b4cf4a` | `#4f600a` |
+  | 70s | `#f2cf4a` | `#735600` |
+  | 60s | `#f0964a` | `#8f4500` |
+  | Below 60 | `#f2968d` | `#a4332a` |
 - Team crests keep their own colours.
 
 ## Type

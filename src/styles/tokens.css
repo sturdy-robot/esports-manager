@@ -23,6 +23,11 @@
   --text-link: light-dark(#0a6690, #6fd0f9);
   --text-warning: light-dark(#8a5300, #e8b66b);
   --text-danger: light-dark(#a4332a, #f2968d);
+  --text-ovr-90: light-dark(#17693a, #4fc37a);
+  --text-ovr-80: light-dark(#4f600a, #b4cf4a);
+  --text-ovr-70: light-dark(#735600, #f2cf4a);
+  --text-ovr-60: light-dark(#8f4500, #f0964a);
+  --text-ovr-low: light-dark(#a4332a, #f2968d);
 
   --border-control: light-dark(#7a838e, #7b838d);
   --divider: light-dark(#d5dae0, #2e3338);

@@ -56,7 +56,8 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `PlayerRow` | A player where a table has no room for columns | Picture, name, role and OVR. Wraps with large text | `PlayerPicture`, `RoleIcon` |
 | `ViewSwitch` | Showing people as a list or as cards | Beside the page title. Icon and word | Radix Radio Group |
 | `RoleIcon`, `ClassIcon`, `ActivityIcon` | A role, a champion class or an activity | With its word where there is room | Ours |
-| `Rating` | OVR, skills, potential | Bold means exact. A range stays a range. Potential says "likely" | Ours |
+| `Ovr` | A player's OVR | Five colours, as numbers or as tiles. The user chooses in the settings | Ours |
+| `Rating` | Skills, potential | Bold means exact. A range stays a range. Potential says "likely" | Ours |
 | `Morale` | A player's morale | Five arrows: up is very high, then high, okay, low, and down is very low | Ours |
 | `Form` | A player's form | Five icons: hot, good, steady, poor, cold. A filled tile marks the two extremes | Ours |
 | `Performance` | How a player did in one match | Six icons: a skull for terrible, a crossed star for bad, then a star that fills up for good, awesome and excellent, and a crown for perfect | Ours |

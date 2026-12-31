@@ -58,6 +58,10 @@ search-none-help = Confira a escrita ou limpe a busca.
 
 # People, and the states of a list
 player-ovr = OVR
+ovr-look = Cores do OVR
+ovr-look-help = Onde você vê o quanto um jogador é bom.
+ovr-look-numbers = Números coloridos
+ovr-look-tiles = Blocos coloridos
 view-label = Mostrar como
 view-list = Lista
 view-cards = Cards

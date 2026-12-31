@@ -5,6 +5,7 @@
 import { useLocalization } from "@fluent/react";
 import type { ReactNode } from "react";
 import type { IconName } from "./icons";
+import { Ovr } from "./Ovr";
 import { PlayerPicture } from "./PlayerPicture";
 import { RoleIcon } from "./RoleIcon";
 
@@ -42,7 +43,9 @@ export function PlayerCard({ id, nickname, role, ovr }: PlayerCardProps) {
         <PlayerPicture id={id} size="card" />
         <dl className="text-end">
           <dt className="text-muted">{l10n.getString("player-ovr")}</dt>
-          <dd className="font-semibold text-page">{ovr}</dd>
+          <dd className="text-page">
+            <Ovr value={ovr} />
+          </dd>
         </dl>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
