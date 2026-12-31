@@ -79,7 +79,9 @@ impl<'a> Draft<'a> {
             self.has_hidden_ids = true;
             return;
         }
-        self.has_hidden_ids |= !problems.is_empty();
+        self.has_hidden_ids |= problems
+            .iter()
+            .any(|problem| problem.reason == Reason::Unreadable);
         self.problems.extend(problems);
         for file in &package.others {
             self.add_file(file);
