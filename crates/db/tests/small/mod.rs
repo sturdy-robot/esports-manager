@@ -70,6 +70,8 @@ fn player(team: Option<TeamId>, first: u8, languages: &[(&str, LanguageLevel)]) 
     Player {
         person: Person {
             nickname: name("Pavio"),
+            // Not every player has one.
+            full_name: languages.first().map(|_| name("Rafael Moraes")),
             born: "2006-03-14".parse().unwrap(),
             // Each player of the world has other pronouns.
             pronouns: match languages.len() {

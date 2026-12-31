@@ -196,6 +196,8 @@ pub(crate) struct Role {
 pub(crate) struct Player {
     /// The name everyone knows them by.
     pub(crate) nickname: Checked<Name>,
+    /// Their given name and surname, such as `"Rafael Moraes"`.
+    pub(crate) full_name: Option<Checked<Name>>,
     /// Their birth date, as `"2006-03-14"`.
     pub(crate) born: Checked<Date>,
     /// Their picture: an SVG, PNG, JPEG or WebP file of the same package, by its

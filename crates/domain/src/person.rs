@@ -13,6 +13,8 @@ use crate::{Country, Name};
 pub struct Person {
     /// The name everyone knows them by.
     pub nickname: Name,
+    /// Their given name and surname, if the package says.
+    pub full_name: Option<Name>,
     /// The day they were born.
     pub born: Date,
     /// How people refer to them.
@@ -93,6 +95,7 @@ mod tests {
     fn a_birthday_makes_someone_a_year_older() {
         let born = |year, month, day| Person {
             nickname: Name::new("Pavio").unwrap(),
+            full_name: None,
             born: date(year, month, day),
             pronouns: Pronouns::He,
             country: Country::new("BR").unwrap(),

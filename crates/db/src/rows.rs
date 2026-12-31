@@ -117,6 +117,7 @@ impl TeamRow {
 pub(crate) struct PlayerRow {
     pub(crate) id: String,
     nickname: String,
+    full_name: Option<String>,
     born: String,
     pronouns: String,
     country: String,
@@ -128,6 +129,7 @@ impl PlayerRow {
     pub(crate) fn new(id: &PlayerId, person: &Person, team: Option<&TeamId>) -> Self {
         let Person {
             nickname,
+            full_name,
             born,
             pronouns,
             country,
@@ -136,6 +138,7 @@ impl PlayerRow {
         Self {
             id: id.to_string(),
             nickname: nickname.to_string(),
+            full_name: full_name.as_ref().map(ToString::to_string),
             born: born.to_string(),
             pronouns: pronouns_text(*pronouns).to_owned(),
             country: country.as_str().to_owned(),
@@ -149,8 +152,10 @@ impl PlayerRow {
     ) -> Result<(PlayerId, Person, Option<TeamId>), SaveError> {
         let of = &self.id;
         let born = self.born.parse();
+        let full_name = self.full_name.as_ref().map(|full| name(full, of));
         let person = Person {
             nickname: name(&self.nickname, of)?,
+            full_name: full_name.transpose()?,
             born: born.map_err(|_| bad(&self.born, "birth date", of))?,
             pronouns: read_pronouns(&self.pronouns, of)?,
             country: Country::new(&self.country)

@@ -57,7 +57,7 @@ The game is about people first and the draft second. When two systems compete fo
 ### World
 
 - The first version has five leagues inspired by LCK, LPL, CBLOL, LCS and LEC.
-- Team names, logos and player nicknames are satirical and refer to real ones. A fan recognises a team by its stylised name, its colours and the idea of its logo. The game never uses a real name, nickname or logo, and never traces one. Packages can replace them all.
+- Team names, logos, player nicknames and full names are satirical and refer to real ones. A fan recognises a team by its stylised name, its colours and the idea of its logo. The game never uses a real name, nickname or logo, and never traces one. Packages can replace them all.
 - **A player's portrait can hint at the real one** with the same kind of hair, glasses, beard and skin tone. The face is always invented, and nobody traces a photo. If a portrait looks too close to a real person, an invented one takes its place.
 - News can include satirical references too.
 

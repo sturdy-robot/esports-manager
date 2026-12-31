@@ -68,6 +68,7 @@ CREATE TABLE career (
 CREATE TABLE players (
     id TEXT NOT NULL PRIMARY KEY,
     nickname TEXT NOT NULL,
+    full_name TEXT,
     born TEXT NOT NULL,
     pronouns TEXT NOT NULL,
     country TEXT NOT NULL,

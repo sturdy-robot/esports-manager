@@ -23,6 +23,7 @@ pub(crate) fn player(nickname: &str, born: &str, team: &str, skill: i64) -> Play
     Player {
         person: Person {
             nickname: name(nickname),
+            full_name: None,
             born: born.parse().unwrap(),
             pronouns: Pronouns::They,
             country: Country::new("BR").unwrap(),

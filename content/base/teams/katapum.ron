@@ -14,6 +14,7 @@
     players: {
         "player:curtyu": (
             nickname: "curtyu",
+            full_name: "Pedro Curto",
             picture: "players/curtyu.webp",
             born: "2005-02-08",
             pronouns: He,
@@ -42,6 +43,7 @@
         ),
         "player:sorry": (
             nickname: "SORRY",
+            full_name: "Artur Escalabrão",
             picture: "players/sorry.webp",
             born: "2003-07-21",
             pronouns: He,
@@ -71,6 +73,7 @@
         ),
         "player:grevysta": (
             nickname: "Grevysta",
+            full_name: "Daniel Parreira",
             picture: "players/grevysta.webp",
             born: "2000-04-12",
             pronouns: He,
@@ -100,6 +103,7 @@
         ),
         "player:koxinha": (
             nickname: "Koxinha",
+            full_name: "Caio Kojiro",
             picture: "players/koxinha.webp",
             born: "2004-01-26",
             pronouns: He,
@@ -128,6 +132,7 @@
         ),
         "player:bugs": (
             nickname: "Bugs",
+            full_name: "Guilherme Suares",
             picture: "players/bugs.webp",
             born: "2002-08-03",
             pronouns: He,

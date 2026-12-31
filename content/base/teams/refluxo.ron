@@ -14,6 +14,7 @@
     players: {
         "player:fakes": (
             nickname: "Fakes",
+            full_name: "Gabriel Ramalho",
             picture: "players/fakes.webp",
             born: "2006-06-07",
             pronouns: He,
@@ -42,6 +43,7 @@
         ),
         "player:paulistk": (
             nickname: "PaulistK",
+            full_name: "Marcos Oliva",
             picture: "players/paulistk.webp",
             born: "1998-09-15",
             pronouns: He,
@@ -71,6 +73,7 @@
         ),
         "player:codorna": (
             nickname: "codorna",
+            full_name: "Cristóbal Quiroz",
             picture: "players/codorna.webp",
             born: "2003-12-20",
             pronouns: He,
@@ -101,6 +104,7 @@
         ),
         "player:brunch": (
             nickname: "Brunch",
+            full_name: "Diego Amarelo",
             picture: "players/brunch.webp",
             born: "2002-03-04",
             pronouns: He,
@@ -129,6 +133,7 @@
         ),
         "player:telhas": (
             nickname: "Telhas",
+            full_name: "Gustavo Telhado",
             picture: "players/telhas.webp",
             born: "2006-10-28",
             pronouns: He,

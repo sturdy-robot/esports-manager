@@ -791,6 +791,20 @@ fn a_logo_has_a_largest_size() {
     );
 }
 
+#[test]
+fn a_player_can_have_a_full_name() {
+    let of = |disk: &Disk| {
+        let content = moba(disk.load(&["base"]).unwrap());
+        let player = content.players.into_values().next().unwrap();
+        player.person.full_name.map(|name| name.to_string())
+    };
+    assert_eq!(of(&Disk::with_base()), None);
+
+    let named = PLAYER.replace("born:", "full_name: \"Rafael Moraes\", born:");
+    let disk = Disk::with_base().write("base/players/pavio.ron", one("player:pavio", &named));
+    assert_eq!(of(&disk).as_deref(), Some("Rafael Moraes"));
+}
+
 fn with_picture(path: &str) -> Disk {
     let player = PLAYER.replace("born:", &format!("picture: \"{path}\", born:"));
     Disk::with_base().write("base/players/pavio.ron", one("player:pavio", &player))

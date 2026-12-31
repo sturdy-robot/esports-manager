@@ -14,6 +14,7 @@
     players: {
         "player:zynto": (
             nickname: "zynto",
+            full_name: "Mateus Manoel",
             picture: "players/zynto.webp",
             born: "2005-01-12",
             pronouns: He,
@@ -42,6 +43,7 @@
         ),
         "player:regis": (
             nickname: "Régis",
+            full_name: "Reginaldo Selva",
             picture: "players/regis.webp",
             born: "2003-06-03",
             pronouns: He,
@@ -71,6 +73,7 @@
         ),
         "player:mirou": (
             nickname: "Mirou",
+            full_name: "Jeong Ji-bin",
             picture: "players/mirou.webp",
             born: "2007-04-25",
             pronouns: He,
@@ -101,6 +104,7 @@
         ),
         "player:waygner": (
             nickname: "Waygner",
+            full_name: "Hwang Seo-jun",
             picture: "players/waygner.webp",
             born: "2004-10-08",
             pronouns: He,
@@ -131,6 +135,7 @@
         ),
         "player:manual": (
             nickname: "Manual",
+            full_name: "Manuel Guia",
             picture: "players/manual.webp",
             born: "2001-12-19",
             pronouns: He,
