@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2025 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+SPDX-FileCopyrightText: 2025 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 License-Filename: LICENSES/GPL-3.0-or-later
 -->
@@ -59,7 +59,7 @@ eSports Manager is licensed under the GNU General Public License, version 3 or l
 
 ```
 eSports Manager - A free and open source eSports management game
-Copyright (C) 2020-2026  Pedrenrique G. Guimarães
+Copyright (C) 2020-2026  Sturdy Robot
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU General Public License as published by

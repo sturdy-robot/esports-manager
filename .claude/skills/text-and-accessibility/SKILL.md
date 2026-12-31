@@ -1,5 +1,5 @@
 ---
-# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+# SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: text-and-accessibility
 description: Add or change text, a control or a screen in eSports Manager so it is translated and accessible. Use for every user-visible string, focus, contrast or screen-reader question.

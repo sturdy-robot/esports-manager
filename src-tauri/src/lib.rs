@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -37,7 +37,7 @@ mod tests {
     use specta_typescript::Typescript;
 
     // REUSE-IgnoreStart
-    const HEADER: &str = "// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>\n//\n// SPDX-License-Identifier: GPL-3.0-or-later\n";
+    const HEADER: &str = "// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>\n//\n// SPDX-License-Identifier: GPL-3.0-or-later\n";
     // REUSE-IgnoreEnd
 
     /// `just bindings` sets `UPDATE_BINDINGS` to rewrite the file.

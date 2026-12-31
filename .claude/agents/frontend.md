@@ -1,5 +1,5 @@
 ---
-# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+# SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: frontend
 description: Builds screens and components in eSports Manager from approved mockups. Use for work in src/, e2e/, locales/ or src-tauri/.

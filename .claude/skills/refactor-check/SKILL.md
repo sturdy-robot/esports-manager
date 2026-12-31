@@ -1,5 +1,5 @@
 ---
-# SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+# SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 # SPDX-License-Identifier: GPL-3.0-or-later
 name: refactor-check
 description: Find what to clean up before building a feature in eSports Manager. Use before planning a feature, or when asked about code health or technical debt.
