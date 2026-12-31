@@ -21,7 +21,10 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build.workspace = true
 
 [dependencies]
+anyhow.workspace = true
 app.workspace = true
+clap.workspace = true
+data-folder.workspace = true
 packages.workspace = true
 # `collect_commands!` refers to it by name.
 specta.workspace = true
@@ -30,6 +33,7 @@ tauri-specta.workspace = true
 
 [dev-dependencies]
 specta-typescript.workspace = true
+tempfile.workspace = true
 # `mock_app` holds the state that a command reads.
 tauri = { workspace = true, features = ["test"] }
 

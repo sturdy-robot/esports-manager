@@ -7,7 +7,13 @@
 mod commands;
 #[cfg(target_os = "linux")]
 mod linux_graphics;
+#[cfg(desktop)]
+mod options;
 mod preview;
+mod window;
+
+use data_folder::DataFolder;
+use tauri::App;
 
 /// The commands React can call. The TypeScript bindings come from this list.
 fn commands() -> tauri_specta::Builder<tauri::Wry> {
@@ -25,19 +31,42 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
 ///
 /// # Errors
 ///
-/// Returns an error if the window can't be created, or if a development build
-/// can't read the sample world.
+/// Returns an error if the game can't write to its `data` folder, if the window
+/// can't be created, or if a development build can't read the sample world.
 // `generate_context!` builds Tauri's own table of files with a `HashMap`. It
 // holds no game state, so ADR 0005 doesn't apply.
 #[allow(clippy::disallowed_types)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() -> tauri::Result<()> {
+pub fn run() -> anyhow::Result<()> {
     #[cfg(target_os = "linux")]
     linux_graphics::prepare()?;
+    let data = find_data_folder()?;
     tauri::Builder::default()
         .manage(preview::Preview::load()?)
         .invoke_handler(commands().invoke_handler())
-        .run(tauri::generate_context!())
+        .setup(move |app| Ok(window::open(app, &data(app)?)?))
+        .run(tauri::generate_context!())?;
+    Ok(())
+}
+
+/// Looks for the folder before the window opens, so a problem stops the start.
+#[cfg(desktop)]
+fn find_data_folder() -> anyhow::Result<impl FnOnce(&App) -> anyhow::Result<DataFolder>> {
+    let options = <options::Options as clap::Parser>::parse();
+    let folder = DataFolder::find(options.data_dir)?;
+    Ok(|_: &App| Ok(folder))
+}
+
+/// The system chooses the folder, and only a running app can ask for it.
+#[cfg(mobile)]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "ADR 0009: a phone gives the app one folder"
+)]
+fn find_data_folder() -> anyhow::Result<impl FnOnce(&App) -> anyhow::Result<DataFolder>> {
+    use tauri::Manager;
+
+    Ok(|app: &App| Ok(DataFolder::at(&app.path().app_data_dir()?)?))
 }
 
 #[cfg(test)]

@@ -560,6 +560,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "data-folder"
+version = "0.0.0"
+dependencies = [
+ "ron",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.27",
+]
+
+[[package]]
 name = "db"
 version = "0.0.0"
 
@@ -788,13 +798,17 @@ dependencies = [
 name = "esports-manager"
 version = "0.0.0"
 dependencies = [
+ "anyhow",
  "app",
+ "clap",
+ "data-folder",
  "packages",
  "specta",
  "specta-typescript",
  "tauri",
  "tauri-build",
  "tauri-specta",
+ "tempfile",
 ]
 
 [[package]]
