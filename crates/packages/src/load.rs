@@ -85,7 +85,9 @@ impl<'a> Draft<'a> {
     fn add(&mut self, package: &'a PackageFiles, problems: Vec<Problem>) {
         self.count += 1;
         let manifest = package.manifest.as_ref().map(Piece::whole);
-        self.has_hidden_start |= manifest.is_none();
+        if manifest.is_none() {
+            self.has_hidden_start = true;
+        }
         self.first = self.first.or(manifest.map(Piece::path));
         if manifest.is_some_and(|manifest| !self.add_manifest(manifest)) {
             self.has_hidden_ids = true;
@@ -103,7 +105,9 @@ impl<'a> Draft<'a> {
     /// Returns whether the game knows how to read the rest of the package.
     fn add_manifest(&mut self, piece: Piece<'a>) -> bool {
         let (is_known, version) = self.check_manifest(piece);
-        self.has_hidden_start |= version.is_none();
+        if version.is_none() {
+            self.has_hidden_start = true;
+        }
         // Even a broken package is there for those that need it.
         if let Some(raw::ManifestId { id: Checked(id) }) = piece.read(&mut Vec::new()) {
             self.versions.insert(id, version);
@@ -131,16 +135,7 @@ impl<'a> Draft<'a> {
             info,
         } = convert::manifest(manifest);
         self.start = start.or(self.start);
-        for (needed, oldest) in needs {
-            if let Some(reason) = self.unmet(&needed, oldest) {
-                // What isn't here may have everything that seems to be missing.
-                let is_missing = matches!(reason, Reason::MissingPackage(_));
-                self.has_hidden_ids |= is_missing;
-                self.has_hidden_start |= is_missing;
-                let found = piece.mentions(Some("needs"), &needed.to_string(), &reason);
-                self.problems.extend(found);
-            }
-        }
+        self.check_needs(piece, needs);
         if self.versions.contains_key(&id) {
             let reason = Reason::RepeatedPackage(id.to_string());
             self.problems.push(piece.problem(reason));
@@ -148,6 +143,21 @@ impl<'a> Draft<'a> {
         let version = info.version;
         self.packages.push(info);
         (true, Some(version))
+    }
+
+    fn check_needs(&mut self, piece: Piece<'a>, needs: BTreeMap<PackageId, Version>) {
+        for (needed, oldest) in needs {
+            let Some(reason) = self.unmet(&needed, oldest) else {
+                continue;
+            };
+            if matches!(reason, Reason::MissingPackage(_)) {
+                // What isn't here may have everything that seems to be missing.
+                self.has_hidden_ids = true;
+                self.has_hidden_start = true;
+            }
+            let found = piece.mentions(Some("needs"), &needed.to_string(), &reason);
+            self.problems.extend(found);
+        }
     }
 
     /// Why the packages so far aren't enough for one that needs `id`.

@@ -562,6 +562,12 @@ fn a_package_is_in_a_world_once() {
     assert_eq!(problems[0].reason, repeated);
 }
 
+fn without_start(manifest: &str) -> String {
+    let line = "  start: (season: \"2027-01-04\", roster: \"2026-11-16\"),\n";
+    assert!(manifest.contains(line));
+    manifest.replace(line, "")
+}
+
 fn start(world: &World) -> [String; 2] {
     [world.start.season(), world.start.roster()].map(|day| day.to_string())
 }
@@ -574,11 +580,9 @@ fn the_last_start_dates_count() {
         .replace("2027-01-04", "2015-01-05")
         .replace("2026-11-16", "2014-11-17");
     let silent = needs_base("1.0.0").replace("package:mod", "package:silent");
-    let line = "  start: (season: \"2027-01-04\", roster: \"2026-11-16\"),\n";
-    assert!(silent.contains(line));
     let disk = Disk::with_base()
         .write("mod/manifest.ron", older)
-        .write("silent/manifest.ron", silent.replace(line, ""));
+        .write("silent/manifest.ron", without_start(&silent));
     let world = disk.load(&["base", "silent"]).unwrap();
     assert_eq!(start(&world), ["2027-01-04", "2026-11-16"]);
     let world = disk.load(&["base", "mod", "silent"]).unwrap();
@@ -588,7 +592,6 @@ fn the_last_start_dates_count() {
 // spec: PKGE-018
 #[test]
 fn a_world_says_when_it_starts_and_who_a_coach_can_be() {
-    let line = "  start: (season: \"2027-01-04\", roster: \"2026-11-16\"),\n";
     let missing = |reason| Problem {
         file: "base/manifest.ron".to_owned(),
         place: None,
@@ -596,7 +599,7 @@ fn a_world_says_when_it_starts_and_who_a_coach_can_be() {
         reason,
     };
     let disk = Disk::with_base()
-        .write("base/manifest.ron", MANIFEST.replace(line, ""))
+        .write("base/manifest.ron", without_start(MANIFEST))
         .write("base/backgrounds/analyst.ron", "()");
     let expected = [Reason::NoStart, Reason::NoBackground].map(missing);
     assert_eq!(disk.problems(&["base"]), expected);
@@ -648,7 +651,7 @@ fn a_team_is_in_a_region_that_exists() {
 #[test]
 fn a_mod_alone_only_misses_its_base() {
     let problems = Disk::new()
-        .write("mod/manifest.ron", needs_base("1.0.0"))
+        .write("mod/manifest.ron", without_start(&needs_base("1.0.0")))
         .write("mod/team.ron", one("team:jacare", TEAM))
         .problems(&["mod"]);
     let reasons: Vec<Reason> = problems.into_iter().map(|found| found.reason).collect();
