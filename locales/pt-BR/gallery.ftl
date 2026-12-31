@@ -47,3 +47,26 @@ gallery-length-value = { $count ->
     [one] { $count } temporada
    *[other] { $count } temporadas
 }
+gallery-lists = Listas com busca
+gallery-champion = Campeão para praticar
+gallery-champion-example = Digite ou escolha
+gallery-champion-count = { $count ->
+    [one] { $count } campeão
+   *[other] { $count } campeões
+}
+gallery-champion-none = Nenhum campeão chamado “{ $typed }”
+gallery-opponent = Adversário
+gallery-opponent-example = Digite um time
+gallery-opponent-count = { $count ->
+    [one] { $count } time
+   *[other] { $count } times
+}
+gallery-opponent-none = Nenhum time chamado “{ $typed }”
+gallery-opponent-likely = Deve aceitar
+gallery-opponent-unlikely = Pouco provável
+gallery-opponent-refused = Recusou semana passada
+gallery-place = { $place }º lugar
+gallery-assassin = Assassino
+gallery-tank = Tanque
+gallery-fighter = Lutador
+gallery-mage = Mago

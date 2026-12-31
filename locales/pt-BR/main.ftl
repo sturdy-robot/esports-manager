@@ -52,3 +52,6 @@ switch-off = Desligado
 number-less = Diminuir { $label }
 number-more = Aumentar { $label }
 number-wrong = Escreva um número inteiro de { $least } a { $most }.
+
+# Embaixo de uma busca que não achou nada
+search-none-help = Confira a escrita ou limpe a busca.

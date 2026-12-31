@@ -30,7 +30,7 @@ for (const colorScheme of ["dark", "light"] as const) {
 }
 
 test("every text is translated and longer text fits", async ({ page }) => {
-  await page.getByRole("combobox").click();
+  await page.getByRole("combobox", { name: "Language" }).click();
   await page.getByRole("option", { name: "Pseudo" }).click();
   await expectAllTranslated(page, ["Pseudo"]);
   await expectNothingClipped(page);
@@ -142,7 +142,7 @@ test("the last matches are read out as one list, in the user's language", async 
     name: /^Last matches, newest at the end: .*Won, Drawn, Lost/,
   });
   await expect(row).toHaveText("WWWDL");
-  await page.getByRole("combobox").click();
+  await page.getByRole("combobox", { name: "Language" }).click();
   await page.getByRole("option", { name: "Português (Brasil)" }).click();
   await expect(page.getByRole("img", { name: /Vitória, Empate, Derrota/ })).toHaveText("VVVED");
 });
