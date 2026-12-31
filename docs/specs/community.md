@@ -47,12 +47,13 @@ The game is a love letter to the esports community, so its world has more than p
 
 ### Social
 
-- The news page has two parts: **Articles** and **Social**.
+- The feed and the forum are two tabs of the [news page](news.md#articles), beside the articles.
 - **The feed** has short posts from fans, players, casters, streamers and teams.
 - **The forum** has threads with comments and votes: one after each match of the user's league, and others about transfers, rumours and patches.
 - **Every post comes from something that happened,** such as a draft, a comeback or a transfer. The game never makes up an event for a post.
 - Fans are people too. The same ones return with their opinions, and remember what they said.
-- **The user can answer up to three posts a week,** such as calming angry fans or backing a player. An answer has a small effect on fans, or on one player's morale.
+- **The user can answer up to three posts a week,** such as calming angry fans or backing a player. An answer has a small effect on fans, or on one player's morale. Before the user chooses, each answer shows who it affects, and which way, with the arrows that morale uses.
+- Likes and votes show what people think. The user can't give them.
 - Social never stops **Continue**.
 - Posts can change fans and morale a little. They never change a match.
 - Posts can tease. They never hold hate, threats or anything about a private life.
@@ -68,7 +69,7 @@ Packages define people and their jobs, casters' styles and catchphrases, fans, a
 
 ## Screens
 
-None yet. The mockups of the news page, Social and a person's page come before any code.
+The [design language](../design/README.md#news) has the pictures of the feed and the forum. In a wide window, the list of threads and the open one are side by side. A person's page has no pictures yet, and they come before any code.
 
 ## Scenarios
 
@@ -113,6 +114,12 @@ None yet. The mockups of the news page, Social and a person's page come before a
 - **Given** a user who has answered three posts this week
 - **When** they open another post
 - **Then** they can read it, and the game says on which day they can answer again
+
+### COMM-008: An answer says what it does
+
+- **Given** a post the user can answer by promising a better match
+- **When** they open the answers
+- **Then** that answer shows that fans go up now, and down if the team loses
 
 ## Open questions
 

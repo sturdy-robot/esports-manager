@@ -27,17 +27,34 @@ How the world tells the user what happened. Things that need an answer never mix
 - The user can leave talks and scrim requests to the assistant. They can't leave sponsor deals, transfers or job offers, because those commit the team's money or the user's career.
 - The inbox also keeps the user's promises, and the messages they answered with what came of them. The [talks spec](talks.md#promises) defines promises.
 
+### Articles
+
+- The news page has three tabs: **Articles**, **Feed** and **Forum**. The [community spec](community.md#social) describes the last two. The menu shows no unread number for news.
+- **Every article comes from a portal,** which has a name, a logo and the kinds of news it writes. The base world has five:
+
+| Portal | What it writes |
+|---|---|
+| Menos Esports | Results, with dry jokes |
+| The Frenemy | Interviews and opinions |
+| Bode Esports | Rumours and transfers |
+| Comma Esports | World news and patches |
+| Diário da Moita | Satire |
+
+- **Every article has a picture:** a drawn scene, with the logos and the score, one logo or a person's picture on top. The scene takes the main colours of the teams in the story, so the same one looks different each time.
+- Each scene is for one kind of news: results, transfers, rumours, patches, awards, interviews, satire, or the community. A scene can also be for one event, such as a comeback, and the game prefers it when that happens.
+- Between scenes that fit equally, the game takes the one it used longest ago. An article keeps its scene for good.
+
 ### Ownership
 
 `domain` owns both. A genre crate adds its own kinds of news, such as patch notes.
 
 ## Moddable data
 
-Packages define news stories and when they appear, in each language.
+Packages define news stories and when they appear, in each language. They also define portals and scenes, as the [packages spec](packages.md) says, so a mod can add both.
 
 ## Screens
 
-The [design language](../design/README.md#inbox) has the pictures of the inbox. In a wide window, the list and the open message are side by side. In compact, each message has its own page. The news page has no pictures yet.
+The [design language](../design/README.md#inbox) has the pictures of the inbox and [of the news page](../design/README.md#news). In a wide window, the list and the open message are side by side. In compact, each message has its own page. An article always has its own page, with more from the same portal beside it.
 
 ## Scenarios
 
@@ -82,6 +99,24 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox. 
 - **Given** a sponsor deal, a transfer and a job offer in the inbox, and a team with an assistant coach
 - **When** the user opens each one
 - **Then** none of them can be left to the assistant
+
+### NEWS-008: A story's picture fits what happened
+
+- **Given** a match that a team won after being far behind, and a scene for comebacks
+- **When** its article appears
+- **Then** the article shows that scene, in the main colours of both teams
+
+### NEWS-009: Scenes take turns
+
+- **Given** three scenes for transfers, and three transfers with nothing special about them
+- **When** their articles appear
+- **Then** each one has a different scene
+
+### NEWS-010: An article keeps its scene
+
+- **Given** an article the user has read
+- **When** the user saves, loads and opens it again
+- **Then** it shows the same scene
 
 ## Open questions
 
