@@ -28,3 +28,4 @@ Numbering restarted on 2026-12-30. The ADRs on `backup/rust-rewrite-2026-10` hav
 | 0008 | [Specs come first and tests point back to them](0008-specs-and-traceability.md) | Accepted |
 | 0009 | [Portable by default](0009-portable-data-folder.md) | Accepted |
 | 0010 | [Designed for desktop and mobile](0010-desktop-and-mobile.md) | Accepted |
+| 0011 | [Start on NVIDIA cards under Linux](0011-linux-graphics.md) | Proposed |

@@ -26,6 +26,16 @@ License-Filename: LICENSES/GPL-3.0-or-later
 
 The game is planned around three genres, a MOBA, an FPS and an RTS, all of them moddable. It is being built with Rust, Tauri, React and Tailwind, and designed to be accessible and translatable from the first screen.
 
+## Blank window or crash on Linux
+
+The game sets itself up for NVIDIA cards. If the window still stays blank or closes at once, start the game from a terminal with the safe setting:
+
+```bash
+ESM_GRAPHICS=safe ./esports-manager
+```
+
+Then tell us in an issue which graphics card, driver version and desktop you use. `ESM_GRAPHICS=off` makes the game change nothing, and [ADR 0011](docs/adr/0011-linux-graphics.md) explains why this is needed.
+
 ## Earlier versions
 
 - [`backup/rust-rewrite-2026-10`](https://github.com/sturdy-robot/esports-manager/tree/backup/rust-rewrite-2026-10): the October 2026 Rust rewrite.
