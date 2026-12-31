@@ -43,3 +43,7 @@ result-lost = Derrota
 result-lost-letter = D
 # $results is a list such as "Vitória, Derrota, Vitória"
 last-matches = Últimas partidas, a mais recente no fim: { $results }
+
+# Ao lado de um interruptor
+switch-on = Ligado
+switch-off = Desligado

@@ -43,3 +43,7 @@ result-lost = Lost
 result-lost-letter = L
 # $results is a list such as "Won, Lost, Won"
 last-matches = Last matches, newest at the end: { $results }
+
+# Beside a switch
+switch-on = On
+switch-off = Off

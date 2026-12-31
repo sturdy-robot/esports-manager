@@ -16,6 +16,7 @@ import { PERFORMANCE_MARKS, Performance } from "../components/ui/Performance";
 import { LastFive, RESULTS, Result } from "../components/ui/Result";
 import { useLanguage } from "../hooks/useLanguage";
 import { Buttons } from "./Buttons";
+import { Fields } from "./Fields";
 import { galleryMessagesFor } from "./messages";
 
 /** Every shared component on one page, for the browser tests and for us. */
@@ -45,6 +46,9 @@ function Samples({ language, onLanguageChange }: SamplesProps) {
       <LanguageSelect language={language} onChange={onLanguageChange} />
       <Group title={l10n.getString("gallery-buttons")}>
         <Buttons />
+      </Group>
+      <Group title={l10n.getString("gallery-fields")}>
+        <Fields />
       </Group>
       <Group title={l10n.getString("gallery-morale")}>
         {MORALE_LEVELS.map((level) => (
