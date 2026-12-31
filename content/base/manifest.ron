@@ -1,0 +1,16 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// The world that comes with the game. Its people and teams are invented. Some
+// names are jokes about real ones, but nothing here describes a real person.
+(
+    format: 1,
+    id: "package:base",
+    title: "Base world",
+    version: "0.1.0",
+    authors: ["Sturdy Robot"],
+    licence: "GPL-3.0-or-later",
+    genre: Moba,
+    start: (season: "2027-01-04", roster: "2026-11-16"),
+)
