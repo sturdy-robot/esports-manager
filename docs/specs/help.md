@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Help
 
 - **Prefix:** `HELP`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 

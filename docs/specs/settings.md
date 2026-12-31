@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Settings
 
 - **Prefix:** `SETT`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 
