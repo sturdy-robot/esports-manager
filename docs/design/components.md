@@ -52,15 +52,17 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `TeamLink`, `PlayerLink` | Every mention of a team or a player | Crest or picture, then the name, as one link. A smaller version fits in a sentence | Native link |
 | `PlayerCard` | A player in the cards view | Picture, OVR, potential, name, role, stamina, morale, form, last match and best champion. The name opens the page | `Card`, `PlayerLink` |
 | `ViewSwitch` | Showing people as a list or as cards | Beside the page title. Icon and word | Radix Radio Group |
-| `RoleIcon`, `ActivityIcon` | A role or an activity | With its word where there is room | Ours |
+| `RoleIcon`, `ClassIcon`, `ActivityIcon` | A role, a champion class or an activity | With its word where there is room | Ours |
 | `Rating` | OVR, skills, potential | Bold means exact. A range stays a range. Potential says "likely" | Ours |
 | `Morale` | A player's morale | Five arrows: up is very high, then high, okay, low, and down is very low | Ours |
 | `Form` | A player's form | Five icons: hot, good, steady, poor, cold. A filled tile marks the two extremes | Ours |
 | `Performance` | How a player did in one match | Six icons: a skull for terrible, a crossed star for bad, then a star that fills up for good, awesome and excellent, and a crown for perfect | Ours |
+| `Mastery` | How well a player knows a champion | Six hexagon badges that fill up: a dot for novice, one to three chevrons, a solid core for master, and a filled badge with a signature. A range shows both ends | Ours |
 | `Result`, `LastFive` | Won, drawn or lost, once or for the last five matches | A coloured tile with a letter. The newest is at the end | Ours |
 | `Meter` | Stamina, skills, synergy | Never without its number or word | Ours |
 | `EntityRow` | A person, team or champion in a list | Icon, name, one line of detail, rating | Ours |
 | `ChampionLink` | Every mention of a champion | Its picture, or its first two letters, then the name | Native link |
+| `HelpLink` | Beside the title of a card with an icon scale | A question mark that opens Help at that scale | Native link |
 | `ChampionTier` | How strong a champion is on this patch | A letter in a square, S filled. No colour scale | Ours |
 | `PatchChange` | How a patch changed a number | An arrow and a word, never a colour | Ours |
 | `SaveRow` | A saved game | A disk for a save made by hand, a clock for an automatic one. One that can't open says why | Radix Radio Group |

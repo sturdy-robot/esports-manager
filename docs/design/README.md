@@ -88,6 +88,7 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 
 - Line icons on a 24 by 24 grid, 1.7 thick.
 - One icon has one meaning in the whole game.
+- What an icon stands for is explained once, on the [Help page](../specs/help.md). Screens don't repeat it. Mastery shows its icon and name, for example, and never "+30%".
 - An icon alone has a name. It shows on hover, focus and a long press, and screen readers say it.
 - Packages supply team crests. A team without one gets an empty square.
 - Packages can supply player pictures. A player without one gets a silhouette.
@@ -96,18 +97,20 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 |---|---|
 | Activities | Scrim, strategy, review, practice, solo queue, stream, rest, match |
 | MOBA roles | Top, jungle, mid, bot, support |
-| Places | Home, inbox, news, squad, practice plan, staff, talent, transfers, leagues, finances, meta, champions, settings |
+| Champion classes | Mage, tank, marksman, enchanter, fighter, assassin |
+| Mastery | Novice, practiced, proficient, expert, master, signature |
+| Places | Home, inbox, news, squad, practice plan, staff, talent, transfers, leagues, finances, meta, champions, help, settings |
 | Game | Resume, load, save, automatic save, world, import, export, delete, no team, leave, report a bug |
 | Answers | Listen, encourage, be direct, demand more |
 | Actions | Continue, talk, contract, edit, skip, release, compare, filter, add, done, close, retry, more |
 | Performance | Terrible, bad, good, awesome, excellent, perfect |
 | Views | List, cards, tiers |
-| Signals | Warning, help, locked |
+| Signals | Warning, good to know, locked |
 
 ## Layout
 
-- **Wide:** a sidebar that collapses to icons, a top bar with the team, search, theme and **Continue**, then the page. **Settings** is at the bottom of the sidebar. When the window is short, the places above it scroll and it stays.
-- **Compact:** a bottom bar with five places, and **Continue** above it. The fifth place, "More", lists everything else, Meta and Settings included.
+- **Wide:** a sidebar that collapses to icons, a top bar with the team, search, theme and **Continue**, then the page. **Help** and **Settings** are at the bottom of the sidebar. When the window is short, the places above them scroll and they stay.
+- **Compact:** a bottom bar with five places, and **Continue** above it. The fifth place, "More", lists everything else, Meta, Help and Settings included.
 - **Outside a career**, on the main menu and in new game and load game, there is no sidebar. The main menu is only the full logo and buttons in the centre, with the links at the bottom left and the version at the bottom right. A task with steps has Back and Next at the bottom, in the same place on every step.
 - A component measures its own container, in rem. Larger text therefore switches to the smaller layout sooner, and nothing gets cut.
 - With very large text, the bottom bar shows the word only for the current place.
@@ -186,6 +189,20 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ![Champions by tier, dark](mockups/champions-tiers-dark.webp)
 ![Champions by tier, light](mockups/champions-tiers-light.webp)
 ![Champions by tier on a phone](mockups/champions-tiers-compact-dark.webp)
+
+### One champion
+
+![A champion, overview, dark](mockups/champion-dark.webp)
+![A champion, overview, light](mockups/champion-light.webp)
+![Who plays a champion](mockups/champion-players-dark.webp)
+![A champion's history](mockups/champion-history-dark.webp)
+![A champion on a phone](mockups/champion-compact-dark.webp)
+
+### Help
+
+![Help, dark](mockups/help-dark.webp)
+![Help, light](mockups/help-light.webp)
+![Help on a phone](mockups/help-compact-dark.webp)
 
 ### Squad
 

@@ -30,3 +30,4 @@ The design sessions write these, one topic at a time.
 | `NEWS` | [Inbox and news](news.md) | Accepted |
 | `SETT` | [Settings](settings.md) | Draft |
 | `BUGR` | [Bug report](bug-report.md) | Draft |
+| `HELP` | [Help](help.md) | Draft |

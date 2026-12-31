@@ -25,7 +25,7 @@ What a champion is, and how two teams choose them. The draft is the last thing t
 ### Champions page
 
 - It lists every champion, as a table or grouped by tier. Both use the same filters: role, class, strongest part of the game, tier, and who on the user's team plays it.
-- The table has each champion's tier, OVR, change in the current patch, how often it is picked or banned, and the player on the user's team who knows it best.
+- The table has each champion's tier, role, class, strongest part of the game, OVR, change in the current patch, and how often it is picked or banned and wins. It is about the champion, so it has no players.
 - A champion's **tier** says how strong it is on the current patch. It comes from its OVR alone:
 
   | Tier | OVR |
@@ -37,6 +37,20 @@ What a champion is, and how two teams choose them. The draft is the last thing t
   | D | 74 or less |
 
 - This tier belongs to the champion. The tiers in the [players spec](players.md) say how well a player knows it.
+
+### One champion
+
+Each champion has a page. Every mention of a champion leads to it.
+
+- The top has its picture, roles, class, tier, OVR, change in the current patch, what it is good at, how often it is picked or banned and wins, and similar champions.
+- **Overview** has the user's players with their mastery, who plays it most in other teams, its strength early, mid and late, and its matchups.
+- **Players** lists everyone known to play it:
+  - The user's players, the academy included, with their mastery, their progress to the next tier and the combined OVR.
+  - Players of other teams, with their games and wins on this patch. Their mastery is exact, a range or "not scouted", depending on what the user has learned.
+  - Solo queue players, with their place on the ladder.
+- **History** has its OVR, tier and use on each patch, with the reason for each change, and the games in which the user's team played it.
+- **Matchups** say which champions it is good with and which it struggles against, with the reason. They come from the classes and strengths above.
+- The user can start practice with the champion from here.
 
 ### Format
 
@@ -70,7 +84,7 @@ Packages define champions, classes, tier limits, patches and the draft rules of 
 
 ## Screens
 
-The [design language](../design/README.md#champions) has the pictures of the champions page. In compact, it is under "More". The draft's own mockups come later.
+The [design language](../design/README.md#champions) has the pictures of the champions page and of one champion. In compact, they are under "More". The draft's own mockups come later.
 
 ## Scenarios
 
@@ -109,6 +123,12 @@ The [design language](../design/README.md#champions) has the pictures of the cha
 - **Given** a champion with 87 OVR, in tier A
 - **When** a patch raises it to 88
 - **Then** the champions page shows it in tier S
+
+### DRFT-007: Other teams' mastery is only what the user knows
+
+- **Given** a player of another team who the user never scouted
+- **When** the user opens the page of a champion that player uses
+- **Then** the page shows their games and wins, and says "not scouted" for their mastery
 
 ## Open questions
 
