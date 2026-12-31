@@ -175,6 +175,9 @@ importers:
       '@fluent/react':
         specifier: 0.15.2
         version: 0.15.2(@fluent/bundle@0.19.1)(react@19.3.1)
+      '@fontsource-variable/geist':
+        specifier: 6.0.1
+        version: 6.0.1
       '@tanstack/react-query':
         specifier: 5.109.0
         version: 5.109.0(@types/react@19.3.4)(react@19.3.1)
@@ -388,6 +391,9 @@ packages:
     engines: {node: '>=14.0.0', npm: '>=7.0.0'}
     peerDependencies:
       '@fluent/bundle': '>= 0.13.0'
+
+  '@fontsource-variable/geist@6.0.1':
+    resolution: {integrity: sha512-4/ativG71vj54y7bqfHT6PvSzTmKAIQSg8h9ESi0PeSIdCzwrlrcGW/H9P3yE9UkJ3V1ef6U5XSqrZyKzYzgYw==}
 
   '@isaacs/nonrecursive-glob-match@1.1.14':
     resolution: {integrity: sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==}
@@ -3138,6 +3144,8 @@ snapshots:
   '@fluent/sequence@0.8.0(@fluent/bundle@0.19.1)':
     dependencies:
       '@fluent/bundle': 0.19.1
+
+  '@fontsource-variable/geist@6.0.1': {}
 
   '@isaacs/nonrecursive-glob-match@1.1.14': {}
 

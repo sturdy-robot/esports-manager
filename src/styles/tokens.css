@@ -5,16 +5,52 @@
  */
 
 /*
- * The only place that defines a colour (ADR 0007). Placeholder values until
- * the mockups settle the design language. Each --text-* colour must be
- * readable on each --surface-* colour; tokens.test.ts checks it.
+ * The only place that defines a colour (ADR 0007). docs/design/README.md says
+ * what each one is for. The first value is the light theme and the second the
+ * dark one. tokens.test.ts checks the contrast of both.
  */
 :root {
+  color-scheme: light dark;
+
+  --surface-base: light-dark(#eceef1, #131518);
+  --surface-sunken: light-dark(#e3e6ea, #0e1012);
+  --surface-raised: light-dark(#f9fafb, #1b1e22);
+  --surface-active: light-dark(#e9ecf0, #25292e);
+  --surface-action-soft: light-dark(#d6edf8, #1c333f);
+
+  --text-primary: light-dark(#1c2025, #e6e8eb);
+  --text-muted: light-dark(#535b65, #a4abb4);
+  --text-link: light-dark(#0a6690, #6fd0f9);
+  --text-warning: light-dark(#8a5300, #e8b66b);
+  --text-danger: light-dark(#a4332a, #f2968d);
+
+  --border-control: light-dark(#7a838e, #7b838d);
+  --divider: light-dark(#d5dae0, #2e3338);
+  --focus-ring: light-dark(#0a6690, #80e5ff);
+
+  --action: light-dark(#4fc3f7, #4fc3f7);
+  --action-hover: light-dark(#80e5ff, #80e5ff);
+  --action-pressed: light-dark(#2ea9e0, #2ea9e0);
+  --on-action: light-dark(#06181f, #06181f);
+  --danger: light-dark(#a4332a, #f2968d);
+  --on-danger: light-dark(#ffffff, #2b0a07);
+
+  --meter-fill: light-dark(#5d6671, #b9c0c8);
+  --meter-track: light-dark(#d5dae0, #33383e);
+
+  --morale-very-high: light-dark(#4fc37a, #4fc37a);
+  --morale-high: light-dark(#b4cf4a, #b4cf4a);
+  --morale-okay: light-dark(#f2cf4a, #f2cf4a);
+  --morale-low: light-dark(#f0964a, #f0964a);
+  --morale-very-low: light-dark(#ee6a62, #ee6a62);
+  --on-morale: light-dark(#14161a, #14161a);
+}
+
+/* The user's choice wins over the system's. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
   color-scheme: dark;
-  --surface-base: #101418;
-  --surface-raised: #1c232a;
-  --text-primary: #eef2f5;
-  --text-muted: #b3bec8;
-  --focus-ring: #ffd166;
-  --border-control: #84919d;
 }

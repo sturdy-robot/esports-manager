@@ -1,0 +1,54 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { useLocalization } from "@fluent/react";
+import { useState } from "react";
+import { Button } from "../components/ui/Button";
+import { IconButton } from "../components/ui/IconButton";
+
+export function Buttons() {
+  const { l10n } = useLocalization();
+  const [count, setCount] = useState(0);
+  const press = () => setCount((before) => before + 1);
+  return (
+    <>
+      <Button
+        kind="main"
+        icon="continue"
+        label={l10n.getString("gallery-continue")}
+        onPress={press}
+      />
+      <Button
+        kind="card"
+        icon="strategy"
+        label={l10n.getString("gallery-prepare")}
+        onPress={press}
+      />
+      <Button icon="review" label={l10n.getString("gallery-review")} onPress={press} />
+      <Button kind="quiet" icon="skip" label={l10n.getString("gallery-skip")} onPress={press} />
+      <Button
+        kind="danger"
+        icon="release"
+        label={l10n.getString("gallery-release")}
+        onPress={press}
+      />
+      <Button
+        icon="contract"
+        label={l10n.getString("gallery-prepare")}
+        state={{ status: "busy", label: l10n.getString("gallery-sending") }}
+        onPress={press}
+      />
+      <Button
+        icon="talent"
+        label={l10n.getString("gallery-tryout")}
+        state={{ status: "unavailable", reason: l10n.getString("gallery-tryout-running") }}
+        onPress={press}
+      />
+      <IconButton icon="more" label={l10n.getString("gallery-more")} onPress={press} />
+      <p role="status" className="basis-full">
+        {l10n.getString("gallery-pressed", { count })}
+      </p>
+    </>
+  );
+}

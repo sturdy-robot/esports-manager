@@ -3,13 +3,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { Localized, useLocalization } from "@fluent/react";
-import { Select } from "../components/ui/Select";
+import { LanguageSelect } from "../components/LanguageSelect";
+import { ThemeSwitch } from "../components/ThemeSwitch";
+import { PageHeader } from "../components/ui/PageHeader";
 import { useAbout } from "../hooks/useAbout";
-import type { Language } from "../lib/languages";
 
 interface HomeProps {
   readonly language: string;
-  readonly languages: readonly Language[];
   readonly onLanguageChange: (tag: string) => void;
 }
 
@@ -37,20 +37,17 @@ function Version() {
 }
 
 /** A placeholder until the first mockup is approved. */
-export function Home({ language, languages, onLanguageChange }: HomeProps) {
+export function Home({ language, onLanguageChange }: HomeProps) {
   const { l10n } = useLocalization();
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col justify-center gap-6 p-6">
-      <h1 className="break-words font-bold text-3xl">{l10n.getString("app-title")}</h1>
+      <PageHeader title={l10n.getString("app-title")}>
+        <ThemeSwitch />
+      </PageHeader>
       <Localized id="app-restarting">
         <p />
       </Localized>
-      <Select
-        label={l10n.getString("language-label")}
-        value={language}
-        options={languages.map(({ tag, name }) => ({ value: tag, label: name, lang: tag }))}
-        onChange={onLanguageChange}
-      />
+      <LanguageSelect language={language} onChange={onLanguageChange} />
       <Version />
     </main>
   );

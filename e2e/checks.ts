@@ -57,7 +57,8 @@ export async function expectTouchSized(page: Page): Promise<void> {
       .filter((element) => element.checkVisibility() && !element.closest("[aria-hidden=true]"))
       .filter((element) => {
         const { width, height } = element.getBoundingClientRect();
-        return width < 44 || height < 44;
+        // An element between two pixels measures a hair under its real size.
+        return width < 43.99 || height < 43.99;
       })
       .map((element) => element.outerHTML.slice(0, 120)),
   );

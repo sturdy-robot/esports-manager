@@ -4,6 +4,7 @@
 
 import { Select as Radix } from "radix-ui";
 import { useId } from "react";
+import { Icon } from "./Icon";
 
 interface Option {
   readonly value: string;
@@ -24,21 +25,21 @@ export function Select({ label, value, options, onChange }: SelectProps) {
   const id = useId();
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-muted">
+      <label htmlFor={id} className="font-semibold">
         {label}
       </label>
       <Radix.Root value={value} onValueChange={onChange}>
         <Radix.Trigger
           id={id}
-          className="flex min-h-11 items-center justify-between gap-4 rounded border border-control bg-raised px-4"
+          className="flex min-h-11 items-center justify-between gap-4 border border-control bg-base-surface px-3 text-start hover:bg-active"
         >
           <Radix.Value />
-          <Radix.Icon />
+          <Icon name="expand" />
         </Radix.Trigger>
         <Radix.Portal>
           <Radix.Content
             position="popper"
-            className="rounded border border-control bg-raised text-primary"
+            className="z-10 border border-control bg-raised text-primary"
           >
             <Radix.Viewport>
               {options.map((option) => (
@@ -47,10 +48,12 @@ export function Select({ label, value, options, onChange }: SelectProps) {
                   value={option.value}
                   lang={option.lang}
                   // The list clips anything outside a row, so the focus ring goes inside.
-                  className="-outline-offset-3 flex min-h-11 items-center justify-between gap-4 px-4"
+                  className="-outline-offset-2 flex min-h-11 items-center justify-between gap-4 px-3 data-[state=checked]:font-semibold data-highlighted:bg-active"
                 >
                   <Radix.ItemText>{option.label}</Radix.ItemText>
-                  <Radix.ItemIndicator>{"✓"}</Radix.ItemIndicator>
+                  <Radix.ItemIndicator>
+                    <Icon name="done" />
+                  </Radix.ItemIndicator>
                 </Radix.Item>
               ))}
             </Radix.Viewport>

@@ -13,6 +13,8 @@ import {
 /** Picks a language with the keyboard only. */
 async function pickLanguage(page: Page, name: string): Promise<void> {
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Use" })).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByRole("combobox")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("listbox")).toBeVisible();
