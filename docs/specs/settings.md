@@ -25,13 +25,19 @@ How the user fits the game to themselves. The main menu and the sidebar open the
 | General | Theme | System, light, dark | System |
 | General | Commentary | Every moment, highlights, result only | Highlights |
 | General | Speed | Slow, normal, fast | Normal |
+| General | Words next to icons: roles | On, off | On |
+| General | Words next to icons: champion classes | On, off | On |
+| General | Words next to icons: champion mastery | On, off | On |
+| General | Words next to icons: morale, form and performance | On, off | Off |
+| General | Words next to icons: activities | On, off | On |
 | Accessibility | Text size | 100%, 125%, 150%, 200% | 100% |
 | Accessibility | Contrast | System, higher | System |
 | Accessibility | Motion | System, less | System |
-| Accessibility | Words on icons | On, off | Off |
 | Accessibility | Commentary for screen readers | At the match speed, slower, only when asked | At the match speed |
 
-- "Words on icons" shows the word beside morale, form and performance in tables.
+- "Words next to icons" is for tables, lists and cards. The page of one player or champion always has the words.
+- With the words on or off, every icon still shows its name on hover, on focus and on a long press. The Mid icon says "Mid", for example. Screen readers always say the name.
+- Each genre crate says which icon groups it has, so an FPS has its own switches.
 - The theme button in the top bar changes the same setting as the Theme row.
 - The **Files** tab shows the data folder, the saves, the installed worlds, the version, the licences and the [bug report](bug-report.md). It can open or move the folder, import a save, and install or remove a world.
 - A world that a career uses can't be removed until the user deletes that career.
@@ -82,6 +88,12 @@ The [design language](../design/README.md#settings) has the pictures. In compact
 - **Given** a settings file that can't be read
 - **When** the game starts
 - **Then** it uses the defaults, says so, and keeps the broken file under another name
+
+### SETT-006: An icon keeps its name without the word
+
+- **Given** the user turned off the words for roles
+- **When** they point at the Mid icon in the champion list
+- **Then** a tooltip says "Mid"
 
 ## Open questions
 

@@ -69,7 +69,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `SaveRow` | A saved game | A disk for a save made by hand, a clock for an automatic one. One that can't open says why | Radix Radio Group |
 | `TalkCard` | A 1on1 | Their words, what you know, your answers, and afterwards the reaction in words | `Card`, `AnswerGroup` |
 
-`Morale`, `Form` and `Performance` show the icon alone in tables. A profile adds the word.
+In tables, lists and cards, `Morale`, `Form` and `Performance` show the icon alone, and roles, classes, mastery and activities add the word. The user can change that for each group. A profile always has the word. One shared component draws the icon, the word and the tooltip, so every group works the same way.
 
 ## Tables
 
