@@ -57,8 +57,11 @@ fn a_background_can_have_effects() {
         world.backgrounds.into_values().next().unwrap().effects
     };
     assert_eq!(effects(BACKGROUND), [].into());
-    let analyst = BACKGROUND.replace(')', ", effects: [CloseRivalRanges])");
-    assert_eq!(effects(&analyst), [Effect::CloseRivalRanges].into());
+    let names = Effect::ALL.map(|effect| format!("{effect:?}")).join(", ");
+    let everything = BACKGROUND.replace(')', &format!(", effects: [{names}])"));
+    assert_eq!(effects(&everything), Effect::ALL.into());
+    let one = BACKGROUND.replace(')', ", effects: [LoseFans])");
+    assert_eq!(effects(&one), [Effect::LoseFans].into());
 }
 
 // spec: PKGE-026

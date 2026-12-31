@@ -22,7 +22,7 @@ fn background(text: &str) -> Background {
     Background {
         name: name(text),
         about: About::new(&format!("{text} for years.")).unwrap(),
-        effects: [Effect::CloseRivalRanges].into(),
+        effects: Effect::ALL.into(),
     }
 }
 

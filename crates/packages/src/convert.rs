@@ -77,6 +77,18 @@ pub(crate) fn background(background: raw::Background) -> domain::Background {
 const fn effect(effect: raw::Effect) -> Effect {
     match effect {
         raw::Effect::CloseRivalRanges => Effect::CloseRivalRanges,
+        raw::Effect::CloseSoloQueueRanges => Effect::CloseSoloQueueRanges,
+        raw::Effect::MoreTrust => Effect::MoreTrust,
+        raw::Effect::BetterFirstTalks => Effect::BetterFirstTalks,
+        raw::Effect::BetterTeamTalks => Effect::BetterTeamTalks,
+        raw::Effect::PatientBoard => Effect::PatientBoard,
+        raw::Effect::GainFans => Effect::GainFans,
+        raw::Effect::LessTrust => Effect::LessTrust,
+        raw::Effect::LessTrustFromVeterans => Effect::LessTrustFromVeterans,
+        raw::Effect::FewerOffers => Effect::FewerOffers,
+        raw::Effect::HarsherNews => Effect::HarsherNews,
+        raw::Effect::ImpatientBoard => Effect::ImpatientBoard,
+        raw::Effect::LoseFans => Effect::LoseFans,
     }
 }
 

@@ -62,7 +62,7 @@ pub(crate) fn world() -> World {
     let analyst = Background {
         name: name("Analyst"),
         about: About::new("Known by coaches.").unwrap(),
-        effects: [Effect::CloseRivalRanges].into(),
+        effects: [Effect::CloseRivalRanges, Effect::LessTrust].into(),
     };
     let package = PackageInfo {
         id: "package:base".parse().unwrap(),

@@ -56,11 +56,21 @@ pub(crate) struct EffectRow {
     effect: String,
 }
 
-const EFFECTS: [Effect; 1] = [Effect::CloseRivalRanges];
-
 const fn effect_text(effect: Effect) -> &'static str {
     match effect {
         Effect::CloseRivalRanges => "close_rival_ranges",
+        Effect::CloseSoloQueueRanges => "close_solo_queue_ranges",
+        Effect::MoreTrust => "more_trust",
+        Effect::BetterFirstTalks => "better_first_talks",
+        Effect::BetterTeamTalks => "better_team_talks",
+        Effect::PatientBoard => "patient_board",
+        Effect::GainFans => "gain_fans",
+        Effect::LessTrust => "less_trust",
+        Effect::LessTrustFromVeterans => "less_trust_from_veterans",
+        Effect::FewerOffers => "fewer_offers",
+        Effect::HarsherNews => "harsher_news",
+        Effect::ImpatientBoard => "impatient_board",
+        Effect::LoseFans => "lose_fans",
     }
 }
 
@@ -73,7 +83,7 @@ impl EffectRow {
     }
 
     pub(crate) fn read(&self) -> Result<Effect, SaveError> {
-        EFFECTS
+        Effect::ALL
             .into_iter()
             .find(|effect| effect_text(*effect) == self.effect)
             .ok_or_else(|| bad(&self.effect, "effect", &self.background))

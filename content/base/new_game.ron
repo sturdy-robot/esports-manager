@@ -11,31 +11,37 @@
         "background:analyst": (
             name: "Analyst",
             about: "You prepared the drafts and reviewed the matches while someone else gave the interviews. Other coaches know your work. The fans don't.",
-            effects: [CloseRivalRanges],
+            effects: [CloseRivalRanges, LessTrust],
         ),
         "background:assistant_coach": (
             name: "Former assistant coach",
             about: "You ran practice for years while the head coach did the talking. The players liked you. The job always went to someone else.",
+            effects: [BetterFirstTalks, FewerOffers],
         ),
         "background:caster": (
             name: "Caster",
             about: "You spent years on air explaining what teams did wrong. Now you have to get it right, and all the clips are still online.",
+            effects: [BetterTeamTalks, HarsherNews],
         ),
         "background:former_pro": (
             name: "Former pro",
             about: "You played for years, and people still bring up that one final. Half your players grew up watching you.",
+            effects: [MoreTrust, ImpatientBoard],
         ),
         "background:new_face": (
             name: "New face",
             about: "You sent a lot of emails and one team wrote back. Nobody in the scene knows who you are.",
+            effects: [PatientBoard, LessTrust, FewerOffers],
         ),
         "background:solo_queue_legend": (
             name: "Solo queue legend",
             about: "You reached rank one so many times that pros complained about facing you. You've never been on a stage.",
+            effects: [CloseSoloQueueRanges, LessTrustFromVeterans],
         ),
         "background:streamer": (
             name: "Streamer",
             about: "You have more followers than some teams. Nobody is sure you can coach, but they'll all be watching.",
+            effects: [GainFans, LoseFans],
         ),
     },
 )

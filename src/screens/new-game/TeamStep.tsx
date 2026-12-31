@@ -32,7 +32,7 @@ export function TeamStep({ offer, draft, onChange }: StepProps) {
   }
   const { region, team } = chosen;
   const effects = offer.backgrounds.find(({ id }) => id === draft.background)?.effects ?? [];
-  const isClose = effects.includes("close_rival_ranges");
+  const isClose = effects.some(({ effect }) => effect === "close_rival_ranges");
   const ovrText = ({ usual, close }: HiddenOvr) => {
     const { least, most } = isClose ? close : usual;
     return l10n.getString("ovr-range", { least, most });

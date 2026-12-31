@@ -79,8 +79,8 @@ export type BackgroundOffer = {
 	name: string,
 	/**  What it means for a new coach. */
 	about: string,
-	/**  What it changes in a career. */
-	effects: Effect[],
+	/**  What it changes in a career. The good ones come first. */
+	effects: EffectOffer[],
 };
 
 /**  The save can't be read. Trying again won't help. */
@@ -124,7 +124,41 @@ export type Choices = {
 /**  Something small that a background changes. */
 export type Effect = 
 /**  The coach sees the close ranges of [`HiddenOvr`]. */
-"close_rival_ranges";
+"close_rival_ranges" | 
+/**  The OVR ranges of players from solo queue are narrow. */
+"close_solo_queue_ranges" | 
+/**  The players trust the coach a little more at first. */
+"more_trust" | 
+/**  The first 1on1s go a little better. */
+"better_first_talks" | 
+/**  Team talks work a little better. */
+"better_team_talks" | 
+/**  The board's mood drops more slowly after losses. */
+"patient_board" | 
+/**  The team gains some fans when the coach joins. */
+"gain_fans" | 
+/**  The players trust the coach a little less at first. */
+"less_trust" | 
+/**  Players over 25 trust the coach a little less at first. */
+"less_trust_from_veterans" | 
+/**  Fewer teams offer the coach a job at first. */
+"fewer_offers" | 
+/**  The news is harsher after bad results. */
+"harsher_news" | 
+/**  The board's mood drops faster after losses. */
+"impatient_board" | 
+/**  Losing streaks cost the team more fans. */
+"lose_fans";
+
+/**  Something small that a background changes, and what to say about it. */
+export type EffectOffer = {
+	/**  What it changes. */
+	effect: Effect,
+	/**  Whether it helps the coach. */
+	is_plus: boolean,
+	/**  Whether the game already has what it changes. */
+	is_built: boolean,
+};
 
 /**  What someone outside the team knows about an OVR. */
 export type HiddenOvr = {

@@ -148,6 +148,18 @@ pub(crate) struct Background {
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub(crate) enum Effect {
     CloseRivalRanges,
+    CloseSoloQueueRanges,
+    MoreTrust,
+    BetterFirstTalks,
+    BetterTeamTalks,
+    PatientBoard,
+    GainFans,
+    LessTrust,
+    LessTrustFromVeterans,
+    FewerOffers,
+    HarsherNews,
+    ImpatientBoard,
+    LoseFans,
 }
 
 /// In `teams`: an esports team.

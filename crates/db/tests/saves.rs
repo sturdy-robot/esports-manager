@@ -97,14 +97,32 @@ fn a_save_gives_back_its_coach_and_its_stamp() {
 
 /// If this fails, careers that players already have can't be opened.
 #[test]
-fn the_word_for_an_effect_never_changes() {
+fn the_words_for_effects_never_change() {
+    let words = [
+        "close_rival_ranges",
+        "close_solo_queue_ranges",
+        "more_trust",
+        "better_first_talks",
+        "better_team_talks",
+        "patient_board",
+        "gain_fans",
+        "less_trust",
+        "less_trust_from_veterans",
+        "fewer_offers",
+        "harsher_news",
+        "impatient_board",
+        "lose_fans",
+    ];
     let (_home, file) = new_save();
-    tamper(
-        &file,
-        "UPDATE background_effects SET effect = 'close_rival_ranges'",
-    );
-    let (_, background) = SaveFile::open(&file).unwrap().coach().unwrap();
-    assert_eq!(background.effects, [Effect::CloseRivalRanges].into());
+    for (word, effect) in words.into_iter().zip(Effect::ALL) {
+        let sql = format!(
+            "DELETE FROM background_effects;
+             INSERT INTO background_effects SELECT id, '{word}' FROM backgrounds"
+        );
+        tamper(&file, &sql);
+        let (_, background) = SaveFile::open(&file).unwrap().coach().unwrap();
+        assert_eq!(background.effects, [effect].into(), "{word}");
+    }
 }
 
 #[test]
@@ -214,7 +232,7 @@ const WRONG: &[(&str, &str)] = &[
         "`` can't be the text of background:streamer",
     ),
     (
-        "UPDATE background_effects SET effect = 'magic'",
+        "UPDATE background_effects SET effect = 'magic' WHERE effect = 'more_trust'",
         "`magic` can't be the effect of background:streamer",
     ),
     (
