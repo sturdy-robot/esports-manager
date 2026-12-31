@@ -56,6 +56,12 @@ impl DataFolder {
         Ok(Self(whole))
     }
 
+    /// Where the saves are. The folder may not exist yet.
+    #[must_use]
+    pub fn saves(&self) -> PathBuf {
+        self.0.join("saves")
+    }
+
     /// Where the web view keeps its cache.
     #[must_use]
     pub fn web_view(&self) -> PathBuf {

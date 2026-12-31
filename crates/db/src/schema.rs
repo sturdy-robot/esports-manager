@@ -1,0 +1,101 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The tables after the last migration.
+
+diesel::table! {
+    packages (place) {
+        place -> Integer,
+        id -> Text,
+        title -> Text,
+        version -> Text,
+    }
+}
+
+diesel::table! {
+    regions (id) {
+        id -> Text,
+        name -> Text,
+    }
+}
+
+diesel::table! {
+    teams (id) {
+        id -> Text,
+        name -> Text,
+        tag -> Text,
+        region -> Text,
+        logo -> Nullable<Text>,
+    }
+}
+
+diesel::table! {
+    career (id) {
+        id -> Integer,
+        today -> Text,
+        team -> Text,
+    }
+}
+
+diesel::table! {
+    players (id) {
+        id -> Text,
+        nickname -> Text,
+        born -> Text,
+        country -> Text,
+        team -> Nullable<Text>,
+    }
+}
+
+diesel::table! {
+    player_languages (player, language) {
+        player -> Text,
+        language -> Text,
+        level -> Text,
+    }
+}
+
+/// A table with a column for each skill after its own.
+macro_rules! skill_table {
+    ($table:ident ($key:ident) { $($own:tt)* }) => {
+        diesel::table! {
+            $table ($key) {
+                $($own)*
+                mentality -> Integer,
+                focus -> Integer,
+                tilt_resistance -> Integer,
+                communication -> Integer,
+                laning -> Integer,
+                farming -> Integer,
+                reflexes -> Integer,
+                accuracy -> Integer,
+                kiting -> Integer,
+                positioning -> Integer,
+                improvisation -> Integer,
+                support -> Integer,
+                objective_control -> Integer,
+                game_sense -> Integer,
+            }
+        }
+    };
+}
+
+skill_table! {
+    moba_roles (id) {
+        id -> Text,
+        name -> Text,
+        place -> Integer,
+    }
+}
+
+skill_table! {
+    moba_players (player) {
+        player -> Text,
+        role -> Text,
+    }
+}
+
+diesel::joinable!(player_languages -> players (player));
+diesel::joinable!(moba_players -> players (player));
+diesel::allow_tables_to_appear_in_same_query!(players, player_languages, moba_players);

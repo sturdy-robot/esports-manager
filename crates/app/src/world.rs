@@ -24,6 +24,8 @@ pub type PackageId = Id<PackageKind>;
 /// Who made a package, and what it is.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PackageInfo {
+    /// Its id, which stays the same in every version.
+    pub id: PackageId,
     /// The name people see.
     pub title: Name,
     /// The version its author gave it.
@@ -105,24 +107,4 @@ pub fn validate(source: &impl WorldSource) -> Result<WorldSummary, Vec<Problem>>
         teams: teams.len(),
         players: moba.players.len(),
     })
-}
-
-#[cfg(test)]
-impl World {
-    /// A world with nothing in it, for a test to fill.
-    pub(crate) fn empty() -> Self {
-        let [season, roster] = ["2027-01-04", "2026-11-16"].map(|day| day.parse().unwrap());
-        Self {
-            packages: Vec::new(),
-            start: StartDates::new(season, roster).unwrap(),
-            backgrounds: BTreeMap::new(),
-            regions: BTreeMap::new(),
-            teams: BTreeMap::new(),
-            logos: BTreeMap::new(),
-            genre: GenreContent::Moba(moba::Content {
-                roles: BTreeMap::new(),
-                players: BTreeMap::new(),
-            }),
-        }
-    }
 }

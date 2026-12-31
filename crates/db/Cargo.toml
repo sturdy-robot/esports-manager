@@ -14,3 +14,13 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[dependencies]
+app.workspace = true
+diesel.workspace = true
+diesel_migrations.workspace = true
+domain.workspace = true
+libsqlite3-sys.workspace = true
+moba.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true

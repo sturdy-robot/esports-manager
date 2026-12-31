@@ -42,6 +42,12 @@ impl Country {
         let is_code = code.len() == 2 && code.bytes().all(|byte| byte.is_ascii_uppercase());
         is_code.then(|| Self(code.to_owned()))
     }
+
+    /// The code as text.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
 }
 
 /// A language, as its ISO 639 code, such as `pt`.
@@ -55,6 +61,12 @@ impl Language {
         let is_code =
             (2..=3).contains(&code.len()) && code.bytes().all(|byte| byte.is_ascii_lowercase());
         is_code.then(|| Self(code.to_owned()))
+    }
+
+    /// The code as text.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
     }
 }
 
@@ -105,7 +117,7 @@ mod tests {
 
     #[test]
     fn a_country_is_two_capital_letters() {
-        assert!(Country::new("BR").is_some());
+        assert_eq!(Country::new("BR").unwrap().as_str(), "BR");
         for wrong in ["", "B", "BRA", "br", "B1", "É"] {
             assert_eq!(Country::new(wrong), None, "{wrong}");
         }
@@ -113,7 +125,7 @@ mod tests {
 
     #[test]
     fn a_language_is_two_or_three_small_letters() {
-        assert!(Language::new("pt").is_some());
+        assert_eq!(Language::new("pt").unwrap().as_str(), "pt");
         assert!(Language::new("yue").is_some());
         for wrong in ["", "p", "PT", "pt-BR", "port", "p1"] {
             assert_eq!(Language::new(wrong), None, "{wrong}");

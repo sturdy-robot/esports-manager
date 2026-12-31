@@ -31,6 +31,7 @@ fn the_web_view_gets_a_whole_path_inside_the_folder() {
     let home = tempfile::tempdir().unwrap();
     let folder = DataFolder::at(home.path()).unwrap();
     assert_eq!(folder.web_view(), home.path().join("webview"));
+    assert_eq!(folder.saves(), home.path().join("saves"));
     let relative = DataFolder::at("../../target/data-folder-test".as_ref()).unwrap();
     assert!(relative.web_view().is_absolute());
 }

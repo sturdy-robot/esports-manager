@@ -2,12 +2,12 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use domain::{Date, TeamId};
+use domain::Date;
 use moba::{LineUp, Member};
 use serde::Serialize;
 use specta::Type;
 
-use crate::{GenreContent, World};
+use crate::{BrokenSave, GenreContent, Now, Save};
 
 /// The user's own team, as the Squad screen shows it.
 #[derive(Debug, PartialEq, Serialize, Type)]
@@ -44,17 +44,18 @@ pub struct SquadPlayer {
     pub ovr: u32,
 }
 
-/// Shows a team to its own coach, or nothing if the world has no such team.
-#[must_use]
-pub fn squad(world: &World, id: &TeamId, today: Date) -> Option<Squad> {
-    if !world.teams.contains_key(id) {
-        return None;
-    }
-    let GenreContent::Moba(content) = &world.genre;
+/// Shows the user's own team to them.
+///
+/// # Errors
+///
+/// Returns an error if the save is damaged.
+pub fn squad(save: &mut impl Save) -> Result<Squad, BrokenSave> {
+    let Now { today, team } = save.now()?;
+    let GenreContent::Moba(content) = save.players_of(&team)?;
     let LineUp {
         starters,
         substitutes,
-    } = content.best_line_up(id);
+    } = content.best_line_up(&team);
     let show = |members: Vec<Member<'_>>| -> Vec<SquadPlayer> {
         members
             .iter()
@@ -62,7 +63,7 @@ pub fn squad(world: &World, id: &TeamId, today: Date) -> Option<Squad> {
             .collect()
     };
     let (starters, substitutes) = (show(starters), show(substitutes));
-    Some(Squad {
+    Ok(Squad {
         average_age: average(starters.iter().chain(&substitutes).map(|player| player.age)),
         starters,
         substitutes,
@@ -93,11 +94,11 @@ fn average(ages: impl Iterator<Item = i16>) -> Option<f64> {
 mod tests {
     use std::collections::BTreeMap;
 
-    use domain::{Country, Name, Person, Skill, Tag, Team};
+    use domain::{Country, Name, Person, Skill};
     use moba::{Player, Role, Skills, Weights};
 
     use super::{RoleSummary, SquadPlayer, squad};
-    use crate::{GenreContent, World};
+    use crate::save::fake::{Broken, OneTeam, broken};
 
     fn player(nickname: &str, born: &str) -> Player {
         Player {
@@ -113,37 +114,29 @@ mod tests {
         }
     }
 
-    fn world() -> World {
-        let team = |name, tag| Team {
-            name: Name::new(name).unwrap(),
-            tag: Tag::new(tag).unwrap(),
-            region: "region:brazil".parse().unwrap(),
-        };
+    fn save(players: &[(&str, Player)]) -> OneTeam {
         let role = Role {
             name: Name::new("Mid").unwrap(),
             place: 1,
             weights: Weights::new(Skills::all(1)).unwrap(),
         };
-        World {
-            teams: BTreeMap::from([
-                ("team:us".parse().unwrap(), team("Us", "US")),
-                ("team:new".parse().unwrap(), team("New", "NEW")),
-            ]),
-            genre: GenreContent::Moba(moba::Content {
-                roles: BTreeMap::from([("role:mid".parse().unwrap(), role)]),
-                players: BTreeMap::from([
-                    ("player:a".parse().unwrap(), player("Ana", "2006-03-14")),
-                    ("player:b".parse().unwrap(), player("Bia", "2003-03-14")),
-                ]),
-            }),
-            ..World::empty()
-        }
+        let content = moba::Content {
+            roles: BTreeMap::from([("role:mid".parse().unwrap(), role)]),
+            players: players
+                .iter()
+                .map(|(id, player)| (id.parse().unwrap(), player.clone()))
+                .collect(),
+        };
+        OneTeam::us(None, content)
     }
 
     #[test]
     fn a_squad_shows_what_a_coach_knows() {
-        let today = "2027-02-10".parse().unwrap();
-        let squad = squad(&world(), &"team:us".parse().unwrap(), today).unwrap();
+        let mut save = save(&[
+            ("player:a", player("Ana", "2006-03-14")),
+            ("player:b", player("Bia", "2003-03-14")),
+        ]);
+        let squad = squad(&mut save).unwrap();
         assert_eq!(squad.average_age, Some(21.5));
         let ana = SquadPlayer {
             id: "player:a".to_owned(),
@@ -166,17 +159,12 @@ mod tests {
 
     #[test]
     fn a_team_without_players_has_no_average_age() {
-        let today = "2027-02-10".parse().unwrap();
-        let squad = squad(&world(), &"team:new".parse().unwrap(), today).unwrap();
+        let squad = squad(&mut save(&[])).unwrap();
         assert_eq!((squad.starters.len(), squad.average_age), (0, None));
     }
 
     #[test]
-    fn a_team_that_does_not_exist_has_no_squad() {
-        let today = "2027-02-10".parse().unwrap();
-        assert_eq!(
-            squad(&world(), &"team:nobody".parse().unwrap(), today),
-            None
-        );
+    fn a_damaged_save_has_no_squad() {
+        assert_eq!(squad(&mut Broken), Err(broken()));
     }
 }

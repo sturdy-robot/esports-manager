@@ -154,6 +154,7 @@ Install these once:
 - [rustup](https://rustup.rs/), [Node.js](https://nodejs.org/) (the version in `.node-version`), [pnpm](https://pnpm.io/) and [just](https://just.systems/)
 - the [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your system
 - `cargo install --locked cargo-llvm-cov cargo-mutants cargo-deny cargo-machete tauri-driver` and `pipx install reuse`
+- an [Android NDK](https://developer.android.com/ndk/downloads), with its folder in `ANDROID_NDK_HOME`, to check that the game compiles for phones
 - on Linux, WebKitWebDriver and `xvfb-run` for the desktop smoke test
 
 Then:

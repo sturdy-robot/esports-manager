@@ -27,3 +27,7 @@ unic-langid.workspace = true
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+db.workspace = true
+tempfile.workspace = true

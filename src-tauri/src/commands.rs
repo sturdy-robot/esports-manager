@@ -4,7 +4,7 @@
 
 //! Each command calls one use case. No game rules live here (ADR 0001).
 
-use app::{About, Career, NotSaved, Settings, SettingsAtStart, SettingsStore, Squad};
+use app::{About, BrokenSave, Career, NotSaved, Settings, SettingsAtStart, SettingsStore, Squad};
 use data_folder::DataFolder;
 use tauri::State;
 
@@ -27,8 +27,8 @@ pub(crate) const fn can_quit() -> bool {
     clippy::needless_pass_by_value,
     reason = "Tauri passes its state by value"
 )]
-pub(crate) fn get_career(preview: State<'_, Preview>) -> Option<Career> {
-    preview.career()
+pub(crate) fn get_career(preview: State<'_, Preview>) -> Result<Option<Career>, BrokenSave> {
+    preview.ask(app::career)
 }
 
 /// The user's own team, or nothing outside a career.
@@ -37,8 +37,8 @@ pub(crate) fn get_career(preview: State<'_, Preview>) -> Option<Career> {
     clippy::needless_pass_by_value,
     reason = "Tauri passes its state by value"
 )]
-pub(crate) fn get_squad(preview: State<'_, Preview>) -> Option<Squad> {
-    preview.squad()
+pub(crate) fn get_squad(preview: State<'_, Preview>) -> Result<Option<Squad>, BrokenSave> {
+    preview.ask(app::squad)
 }
 
 /// The user's settings, and whether their file was broken.
@@ -74,11 +74,12 @@ mod tests {
 
     #[test]
     fn the_career_commands_return_the_use_cases_answers() {
+        let home = tempfile::tempdir().unwrap();
         let app = tauri::test::mock_app();
-        app.manage(Preview::load().unwrap());
-        let career = super::get_career(app.state());
+        app.manage(Preview::load(&DataFolder::at(home.path()).unwrap()).unwrap());
+        let career = super::get_career(app.state()).unwrap();
         assert_eq!(career.unwrap().team.id, "team:jacare");
-        let squad = super::get_squad(app.state());
+        let squad = super::get_squad(app.state()).unwrap();
         assert_eq!(squad.unwrap().starters.len(), 5);
     }
 

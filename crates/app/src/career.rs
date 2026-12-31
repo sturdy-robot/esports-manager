@@ -2,11 +2,10 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use domain::{Date, TeamId};
 use serde::Serialize;
 use specta::Type;
 
-use crate::World;
+use crate::{BrokenSave, Now, Save, Svg};
 
 /// What every page of a career shows around it.
 #[derive(Debug, PartialEq, Eq, Serialize, Type)]
@@ -28,15 +27,19 @@ pub struct TeamSummary {
     pub logo: Option<String>,
 }
 
-/// Shows a coach's career, or nothing if the world has no such team.
-#[must_use]
-pub fn career(world: &World, id: &TeamId, today: Date) -> Option<Career> {
-    let team = world.teams.get(id)?;
-    Some(Career {
+/// Shows the user's career.
+///
+/// # Errors
+///
+/// Returns an error if the save is damaged.
+pub fn career(save: &mut impl Save) -> Result<Career, BrokenSave> {
+    let Now { today, team: id } = save.now()?;
+    let (team, logo) = save.team(&id)?;
+    Ok(Career {
         team: TeamSummary {
             id: id.to_string(),
             name: team.name.to_string(),
-            logo: world.logos.get(id).map(|logo| logo.0.clone()),
+            logo: logo.map(|Svg(text)| text),
         },
         today: today.to_string(),
     })
@@ -46,27 +49,17 @@ pub fn career(world: &World, id: &TeamId, today: Date) -> Option<Career> {
 mod tests {
     use std::collections::BTreeMap;
 
-    use domain::{Name, Tag, Team};
-
     use super::{Career, TeamSummary, career};
-    use crate::{Svg, World};
-
-    fn world() -> World {
-        let us = Team {
-            name: Name::new("Us").unwrap(),
-            tag: Tag::new("US").unwrap(),
-            region: "region:brazil".parse().unwrap(),
-        };
-        World {
-            teams: BTreeMap::from([("team:us".parse().unwrap(), us)]),
-            logos: BTreeMap::from([("team:us".parse().unwrap(), Svg("<svg/>".to_owned()))]),
-            ..World::empty()
-        }
-    }
+    use crate::Svg;
+    use crate::save::fake::{Broken, OneTeam, broken};
 
     #[test]
     fn a_career_has_a_team_and_a_day() {
-        let today = "2027-02-10".parse().unwrap();
+        let content = moba::Content {
+            roles: BTreeMap::new(),
+            players: BTreeMap::new(),
+        };
+        let mut save = OneTeam::us(Some(Svg("<svg/>".to_owned())), content);
         let expected = Career {
             team: TeamSummary {
                 id: "team:us".to_owned(),
@@ -75,14 +68,11 @@ mod tests {
             },
             today: "2027-02-10".to_owned(),
         };
-        let career = career(&world(), &"team:us".parse().unwrap(), today);
-        assert_eq!(career, Some(expected));
+        assert_eq!(career(&mut save), Ok(expected));
     }
 
     #[test]
-    fn a_team_that_does_not_exist_has_no_career() {
-        let today = "2027-02-10".parse().unwrap();
-        let career = career(&world(), &"team:nobody".parse().unwrap(), today);
-        assert_eq!(career, None);
+    fn a_damaged_save_has_no_career() {
+        assert_eq!(career(&mut Broken), Err(broken()));
     }
 }
