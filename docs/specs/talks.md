@@ -59,7 +59,7 @@ Packages define topics, the approaches of the final team talk and the lines peop
 
 ## Screens
 
-The [design language](../design/README.md#match-day) has the pictures of both team talks. 1on1s are on Home and on the player's page.
+The [design language](../design/README.md#match-day) has the pictures of both team talks. 1on1s are on Home, in the [inbox](../design/README.md#inbox) and on the player's page.
 
 ## Scenarios
 

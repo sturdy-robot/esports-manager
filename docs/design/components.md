@@ -19,7 +19,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `DelegateButton` | Leaving a task to the assistant | Sits beside the task's own button and has the assistant's name | `Button` |
 | `SegmentedChoice` | Two to four short options that apply at once | More options become a `Select` | Radix Radio Group |
 | `ChoiceCards` | A few big choices that need explaining | The selected card has a tick and a line | Radix Radio Group |
-| `AnswerGroup` | Answers with no right order, as in a talk | Two per row | `Button` |
+| `AnswerGroup` | Answers with no right order, as in a talk | Two per row, or all four in one row when they fit | `Button` |
 
 ## Fields
 
@@ -126,6 +126,15 @@ The genre's names and rules come from its crate, so these only show what they ar
 | `TeamTalk` | A talk with the whole team | Someone's words, what the talk can do, and the answers. Once used, it shows the reaction in words | `Card`, `AnswerGroup` |
 
 The pulse around the user's pick stops when the user prefers less motion.
+
+## Inbox
+
+| Component | Use it for | Rules | Built on |
+|---|---|---|---|
+| `MessageList` | What waits for an answer | Grouped by the last day to answer, the soonest first. In a wide window a line marks the open one | Native list |
+| `Message` | One message | Who it is from, the last day, what they say, what the user needs to know, the answers, and what happens without one. Afterwards it shows what came of the answer | `Card`, `AnswerGroup`, `DelegateButton` |
+
+Leaving messages unanswered can't be undone, so the question uses `DangerDialog`.
 
 ## Messages
 
