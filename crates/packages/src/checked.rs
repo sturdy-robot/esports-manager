@@ -143,3 +143,19 @@ where
         Ok(UniqueMap(map))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use domain::{Language, Skill};
+    use serde::Deserialize;
+    use serde::de::value::{Error, U8Deserializer};
+
+    use super::{Checked, UniqueMap};
+
+    #[test]
+    fn a_map_says_what_it_is_to_any_format() {
+        let number = U8Deserializer::<Error>::new(1);
+        let read = UniqueMap::<Checked<Language>, Checked<Skill>>::deserialize(number);
+        assert!(read.unwrap_err().to_string().contains("a map"));
+    }
+}
