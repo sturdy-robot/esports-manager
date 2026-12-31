@@ -20,6 +20,9 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 1. The user picks a world.
 2. They create their coach.
 3. They choose a team, or start unemployed.
+4. They choose when to start:
+   - **Start with the season** begins in early January, with the roster as it is. This is the default.
+   - **Build the roster** begins in mid-November, when the transfer window opens.
 
 ### Saving
 
@@ -46,6 +49,12 @@ None yet. Mockups follow once the design sessions end.
 - **When** the user chooses to start without a team
 - **Then** the world starts, and they can receive job offers
 
+### GAME-004: Starting early opens the window
+
+- **Given** a new game that starts with "build the roster"
+- **When** the first day begins
+- **Then** the transfer window is open, and the season's first match is in January
+
 ### GAME-002: Only three automatic saves remain
 
 - **Given** a game with three automatic saves
@@ -60,4 +69,4 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-1. **When does a new game start?** The transfer window opens in mid-November and the season starts in January, so a mid-November start is realistic but slow. Recommended: let the user choose between "build the roster", which starts in mid-November, and "start with the season", which starts in early January with the roster as it is.
+None.

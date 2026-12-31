@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Inbox and news
 
 - **Prefix:** `NEWS`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 

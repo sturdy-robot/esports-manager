@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Talent and academy
 
 - **Prefix:** `TLNT`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 

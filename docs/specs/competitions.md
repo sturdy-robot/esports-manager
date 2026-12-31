@@ -25,6 +25,8 @@ The leagues, the international events and the year they fit into. The [research]
 - A competition is a list of stages: round robin, groups, Swiss, play-ins, and single or double elimination.
 - Each stage sets its series length, its draft rules and who moves on.
 
+- Ties in the standings are broken by the results between the tied teams, then by game difference, then by one deciding game.
+
 ### International events
 
 | Based on | First Stand | MSI | Worlds |
@@ -37,6 +39,10 @@ The leagues, the international events and the year they fit into. The [research]
 | **Teams** | **8** | **8** | **16** |
 
 - Worlds starts with a Swiss stage. It has no play-in.
+
+### The break in December
+
+- Players are on break. There are no matches, and almost no team accepts a scrim. Transfers and tryouts continue.
 
 ### When the user's team is out
 
@@ -68,6 +74,12 @@ None yet. Mockups follow once the design sessions end.
 - **When** the game loads it
 - **Then** it refuses the package, and names the stage and both numbers
 
+### COMP-004: Head to head comes first
+
+- **Given** two teams with the same record, where one beat the other and has a worse game difference
+- **When** the standings are made
+- **Then** the team that won their match is ahead
+
 ### COMP-003: Life goes on after an early exit
 
 - **Given** a team with no matches left in a split
@@ -76,5 +88,4 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-1. **How are ties in the standings broken?** Recommended: results between the tied teams, then game difference, then one deciding game.
-2. **How active are teams in December?** Recommended: players are on break, so there are no matches and almost no team accepts a scrim. Transfers and tryouts continue.
+None.

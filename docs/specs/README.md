@@ -20,10 +20,11 @@ The design sessions write these, one topic at a time.
 | `DRFT` | [Champions and draft](draft.md) | Accepted |
 | `MTCH` | [MOBA match](match.md) | Accepted |
 | `STAF` | [Staff](staff.md) | Accepted |
-| `TLNT` | [Talent and academy](talent.md) | Draft |
-| `TRAN` | [Transfers](transfers.md) | Draft |
+| `TLNT` | [Talent and academy](talent.md) | Accepted |
+| `TRAN` | [Transfers](transfers.md) | Accepted |
 | `COMP` | [Competitions and calendar](competitions.md) | Draft |
 | `PTCH` | [Patches](patches.md) | Draft |
 | `BORD` | [Board](board.md) | Draft |
 | `GAME` | [New game and saving](new-game.md) | Draft |
-| `NEWS` | [Inbox and news](news.md) | Draft |
+| `EDIT` | [World Editor](world-editor.md) | Draft |
+| `NEWS` | [Inbox and news](news.md) | Accepted |
