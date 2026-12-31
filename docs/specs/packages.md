@@ -36,9 +36,11 @@ How the files of a world are laid out, and what the game says when one of them i
 - **An id is written the same way everywhere:** its kind, a colon and a name, such as `team:jacare`. The name has only lowercase letters without accents, digits and `_`.
 - An id is in a package only once. The game reports the second one and names the file that has the first.
 - A misspelled list, such as `player` instead of `players`, is a problem. If the game ignored it, those players would vanish without a word.
-- For the same reason, a file that isn't `.ron` or `.svg` is a problem. `README.md`, names that start with `LICENSE` and names that start with a dot are allowed, and the game doesn't look inside those folders.
+- For the same reason, a file that isn't `.ron` or a kind of picture named below is a problem. `README.md`, names that start with `LICENSE` and names that start with a dot are allowed, and the game doesn't look inside those folders.
 - **A team's logo is an SVG file of the same package,** written as its path from the package's folder: `logo: "teams/jacare.svg"`. A logo can't be over 100 KB, because every save keeps a copy. A file that isn't an SVG picture is a problem.
-- The game shows a logo as an image, so one from a mod can't run scripts or load anything.
+- **A person's picture is a PNG, JPEG, WebP or SVG file of the same package.** It is square, at most 512 × 512 pixels and 100 KB, for the same reason as a logo. The game reports a picture that breaks this and doesn't change the modder's file.
+- The World Editor shrinks a larger picture when the user adds it, in the same way as [the coach's own](new-game.md#the-coachs-picture).
+- The game shows a logo or an SVG picture as an image, so one from a mod can't run scripts or load anything.
 - The World Editor puts new things in a folder for each kind, such as `teams` and `players`. It keeps the others in the file where it found them.
 
 ### Manifest
@@ -230,6 +232,12 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a team whose logo is a text file called `logo.svg`
 - **When** the user validates the package
 - **Then** the only problem is that file
+
+### PKGE-025: A picture that is too large
+
+- **Given** a player whose picture is a PNG of 2000 × 2000 pixels
+- **When** the user validates the package
+- **Then** the problem is that file, and says its size and the largest one allowed
 
 ## Open questions
 
