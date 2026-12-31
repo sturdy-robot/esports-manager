@@ -52,6 +52,7 @@ The game is a love letter to the esports community, so its world has more than p
 - **The forum** has threads with comments and votes: one after each match of the user's league, and others about transfers, rumours and patches.
 - **Every post comes from something that happened,** such as a draft, a comeback or a transfer. The game never makes up an event for a post.
 - Fans are people too. The same ones return with their opinions, and remember what they said.
+- **The user can answer up to three posts a week,** such as calming angry fans or backing a player. An answer has a small effect on fans, or on one player's morale.
 - Social never stops **Continue**.
 - Posts can change fans and morale a little. They never change a match.
 - Posts can tease. They never hold hate, threats or anything about a private life.
@@ -107,6 +108,12 @@ None yet. The mockups of the news page, Social and a person's page come before a
 - **When** the user continues
 - **Then** time doesn't stop for them
 
+### COMM-007: Three answers a week
+
+- **Given** a user who has answered three posts this week
+- **When** they open another post
+- **Then** they can read it, and the game says on which day they can answer again
+
 ## Open questions
 
-1. Can the user answer posts? The suggestion is up to three answers a week, such as calming angry fans or backing a player. Each has a small effect on fans or on one player's morale.
+None.
