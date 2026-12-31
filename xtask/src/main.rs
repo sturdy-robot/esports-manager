@@ -54,9 +54,11 @@ fn main() -> Result<ExitCode> {
     let mut out = io::stdout().lock();
     let problems = match Arguments::parse().command {
         Command::Check => check(&config)?,
-        Command::Coverage { report } => {
-            coverage::check(&config.coverage, &coverage::read(&report)?)
-        }
+        Command::Coverage { report } => coverage::check(
+            &config.coverage,
+            &coverage::read(&report)?,
+            &files::tracked()?,
+        ),
         Command::Quality { report } => {
             let summary = quality::summary(&files::tracked()?, &coverage::read(&report)?);
             write!(out, "{summary}")?;

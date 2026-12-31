@@ -11,6 +11,8 @@ use std::path::Path;
 use anyhow::{Context, Result};
 use serde::Deserialize;
 
+use crate::files::Source;
+
 #[derive(Deserialize)]
 struct Raw {
     data: Vec<RawData>,
@@ -71,7 +73,11 @@ fn parse(text: &str, root: &Path) -> Result<Report> {
         .collect())
 }
 
-pub(crate) fn check(minimums: &BTreeMap<String, f64>, report: &Report) -> Vec<String> {
+pub(crate) fn check(
+    minimums: &BTreeMap<String, f64>,
+    report: &Report,
+    sources: &[Source],
+) -> Vec<String> {
     let mut problems = Vec::new();
     for (name, minimum) in minimums {
         let folder = match name.as_str() {
@@ -91,6 +97,11 @@ pub(crate) fn check(minimums: &BTreeMap<String, f64>, report: &Report) -> Vec<St
                     covered: sum.covered + lines.covered,
                 },
             );
+        if total.count == 0 && sources.iter().any(|source| has_code(source, &folder)) {
+            problems.push(format!(
+                "{name}: the coverage report misses this crate, update cargo-llvm-cov"
+            ));
+        }
         // A crate with no code yet has nothing to cover.
         if total.percent() < *minimum {
             problems.push(format!(
@@ -102,12 +113,18 @@ pub(crate) fn check(minimums: &BTreeMap<String, f64>, report: &Report) -> Vec<St
     problems
 }
 
+/// True for a source file under `folder` that holds a function.
+fn has_code(source: &Source, folder: &str) -> bool {
+    source.path.starts_with(&format!("{folder}src/")) && source.text.contains("fn ")
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
     use std::path::Path;
 
-    use super::{check, parse};
+    use super::{Report, check, parse};
+    use crate::files::source;
 
     fn problems(covered: u32) -> usize {
         let text = format!(
@@ -116,7 +133,24 @@ mod tests {
         );
         let report = parse(&text, Path::new("/repo")).unwrap();
         let minimums = BTreeMap::from([("app".to_owned(), 90.0), ("db".to_owned(), 80.0)]);
-        check(&minimums, &report).len()
+        check(&minimums, &report, &[]).len()
+    }
+
+    #[test]
+    fn code_missing_from_the_report_fails() {
+        let minimums = BTreeMap::from([("db".to_owned(), 80.0)]);
+        let sources = [source("crates/db/src/lib.rs", "pub fn open() {}")];
+        assert_eq!(check(&minimums, &Report::new(), &sources).len(), 1);
+    }
+
+    #[test]
+    fn a_crate_with_no_functions_passes() {
+        let minimums = BTreeMap::from([("db".to_owned(), 80.0)]);
+        let sources = [
+            source("crates/db/src/lib.rs", "//! Saves."),
+            source("crates/db/tests/a.rs", "fn helper() {}"),
+        ];
+        assert_eq!(check(&minimums, &Report::new(), &sources).len(), 0);
     }
 
     #[test]
