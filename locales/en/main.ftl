@@ -52,3 +52,6 @@ switch-off = Off
 number-less = Decrease { $label }
 number-more = Increase { $label }
 number-wrong = Write a whole number from { $least } to { $most }.
+
+# Under a search that found nothing
+search-none-help = Check the spelling, or clear the search.

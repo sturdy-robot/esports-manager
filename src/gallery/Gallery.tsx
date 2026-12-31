@@ -17,6 +17,7 @@ import { LastFive, RESULTS, Result } from "../components/ui/Result";
 import { useLanguage } from "../hooks/useLanguage";
 import { Buttons } from "./Buttons";
 import { Fields } from "./Fields";
+import { Lists } from "./Lists";
 import { galleryMessagesFor } from "./messages";
 
 /** Every shared component on one page, for the browser tests and for us. */
@@ -49,6 +50,9 @@ function Samples({ language, onLanguageChange }: SamplesProps) {
       </Group>
       <Group title={l10n.getString("gallery-fields")}>
         <Fields />
+      </Group>
+      <Group title={l10n.getString("gallery-lists")}>
+        <Lists />
       </Group>
       <Group title={l10n.getString("gallery-morale")}>
         {MORALE_LEVELS.map((level) => (

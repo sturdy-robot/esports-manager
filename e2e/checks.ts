@@ -20,6 +20,8 @@ export async function expectAccessible(page: Page, open?: string): Promise<void>
 export async function expectNothingClipped(page: Page): Promise<void> {
   const clipped = await page.evaluate(() =>
     [document.documentElement, ...document.querySelectorAll("body *")]
+      // Text only for screen readers is a single pixel on purpose.
+      .filter((element) => !element.classList.contains("sr-only"))
       .filter((element) => {
         const hides = getComputedStyle(element).overflowX !== "visible";
         const isPage = element === document.documentElement;
