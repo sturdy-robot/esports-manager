@@ -1,0 +1,100 @@
+<!--
+SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+# Components
+
+- **Status:** Draft, with the [design language](README.md).
+
+Screens are built from these. When a screen needs something new, add it here first. The names are the names in code, under `src/components/ui`. Those marked "ours" have no Radix base and need their own keyboard and screen-reader tests ([ADR 0007](../adr/0007-accessibility.md)).
+
+## Actions and choices
+
+| Component | Use it for | Rules | Built on |
+|---|---|---|---|
+| `Button` | Any action | Kinds: main, card, normal, quiet, danger. Icon and a short verb. "Continue" has its arrow after the word. One main button per screen, one card button per card | Native button |
+| `IconButton` | A well-known action with no room for a word | Always named | Native button, Radix Tooltip |
+| `DelegateButton` | Leaving a task to the assistant | Sits beside the task's own button and has the assistant's name | `Button` |
+| `SegmentedChoice` | Two to four short options that apply at once | More options become a `Select` | Radix Radio Group |
+| `ChoiceCards` | A few big choices that need explaining | The selected card has a tick and a line | Radix Radio Group |
+| `AnswerGroup` | Answers with no right order, as in a talk | Two per row | `Button` |
+
+## Fields
+
+| Component | Use it for | Rules | Built on |
+|---|---|---|---|
+| `Field` | The label, help and error around every control below | The label is above and always visible. An error replaces the help and says how to fix it | Ours |
+| `TextField` | Short or long text | | Native input |
+| `NumberField` | Money, lengths, skills | Buttons and typing. Shows its limit in the help | Ours |
+| `Select` | Up to about ten fixed options | The current one has a tick | Radix Select |
+| `Combobox` | Long lists: champions, teams, players | Filters while typing, underlines the match and announces the count. Extra facts on the right. An option that can't be picked says why | Ours |
+| `MultiCombobox` | Several from a long list | Chosen items are chips with a remove button | Ours |
+| `Checkbox` | Choices that wait for Save | Has a "some" state | Radix Checkbox |
+| `RadioGroup` | One of a few, in a form | | Radix Radio Group |
+| `Switch` | A setting that applies at once | Says On or Off | Radix Switch |
+| `Calendar` | Picking a day | A dot is a match day. Today is underlined | Ours |
+
+## Cards and data
+
+| Component | Use it for | Rules | Built on |
+|---|---|---|---|
+| `Card` | Every group of content | A title, at most one link or tag on the right, content, then buttons. Never inside another card | Ours |
+| `LinkList` | Things to open, such as the inbox | The whole row is one link | Native list |
+| `DetailList` | Names and values, such as a contract | | Native `dl` |
+| `Facts` | Two to four numbers at the top of a page | A change is written in words | Native `dl` |
+| `Tag` | A fact about something | Never pressable. Amber and red have an icon | Ours |
+| `Count` | How many things wait | Announced with what it counts | Ours |
+| `Crest` | A team | Beside the team's name | Ours |
+| `RoleIcon`, `ActivityIcon` | A role or an activity | With its word where there is room | Ours |
+| `Rating` | OVR, skills, potential | Bold means exact. A range stays a range. Potential says "likely" | Ours |
+| `Morale` | A player's morale | Five arrows: up is very high, then high, okay, low, and down is very low | Ours |
+| `Form` | A player's form | Five icons: hot, good, steady, poor, cold. A filled tile marks the two extremes | Ours |
+| `Meter` | Stamina, skills, synergy | Never without its number or word | Ours |
+| `EntityRow` | A person, team or champion in a list | Icon, name, one line of detail, rating | Ours |
+| `TalkCard` | A 1on1 | Their words, what you know, your answers, and afterwards the reaction in words | `Card`, `AnswerGroup` |
+
+`Morale` and `Form` show the icon alone in tables. A profile adds the word.
+
+## Tables
+
+`DataTable` is ours and uses native table elements.
+
+- Names are on the left. Numbers line up on the right.
+- A sortable header is a button, and the sorted column is announced.
+- The first cell opens the row. Other actions are in a menu at the end of it.
+- Filters sit above, with the number of results. Selecting rows shows the bulk actions.
+- Each column has a priority. When the container gets narrow, the least important columns leave first. The detail page still has them.
+- In the narrowest containers the table becomes a `LinkList`, with filters and sorting in a `Sheet`. It never scrolls sideways.
+- Only the visible rows are drawn when there are many.
+
+## Navigation and layers
+
+| Component | Use it for | Rules | Built on |
+|---|---|---|---|
+| `Sidebar`, `BottomBar`, `TopBar` | Moving around | | Native nav |
+| `Tabs` | Parts of one thing | Wrap when labels are long | Radix Tabs |
+| `BackLink` | Leaving a detail page | Says where it goes | Native link |
+| `Menu` | Actions that don't fit | Never the only way to something important | Radix Dropdown Menu |
+| `Dialog` | A decision that must be finished | Escape closes it | Radix Dialog |
+| `DangerDialog` | Something that can't be undone | Names what is lost. The safe button has the focus | Radix Alert Dialog |
+| `Sheet` | Filters and menus in compact | Rises from the bottom | Radix Dialog |
+| `Explanation` | A game term | A dotted line under the word. Works by click, touch and keyboard | Radix Popover |
+
+## Messages
+
+| Component | Use it for | Rules | Built on |
+|---|---|---|---|
+| `Banner` | A lasting message about the page | One at a time. Kinds: note, warning, error | Ours |
+| `Confirmation` | Something worked | Stays until the user acts or leaves. Can offer Undo | Ours |
+| `Progress` | Anything over a second | Names the step | Radix Progress |
+| `EmptyState` | Nothing yet, or no results | Says why and what to do next | Ours |
+| `LoadingState` | Data on its way | Keeps the final layout | Ours |
+| `ErrorState` | Something failed | Says what is safe, and offers to try again | Ours |
+
+Every card and table has all three of the last ones.
+
+## Not designed yet
+
+The draft board, live commentary, brackets and the weekly planner's editor get their design with their own screens.
