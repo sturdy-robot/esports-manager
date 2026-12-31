@@ -2,29 +2,31 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use app::{GenreContent, Now, World};
+use app::{GenreContent, World};
 use diesel::{RunQueryDsl, SqliteConnection, insert_into};
 use domain::PlayerId;
 use moba::Player;
 
-use crate::SaveError;
+use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, StampRow};
 use crate::moba_rows::{MobaPlayerRow, RoleRow};
-use crate::rows::{CareerRow, LanguageRow, PackageRow, PlayerRow, RegionRow, TeamRow};
+use crate::rows::{LanguageRow, PackageRow, PlayerRow, RegionRow, TeamRow};
 use crate::schema::{
-    career, moba_players, moba_roles, packages, player_languages, players, regions, teams,
+    backgrounds, career, coach, moba_players, moba_roles, packages, player_languages, players,
+    regions, stamp, teams,
 };
+use crate::{Beginning, SaveError};
 
 /// Fills an empty save. What points at something comes after it.
 pub(crate) fn world(
     connection: &mut SqliteConnection,
     world: &World,
-    now: &Now,
+    beginning: Beginning<'_>,
 ) -> Result<(), SaveError> {
     let World {
         packages,
-        // New Game uses these two before the save exists.
+        // The career has begun, so only its own day matters.
         start: _,
-        backgrounds: _,
+        backgrounds,
         regions,
         teams,
         logos,
@@ -46,10 +48,28 @@ pub(crate) fn world(
         let row = TeamRow::new(id, team, logos.get(id));
         insert_into(teams::table).values(row).execute(connection)?;
     }
+    for (id, background) in backgrounds {
+        let row = BackgroundRow::new(id, background);
+        insert_into(backgrounds::table)
+            .values(row)
+            .execute(connection)?;
+    }
+    career(connection, beginning)?;
+    moba(connection, content)
+}
+
+fn career(connection: &mut SqliteConnection, beginning: Beginning<'_>) -> Result<(), SaveError> {
+    let Beginning { stamp, coach, now } = beginning;
+    insert_into(stamp::table)
+        .values(StampRow::new(stamp))
+        .execute(connection)?;
+    insert_into(coach::table)
+        .values(CoachRow::new(coach))
+        .execute(connection)?;
     insert_into(career::table)
         .values(CareerRow::new(now))
         .execute(connection)?;
-    moba(connection, content)
+    Ok(())
 }
 
 fn moba(connection: &mut SqliteConnection, content: &moba::Content) -> Result<(), SaveError> {

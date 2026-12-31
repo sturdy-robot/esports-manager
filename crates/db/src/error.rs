@@ -6,7 +6,7 @@ use std::error::Error;
 use std::io;
 use std::path::PathBuf;
 
-use app::BrokenSave;
+use app::{BrokenSave, NotSaved};
 use diesel::ConnectionError;
 
 /// Why a save can't be used.
@@ -66,6 +66,26 @@ pub enum SaveError {
     },
 }
 
+/// What `SQLite` says when a write doesn't fit. Diesel has no kind for it, and
+/// the game comes with its own `SQLite`, so the words don't change.
+const FULL: &str = "database or disk is full";
+
+impl From<&SaveError> for NotSaved {
+    fn from(error: &SaveError) -> Self {
+        let mut cause: Option<&dyn Error> = Some(error);
+        while let Some(error) = cause {
+            if let Some(system) = error.downcast_ref::<io::Error>() {
+                return Self::from(system);
+            }
+            if error.to_string().contains(FULL) {
+                return Self::Full;
+            }
+            cause = error.source();
+        }
+        Self::Refused
+    }
+}
+
 impl From<SaveError> for BrokenSave {
     fn from(error: SaveError) -> Self {
         let mut detail = error.to_string();
@@ -75,5 +95,44 @@ impl From<SaveError> for BrokenSave {
             source = cause.source();
         }
         Self { detail }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Error, ErrorKind};
+
+    use app::NotSaved;
+    use diesel::connection::SimpleConnection;
+    use diesel::{Connection, SqliteConnection};
+
+    use super::SaveError;
+
+    #[test]
+    fn a_full_disk_has_its_own_reason() {
+        let mut connection = SqliteConnection::establish(":memory:").unwrap();
+        let too_much = "PRAGMA max_page_count = 1; CREATE TABLE a (b); CREATE TABLE c (d);";
+        let full = SaveError::from(connection.batch_execute(too_much).unwrap_err());
+        assert_eq!(NotSaved::from(&full), NotSaved::Full);
+        let nested = SaveError::NoTables(Box::new(full));
+        assert_eq!(NotSaved::from(&nested), NotSaved::Full);
+    }
+
+    #[test]
+    fn the_system_can_say_why_too() {
+        let not_created = |kind| SaveError::NotCreated {
+            file: "a.sqlite".into(),
+            source: Error::from(kind),
+        };
+        for (kind, expected) in [
+            (ErrorKind::StorageFull, NotSaved::Full),
+            (ErrorKind::PermissionDenied, NotSaved::Refused),
+        ] {
+            assert_eq!(NotSaved::from(&not_created(kind)), expected);
+        }
+        let other = SaveError::NotASave {
+            file: "a.sqlite".into(),
+        };
+        assert_eq!(NotSaved::from(&other), NotSaved::Refused);
     }
 }

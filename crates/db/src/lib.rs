@@ -4,13 +4,16 @@
 
 //! Stores each save in one `SQLite` file (ADR 0004).
 
+mod career_rows;
 mod error;
 mod file;
 mod moba_rows;
 mod read;
 mod rows;
+mod saves;
 mod schema;
 mod write;
 
 pub use error::SaveError;
-pub use file::SaveFile;
+pub use file::{Beginning, SaveFile, Stamp};
+pub use saves::Saves;

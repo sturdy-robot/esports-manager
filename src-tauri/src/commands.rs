@@ -4,11 +4,15 @@
 
 //! Each command calls one use case. No game rules live here (ADR 0001).
 
-use app::{About, BrokenSave, Career, NotSaved, Settings, SettingsAtStart, SettingsStore, Squad};
+use app::{
+    About, BrokenSave, Career, Choices, NoWorld, NotSaved, NotStarted, Offer, Settings,
+    SettingsAtStart, SettingsStore, Squad,
+};
 use data_folder::DataFolder;
+use db::Saves;
 use tauri::State;
 
-use crate::preview::Preview;
+use crate::new_game::BaseWorld;
 
 #[tauri::command]
 pub(crate) const fn get_about() -> About {
@@ -27,8 +31,8 @@ pub(crate) const fn can_quit() -> bool {
     clippy::needless_pass_by_value,
     reason = "Tauri passes its state by value"
 )]
-pub(crate) fn get_career(preview: State<'_, Preview>) -> Result<Option<Career>, BrokenSave> {
-    preview.ask(app::career)
+pub(crate) fn get_career(saves: State<'_, Saves>) -> Result<Option<Career>, BrokenSave> {
+    saves.ask(app::career)
 }
 
 /// The user's own team, or nothing outside a career.
@@ -37,8 +41,32 @@ pub(crate) fn get_career(preview: State<'_, Preview>) -> Result<Option<Career>, 
     clippy::needless_pass_by_value,
     reason = "Tauri passes its state by value"
 )]
-pub(crate) fn get_squad(preview: State<'_, Preview>) -> Result<Option<Squad>, BrokenSave> {
-    preview.ask(app::squad)
+pub(crate) fn get_squad(saves: State<'_, Saves>) -> Result<Option<Squad>, BrokenSave> {
+    saves.ask(app::squad)
+}
+
+/// Everything that New Game shows.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn get_offer(world: State<'_, BaseWorld>) -> Result<Offer, NoWorld> {
+    Ok(app::offer(&world.load()?))
+}
+
+/// Starts a career and makes it the one in progress.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn start_career(
+    world: State<'_, BaseWorld>,
+    saves: State<'_, Saves>,
+    choices: Choices,
+) -> Result<(), NotStarted> {
+    app::start(&world.load()?, &choices, saves.inner())
 }
 
 /// The user's settings, and whether their file was broken.
@@ -66,21 +94,59 @@ pub(crate) fn save_settings(
 
 #[cfg(test)]
 mod tests {
-    use app::ThemeChoice;
+    use app::{Choices, NotStarted, Start, ThemeChoice};
     use data_folder::DataFolder;
+    use db::Saves;
     use tauri::Manager;
 
-    use crate::preview::Preview;
+    use crate::new_game::{BaseWorld, stamp};
 
+    fn choices(team: &str) -> Choices {
+        Choices {
+            team: team.to_owned(),
+            start: Start::Roster,
+            background: "background:analyst".to_owned(),
+            picture: "picture:silhouette_1".to_owned(),
+            country: "BR".to_owned(),
+            name: "Rafa Moraes".to_owned(),
+        }
+    }
+
+    /// spec: GAME-006
     #[test]
-    fn the_career_commands_return_the_use_cases_answers() {
+    fn a_career_goes_on_after_a_restart() {
         let home = tempfile::tempdir().unwrap();
         let app = tauri::test::mock_app();
-        app.manage(Preview::load(&DataFolder::at(home.path()).unwrap()).unwrap());
-        let career = super::get_career(app.state()).unwrap();
-        assert_eq!(career.unwrap().team.id, "team:jacare");
-        let squad = super::get_squad(app.state()).unwrap();
-        assert_eq!(squad.unwrap().starters.len(), 5);
+        app.manage(BaseWorld::at("../content/base"));
+        app.manage(Saves::resume(home.path().to_owned(), stamp));
+        assert_eq!(super::get_career(app.state()), Ok(None));
+        assert_eq!(super::get_squad(app.state()), Ok(None));
+
+        let offer = super::get_offer(app.state()).unwrap();
+        let team = &offer.regions.first().unwrap().teams.first().unwrap().team;
+        super::start_career(app.state(), app.state(), choices(&team.id)).unwrap();
+
+        let restarted = tauri::test::mock_app();
+        restarted.manage(Saves::resume(home.path().to_owned(), stamp));
+        for app in [app, restarted] {
+            let career = super::get_career(app.state()).unwrap().unwrap();
+            assert_eq!(career.team.id, team.id);
+            assert_eq!(career.today, offer.roster_start);
+            let squad = super::get_squad(app.state()).unwrap().unwrap();
+            assert_eq!(squad.starters.len(), 5);
+        }
+    }
+
+    #[test]
+    fn a_missing_world_only_stops_new_game() {
+        let home = tempfile::tempdir().unwrap();
+        let app = tauri::test::mock_app();
+        app.manage(BaseWorld::at("nowhere"));
+        app.manage(Saves::resume(home.path().to_owned(), stamp));
+        assert!(super::get_offer(app.state()).is_err());
+        let result = super::start_career(app.state(), app.state(), choices("team:furada"));
+        assert_eq!(result, Err(NotStarted::NoWorld));
+        assert_eq!(super::get_career(app.state()), Ok(None));
     }
 
     #[test]

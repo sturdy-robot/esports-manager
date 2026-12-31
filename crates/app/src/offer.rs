@@ -9,7 +9,8 @@ use moba::Member;
 use serde::Serialize;
 use specta::Type;
 
-use crate::{GenreContent, RoleSummary, TeamSummary, World};
+use crate::picture::pictures;
+use crate::{GenreContent, Problem, RoleSummary, TeamSummary, World};
 
 /// Everything a new coach can choose from.
 #[derive(Debug, PartialEq, Eq, Serialize, Type)]
@@ -20,6 +21,8 @@ pub struct Offer {
     pub season_start: String,
     /// The day of a start that builds the roster first.
     pub roster_start: String,
+    /// The ids of the pictures that come with the game.
+    pub pictures: Vec<String>,
     /// What a coach can have done before.
     pub backgrounds: Vec<BackgroundOffer>,
     /// Every region that has a team.
@@ -100,6 +103,21 @@ impl OvrRange {
     }
 }
 
+/// The world can't be used, so no career can start in it.
+#[derive(Debug, PartialEq, Eq, Serialize, Type)]
+pub struct NoWorld {
+    /// What is wrong, in English, for a bug report.
+    pub detail: String,
+}
+
+impl From<Vec<Problem>> for NoWorld {
+    fn from(problems: Vec<Problem>) -> Self {
+        Self {
+            detail: format!("{problems:?}"),
+        }
+    }
+}
+
 /// Shows a world to someone who is about to start a career in it.
 #[must_use]
 pub fn offer(world: &World) -> Offer {
@@ -114,6 +132,7 @@ pub fn offer(world: &World) -> Offer {
             .collect(),
         season_start: world.start.season().to_string(),
         roster_start: world.start.roster().to_string(),
+        pictures: pictures(),
         backgrounds: world
             .backgrounds
             .iter()
@@ -181,6 +200,7 @@ mod tests {
             licence: "CC-BY-4.0".to_owned(),
         };
         assert_eq!(offer.packages, [package]);
+        assert_eq!(offer.pictures.first().unwrap(), "picture:silhouette_1");
         assert_eq!(offer.season_start, "2027-01-04");
         assert_eq!(offer.roster_start, "2026-11-16");
         let analyst = BackgroundOffer {

@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::io::{self, ErrorKind};
+
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
@@ -68,6 +70,19 @@ pub enum NotSaved {
     Refused,
 }
 
+impl From<&io::Error> for NotSaved {
+    fn from(error: &io::Error) -> Self {
+        if matches!(
+            error.kind(),
+            ErrorKind::StorageFull | ErrorKind::QuotaExceeded
+        ) {
+            Self::Full
+        } else {
+            Self::Refused
+        }
+    }
+}
+
 /// The settings are there, but can't be read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Unreadable;
@@ -115,6 +130,7 @@ pub fn settings_at_start(store: &impl SettingsStore) -> SettingsAtStart {
 #[cfg(test)]
 mod tests {
     use std::cell::Cell;
+    use std::io::{Error, ErrorKind};
 
     use super::{NotSaved, OvrLook, Settings, SettingsStore, ThemeChoice, Unreadable};
     use super::{SettingsAtStart, settings_at_start};
@@ -166,5 +182,16 @@ mod tests {
         assert_eq!(now.settings, Settings::default());
         assert_eq!(now.broken.unwrap().kept_as, "old");
         assert!(was_put_aside);
+    }
+
+    #[test]
+    fn a_full_disk_has_its_own_reason() {
+        for (kind, reason) in [
+            (ErrorKind::StorageFull, NotSaved::Full),
+            (ErrorKind::QuotaExceeded, NotSaved::Full),
+            (ErrorKind::PermissionDenied, NotSaved::Refused),
+        ] {
+            assert_eq!(NotSaved::from(&Error::from(kind)), reason);
+        }
     }
 }

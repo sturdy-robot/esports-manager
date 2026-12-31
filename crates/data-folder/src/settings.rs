@@ -68,7 +68,8 @@ impl SettingsStore for DataFolder {
             // file is the same on all of them.
             .to_string_pretty(&file, PrettyConfig::default().new_line("\n"))
             .map_err(|_| NotSaved::Refused)?;
-        self.replace(FILE, &text).map_err(|error| why(&error))
+        self.replace(FILE, &text)
+            .map_err(|error| NotSaved::from(&error))
     }
 }
 
@@ -80,33 +81,5 @@ impl DataFolder {
         file.as_file().sync_all()?;
         file.persist(self.0.join(name))?;
         Ok(())
-    }
-}
-
-fn why(error: &io::Error) -> NotSaved {
-    if matches!(
-        error.kind(),
-        ErrorKind::StorageFull | ErrorKind::QuotaExceeded
-    ) {
-        NotSaved::Full
-    } else {
-        NotSaved::Refused
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use std::io::{Error, ErrorKind};
-
-    use app::NotSaved;
-
-    use super::why;
-
-    #[test]
-    fn a_full_disk_has_its_own_reason() {
-        assert_eq!(why(&Error::from(ErrorKind::StorageFull)), NotSaved::Full);
-        assert_eq!(why(&Error::from(ErrorKind::QuotaExceeded)), NotSaved::Full);
-        let refused = Error::from(ErrorKind::PermissionDenied);
-        assert_eq!(why(&refused), NotSaved::Refused);
     }
 }

@@ -8,12 +8,13 @@ mod browser;
 mod commands;
 #[cfg(target_os = "linux")]
 mod linux_graphics;
+mod new_game;
 #[cfg(desktop)]
 mod options;
-mod preview;
 mod window;
 
 use data_folder::DataFolder;
+use db::Saves;
 use tauri::{App, Manager};
 
 /// The commands React can call. The TypeScript bindings come from this list.
@@ -26,9 +27,11 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
             commands::can_quit,
             commands::get_about,
             commands::get_career,
+            commands::get_offer,
             commands::get_settings,
             commands::get_squad,
-            commands::save_settings
+            commands::save_settings,
+            commands::start_career
         ])
 }
 
@@ -37,7 +40,7 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
 /// # Errors
 ///
 /// Returns an error if the game can't write to its `data` folder, if the window
-/// can't be created, or if a development build can't make the sample save.
+/// can't be created.
 // `generate_context!` builds Tauri's own table of files with a `HashMap`. It
 // holds no game state, so ADR 0005 doesn't apply.
 #[allow(clippy::disallowed_types)]
@@ -52,7 +55,8 @@ pub fn run() -> anyhow::Result<()> {
         .setup(move |app| {
             // The page asks for the settings as soon as it opens.
             let data = data(app)?;
-            app.manage(preview::Preview::load(&data)?);
+            app.manage(new_game::BaseWorld::find()?);
+            app.manage(Saves::resume(data.saves(), new_game::stamp));
             app.manage(data);
             window::open(app, &app.state::<DataFolder>())?;
             Ok(())

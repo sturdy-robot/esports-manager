@@ -9,6 +9,7 @@
 mod about;
 mod career;
 mod offer;
+mod picture;
 mod problem;
 mod save;
 mod settings;
@@ -22,7 +23,8 @@ mod world;
 pub use about::{About, about};
 pub use career::{Career, TeamSummary, career};
 pub use offer::{
-    BackgroundOffer, Offer, OvrRange, PackageOffer, RegionOffer, StarterOffer, TeamOffer, offer,
+    BackgroundOffer, NoWorld, Offer, OvrRange, PackageOffer, RegionOffer, StarterOffer, TeamOffer,
+    offer,
 };
 pub use problem::{Grammar, Place, Problem, Reason, Rule, ValueType};
 pub use save::{BrokenSave, Now, Save};

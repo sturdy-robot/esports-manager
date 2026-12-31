@@ -11,44 +11,60 @@ use helper::save;
 mod helper {
     use std::path::{Path, PathBuf};
 
-    use app::{Now, World, WorldSource};
-    use db::SaveFile;
+    use app::{Choices, Start, World, WorldSource, offer, start};
+    use db::{Saves, Stamp};
     use packages::Folders;
     use tempfile::TempDir;
 
-    pub(crate) fn save(folder: &str, team: &str) -> (TempDir, World, SaveFile) {
+    /// Starts a career the way New Game does.
+    pub(crate) fn save(folder: &str, team: &str) -> (TempDir, World, Saves) {
         let folder: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR")).join(folder);
         let world = Folders(vec![folder]).load().unwrap();
-        let now = Now {
-            today: "2027-02-10".parse().unwrap(),
-            team: team.parse().unwrap(),
+        let offer = offer(&world);
+        let choices = Choices {
+            name: "Rafa Moraes".to_owned(),
+            country: "BR".to_owned(),
+            picture: offer.pictures.first().unwrap().clone(),
+            background: offer.backgrounds.first().unwrap().id.clone(),
+            team: team.to_owned(),
+            start: Start::Season,
         };
         let home = tempfile::tempdir().unwrap();
-        let save = SaveFile::create(&home.path().join("a.sqlite"), &world, &now).unwrap();
-        (home, world, save)
+        let stamp = || {
+            Ok(Stamp {
+                career: 1,
+                seed: 2,
+                made: 3,
+            })
+        };
+        let saves = Saves::resume(home.path().to_owned(), stamp);
+        start(&world, &choices, &saves).unwrap();
+        (home, world, saves)
     }
 }
 
 #[test]
 fn a_save_gives_back_the_base_world() {
-    let (_home, world, mut save) = save("../../content/base", "team:furada");
+    let (_home, world, saves) = save("../../content/base", "team:furada");
     for (id, team) in &world.teams {
-        let (kept, logo) = save.team(id).unwrap();
+        let (kept, logo) = saves.ask(|save| save.team(id)).unwrap().unwrap();
         assert_eq!((&kept, logo.as_ref()), (team, world.logos.get(id)));
     }
     let GenreContent::Moba(content) = world.genre;
     for (id, player) in &content.players {
-        let GenreContent::Moba(kept) = save.players_of(player.team.as_ref().unwrap()).unwrap();
+        let GenreContent::Moba(kept) = saves
+            .ask(|save| save.players_of(player.team.as_ref().unwrap()))
+            .unwrap()
+            .unwrap();
         assert_eq!(kept.players.get(id), Some(player));
         assert_eq!(kept.roles, content.roles);
     }
 }
 
-/// On the day in the approved pictures.
 #[test]
 fn a_squad_is_in_the_order_of_its_roles() {
-    let (_home, _, mut save) = save("../packages/tests/sample", "team:jacare");
-    let squad = squad(&mut save).unwrap();
+    let (_home, _, saves) = save("../packages/tests/sample", "team:jacare");
+    let squad = saves.ask(squad).unwrap().unwrap();
     let shown: Vec<(&str, &str, i16, u32)> = squad
         .starters
         .iter()

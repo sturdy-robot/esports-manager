@@ -904,6 +904,7 @@ dependencies = [
  "clap",
  "data-folder",
  "db",
+ "getrandom 0.4.4",
  "open",
  "packages",
  "serde",
