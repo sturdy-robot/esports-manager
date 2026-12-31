@@ -34,6 +34,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Checkbox` | Choices that wait for Save | Has a "some" state | Radix Checkbox |
 | `RadioGroup` | One of a few, in a form | | Radix Radio Group |
 | `Switch` | A setting that applies at once | Says On or Off | Radix Switch |
+| `Setting` | One row in the settings | A name, a line of help and one control that applies at once | Any control above |
 | `Calendar` | Picking a day | A dot is a match day. Today is underlined | Ours |
 
 ## Cards and data
@@ -59,6 +60,9 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Result`, `LastFive` | Won, drawn or lost, once or for the last five matches | A coloured tile with a letter. The newest is at the end | Ours |
 | `Meter` | Stamina, skills, synergy | Never without its number or word | Ours |
 | `EntityRow` | A person, team or champion in a list | Icon, name, one line of detail, rating | Ours |
+| `ChampionLink` | Every mention of a champion | Its picture, or its first two letters, then the name | Native link |
+| `PatchChange` | How a patch changed a number | An arrow and a word, never a colour | Ours |
+| `SaveRow` | A saved game | A disk for a save made by hand, a clock for an automatic one. One that can't open says why | Radix Radio Group |
 | `TalkCard` | A 1on1 | Their words, what you know, your answers, and afterwards the reaction in words | `Card`, `AnswerGroup` |
 
 `Morale`, `Form` and `Performance` show the icon alone in tables. A profile adds the word.
@@ -81,6 +85,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 |---|---|---|---|
 | `Sidebar`, `BottomBar`, `TopBar` | Moving around | | Native nav |
 | `Tabs` | Parts of one thing | Wrap when labels are long | Radix Tabs |
+| `Steps` | A task with a fixed order | Finished steps have a tick and go back. Later ones wait. In compact only the current one shows its name | Native ordered list |
 | `BackLink` | Leaving a detail page | Says where it goes | Native link |
 | `Menu` | Actions that don't fit | Never the only way to something important | Radix Dropdown Menu |
 | `Dialog` | A decision that must be finished | Escape closes it | Radix Dialog |
@@ -130,6 +135,11 @@ The draft board, live commentary, brackets and the weekly planner's editor get t
 ![A table on a phone, light](mockups/phone-list-light.webp)
 ![Filters on a phone, dark](mockups/phone-filters-dark.webp)
 ![Filters on a phone, light](mockups/phone-filters-light.webp)
+
+### Start, saves and settings
+
+![Steps, settings, saves and their errors, dark](mockups/setup-dark.webp)
+![Steps, settings, saves and their errors, light](mockups/setup-light.webp)
 
 ### Navigation, dialogs and messages
 
