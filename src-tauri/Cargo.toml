@@ -30,6 +30,8 @@ tauri-specta.workspace = true
 
 [dev-dependencies]
 specta-typescript.workspace = true
+# `mock_app` holds the state that a command reads.
+tauri = { workspace = true, features = ["test"] }
 
 # Only a macro mentions it, which cargo-machete can't see.
 [package.metadata.cargo-machete]

@@ -20,12 +20,17 @@ const SAMPLE: &str = concat!(
 pub(crate) struct Preview(Option<World>);
 
 impl Preview {
+    /// Reads the sample world in a development build.
+    ///
     /// # Errors
     ///
     /// Returns an error if the sample world has a problem.
     pub(crate) fn load() -> io::Result<Self> {
-        let folder = Path::new(SAMPLE);
-        if !cfg!(debug_assertions) || !folder.is_dir() {
+        Self::read(cfg!(debug_assertions), Path::new(SAMPLE))
+    }
+
+    fn read(is_development: bool, folder: &Path) -> io::Result<Self> {
+        if !is_development || !folder.is_dir() {
             return Ok(Self(None));
         }
         Folders(vec![folder.to_owned()])
@@ -43,16 +48,31 @@ impl Preview {
 
 #[cfg(test)]
 mod tests {
-    use super::Preview;
+    use std::path::Path;
+
+    use super::{Preview, SAMPLE};
 
     #[test]
-    fn the_preview_has_a_squad() {
+    fn a_development_build_has_the_sample_squad() {
         let squad = Preview::load().unwrap().squad().unwrap();
         assert_eq!(squad.team.name, "Jacaré Esports");
     }
 
     #[test]
-    fn without_a_world_there_is_no_squad() {
-        assert_eq!(Preview(None).squad(), None);
+    fn a_release_has_no_squad() {
+        let preview = Preview::read(false, Path::new(SAMPLE)).unwrap();
+        assert_eq!(preview.squad(), None);
+    }
+
+    #[test]
+    fn a_phone_has_no_source_code_to_read() {
+        let preview = Preview::read(true, Path::new("nowhere")).unwrap();
+        assert_eq!(preview.squad(), None);
+    }
+
+    #[test]
+    fn a_broken_sample_stops_the_start() {
+        let no_package = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        assert!(Preview::read(true, &no_package).is_err());
     }
 }

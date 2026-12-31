@@ -26,6 +26,18 @@ pub(crate) fn get_squad(preview: State<'_, Preview>) -> Option<Squad> {
 
 #[cfg(test)]
 mod tests {
+    use tauri::Manager;
+
+    use crate::preview::Preview;
+
+    #[test]
+    fn get_squad_returns_the_use_cases_answer() {
+        let app = tauri::test::mock_app();
+        app.manage(Preview::load().unwrap());
+        let squad = super::get_squad(app.state());
+        assert_eq!(squad.unwrap().team.id, "team:jacare");
+    }
+
     #[test]
     fn get_about_returns_the_use_cases_answer() {
         assert_eq!(super::get_about(), app::about());
