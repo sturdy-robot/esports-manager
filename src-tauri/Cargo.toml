@@ -36,6 +36,7 @@ tauri.workspace = true
 tauri-specta.workspace = true
 
 [dev-dependencies]
+base64.workspace = true
 specta-typescript.workspace = true
 tempfile.workspace = true
 # `mock_app` holds the state that a command reads.

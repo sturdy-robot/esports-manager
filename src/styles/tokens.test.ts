@@ -30,6 +30,8 @@ const FIXED_PAIRS = [
   ["--on-result", "--result-lost", 4.5],
   ["--surface-base", "--meter-fill", 3],
   ["--meter-fill", "--meter-track", 3],
+  ["--photo-line", "--photo-edge", 3],
+  ["--photo-focus", "--photo-edge", 3],
 ] as const;
 
 test("black on white has the highest contrast", () => {

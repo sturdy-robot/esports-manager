@@ -15,6 +15,7 @@ publish.workspace = true
 [dependencies]
 base64.workspace = true
 domain.workspace = true
+image.workspace = true
 moba.workspace = true
 serde.workspace = true
 specta.workspace = true

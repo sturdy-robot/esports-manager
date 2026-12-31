@@ -6,8 +6,7 @@ use domain::{Coach, Country, Name};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::picture::is_picture;
-use crate::{NoWorld, NotSaved, Now, World};
+use crate::{ChosenPicture, CoachPicture, NoWorld, NotSaved, Now, World};
 
 /// What the user chose in New Game.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Type)]
@@ -18,8 +17,8 @@ pub struct Choices {
     pub pronouns: Pronouns,
     /// The coach's country, such as `BR`.
     pub country: String,
-    /// The id of the coach's picture.
-    pub picture: String,
+    /// The coach's picture.
+    pub picture: ChosenPicture,
     /// The id of the coach's background.
     pub background: String,
     /// The id of the team.
@@ -98,7 +97,13 @@ pub trait Careers {
     /// # Errors
     ///
     /// Returns the reason if nothing was kept.
-    fn begin(&self, world: &World, coach: &Coach, now: &Now) -> Result<(), NotSaved>;
+    fn begin(
+        &self,
+        world: &World,
+        coach: &Coach,
+        picture: &CoachPicture,
+        now: &Now,
+    ) -> Result<(), NotSaved>;
 }
 
 /// Starts a career.
@@ -109,7 +114,8 @@ pub trait Careers {
 pub fn start(world: &World, choices: &Choices, careers: &impl Careers) -> Result<(), NotStarted> {
     let name = Name::new(choices.name.trim()).ok_or(NotStarted::BadName)?;
     let (coach, now) = chosen(world, choices, name).ok_or(NotStarted::NotOffered)?;
-    Ok(careers.begin(world, &coach, &now)?)
+    let picture = choices.picture.read().ok_or(NotStarted::NotOffered)?;
+    Ok(careers.begin(world, &coach, &picture, &now)?)
 }
 
 fn chosen(world: &World, choices: &Choices, name: Name) -> Option<(Coach, Now)> {
@@ -117,7 +123,7 @@ fn chosen(world: &World, choices: &Choices, name: Name) -> Option<(Coach, Now)> 
         name: _,
         pronouns,
         country,
-        picture,
+        picture: _,
         background,
         team,
         start,
@@ -126,7 +132,6 @@ fn chosen(world: &World, choices: &Choices, name: Name) -> Option<(Coach, Now)> 
         name,
         pronouns: (*pronouns).into(),
         country: Country::new(country)?,
-        picture: picture.parse().ok()?,
         background: background.parse().ok()?,
     };
     let now = Now {
@@ -136,9 +141,8 @@ fn chosen(world: &World, choices: &Choices, name: Name) -> Option<(Coach, Now)> 
         },
         team: team.parse().ok()?,
     };
-    let is_offered = is_picture(picture)
-        && world.backgrounds.contains_key(&coach.background)
-        && world.teams.contains_key(&now.team);
+    let is_offered =
+        world.backgrounds.contains_key(&coach.background) && world.teams.contains_key(&now.team);
     is_offered.then_some((coach, now))
 }
 
@@ -150,16 +154,23 @@ mod tests {
 
     use super::{Careers, Choices, NotStarted, Pronouns, Start, start};
     use crate::test_world::world;
-    use crate::{NotSaved, Now, World};
+    use crate::{ChosenPicture, CoachPicture, Image, ImageFormat, NotSaved, Now, World};
 
     struct Kept {
         result: Result<(), NotSaved>,
-        careers: RefCell<Vec<(Coach, Now)>>,
+        careers: RefCell<Vec<(Coach, CoachPicture, Now)>>,
     }
 
     impl Careers for Kept {
-        fn begin(&self, _: &World, coach: &Coach, now: &Now) -> Result<(), NotSaved> {
-            self.careers.borrow_mut().push((coach.clone(), now.clone()));
+        fn begin(
+            &self,
+            _: &World,
+            coach: &Coach,
+            picture: &CoachPicture,
+            now: &Now,
+        ) -> Result<(), NotSaved> {
+            let career = (coach.clone(), picture.clone(), now.clone());
+            self.careers.borrow_mut().push(career);
             self.result
         }
     }
@@ -176,7 +187,7 @@ mod tests {
             name: " Rafa Moraes ".to_owned(),
             pronouns: Pronouns::They,
             country: "BR".to_owned(),
-            picture: "picture:silhouette_1".to_owned(),
+            picture: ChosenPicture::Drawn("picture:silhouette_1".to_owned()),
             background: "background:analyst".to_owned(),
             team: "team:strong".to_owned(),
             start: Start::Season,
@@ -194,14 +205,15 @@ mod tests {
             };
             assert_eq!(start(&world(), &choices, &careers), Ok(()));
             let careers = careers.careers.into_inner();
-            let [(coach, now)] = &careers[..] else {
+            let [(coach, picture, now)] = &careers[..] else {
                 panic!("one career");
             };
             assert_eq!(now.today.to_string(), day);
             assert_eq!(now.team.to_string(), "team:strong");
             assert_eq!(coach.name.to_string(), "Rafa Moraes");
             assert_eq!(coach.country.as_str(), "BR");
-            assert_eq!(coach.picture.to_string(), "picture:silhouette_1");
+            let drawn = CoachPicture::Drawn("picture:silhouette_1".parse().unwrap());
+            assert_eq!(*picture, drawn);
             assert_eq!(coach.background.to_string(), "background:analyst");
         }
     }
@@ -225,6 +237,26 @@ mod tests {
         }
     }
 
+    // spec: GAME-012
+    #[test]
+    fn a_career_keeps_the_users_own_picture() {
+        let mut bytes = Vec::new();
+        let mut encoder = image::codecs::jpeg::JpegEncoder::new(&mut bytes);
+        encoder
+            .encode_image(&image::RgbImage::new(200, 200))
+            .unwrap();
+        let format = ImageFormat::Jpeg;
+        let own = Image { format, bytes };
+        let careers = kept(Ok(()));
+        let choices = Choices {
+            picture: ChosenPicture::Own(own.address()),
+            ..choices()
+        };
+        assert_eq!(start(&world(), &choices, &careers), Ok(()));
+        let careers = careers.careers.into_inner();
+        assert_eq!(careers[0].1, CoachPicture::Own(own));
+    }
+
     #[test]
     fn a_choice_that_can_not_be_starts_nothing() {
         let wrong = |change: fn(&mut Choices)| {
@@ -245,7 +277,8 @@ mod tests {
         );
         for change in [
             |new: &mut Choices| new.country = "Brazil".to_owned(),
-            |new: &mut Choices| new.picture = "picture:me".to_owned(),
+            |new: &mut Choices| new.picture = ChosenPicture::Drawn("picture:me".to_owned()),
+            |new: &mut Choices| new.picture = ChosenPicture::Own("picture:coach_1".to_owned()),
             |new: &mut Choices| new.background = "background:king".to_owned(),
             |new: &mut Choices| new.team = "team:nobody".to_owned(),
         ] {

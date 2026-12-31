@@ -51,8 +51,16 @@ diesel::table! {
         name -> Text,
         pronouns -> Text,
         country -> Text,
-        picture -> Text,
         background -> Text,
+    }
+}
+
+diesel::table! {
+    coach_picture (id) {
+        id -> Integer,
+        drawn -> Nullable<Text>,
+        format -> Nullable<Text>,
+        bytes -> Nullable<Binary>,
     }
 }
 

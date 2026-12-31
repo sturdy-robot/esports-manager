@@ -32,6 +32,7 @@ export const OFFER: Offer = {
   season_start: "2027-01-04",
   roster_start: "2026-11-16",
   longest_name: 40,
+  largest_photo: 1,
   pictures: [...numbered("picture:coach_", 20), ...numbered("picture:silhouette_", 5)],
   countries: [
     "AR",

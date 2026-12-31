@@ -9,11 +9,11 @@ use moba::Player;
 
 use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
 use crate::moba_rows::{MobaPlayerRow, RoleRow};
-use crate::picture_rows::PictureRow;
+use crate::picture_rows::{CoachPictureRow, PictureRow};
 use crate::rows::{LanguageRow, PackageRow, PlayerRow, RegionRow, TeamRow};
 use crate::schema::{
-    background_effects, backgrounds, career, coach, moba_players, moba_roles, packages,
-    player_languages, player_pictures, players, regions, stamp, teams,
+    background_effects, backgrounds, career, coach, coach_picture, moba_players, moba_roles,
+    packages, player_languages, player_pictures, players, regions, stamp, teams,
 };
 use crate::{Beginning, SaveError};
 
@@ -72,12 +72,20 @@ pub(crate) fn world(
 }
 
 fn career(connection: &mut SqliteConnection, beginning: Beginning<'_>) -> Result<(), SaveError> {
-    let Beginning { stamp, coach, now } = beginning;
+    let Beginning {
+        stamp,
+        coach,
+        picture,
+        now,
+    } = beginning;
     insert_into(stamp::table)
         .values(StampRow::new(stamp))
         .execute(connection)?;
     insert_into(coach::table)
         .values(CoachRow::new(coach))
+        .execute(connection)?;
+    insert_into(coach_picture::table)
+        .values(CoachPictureRow::new(picture))
         .execute(connection)?;
     insert_into(career::table)
         .values(CareerRow::new(now))

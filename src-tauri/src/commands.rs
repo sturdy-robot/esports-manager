@@ -5,8 +5,8 @@
 //! Each command calls one use case. No game rules live here (ADR 0001).
 
 use app::{
-    About, BrokenSave, Career, Choices, NoWorld, NotSaved, NotStarted, Offer, Pictures, Settings,
-    SettingsAtStart, SettingsStore, Squad,
+    About, BadPhoto, BrokenSave, Career, Choices, NoWorld, NotSaved, NotStarted, Offer, Part,
+    Photo, Pictures, Settings, SettingsAtStart, SettingsStore, Squad,
 };
 use data_folder::DataFolder;
 use db::Saves;
@@ -79,6 +79,28 @@ pub(crate) fn get_offer(world: State<'_, BaseWorld>) -> Result<Offer, NoWorld> {
     Ok(app::offer(&world.load()?))
 }
 
+/// Opens a picture of the user's own, in base64. The page reads the file, so
+/// the game never needs to know where it is.
+// A large photo takes about a second, and `async` keeps the window alive.
+#[tauri::command(async)]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its arguments by value"
+)]
+pub(crate) fn open_photo(file: String) -> Result<Photo, BadPhoto> {
+    app::open_photo(&file)
+}
+
+/// Cuts a part out of the same file, and returns the address of a new picture.
+#[tauri::command(async)]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its arguments by value"
+)]
+pub(crate) fn cut_photo(file: String, part: Part) -> Result<String, BadPhoto> {
+    app::cut_photo(&file, part)
+}
+
 /// Starts a career and makes it the one in progress.
 #[tauri::command]
 #[expect(
@@ -121,7 +143,9 @@ mod tests {
     use std::fs;
     use std::path::Path;
 
-    use app::{Choices, NotStarted, Start, ThemeChoice};
+    use app::{Choices, ChosenPicture, CoachPicture, NotStarted, Part, Start, ThemeChoice};
+    use base64::Engine;
+    use base64::engine::general_purpose::STANDARD;
     use data_folder::DataFolder;
     use db::Saves;
     use tauri::test::MockRuntime;
@@ -134,7 +158,7 @@ mod tests {
             team: team.to_owned(),
             start: Start::Roster,
             background: "background:analyst".to_owned(),
-            picture: "picture:silhouette_1".to_owned(),
+            picture: ChosenPicture::Drawn("picture:silhouette_1".to_owned()),
             pronouns: app::Pronouns::She,
             country: "BR".to_owned(),
             name: "Rafa Moraes".to_owned(),
@@ -184,6 +208,32 @@ mod tests {
         super::start_career(app.state(), app.state(), choices("team:furada")).unwrap();
         let kept = super::get_squad_pictures(app.state()).unwrap();
         assert_eq!(kept, Some(offered));
+    }
+
+    // spec: GAME-012
+    #[test]
+    fn the_users_own_picture_goes_from_a_file_to_a_save() {
+        let home = tempfile::tempdir().unwrap();
+        let app = app_in(home.path(), "../content/base");
+        let file = STANDARD.encode(fs::read("../src/assets/coaches/coach_1.webp").unwrap());
+        let photo = super::open_photo(file.clone()).unwrap();
+        assert_eq!((photo.width, photo.height), (512, 512));
+        let part = Part {
+            left: 100,
+            top: 50,
+            side: 300,
+        };
+        let cut = super::cut_photo(file, part).unwrap();
+        let mut choices = choices("team:furada");
+        choices.picture = ChosenPicture::Own(cut);
+        super::start_career(app.state(), app.state(), choices).unwrap();
+        let saves = app.state::<Saves>();
+        let kept = saves.ask(|save| Ok(save.coach_picture()?)).unwrap();
+        let Some(CoachPicture::Own(image)) = kept else {
+            panic!("the save has {kept:?}");
+        };
+        let measured = app::measure(&image.bytes).unwrap();
+        assert_eq!((measured.width, measured.height), (300, 300));
     }
 
     /// Without its file, a picture would show as a silhouette.

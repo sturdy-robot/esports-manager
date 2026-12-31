@@ -76,7 +76,7 @@ test("a new coach goes from the main menu to their squad", async ({ page }) => {
     name: "Rafa Moraes",
     pronouns: "she",
     country: "BR",
-    picture: "picture:coach_2",
+    picture: { drawn: "picture:coach_2" },
     background: "background:chess",
     team: "team:garoa",
     start: "roster",

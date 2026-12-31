@@ -4,18 +4,18 @@
 
 use std::collections::BTreeMap;
 
-use app::{BrokenSave, GenreContent, Image, Now, Save, Svg};
+use app::{BrokenSave, CoachPicture, GenreContent, Image, Now, Save, Svg};
 use diesel::prelude::*;
 use domain::{Background, Coach, Language, LanguageLevel, PlayerId, Team, TeamId};
 use moba::{Player, Role, RoleId};
 
 use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
 use crate::moba_rows::{MobaPlayerRow, RoleRow};
-use crate::picture_rows::PictureRow;
+use crate::picture_rows::{CoachPictureRow, PictureRow};
 use crate::rows::{LanguageRow, PlayerRow, TeamRow};
 use crate::schema::{
-    background_effects, backgrounds, career, coach, moba_players, moba_roles, player_languages,
-    player_pictures, players, stamp, teams,
+    background_effects, backgrounds, career, coach, coach_picture, moba_players, moba_roles,
+    player_languages, player_pictures, players, stamp, teams,
 };
 use crate::{SaveError, SaveFile, Stamp};
 
@@ -73,6 +73,18 @@ impl SaveFile {
             .map(EffectRow::read)
             .collect::<Result<_, _>>()?;
         Ok((coach, background.read(effects)?))
+    }
+
+    /// The face of the person that the user plays.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the save is damaged.
+    pub fn coach_picture(&mut self) -> Result<CoachPicture, SaveError> {
+        let row: CoachPictureRow = coach_picture::table
+            .select(CoachPictureRow::as_select())
+            .first(&mut self.connection)?;
+        row.read()
     }
 }
 

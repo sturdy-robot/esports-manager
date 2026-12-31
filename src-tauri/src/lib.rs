@@ -25,6 +25,7 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
         .commands(tauri_specta::collect_commands![
             browser::open_page,
             commands::can_quit,
+            commands::cut_photo,
             commands::get_about,
             commands::get_career,
             commands::get_offer,
@@ -32,6 +33,7 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
             commands::get_settings,
             commands::get_squad,
             commands::get_squad_pictures,
+            commands::open_photo,
             commands::save_settings,
             commands::start_career
         ])

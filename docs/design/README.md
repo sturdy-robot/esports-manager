@@ -229,7 +229,11 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ### New game
 
 ![Choosing a world](mockups/new-world-dark.webp)
-![Creating the coach](mockups/new-coach-dark.webp)
+![Choosing a part of the user's own picture, dark](mockups/new-picture-dark.webp)
+![Choosing a part of a small picture, light](mockups/new-picture-small-light.webp)
+![Creating the coach, here with the user's own picture](mockups/new-picture-done-dark.webp)
+![A file that can't be used](mockups/new-picture-error-dark.webp)
+![Choosing a part on a phone](mockups/new-picture-compact-dark.webp)
 ![Choosing a team](mockups/new-team-dark.webp)
 ![Choosing when to start](mockups/new-start-dark.webp)
 ![Choosing a team on a phone](mockups/new-team-compact-dark.webp)

@@ -9,6 +9,7 @@ use moba::Member;
 use serde::Serialize;
 use specta::Type;
 
+use crate::photo::MOST_MEGABYTES;
 use crate::picture::pictures;
 use crate::{GenreContent, Problem, RoleSummary, TeamSummary, World};
 
@@ -25,6 +26,8 @@ pub struct Offer {
     pub longest_name: u32,
     /// The ids of the pictures that come with the game.
     pub pictures: Vec<String>,
+    /// The largest file that a picture of the user can be, in megabytes.
+    pub largest_photo: u32,
     /// The code of every country, such as `BR`.
     pub countries: Vec<String>,
     /// What a coach can have done before.
@@ -234,6 +237,7 @@ pub fn offer(world: &World) -> Offer {
         roster_start: world.start.roster().to_string(),
         longest_name: u32::try_from(Name::MOST).unwrap_or(u32::MAX),
         pictures: pictures(),
+        largest_photo: MOST_MEGABYTES,
         countries: Country::all()
             .map(|country| country.as_str().to_owned())
             .collect(),
@@ -313,6 +317,7 @@ mod tests {
         assert_eq!(offer.longest_name, 40);
         assert_eq!(offer.countries.len(), domain::Country::all().count());
         assert_eq!(offer.pictures.first().unwrap(), "picture:coach_1");
+        assert_eq!(offer.largest_photo, 20);
         assert_eq!(offer.season_start, "2027-01-04");
         assert_eq!(offer.roster_start, "2026-11-16");
         // The one that helps is also the one that is built.

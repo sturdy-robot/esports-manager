@@ -4,6 +4,8 @@
 
 const STAR =
   "M12 4 L14.4 9 L19.8 9.7 L15.9 13.5 L16.8 18.9 L12 16.3 L7.2 18.9 L8.1 13.5 L4.2 9.7 L9.6 9 Z";
+const TO_THE_LEFT = "M19 12 H5 M10.5 6.5 L5 12 L10.5 17.5";
+const TO_THE_RIGHT = "M5 12 H19 M13.5 6.5 L19 12 L13.5 17.5";
 
 /**
  * Every icon, as a line drawn on a 24 by 24 grid. One icon has one meaning in
@@ -57,7 +59,7 @@ export const ICONS = {
   "be-direct": "M4 5 H20 V16 H11 L7 20 V16 H4 Z M12 8 V11 M12 13.4 V13.6",
   "demand-more": "M6 12 L12 6 L18 12 M6 18 L12 12 L18 18",
   // Actions
-  continue: "M5 12 H19 M13.5 6.5 L19 12 L13.5 17.5",
+  continue: TO_THE_RIGHT,
   talk: "M4 5 H20 V16 H11 L7 20 V16 H4 Z",
   contract: "M6 3.5 H15 L19 7.5 V20.5 H6 Z M9.5 11 H15.5 M9.5 15 H15.5",
   edit: "M4 20 L5 15.5 L16 4.5 L19.5 8 L8.5 19 Z M13.5 7 L17 10.5",
@@ -72,7 +74,11 @@ export const ICONS = {
   close: "M6 6 L18 18 M18 6 L6 18",
   retry: "M19.5 12 A7.5 7.5 0 1 1 17 6.4 M17.5 3 V7 H13.5",
   more: "M5 12 H5.4 M11.8 12 H12.2 M18.6 12 H19",
-  back: "M19 12 H5 M10.5 6.5 L5 12 L10.5 17.5",
+  back: TO_THE_LEFT,
+  left: TO_THE_LEFT,
+  right: TO_THE_RIGHT,
+  up: "M12 19 V5 M6.5 10.5 L12 5 L17.5 10.5",
+  down: "M12 5 V19 M6.5 13.5 L12 19 L17.5 13.5",
   install: "M12 4 V15 M7.5 10.5 L12 15 L16.5 10.5 M5 19.5 H19",
   world:
     "M12 3.5 A8.5 8.5 0 1 1 12 20.5 A8.5 8.5 0 1 1 12 3.5 M3.5 12 H20.5 M12 3.5 C7.5 8 7.5 16 12 20.5 C16.5 16 16.5 8 12 3.5",

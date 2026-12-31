@@ -25,7 +25,7 @@ mod helper {
             name: "Rafa Moraes".to_owned(),
             pronouns: app::Pronouns::She,
             country: "BR".to_owned(),
-            picture: offer.pictures.first().unwrap().clone(),
+            picture: app::ChosenPicture::Drawn(offer.pictures.first().unwrap().clone()),
             background: offer.backgrounds.first().unwrap().id.clone(),
             team: team.to_owned(),
             start: Start::Season,

@@ -5,19 +5,22 @@
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type {
   About,
+  BadPhoto,
   Career,
   Choices,
   NoBrowser,
   NotSaved,
   NotStarted,
   Offer,
+  Part,
+  Photo,
   RoleSummary,
   SettingsAtStart,
   Squad,
   SquadPlayer,
 } from "../bindings";
 import { OFFER } from "./offer";
-import { largePicture, PICTURE } from "./picture";
+import { largePicture, PICTURE, photo } from "./picture";
 import { TEAM } from "./team";
 
 const about: About = { version: "1.2.3" };
@@ -115,6 +118,35 @@ function answerSettings(): SettingsAtStart {
   return { settings: { language: null, theme: "system", ovr_look: "numbers" }, broken };
 }
 
+/** The file of a test says in words which photo it is. */
+function answerOpenPhoto(args: unknown): Photo {
+  const refuse = (reason: BadPhoto): never => {
+    throw reason;
+  };
+  const landscape = { preview: photo(960, 720), width: 4000, height: 3000 };
+  switch (atob((args as { file: string }).file)) {
+    case "a small photo":
+      return { preview: photo(200, 200), width: 200, height: 200, least: 128, is_small: true };
+    case "a tall photo":
+      return { preview: photo(480, 960), width: 1000, height: 2000, least: 128, is_small: false };
+    case "a tiny photo":
+      return refuse({ small: { least: 128 } });
+    case "a huge photo":
+      return refuse({ large: { most: 50 } });
+    case "half a photo":
+      return refuse("damaged");
+    case "a photo":
+      return { ...landscape, least: 128, is_small: false };
+    default:
+      return refuse("unknown");
+  }
+}
+
+function answerCutPhoto(args: unknown): string {
+  sessionStorage.setItem("cut", JSON.stringify((args as { part: Part }).part));
+  return PICTURE;
+}
+
 /** With `/?settings=full`, the disk has no space until the second try. */
 let isFull = wanted("settings") === "full";
 
@@ -158,6 +190,10 @@ export function answerCommands(): void {
         return answerCareer();
       case "get_offer":
         return answerOffer();
+      case "open_photo":
+        return answerOpenPhoto(args);
+      case "cut_photo":
+        return answerCutPhoto(args);
       case "start_career":
         return answerStart(args);
       case "get_settings":

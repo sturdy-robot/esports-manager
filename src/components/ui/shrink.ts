@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import type { Part } from "../../bindings";
+
 /** Draws a square picture at half its side. */
 function halve(picture: CanvasImageSource, side: number): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
@@ -30,4 +32,28 @@ export function shrink(picture: HTMLImageElement): string | undefined {
     small = halve(small, side);
   }
   return small.toDataURL();
+}
+
+/**
+ * Draws a square part of a picture, as sharp as `shrink` makes it. The part is
+ * in the picture's own pixels.
+ */
+export function drawPart(
+  target: HTMLCanvasElement,
+  picture: HTMLImageElement,
+  { left, top, side }: Part,
+): void {
+  const wanted = Math.round(target.clientWidth * window.devicePixelRatio);
+  target.width = wanted;
+  target.height = wanted;
+  let small = document.createElement("canvas");
+  small.width = Math.round(side);
+  small.height = small.width;
+  small
+    .getContext("2d")
+    ?.drawImage(picture, left, top, side, side, 0, 0, small.width, small.height);
+  while (wanted > 0 && small.width / 2 >= wanted) {
+    small = halve(small, small.width);
+  }
+  target.getContext("2d")?.drawImage(small, 0, 0, wanted, wanted);
 }

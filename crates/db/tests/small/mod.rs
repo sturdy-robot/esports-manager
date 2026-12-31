@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use app::{GenreContent, Image, ImageFormat, Now, PackageInfo, Svg, World};
+use app::{CoachPicture, GenreContent, Image, ImageFormat, Now, PackageInfo, Svg, World};
 use domain::{
     About, Background, Coach, Country, Effect, GeneralSkills, Language, LanguageLevel, Name,
     Person, PlayerId, Pronouns, Skill, StartDates, Tag, Team, TeamId,
@@ -32,9 +32,12 @@ pub(crate) fn coach() -> Coach {
         name: name("Rafa Moraes"),
         pronouns: Pronouns::She,
         country: Country::new("BR").unwrap(),
-        picture: "picture:silhouette_2".parse().unwrap(),
         background: "background:streamer".parse().unwrap(),
     }
+}
+
+pub(crate) fn drawn() -> CoachPicture {
+    CoachPicture::Drawn("picture:silhouette_2".parse().unwrap())
 }
 
 pub(crate) fn now() -> Now {

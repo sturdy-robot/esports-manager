@@ -43,8 +43,18 @@ CREATE TABLE coach (
     name TEXT NOT NULL,
     pronouns TEXT NOT NULL,
     country TEXT NOT NULL,
-    picture TEXT NOT NULL,
     background TEXT NOT NULL REFERENCES backgrounds (id)
+) STRICT;
+
+-- The coach's face. It has one row: either the id of a picture that comes with
+-- the game, or a whole picture that comes from the user.
+CREATE TABLE coach_picture (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    drawn TEXT,
+    format TEXT,
+    bytes BLOB,
+    CHECK ((drawn IS NULL) = (bytes IS NOT NULL)),
+    CHECK ((format IS NULL) = (bytes IS NULL))
 ) STRICT;
 
 -- Which save this is. It has one row. Every save of a career has the same
