@@ -7,10 +7,10 @@ import { type MouseEvent, type PointerEvent, useEffect, useRef, useState } from 
 const LONG_PRESS_MS = 500;
 
 /**
- * Lets a finger read a button's name: holding it opens the name and doesn't
- * press the button. A mouse or keyboard opens the name through `setOpen`.
+ * Lets a finger read an icon's name: holding it opens the name and doesn't
+ * press it. A picture that can't be pressed has no `onPress`. A mouse or keyboard opens the name through `setOpen`.
  */
-export function useLongPress(onPress: () => void) {
+export function useLongPress(onPress?: () => void) {
   const [isOpen, setOpen] = useState(false);
   const timer = useRef<number>(undefined);
   const wasHeld = useRef(false);
@@ -34,7 +34,7 @@ export function useLongPress(onPress: () => void) {
       wasHeld.current = false;
       return;
     }
-    onPress();
+    onPress?.();
   };
 
   return {

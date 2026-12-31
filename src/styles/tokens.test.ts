@@ -25,6 +25,9 @@ const FIXED_PAIRS = [
   ["--on-morale", "--morale-okay", 4.5],
   ["--on-morale", "--morale-low", 4.5],
   ["--on-morale", "--morale-very-low", 4.5],
+  ["--on-result", "--result-won", 4.5],
+  ["--on-result", "--result-drawn", 4.5],
+  ["--on-result", "--result-lost", 4.5],
   ["--surface-base", "--meter-fill", 3],
   ["--meter-fill", "--meter-track", 3],
 ] as const;

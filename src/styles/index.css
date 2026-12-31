@@ -44,6 +44,10 @@
   --color-morale-low: var(--morale-low);
   --color-morale-very-low: var(--morale-very-low);
   --color-on-morale: var(--on-morale);
+  --color-result-won: var(--result-won);
+  --color-result-drawn: var(--result-drawn);
+  --color-result-lost: var(--result-lost);
+  --color-on-result: var(--on-result);
 }
 
 body {

@@ -44,6 +44,11 @@
   --morale-low: light-dark(#f0964a, #f0964a);
   --morale-very-low: light-dark(#ee6a62, #ee6a62);
   --on-morale: light-dark(#14161a, #14161a);
+
+  --result-won: light-dark(#4fc37a, #4fc37a);
+  --result-drawn: light-dark(#b9c0c8, #b9c0c8);
+  --result-lost: light-dark(#ee6a62, #ee6a62);
+  --on-result: light-dark(#14161a, #14161a);
 }
 
 /* The user's choice wins over the system's. */

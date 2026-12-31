@@ -25,3 +25,21 @@ form-good = Good
 form-steady = Steady
 form-poor = Poor
 form-cold = Cold
+
+# How a player did in one match, from worst to best
+performance-terrible = Terrible
+performance-bad = Bad
+performance-good = Good
+performance-awesome = Awesome
+performance-excellent = Excellent
+performance-perfect = Perfect
+
+# How a match ended for a team. The letter fits in a small square.
+result-won = Won
+result-won-letter = W
+result-drawn = Drawn
+result-drawn-letter = D
+result-lost = Lost
+result-lost-letter = L
+# $results is a list such as "Won, Lost, Won"
+last-matches = Last matches, newest at the end: { $results }

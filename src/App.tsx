@@ -4,6 +4,7 @@
 
 import { LocalizationProvider } from "@fluent/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { NameTips } from "./components/ui/NameTip";
 import { useLanguage } from "./hooks/useLanguage";
 import { messagesFor, pickLanguage } from "./lib/languages";
 import { Home } from "./screens/Home";
@@ -16,7 +17,9 @@ export function App() {
   return (
     <QueryClientProvider client={queries}>
       <LocalizationProvider l10n={l10n}>
-        <Home language={language} onLanguageChange={setLanguage} />
+        <NameTips>
+          <Home language={language} onLanguageChange={setLanguage} />
+        </NameTips>
       </LocalizationProvider>
     </QueryClientProvider>
   );
