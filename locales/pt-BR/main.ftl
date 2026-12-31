@@ -144,6 +144,8 @@ role-bot = Atirador
 role-support = Suporte
 
 # The user's own team
+career-failed = Não foi possível ler sua carreira.
+career-failed-help = O jogo não alterou o jogo salvo.
 squad-failed = Não foi possível ler a equipe.
 squad-failed-help = Nada foi alterado.
 squad-players = Jogadores

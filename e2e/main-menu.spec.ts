@@ -44,6 +44,20 @@ test("outside a career there is nothing to resume", async ({ page }) => {
   await expect(button(page, "Resume")).toBeHidden();
 });
 
+// spec: GAME-011
+test("a career that can't be read says so, and can be tried again", async ({ page }) => {
+  await page.goto("/?career=broken#/squad");
+  await expect(page.getByRole("alert")).toContainText("Your career couldn't be read.");
+  await expect(button(page, "Resume")).toBeHidden();
+  await expect(button(page, "Settings")).toBeVisible();
+  await expectAccessible(page);
+  await expectTouchSized(page);
+  await page.evaluate(() => window.history.replaceState(null, "", "/#/"));
+  await button(page, "Try again").click();
+  await expect(button(page, "Resume")).toBeVisible();
+  await expect(page.getByRole("alert")).toBeHidden();
+});
+
 test("a button that can't work yet says why", async ({ page }) => {
   await expect(button(page, "Load game")).toHaveAccessibleDescription("No saves yet");
   await expect(button(page, "World Editor")).toHaveAccessibleDescription("Coming soon");

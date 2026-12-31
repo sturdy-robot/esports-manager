@@ -81,6 +81,7 @@ fn a_save_is_one_file() {
     assert_eq!(files(), 1);
 }
 
+// spec: GAME-007
 #[test]
 fn a_new_save_never_replaces_another() {
     let (home, file) = new_save();
@@ -91,6 +92,7 @@ fn a_new_save_never_replaces_another() {
     assert_eq!(fs::read_dir(home.path()).unwrap().count(), 1);
 }
 
+// spec: GAME-008
 #[test]
 fn a_save_that_fails_leaves_nothing_behind() {
     let home = tempfile::tempdir().unwrap();
@@ -115,6 +117,7 @@ fn a_file_that_is_not_there_is_not_made() {
     assert_eq!(fs::read_dir(home.path()).unwrap().count(), 0);
 }
 
+// spec: GAME-009
 #[test]
 fn a_file_of_another_program_is_not_a_save() {
     let home = tempfile::tempdir().unwrap();
@@ -130,6 +133,7 @@ fn a_file_of_another_program_is_not_a_save() {
     }
 }
 
+// spec: GAME-010
 #[test]
 fn a_save_of_another_version_does_not_open() {
     let newer = "INSERT INTO __diesel_schema_migrations (version) VALUES ('9999')";
@@ -207,6 +211,7 @@ const WRONG: &[(&str, &str)] = &[
     ),
 ];
 
+// spec: GAME-011
 #[test]
 fn a_value_that_the_game_never_writes_is_named() {
     let team = "team:us";

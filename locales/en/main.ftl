@@ -144,6 +144,8 @@ role-bot = Bot
 role-support = Support
 
 # The user's own team
+career-failed = Your career couldn't be read.
+career-failed-help = The game didn't change the save.
 squad-failed = The squad couldn't be read.
 squad-failed-help = Nothing was changed.
 squad-players = Players

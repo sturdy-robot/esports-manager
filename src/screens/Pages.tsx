@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import type { Settings as UserSettings } from "../bindings";
 import { CareerShell } from "../components/CareerShell";
 import { Button } from "../components/ui/Button";
+import { ErrorState } from "../components/ui/States";
 import { useAddress } from "../hooks/useAddress";
 import { useCareer } from "../hooks/useCareer";
 import { useTitleFocus } from "../hooks/useTitleFocus";
@@ -43,7 +44,18 @@ export function Pages({ settings, onSettingsChange, theme, onThemeSwitch, notice
   if (!isSettings && !(address === "#/squad" && career.data)) {
     return (
       <MainMenu
-        notice={notice}
+        notice={
+          <>
+            {notice}
+            {career.isError && (
+              <ErrorState
+                title={l10n.getString("career-failed")}
+                help={l10n.getString("career-failed-help")}
+                onRetry={() => career.refetch()}
+              />
+            )}
+          </>
+        }
         hasCareer={Boolean(career.data)}
         onResume={() => open("/squad")}
         onOpenSettings={() => open("/settings")}

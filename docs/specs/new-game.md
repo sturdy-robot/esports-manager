@@ -37,6 +37,7 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 
 - The game saves by itself every day, and keeps the last three of those saves.
 - The user can save by hand at any time outside a match.
+- A new save never replaces another file. If making one fails, nothing is left behind.
 
 ### Loading
 
@@ -44,6 +45,8 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 - The user can rename, export and delete saves, and import one from another device.
 - A save whose world isn't installed stays in the list. It says what is missing and offers to install it.
 - Deleting asks first, and names what is lost.
+- The game only opens its own saves. It refuses any other file, and a save from a newer version of the game, without changing them.
+- **A damaged save never becomes a guess.** If a value can't be right, such as a skill of 0, the game says that it can't read the save, and the user can still use the rest of the game. The details name the value and whose it is, for a bug report.
 
 ### Ownership
 
@@ -94,6 +97,36 @@ The [design language](../design/README.md#main-menu) has the pictures. In compac
 - **Given** two careers, each with several saves
 - **When** the user presses Resume
 - **Then** the save that was made last opens
+
+### GAME-007: A new save replaces nothing
+
+- **Given** a file with the name that a new save would get
+- **When** the game makes the save
+- **Then** it fails, and the file is as it was
+
+### GAME-008: Half a save is no save
+
+- **Given** a new save that can't be finished
+- **When** it fails
+- **Then** the folder has no new file
+
+### GAME-009: A file of another program
+
+- **Given** a text file, or a database of another program
+- **When** the user opens it as a save
+- **Then** the game says that it isn't a save, and the file is as it was
+
+### GAME-010: A save from a newer version
+
+- **Given** a save that a newer version of the game made
+- **When** the user opens it
+- **Then** the game says that another version made it
+
+### GAME-011: A damaged career
+
+- **Given** a career whose save has a player with a skill of 0
+- **When** the game opens it
+- **Then** the main menu says that the career couldn't be read, and the details name the player
 
 ## Open questions
 
