@@ -16,7 +16,7 @@ mod skill;
 mod start;
 mod team;
 
-pub use coach::{Background, BackgroundId, BackgroundKind, Coach, PictureId, PictureKind};
+pub use coach::{Background, BackgroundId, BackgroundKind, Coach, Effect, PictureId, PictureKind};
 pub use country::Country;
 pub use estimate::Estimate;
 pub use id::{Id, Kind, NotAnId};

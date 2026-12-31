@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 
 use app::{PackageId, PackageInfo, Reason, Svg, Version};
-use domain::{GeneralSkills, LanguageLevel, Person, Pronouns, StartDates};
+use domain::{Effect, GeneralSkills, LanguageLevel, Person, Pronouns, StartDates};
 
 use crate::checked::{Checked, UniqueMap};
 use crate::picture::Pictures;
@@ -65,8 +65,19 @@ pub(crate) fn background(background: raw::Background) -> domain::Background {
     let raw::Background {
         name: Checked(name),
         about: Checked(about),
+        effects,
     } = background;
-    domain::Background { name, about }
+    domain::Background {
+        name,
+        about,
+        effects: effects.into_iter().flatten().map(effect).collect(),
+    }
+}
+
+const fn effect(effect: raw::Effect) -> Effect {
+    match effect {
+        raw::Effect::CloseRivalRanges => Effect::CloseRivalRanges,
+    }
 }
 
 /// A team, and its logo if it has one.

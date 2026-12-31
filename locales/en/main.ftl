@@ -297,6 +297,8 @@ background-solo-queue-legend = Solo queue legend
 background-solo-queue-legend-about = You reached rank one so many times that pros complained about facing you. You've never been on a stage.
 background-streamer = Streamer
 background-streamer-about = You have more followers than some teams. Nobody is sure you can coach, but they'll all be watching.
+# What a background changes, after an icon that says if it is good or bad
+effect-close-rival-ranges = Rival players' OVR ranges are 3 points wide, not 5
 # What each picture of a coach shows, for people who can't see it
 picture-coach-1 = Black hair parted in the middle, black hoodie
 picture-coach-2 = Black bob with a fringe, navy jacket

@@ -53,6 +53,24 @@ pub struct BackgroundOffer {
     pub name: String,
     /// What it means for a new coach.
     pub about: String,
+    /// What it changes in a career.
+    pub effects: Vec<Effect>,
+}
+
+/// Something small that a background changes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum Effect {
+    /// The coach sees the close ranges of [`HiddenOvr`].
+    CloseRivalRanges,
+}
+
+impl From<domain::Effect> for Effect {
+    fn from(effect: domain::Effect) -> Self {
+        match effect {
+            domain::Effect::CloseRivalRanges => Self::CloseRivalRanges,
+        }
+    }
 }
 
 /// A region and its teams.
@@ -72,7 +90,7 @@ pub struct TeamOffer {
     /// The team.
     pub team: TeamSummary,
     /// How good it may be. A team without players has none.
-    pub ovr: Option<OvrRange>,
+    pub ovr: Option<HiddenOvr>,
     /// Who would start, in the order of the roles.
     pub starters: Vec<StarterOffer>,
 }
@@ -87,7 +105,26 @@ pub struct StarterOffer {
     /// The role they play.
     pub role: RoleSummary,
     /// How good they may be.
-    pub ovr: OvrRange,
+    pub ovr: HiddenOvr,
+}
+
+/// What someone outside the team knows about an OVR.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+pub struct HiddenOvr {
+    /// What most coaches know.
+    pub usual: OvrRange,
+    /// What a coach with [`Effect::CloseRivalRanges`] knows.
+    pub close: OvrRange,
+}
+
+impl HiddenOvr {
+    fn new(ovr: u32, id: &str) -> Self {
+        let whose = format!("ovr {id}");
+        Self {
+            usual: Estimate::first(ovr, &whose).into(),
+            close: Estimate::close(ovr, &whose).into(),
+        }
+    }
 }
 
 /// An OVR that isn't known exactly. Both ends are included.
@@ -99,9 +136,8 @@ pub struct OvrRange {
     pub most: u32,
 }
 
-impl OvrRange {
-    fn new(ovr: u32, id: &str) -> Self {
-        let estimate = Estimate::first(ovr, &format!("ovr {id}"));
+impl From<Estimate> for OvrRange {
+    fn from(estimate: Estimate) -> Self {
         Self {
             least: estimate.least(),
             most: estimate.most(),
@@ -151,6 +187,11 @@ pub fn offer(world: &World) -> Offer {
                 id: id.to_string(),
                 name: background.name.to_string(),
                 about: background.about.to_string(),
+                effects: background
+                    .effects
+                    .iter()
+                    .map(|effect| (*effect).into())
+                    .collect(),
             })
             .collect(),
         regions: regions(world),
@@ -177,21 +218,21 @@ fn teams(world: &World, region: &RegionId) -> Vec<TeamOffer> {
             let line_up = content.best_line_up(id);
             let summary = TeamSummary::new(id, team, world.logos.get(id));
             TeamOffer {
-                ovr: line_up.ovr().map(|ovr| OvrRange::new(ovr, &summary.id)),
+                ovr: line_up.ovr().map(|ovr| HiddenOvr::new(ovr, &summary.id)),
                 starters: line_up.starters.iter().map(starter).collect(),
                 team: summary,
             }
         })
         .collect();
     // By what the user sees. The order of the real numbers would say more.
-    teams.sort_by_key(|team| Reverse(team.ovr.map(|ovr| ovr.most)));
+    teams.sort_by_key(|team| Reverse(team.ovr.map(|ovr| ovr.usual.most)));
     teams
 }
 
 fn starter(member: &Member<'_>) -> StarterOffer {
     let id = member.id.to_string();
     StarterOffer {
-        ovr: OvrRange::new(member.ovr, &id),
+        ovr: HiddenOvr::new(member.ovr, &id),
         id,
         nickname: member.player.person.nickname.to_string(),
         role: RoleSummary::new(member),
@@ -200,7 +241,7 @@ fn starter(member: &Member<'_>) -> StarterOffer {
 
 #[cfg(test)]
 mod tests {
-    use super::{BackgroundOffer, OvrRange, PackageOffer, offer};
+    use super::{BackgroundOffer, Effect, HiddenOvr, OvrRange, PackageOffer, offer};
     use crate::test_world::world;
 
     #[test]
@@ -221,6 +262,7 @@ mod tests {
             id: "background:analyst".to_owned(),
             name: "Analyst".to_owned(),
             about: "Known by coaches.".to_owned(),
+            effects: vec![Effect::CloseRivalRanges],
         };
         assert_eq!(offer.backgrounds, [analyst]);
     }
@@ -239,8 +281,11 @@ mod tests {
         let teams = &regions.first().unwrap().teams;
         let names: Vec<&str> = teams.iter().map(|team| &*team.team.name).collect();
         assert_eq!(names, ["Strong", "Weak", "Empty"]);
-        let has = |range: OvrRange, ovr| {
-            range.most - range.least == 4 && (range.least..=range.most).contains(&ovr)
+        let has = |hidden: HiddenOvr, ovr| {
+            let is = |range: OvrRange, wide| {
+                range.most - range.least + 1 == wide && (range.least..=range.most).contains(&ovr)
+            };
+            is(hidden.usual, 5) && is(hidden.close, 3)
         };
         let [strong, weak, empty] = &teams[..] else {
             panic!("three teams");

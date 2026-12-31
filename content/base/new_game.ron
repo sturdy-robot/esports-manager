@@ -11,6 +11,7 @@
         "background:analyst": (
             name: "Analyst",
             about: "You prepared the drafts and reviewed the matches while someone else gave the interviews. Other coaches know your work. The fans don't.",
+            effects: [CloseRivalRanges],
         ),
         "background:assistant_coach": (
             name: "Former assistant coach",

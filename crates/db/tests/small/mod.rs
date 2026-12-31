@@ -9,8 +9,8 @@ use std::collections::BTreeMap;
 
 use app::{GenreContent, Now, PackageInfo, Svg, World};
 use domain::{
-    About, Background, Coach, Country, GeneralSkills, Language, LanguageLevel, Name, Person,
-    Pronouns, Skill, StartDates, Tag, Team, TeamId,
+    About, Background, Coach, Country, Effect, GeneralSkills, Language, LanguageLevel, Name,
+    Person, Pronouns, Skill, StartDates, Tag, Team, TeamId,
 };
 use moba::{Player, Role, Skills, Weights};
 
@@ -22,6 +22,7 @@ fn background(text: &str) -> Background {
     Background {
         name: name(text),
         about: About::new(&format!("{text} for years.")).unwrap(),
+        effects: [Effect::CloseRivalRanges].into(),
     }
 }
 

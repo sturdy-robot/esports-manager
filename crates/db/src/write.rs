@@ -7,12 +7,12 @@ use diesel::{RunQueryDsl, SqliteConnection, insert_into};
 use domain::PlayerId;
 use moba::Player;
 
-use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, StampRow};
+use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
 use crate::moba_rows::{MobaPlayerRow, RoleRow};
 use crate::rows::{LanguageRow, PackageRow, PlayerRow, RegionRow, TeamRow};
 use crate::schema::{
-    backgrounds, career, coach, moba_players, moba_roles, packages, player_languages, players,
-    regions, stamp, teams,
+    background_effects, backgrounds, career, coach, moba_players, moba_roles, packages,
+    player_languages, players, regions, stamp, teams,
 };
 use crate::{Beginning, SaveError};
 
@@ -53,6 +53,11 @@ pub(crate) fn world(
         insert_into(backgrounds::table)
             .values(row)
             .execute(connection)?;
+        for effect in &background.effects {
+            insert_into(background_effects::table)
+                .values(EffectRow::new(id, *effect))
+                .execute(connection)?;
+        }
     }
     career(connection, beginning)?;
     moba(connection, content)

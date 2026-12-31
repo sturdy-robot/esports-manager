@@ -12,7 +12,7 @@ use std::path::PathBuf;
 use app::{
     GenreContent, Grammar, Place, Problem, Reason, Rule, ValueType, World, WorldSource, validate,
 };
-use domain::Pronouns;
+use domain::{Effect, Pronouns};
 use packages::Folders;
 
 use disk::{BACKGROUND, Disk, MANIFEST, PLAYER, REGION, ROLE, TEAM, needs_base, one, player_with};
@@ -44,6 +44,21 @@ fn the_sample_is_a_good_world() {
     let squad = ["tijolo", "cipo", "pavio", "gatilho", "abraco"];
     let shown = squad.map(|name| ovr(&format!("player:{name}")));
     assert_eq!(shown, [78, 81, 86, 83, 76]);
+}
+
+#[test]
+fn a_background_can_have_effects() {
+    let effects = |background: &str| {
+        let disk = Disk::with_base().write(
+            "base/backgrounds/analyst.ron",
+            one("background:analyst", background),
+        );
+        let world = disk.load(&["base"]).unwrap();
+        world.backgrounds.into_values().next().unwrap().effects
+    };
+    assert_eq!(effects(BACKGROUND), [].into());
+    let analyst = BACKGROUND.replace(')', ", effects: [CloseRivalRanges])");
+    assert_eq!(effects(&analyst), [Effect::CloseRivalRanges].into());
 }
 
 // spec: PKGE-026

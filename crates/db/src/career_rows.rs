@@ -4,13 +4,15 @@
 
 //! The rows of the user's own career. They follow the rules of `rows`.
 
+use std::collections::BTreeSet;
+
 use app::Now;
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
-use domain::{About, Background, BackgroundId, Coach, Country};
+use domain::{About, Background, BackgroundId, Coach, Country, Effect};
 
 use crate::rows::{bad, id, name, pronouns_text, read_pronouns};
-use crate::schema::{backgrounds, career, coach, stamp};
+use crate::schema::{background_effects, backgrounds, career, coach, stamp};
 use crate::{SaveError, Stamp};
 
 #[derive(Queryable, Selectable, Insertable)]
@@ -22,8 +24,13 @@ pub(crate) struct BackgroundRow {
 }
 
 impl BackgroundRow {
+    /// The effects are not here, because each one has its own row.
     pub(crate) fn new(id: &BackgroundId, background: &Background) -> Self {
-        let Background { name, about } = background;
+        let Background {
+            name,
+            about,
+            effects: _,
+        } = background;
         Self {
             id: id.to_string(),
             name: name.to_string(),
@@ -31,13 +38,45 @@ impl BackgroundRow {
         }
     }
 
-    pub(crate) fn read(&self) -> Result<Background, SaveError> {
+    pub(crate) fn read(&self, effects: BTreeSet<Effect>) -> Result<Background, SaveError> {
         let of = &self.id;
         let about = About::new(&self.about);
         Ok(Background {
             name: name(&self.name, of)?,
             about: about.ok_or_else(|| bad(&self.about, "text", of))?,
+            effects,
         })
+    }
+}
+
+#[derive(Queryable, Selectable, Insertable)]
+#[diesel(table_name = background_effects, check_for_backend(Sqlite))]
+pub(crate) struct EffectRow {
+    background: String,
+    effect: String,
+}
+
+const EFFECTS: [Effect; 1] = [Effect::CloseRivalRanges];
+
+const fn effect_text(effect: Effect) -> &'static str {
+    match effect {
+        Effect::CloseRivalRanges => "close_rival_ranges",
+    }
+}
+
+impl EffectRow {
+    pub(crate) fn new(background: &BackgroundId, effect: Effect) -> Self {
+        Self {
+            background: background.to_string(),
+            effect: effect_text(effect).to_owned(),
+        }
+    }
+
+    pub(crate) fn read(&self) -> Result<Effect, SaveError> {
+        EFFECTS
+            .into_iter()
+            .find(|effect| effect_text(*effect) == self.effect)
+            .ok_or_else(|| bad(&self.effect, "effect", &self.background))
     }
 }
 

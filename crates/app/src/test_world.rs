@@ -7,7 +7,8 @@
 use std::collections::BTreeMap;
 
 use domain::{
-    About, Background, Country, Name, Person, Pronouns, Region, Skill, StartDates, Tag, Team,
+    About, Background, Country, Effect, Name, Person, Pronouns, Region, Skill, StartDates, Tag,
+    Team,
 };
 use moba::{Content, Player, Role, Skills, Weights};
 
@@ -61,6 +62,7 @@ pub(crate) fn world() -> World {
     let analyst = Background {
         name: name("Analyst"),
         about: About::new("Known by coaches.").unwrap(),
+        effects: [Effect::CloseRivalRanges].into(),
     };
     let package = PackageInfo {
         id: "package:base".parse().unwrap(),

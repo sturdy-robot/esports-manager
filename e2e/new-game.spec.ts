@@ -141,8 +141,15 @@ test("the game translates its own names and shows a mod's as they are", async ({
 });
 
 // spec: PLYR-003
+// spec: GAME-017
 test("another team shows ranges", async ({ page }) => {
   await goTo(page, "team");
+  // The analyst comes first, and sees narrow ranges.
+  await expect(card(page, /^Jacaré Esports/)).toContainText(/80.*–.*82/);
+  await button(page, "Back").click();
+  await expect(card(page, /^Analyst/)).toContainText("3 points wide");
+  await card(page, /^Caster/).click();
+  await button(page, "Next").click();
   await expect(card(page, /^Jacaré Esports/)).toContainText(/79.*–.*83/);
 });
 

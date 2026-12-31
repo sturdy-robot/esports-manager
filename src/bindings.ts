@@ -79,6 +79,8 @@ export type BackgroundOffer = {
 	name: string,
 	/**  What it means for a new coach. */
 	about: string,
+	/**  What it changes in a career. */
+	effects: Effect[],
 };
 
 /**  The save can't be read. Trying again won't help. */
@@ -117,6 +119,19 @@ export type Choices = {
 	team: string,
 	/**  When the career begins. */
 	start: Start,
+};
+
+/**  Something small that a background changes. */
+export type Effect = 
+/**  The coach sees the close ranges of [`HiddenOvr`]. */
+"close_rival_ranges";
+
+/**  What someone outside the team knows about an OVR. */
+export type HiddenOvr = {
+	/**  What most coaches know. */
+	usual: OvrRange,
+	/**  What a coach with [`Effect::CloseRivalRanges`] knows. */
+	close: OvrRange,
 };
 
 /**  No browser opened, so the user has to go to the address themselves. */
@@ -291,7 +306,7 @@ export type StarterOffer = {
 	/**  The role they play. */
 	role: RoleSummary,
 	/**  How good they may be. */
-	ovr: OvrRange,
+	ovr: HiddenOvr,
 };
 
 /**  A team that needs a coach. */
@@ -299,7 +314,7 @@ export type TeamOffer = {
 	/**  The team. */
 	team: TeamSummary,
 	/**  How good it may be. A team without players has none. */
-	ovr?: OvrRange | null,
+	ovr?: HiddenOvr | null,
 	/**  Who would start, in the order of the roles. */
 	starters: StarterOffer[],
 };

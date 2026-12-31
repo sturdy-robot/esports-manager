@@ -137,10 +137,17 @@ pub(crate) struct Region {
 #[serde(deny_unknown_fields)]
 pub(crate) struct Background {
     /// The name people see. The game has its own texts, in every language, for
-    /// `background:former_pro`, `background:analyst` and `background:new_face`.
+    /// the backgrounds of the base world.
     pub(crate) name: Checked<Name>,
     /// What it means for a new coach, in a sentence or two.
     pub(crate) about: Checked<About>,
+    /// What it changes in a career, such as `[CloseRivalRanges]`.
+    pub(crate) effects: Option<Vec<Effect>>,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub(crate) enum Effect {
+    CloseRivalRanges,
 }
 
 /// In `teams`: an esports team.
