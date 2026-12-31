@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use app::{Grammar, Name, Problem, Reason, Rule, Skill, ValueType, WorldSummary};
+use app::{Grammar, Problem, Reason, Rule, ValueType, WorldSummary};
 use packages::Folders;
 
 use crate::Output;
@@ -140,13 +140,12 @@ fn value_type(texts: &Texts, expected: ValueType) -> Result<String, TextError> {
 fn not_allowed(texts: &Texts, rule: Rule, found: &str) -> Result<String, TextError> {
     let value = ("found", found.into());
     match rule {
-        Rule::Name => texts.text("problem-name", &[("most", Name::MOST.into())]),
+        Rule::Name { most } => texts.text("problem-name", &[("most", most.into())]),
         Rule::Tag => texts.text("problem-tag", &[value]),
-        Rule::Skill => {
-            let limits = [("least", Skill::LEAST.into()), ("most", Skill::MOST.into())];
-            let [least, most] = limits;
-            texts.text("problem-skill", &[value, least, most])
-        }
+        Rule::Skill { least, most } => texts.text(
+            "problem-skill",
+            &[value, ("least", least.into()), ("most", most.into())],
+        ),
         Rule::Date => texts.text("problem-date", &[value]),
         Rule::Country => texts.text("problem-country", &[value]),
         Rule::Language => texts.text("problem-language", &[value]),
@@ -180,9 +179,9 @@ mod tests {
             ValueType::Fields,
         ];
         let rules = [
-            Rule::Name,
+            Rule::Name { most: 40 },
             Rule::Tag,
-            Rule::Skill,
+            Rule::Skill { least: 1, most: 99 },
             Rule::Date,
             Rule::Country,
             Rule::Language,

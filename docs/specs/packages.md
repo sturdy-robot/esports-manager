@@ -28,14 +28,14 @@ How the files of a world are laid out, and what the game says when one of them i
   ```
 
 - **One file holds one thing, and the file's name is its id.** `players/pavio.ron` is `player:pavio`. The id isn't repeated inside the file, so the two can't disagree.
-- A file name has only lowercase letters without accents, digits and `_`, so it works on every system.
+- A file name has only lowercase letters without accents, digits and `_`, so it works on every system. Names that Windows refuses, such as `con`, are a problem on every system.
 - One thing points at another with its kind and id, such as `team: "team:jacare"`.
 - A file or folder that the game doesn't know is a problem. If it were ignored, a folder called `player` instead of `players` would lose every player without a word. `README.md`, files that start with `LICENSE`, and names that start with a dot are allowed.
 
 ### Manifest
 
 - It has the package's id, title, version, authors, licence and genre, the version of the format, and the ids of the packages it needs.
-- The format is version 1. The game refuses a version it doesn't know.
+- The format is version 1. The game refuses a version it doesn't know, and doesn't report the files inside that package.
 - A package comes after every package it needs. The game refuses the world if one is missing or comes later.
 
 ### Several packages
@@ -59,7 +59,7 @@ How the files of a world are laid out, and what the game says when one of them i
 This version reads teams, players and roles. Champions, mastery tiers, translations and pictures come next, each with the screen that uses it.
 
 - **Team:** name, and a tag of two to four capital letters or digits.
-- **Player:** nickname, birth date, country, languages with a level, team, role and skills. A player with no team is a free agent. The game generates the personality, so a package can't set it.
+- **Player:** nickname, birth date (`"2006-03-14"`), country (`"BR"`), languages with a level (`"pt": Native`), team, role and skills. The levels are Basic, Good, Fluent and Native. A player with no team is a free agent. The game generates the personality, so a package can't set it.
 - **Role:** its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
 
 ## Screens
@@ -121,6 +121,12 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a player whose languages list `pt` twice
 - **When** the user validates the package
 - **Then** the problem is on the line of the second one
+
+### PKGE-010: A package made for a newer game
+
+- **Given** a package in format 2, and a mod that needs it
+- **When** the user validates both
+- **Then** the only problem is that this game can't read format 2
 
 ## Open questions
 

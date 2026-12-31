@@ -18,6 +18,13 @@ pub(crate) struct ManifestFormat {
     pub(crate) format: u32,
 }
 
+/// Only the id, for a manifest with a problem somewhere else.
+#[derive(Debug, Deserialize)]
+#[serde(rename = "Manifest")]
+pub(crate) struct ManifestId {
+    pub(crate) id: Checked<PackageId>,
+}
+
 /// `manifest.ron`: what the package is.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

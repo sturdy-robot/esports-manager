@@ -53,7 +53,7 @@ fn a_skill_outside_its_limits_says_where_it_is() {
         place: Some(at(14, 13)),
         field: Some("skills.laning".to_owned()),
         reason: Reason::NotAllowed {
-            rule: Rule::Skill,
+            rule: Rule::Skill { least: 1, most: 99 },
             found: "120".to_owned(),
         },
     };
@@ -85,7 +85,7 @@ fn a_mod_that_points_at_nothing_is_named() {
     let expected = Problem {
         file: "mod/players/lost.ron".to_owned(),
         place: Some(at(9, 9)),
-        field: None,
+        field: Some("team".to_owned()),
         reason: Reason::NoSuchThing("team:nobody".to_owned()),
     };
     assert_eq!(disk.problems(&["base", "mod"]), [expected]);
@@ -165,7 +165,7 @@ fn a_package_says_what_it_needs() {
     let expected = Problem {
         file: "mod/manifest.ron".to_owned(),
         place: Some(at(9, 11)),
-        field: None,
+        field: Some("needs".to_owned()),
         reason: Reason::MissingPackage("package:base".to_owned()),
     };
     assert_eq!(disk.problems(&["mod"]), std::slice::from_ref(&expected));
@@ -185,8 +185,10 @@ fn a_key_written_twice_is_on_its_second_line() {
 #[test]
 fn each_rule_is_checked_and_named() {
     let cases = [
-        ("Pavio", " ", Rule::Name),
+        ("Pavio", " ", Rule::Name { most: 40 }),
         ("2006-03-14", "2006-02-29", Rule::Date),
+        ("2006-03-14", "2006-03-14T10:00", Rule::Date),
+        ("2006-03-14", "20060314", Rule::Date),
         ("BR", "Brazil", Rule::Country),
         ("pt", "PT", Rule::Language),
         ("team:jacare", "jacare", Rule::TeamId),
@@ -311,9 +313,44 @@ fn a_package_needs_a_manifest_of_a_known_format() {
     let disk = Disk::new().write("base/teams/jacare.ron", TEAM);
     assert_eq!(disk.problem().reason, Reason::NoManifest);
 
-    let newer = "(format: 2, something_new: 5)";
-    let disk = Disk::with_base().write("base/manifest.ron", newer);
-    assert_eq!(disk.problem().reason, Reason::UnknownFormat(2));
+    let older = MANIFEST.replace("  format: 1,\n", "");
+    let disk = Disk::with_base().write("base/manifest.ron", older);
+    let missing = Reason::MissingField("format".to_owned());
+    assert_eq!(disk.problem().reason, missing);
+}
+
+// spec: PKGE-010
+#[test]
+fn a_newer_package_is_one_problem_and_not_one_for_each_file() {
+    let newer = r#"(format: 2, id: "package:base", something_new: 5)"#;
+    let needs = "genre: Moba,\n  needs: [\"package:base\"],";
+    let manifest = MANIFEST.replace("package:base", "package:mod");
+    let problems = Disk::new()
+        .write("base/manifest.ron", newer)
+        .write("base/teams/jacare.ron", "(full_name: 5)")
+        .write("mod/manifest.ron", manifest.replace("genre: Moba,", needs))
+        .write("mod/players/pavio.ron", PLAYER)
+        .problems(&["base", "mod"]);
+    assert_eq!(problems.len(), 1, "{problems:#?}");
+    assert_eq!(problems[0].reason, Reason::UnknownFormat(2));
+}
+
+#[test]
+fn a_broken_manifest_still_counts_for_those_that_need_it() {
+    let needs = "genre: Moba,\n  needs: [\"package:base\"],";
+    let manifest = MANIFEST.replace("package:base", "package:mod");
+    let problems = Disk::with_base()
+        .write("base/manifest.ron", MANIFEST.replace("title", "titel"))
+        .write("mod/manifest.ron", manifest.replace("genre: Moba,", needs))
+        .problems(&["base", "mod"]);
+    let files: Vec<&str> = problems.iter().map(|problem| &*problem.file).collect();
+    assert_eq!(files, ["base/manifest.ron"]);
+}
+
+#[test]
+fn a_file_from_a_windows_editor_is_read() {
+    let disk = Disk::with_base().write("base/teams/jacare.ron", format!("\u{feff}{TEAM}"));
+    assert!(disk.load(&["base"]).is_ok());
 }
 
 #[test]

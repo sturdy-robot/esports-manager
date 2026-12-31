@@ -24,6 +24,11 @@ impl FoundFile {
             problems.push(self.problem(Reason::Unreadable));
             return None;
         };
+        // Some Windows editors start a file with this invisible mark.
+        let text = match text.strip_prefix('\u{feff}') {
+            Some(rest) => rest.to_owned(),
+            None => text,
+        };
         let path = self.path.display().to_string();
         Some(SourceFile { path, text })
     }

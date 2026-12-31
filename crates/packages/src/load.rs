@@ -12,6 +12,7 @@ use domain::{Id, Kind, PlayerId, Team, TeamId};
 use moba::{Player, Role, RoleId};
 use serde::de::DeserializeOwned;
 
+use crate::checked::Checked;
 use crate::convert;
 use crate::files::{self, Folder, FoundFile, SourceFile, whole_file};
 use crate::parse::parse;
@@ -51,6 +52,7 @@ struct Draft {
     /// whatever points at it isn't reported too.
     ids: BTreeSet<String>,
     package_ids: BTreeSet<PackageId>,
+    has_unknown_format: bool,
     packages: Vec<PackageInfo>,
     teams: BTreeMap<TeamId, Entry<Team>>,
     roles: BTreeMap<RoleId, Entry<Role>>,
@@ -61,38 +63,51 @@ impl Draft {
     fn add(&mut self, folder: &Path) {
         let found = files::find(folder, &mut self.problems);
         match &found.manifest {
-            Some(manifest) => self.add_manifest(manifest),
+            Some(manifest) if !self.add_manifest(manifest) => {
+                self.has_unknown_format = true;
+                return;
+            }
             // A folder that can't be read is already a problem.
             None if folder.is_dir() => {
                 self.problems.push(whole_file(folder, Reason::NoManifest));
             }
-            None => {}
+            Some(_) | None => {}
         }
         for (folder, file) in found.things {
             self.add_thing(folder, &file);
         }
     }
 
-    fn add_manifest(&mut self, found: &FoundFile) {
+    /// Returns whether the game knows how to read the rest of the package.
+    fn add_manifest(&mut self, found: &FoundFile) -> bool {
         let Some(file) = &found.read(&mut self.problems) else {
-            return;
+            return true;
         };
+        let is_known = self.check_manifest(file);
+        // Even a broken package is there for those that need it.
+        if let Some(raw::ManifestId { id: Checked(id) }) = parse(file, &mut Vec::new()) {
+            self.package_ids.insert(id);
+        }
+        is_known
+    }
+
+    fn check_manifest(&mut self, file: &SourceFile) -> bool {
         // Only the format first: the rest of another one may look like nonsense.
         let Some(raw::ManifestFormat { format }) = parse(file, &mut self.problems) else {
-            return;
+            return true;
         };
         if format != FORMAT {
             let reason = Reason::UnknownFormat(format);
             self.problems.push(in_file(file, reason));
-            return;
+            return false;
         }
         let Some(manifest) = parse(file, &mut self.problems) else {
-            return;
+            return true;
         };
         let (id, needs, info) = convert::manifest(manifest);
         for needed in needs {
             if !self.package_ids.contains(&needed) {
-                let found = mentions(file, &needed.to_string(), Reason::MissingPackage);
+                let found = mentions(file, "needs", &needed.to_string(), Reason::MissingPackage);
                 self.problems.extend(found);
             }
         }
@@ -100,8 +115,8 @@ impl Draft {
             let reason = Reason::RepeatedPackage(id.to_string());
             self.problems.push(in_file(file, reason));
         }
-        self.package_ids.insert(id);
         self.packages.push(info);
+        true
     }
 
     fn add_thing(&mut self, folder: Folder, file: &FoundFile) {
@@ -119,15 +134,19 @@ impl Draft {
     }
 
     fn check_references(&mut self) {
+        // What they point at may be in the package that nobody could read.
+        if self.has_unknown_format {
+            return;
+        }
         for Entry { value, file } in self.players.values() {
-            let team = value.team.as_ref().map(ToString::to_string);
+            let team = value.team.as_ref().map(|team| ("team", team.to_string()));
             let missing = team
                 .into_iter()
-                .chain([value.role.to_string()])
-                .filter(|id| !self.ids.contains(id));
-            for id in missing {
-                self.problems
-                    .extend(mentions(file, &id, Reason::NoSuchThing));
+                .chain([("role", value.role.to_string())])
+                .filter(|(_, id)| !self.ids.contains(id));
+            for (field, id) in missing {
+                let found = mentions(file, field, &id, Reason::NoSuchThing);
+                self.problems.extend(found);
             }
         }
     }
@@ -203,8 +222,16 @@ fn in_file(file: &SourceFile, reason: Reason) -> Problem {
 
 /// One problem for each line where a file has this id. RON forgets where a value
 /// was, but an id can't be mistaken for anything else.
-fn mentions(file: &SourceFile, id: &str, reason: fn(String) -> Reason) -> Vec<Problem> {
-    let whole = in_file(file, reason(id.to_owned()));
+fn mentions(
+    file: &SourceFile,
+    field: &str,
+    id: &str,
+    reason: fn(String) -> Reason,
+) -> Vec<Problem> {
+    let whole = Problem {
+        field: Some(field.to_owned()),
+        ..in_file(file, reason(id.to_owned()))
+    };
     let quoted = format!("\"{id}\"");
     let found: Vec<Problem> = file
         .text
