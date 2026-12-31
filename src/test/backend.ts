@@ -2,10 +2,11 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { mockIPC } from "@tauri-apps/api/mocks";
+import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type {
   About,
   Career,
+  NoBrowser,
   NotSaved,
   RoleSummary,
   SettingsAtStart,
@@ -69,10 +70,31 @@ function answerSave(): null {
   return null;
 }
 
+/** Keeps what the game asked the system to do, for a test to read. */
+function note(what: string, args: unknown, field: string): void {
+  sessionStorage.setItem(what, String((args as Record<string, unknown>)[field]));
+}
+
+function answerOpenPage(args: unknown): null {
+  if (wanted("browser") === "none") {
+    const reason: NoBrowser = { address: "https://example.org/game" };
+    throw reason;
+  }
+  note("opened", args, "page");
+  return null;
+}
+
 /** Stands in for the Rust side in browser tests. */
 export function answerCommands(): void {
-  mockIPC((command) => {
+  mockWindows("main");
+  mockIPC((command, args) => {
     switch (command) {
+      case "can_quit":
+        return wanted("quit") !== "none";
+      case "plugin:window|close":
+        return note("closed", args, "label");
+      case "open_page":
+        return answerOpenPage(args);
       case "get_about":
         return about;
       case "get_career":

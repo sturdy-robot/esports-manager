@@ -27,14 +27,19 @@ async function waitForDriver(): Promise<void> {
   throw new Error("tauri-driver did not start");
 }
 
-/** Runs `check` in a new session of the game, and then closes the game. */
-async function withGame(check: (app: WebdriverIO.Browser) => Promise<void>): Promise<void> {
-  const app = await remote({
+/** Starts the game in a new session. */
+function openGame(): Promise<WebdriverIO.Browser> {
+  return remote({
     hostname: "127.0.0.1",
     port: PORT,
     logLevel: "warn",
     capabilities: { "tauri:options": { application } } as WebdriverIO.Capabilities,
   });
+}
+
+/** Runs `check` in a new session of the game, and then closes the game. */
+async function withGame(check: (app: WebdriverIO.Browser) => Promise<void>): Promise<void> {
+  const app = await openGame();
   try {
     // The version comes from Rust, so this fails if a command can't get through.
     const version = app.$("p*=0.0.0");
@@ -74,6 +79,29 @@ async function checkRestart(chosen: string): Promise<void> {
     }
     console.log(`the game remembers the ${chosen} theme after a restart`);
   });
+}
+
+/** Only the real app shows that the page may close its window. */
+async function checkQuit(): Promise<void> {
+  const app = await openGame();
+  const button = await app.$("button*=Quit").getElement();
+  await button.waitForDisplayed({ timeout: 20_000 });
+  // The game closes before a normal click gets its answer.
+  await app.execute((quit) => {
+    window.setTimeout(() => quit.click(), 200);
+  }, button);
+  for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
+    const isOpen = await app.getTitle().then(
+      () => true,
+      () => false,
+    );
+    if (!isOpen) {
+      console.log("Quit closes the game");
+      return;
+    }
+    await sleep(200);
+  }
+  throw new Error("the game is still open after Quit");
 }
 
 /** Linux libraries share these between programs, and only they write there. */
@@ -131,6 +159,7 @@ try {
     chosen = await chooseOtherTheme(app);
   });
   await checkRestart(chosen);
+  await checkQuit();
   checkFolders();
 } finally {
   const stopped = once(driver, "exit");

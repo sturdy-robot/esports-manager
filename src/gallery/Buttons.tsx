@@ -47,6 +47,7 @@ export function Buttons() {
         onPress={press}
       />
       <IconButton icon="more" label={l10n.getString("gallery-more")} onPress={press} />
+      <IconButton isUnavailable icon="discord" label={l10n.getString("menu-discord-soon")} />
       <div className="flex min-w-0 basis-full flex-col gap-3">
         <Banner
           kind="warning"
