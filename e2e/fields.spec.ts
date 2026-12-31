@@ -80,3 +80,53 @@ test("a switch applies at once and says whether it is on", async ({ page }) => {
   await roles.click();
   await expect(roles).toHaveText("On");
 });
+
+test("a number can be typed, and shows its unit afterwards", async ({ page }) => {
+  const salary = page.getByRole("spinbutton", { name: "Salary a month" });
+  await expect(salary).toHaveValue(/\$.*16,000/);
+  await expect(salary).toHaveAccessibleDescription(/Your budget allows up to/);
+  await salary.focus();
+  await expect(salary).toHaveValue("16000");
+  await page.keyboard.type("12,500");
+  await salary.blur();
+  await expect(salary).toHaveValue(/\$.*12,500/);
+  await expect(salary).toHaveAttribute("aria-valuenow", "12500");
+  await expect(salary).toHaveAttribute("aria-valuetext", /\$.*12,500/);
+});
+
+test("a number moves with its buttons and the arrow keys, up to its limits", async ({ page }) => {
+  const length = page.getByRole("spinbutton", { name: "Contract length" });
+  const more = page.getByRole("button", { name: /^Increase .*Contract length/ });
+  const less = page.getByRole("button", { name: /^Decrease .*Contract length/ });
+  await expect(length).toHaveValue(/2.* seasons/);
+  await more.click();
+  await expect(length).toHaveValue(/3.* seasons/);
+  await expect(more).toHaveAttribute("aria-disabled", "true");
+  await more.click({ force: true });
+  await expect(length).toHaveAttribute("aria-valuenow", "3");
+  await length.press("ArrowDown");
+  await length.press("ArrowDown");
+  await expect(length).toHaveValue("1");
+  await length.press("ArrowDown");
+  await expect(length).toHaveAttribute("aria-valuenow", "1");
+  await expect(less).toHaveAttribute("aria-disabled", "true");
+  await length.press("ArrowUp");
+  await expect(length).toHaveValue("2");
+});
+
+test("a number that can't be used says what to write", async ({ page }) => {
+  const salary = page.getByRole("spinbutton", { name: "Salary a month" });
+  for (const wrong of ["12,00", "24000", ""]) {
+    await salary.fill(wrong);
+    await expect(salary, "no error while typing").toHaveAttribute("aria-invalid", "false");
+    await salary.blur();
+    await expect(salary).toHaveAttribute("aria-invalid", "true");
+    await expect(salary).toHaveValue(wrong);
+    await expect(salary).toHaveAccessibleDescription(/Write a whole number from .*0.* to .*23,500/);
+    await expect(salary).not.toHaveAttribute("aria-valuenow");
+  }
+  await expectAccessible(page);
+  await salary.fill("0");
+  await salary.blur();
+  await expect(salary).toHaveAttribute("aria-invalid", "false");
+});

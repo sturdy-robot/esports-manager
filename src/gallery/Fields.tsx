@@ -5,6 +5,7 @@
 import { useLocalization } from "@fluent/react";
 import { useState } from "react";
 import { Checkbox } from "../components/ui/Checkbox";
+import { NumberField } from "../components/ui/NumberField";
 import { RadioGroup } from "../components/ui/RadioGroup";
 import { SegmentedChoice } from "../components/ui/SegmentedChoice";
 import { Setting } from "../components/ui/Setting";
@@ -15,6 +16,7 @@ export function Fields() {
   return (
     <div className="grid basis-full gap-6 md:grid-cols-2">
       <Texts />
+      <Numbers />
       <News />
       <Start />
       <Settings />
@@ -38,6 +40,37 @@ function Texts() {
         onChange={setNickname}
       />
       <TextField label={l10n.getString("gallery-notes")} value={notes} onChange={setNotes} isLong />
+    </>
+  );
+}
+
+const BUDGET = 23_500;
+
+function Numbers() {
+  const { l10n } = useLocalization();
+  const [salary, setSalary] = useState<number | undefined>(16_000);
+  const [length, setLength] = useState<number | undefined>(2);
+  return (
+    <>
+      <NumberField
+        label={l10n.getString("gallery-salary")}
+        help={l10n.getString("gallery-salary-help", { most: BUDGET })}
+        value={salary}
+        onChange={setSalary}
+        least={0}
+        most={BUDGET}
+        step={500}
+        format={(amount) => l10n.getString("gallery-salary-value", { amount })}
+      />
+      <NumberField
+        label={l10n.getString("gallery-length")}
+        help={l10n.getString("gallery-length-help")}
+        value={length}
+        onChange={setLength}
+        least={1}
+        most={3}
+        format={(count) => l10n.getString("gallery-length-value", { count })}
+      />
     </>
   );
 }

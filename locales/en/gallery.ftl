@@ -38,3 +38,12 @@ gallery-speed-slow = Slow
 gallery-speed-normal = Normal
 gallery-speed-fast = Fast
 gallery-role-words = Words beside role icons
+gallery-salary = Salary a month
+gallery-salary-help = Your budget allows up to ${ $most }.
+gallery-salary-value = ${ $amount }
+gallery-length = Contract length
+gallery-length-help = From one to three seasons.
+gallery-length-value = { $count ->
+    [one] { $count } season
+   *[other] { $count } seasons
+}

@@ -47,3 +47,8 @@ last-matches = Últimas partidas, a mais recente no fim: { $results }
 # Ao lado de um interruptor
 switch-on = Ligado
 switch-off = Desligado
+
+# Um número com um botão de cada lado
+number-less = Diminuir { $label }
+number-more = Aumentar { $label }
+number-wrong = Escreva um número inteiro de { $least } a { $most }.

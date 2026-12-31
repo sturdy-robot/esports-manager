@@ -33,6 +33,7 @@
   --color-link: var(--text-link);
   --color-danger: var(--text-danger);
   --color-control: var(--border-control);
+  --color-divider: var(--divider);
   --color-action: var(--action);
   --color-action-hover: var(--action-hover);
   --color-action-pressed: var(--action-pressed);
