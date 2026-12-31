@@ -4,6 +4,7 @@
 
 /** Starts the real desktop app and checks that React and Rust can talk. */
 import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -38,6 +39,11 @@ async function checkHome(): Promise<void> {
     const version = app.$("p*=0.0.0");
     await version.waitForDisplayed({ timeout: 20_000 });
     console.log(`the desktop app shows "${await version.getText()}"`);
+    // These come from the files of the sample package.
+    await app.$("button*=Squad").click();
+    const player = app.$("span=Pavio");
+    await player.waitForDisplayed({ timeout: 20_000 });
+    console.log(`the squad has "${await player.getText()}"`);
   } finally {
     await app.deleteSession();
   }
@@ -53,6 +59,9 @@ try {
   await waitForDriver();
   await checkHome();
 } finally {
+  const stopped = once(driver, "exit");
   driver.kill();
-  rmSync(home, { recursive: true, force: true });
+  await stopped;
+  // The web view closes a moment after the app, and still writes there.
+  rmSync(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 }
