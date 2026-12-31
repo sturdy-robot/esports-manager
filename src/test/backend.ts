@@ -41,6 +41,17 @@ const squad: Squad = {
 /** A page asks for another answer in its address, such as `/?squad=none`. */
 const wanted = (what: string) => new URLSearchParams(window.location.search).get(what);
 
+function answerCareer(): Career | null {
+  switch (wanted("career")) {
+    case "none":
+      return null;
+    case "broken":
+      throw new Error("the save is broken");
+    default:
+      return career;
+  }
+}
+
 function answerSquad(): Squad | null {
   switch (wanted("squad")) {
     case "none":
@@ -99,7 +110,7 @@ export function answerCommands(): void {
       case "get_about":
         return about;
       case "get_career":
-        return wanted("career") === "none" ? null : career;
+        return answerCareer();
       case "get_settings":
         return answerSettings();
       case "save_settings":
