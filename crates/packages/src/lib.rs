@@ -9,6 +9,7 @@ mod convert;
 mod files;
 mod load;
 mod parse;
+mod piece;
 mod raw;
 
 pub use load::Folders;

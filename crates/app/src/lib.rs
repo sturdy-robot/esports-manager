@@ -8,10 +8,12 @@
 
 mod about;
 mod problem;
+mod version;
 mod world;
 
 pub use about::{About, about};
 pub use problem::{Grammar, Place, Problem, Reason, Rule, ValueType};
+pub use version::{NotAVersion, Version};
 pub use world::{
     GenreContent, PackageId, PackageInfo, PackageKind, World, WorldSource, WorldSummary, validate,
 };

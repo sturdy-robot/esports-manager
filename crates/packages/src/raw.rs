@@ -1,13 +1,17 @@
-// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! What each file can hold. The doc comments are the modders' reference.
 
-use app::PackageId;
+use std::fmt;
+
+use app::{PackageId, Version};
 use domain::{Country, Date, Language, Name, Skill, Tag, TeamId};
 use moba::RoleId;
+use ron::value::RawValue;
 use serde::Deserialize;
+use serde::de::{Deserializer, MapAccess, Visitor};
 
 use crate::checked::{Checked, UniqueMap};
 
@@ -36,17 +40,57 @@ pub(crate) struct Manifest {
     pub(crate) id: Checked<PackageId>,
     /// The name people see.
     pub(crate) title: Checked<Name>,
-    /// The package's own version, such as `"1.2"`.
-    pub(crate) version: Checked<Name>,
+    /// The package's own version, such as `"1.2.0"`.
+    pub(crate) version: Checked<Version>,
     /// Everyone who made it.
     pub(crate) authors: Vec<Checked<Name>>,
     /// An SPDX licence, such as `"CC-BY-4.0"`.
     pub(crate) licence: Checked<Name>,
     /// The genre it is for.
     pub(crate) genre: Genre,
-    /// The packages that must come before it.
-    #[serde(default)]
-    pub(crate) needs: Vec<Checked<PackageId>>,
+    /// The packages that must come before it, with the oldest version that
+    /// works, such as `{"package:base": "1.2.0"}`.
+    pub(crate) needs: Option<UniqueMap<Checked<PackageId>, Checked<Version>>>,
+}
+
+/// Any other `.ron` file: lists of things. Leave out the lists it doesn't use.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct File<'a> {
+    #[serde(borrow, default)]
+    pub(crate) teams: Things<'a>,
+    #[serde(borrow, default)]
+    pub(crate) roles: Things<'a>,
+    #[serde(borrow, default)]
+    pub(crate) players: Things<'a>,
+}
+
+/// Each id, and the thing it names. Nobody has read them yet.
+#[derive(Debug, Default)]
+pub(crate) struct Things<'a>(pub(crate) Vec<(&'a RawValue, &'a RawValue)>);
+
+impl<'file: 'a, 'a> Deserialize<'file> for Things<'a> {
+    fn deserialize<D: Deserializer<'file>>(reader: D) -> Result<Self, D::Error> {
+        reader.deserialize_map(ThingsVisitor)
+    }
+}
+
+struct ThingsVisitor;
+
+impl<'a> Visitor<'a> for ThingsVisitor {
+    type Value = Things<'a>;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a map")
+    }
+
+    fn visit_map<A: MapAccess<'a>>(self, mut pairs: A) -> Result<Things<'a>, A::Error> {
+        let mut things = Vec::new();
+        while let Some(pair) = pairs.next_entry()? {
+            things.push(pair);
+        }
+        Ok(Things(things))
+    }
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -54,7 +98,7 @@ pub(crate) enum Genre {
     Moba,
 }
 
-/// `teams/<id>.ron`: an esports team.
+/// In `teams`: an esports team.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Team {
@@ -64,7 +108,7 @@ pub(crate) struct Team {
     pub(crate) tag: Checked<Tag>,
 }
 
-/// `roles/<id>.ron`: a job in the line-up.
+/// In `roles`: a job in the line-up.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Role {
@@ -74,7 +118,7 @@ pub(crate) struct Role {
     pub(crate) weights: Skills<Option<u8>>,
 }
 
-/// `players/<id>.ron`: a professional player.
+/// In `players`: a professional player.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Player {

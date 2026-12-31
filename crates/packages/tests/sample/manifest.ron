@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -7,8 +7,8 @@
     format: 1,
     id: "package:sample",
     title: "Sample",
-    version: "1.0",
-    authors: ["Pedrenrique G. Guimarães"],
+    version: "1.0.0",
+    authors: ["Sturdy Robot"],
     licence: "GPL-3.0-or-later",
     genre: Moba,
 )

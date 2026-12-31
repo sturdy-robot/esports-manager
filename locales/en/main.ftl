@@ -77,13 +77,13 @@ world-problems =
 
 # What is wrong with a file of a package. The file, line and field come before it.
 problem-unreadable = The game can't read this. Check that it exists and that it is a text file.
-problem-unknown-file = The game doesn't know this name. A package can have { $known }.
-problem-not-ron = Only .ron files go in this folder.
-problem-bad-file-name = The file's name is its id, so it can only have lowercase letters without accents, digits and _. Windows also refuses a few names, such as con.
+problem-not-ron = The game doesn't read files like this one. A package has .ron files, and it can have a README.md and a LICENSE.
 problem-no-manifest = This folder has no manifest.ron, so it isn't a package.
 problem-unknown-format = This package uses format { $found }, which this version of the game can't read.
 problem-repeated-package = { $id } is in this world twice.
 problem-missing-package = This package needs { $id } to come before it.
+problem-old-package = This package needs { $id } { $needed } or newer, and this world has { $found }.
+problem-same-id = { $id } is already in { $first }. An id can be in a package only once.
 problem-comma = A comma is missing before this.
 problem-quote = This text has no closing quote.
 problem-extra-text = There is something after the end.
@@ -106,6 +106,8 @@ problem-country = { $found } isn't a country code. Write two capital letters, su
 problem-language = { $found } isn't a language code. Write two or three lowercase letters, such as pt.
 problem-team-id = { $found } isn't a team's id. Write it like team:jacare.
 problem-role-id = { $found } isn't a role's id. Write it like role:mid.
+problem-player-id = { $found } isn't a player's id. Write it like player:pavio.
 problem-package-id = { $found } isn't a package's id. Write it like package:base.
+problem-version = { $found } isn't a version. Write three numbers, such as 1.2.0.
 problem-no-such-thing = Nothing in this world has the id { $id }.
 problem-no-weights = Give at least one skill a weight above 0.

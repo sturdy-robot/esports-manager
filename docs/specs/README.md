@@ -26,7 +26,7 @@ The design sessions write these, one topic at a time.
 | `PTCH` | [Patches](patches.md) | Accepted |
 | `BORD` | [Board](board.md) | Accepted |
 | `GAME` | [New game and saving](new-game.md) | Accepted |
-| `PKGE` | [Packages](packages.md) | Draft |
+| `PKGE` | [Packages](packages.md) | Accepted |
 | `EDIT` | [World Editor](world-editor.md) | Accepted |
 | `NEWS` | [Inbox and news](news.md) | Accepted |
 | `SETT` | [Settings](settings.md) | Accepted |

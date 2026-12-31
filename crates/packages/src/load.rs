@@ -1,22 +1,21 @@
-// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Puts packages on top of each other and checks the result.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Path, PathBuf};
+use std::collections::BTreeMap;
+use std::path::PathBuf;
 
-use app::{GenreContent, PackageId, PackageInfo, Place, Problem, Reason, World, WorldSource};
-use domain::{Id, Kind, PlayerId, Team, TeamId};
-use moba::{Player, Role, RoleId};
-use serde::de::DeserializeOwned;
+use app::{GenreContent, PackageId, PackageInfo, Problem, Reason, Version, World, WorldSource};
+use domain::{Id, Kind, PlayerKind, Team, TeamKind};
+use moba::{Player, Role, RoleKind};
+use serde::Deserialize;
 
-use crate::checked::Checked;
-use crate::convert;
-use crate::files::{self, Folder, FoundFile, SourceFile, whole_file};
-use crate::parse::parse;
-use crate::raw;
+use crate::checked::{Check, Checked};
+use crate::files::{self, PackageFiles, SourceFile};
+use crate::piece::Piece;
+use crate::{convert, raw};
 
 /// The only version of the format so far.
 const FORMAT: u32 = 1;
@@ -28,125 +27,156 @@ pub struct Folders(pub Vec<PathBuf>);
 
 impl WorldSource for Folders {
     fn load(&self) -> Result<World, Vec<Problem>> {
+        let read = self.0.iter().map(|folder| files::read(folder));
+        let (packages, problems): (Vec<PackageFiles>, Vec<Vec<Problem>>) = read.unzip();
         let mut draft = Draft::default();
-        for folder in &self.0 {
-            draft.add(folder);
+        for (package, problems) in packages.iter().zip(problems) {
+            draft.add(package, problems);
         }
         draft.finish()
     }
 }
 
-/// A thing, and the file that a problem with it must point at.
-struct Entry<T> {
+/// A thing, and the text that a problem with it must point at.
+struct Entry<'a, T> {
     value: T,
-    file: SourceFile,
+    piece: Piece<'a>,
 }
 
-type Entries<K, T> = BTreeMap<Id<K>, Entry<T>>;
+type Entries<'a, K, T> = BTreeMap<Id<K>, Entry<'a, T>>;
+
+/// Where an id was seen last.
+struct Seen<'a> {
+    /// The package's place in the world.
+    package: usize,
+    file: &'a str,
+}
 
 /// A world that may still have problems.
 #[derive(Default)]
-struct Draft {
+struct Draft<'a> {
     problems: Vec<Problem>,
-    /// Every id with a file, even a broken one. Its own problem is enough, so
-    /// whatever points at it isn't reported too.
-    ids: BTreeSet<String>,
-    package_ids: BTreeSet<PackageId>,
-    has_unknown_format: bool,
+    /// Every id, even of a broken thing. Its own problem is enough, so whatever
+    /// points at it isn't reported too.
+    ids: BTreeMap<String, Seen<'a>>,
+    /// Some text couldn't be read at all, and nobody knows which ids it has.
+    has_hidden_ids: bool,
+    /// How many packages came so far.
+    count: usize,
+    /// Each package so far. A broken one may have no version.
+    versions: BTreeMap<PackageId, Option<Version>>,
     packages: Vec<PackageInfo>,
-    teams: BTreeMap<TeamId, Entry<Team>>,
-    roles: BTreeMap<RoleId, Entry<Role>>,
-    players: BTreeMap<PlayerId, Entry<Player>>,
+    teams: Entries<'a, TeamKind, Team>,
+    roles: Entries<'a, RoleKind, Role>,
+    players: Entries<'a, PlayerKind, Player>,
 }
 
-impl Draft {
-    fn add(&mut self, folder: &Path) {
-        let found = files::find(folder, &mut self.problems);
-        match &found.manifest {
-            Some(manifest) if !self.add_manifest(manifest) => {
-                self.has_unknown_format = true;
-                return;
-            }
-            // A folder that can't be read is already a problem.
-            None if folder.is_dir() => {
-                self.problems.push(whole_file(folder, Reason::NoManifest));
-            }
-            Some(_) | None => {}
+impl<'a> Draft<'a> {
+    fn add(&mut self, package: &'a PackageFiles, problems: Vec<Problem>) {
+        self.count += 1;
+        let manifest = package.manifest.as_ref().map(Piece::whole);
+        if manifest.is_some_and(|manifest| !self.add_manifest(manifest)) {
+            self.has_hidden_ids = true;
+            return;
         }
-        for (folder, file) in found.things {
-            self.add_thing(folder, &file);
+        self.has_hidden_ids |= !problems.is_empty();
+        self.problems.extend(problems);
+        for file in &package.others {
+            self.add_file(file);
         }
     }
 
     /// Returns whether the game knows how to read the rest of the package.
-    fn add_manifest(&mut self, found: &FoundFile) -> bool {
-        let Some(file) = &found.read(&mut self.problems) else {
-            return true;
-        };
-        let is_known = self.check_manifest(file);
+    fn add_manifest(&mut self, piece: Piece<'a>) -> bool {
+        let (is_known, version) = self.check_manifest(piece);
         // Even a broken package is there for those that need it.
-        if let Some(raw::ManifestId { id: Checked(id) }) = parse(file, &mut Vec::new()) {
-            self.package_ids.insert(id);
+        if let Some(raw::ManifestId { id: Checked(id) }) = piece.read(&mut Vec::new()) {
+            self.versions.insert(id, version);
         }
         is_known
     }
 
-    fn check_manifest(&mut self, file: &SourceFile) -> bool {
+    fn check_manifest(&mut self, piece: Piece<'a>) -> (bool, Option<Version>) {
         // Only the format first: the rest of another one may look like nonsense.
-        let Some(raw::ManifestFormat { format }) = parse(file, &mut self.problems) else {
-            return true;
+        let Some(raw::ManifestFormat { format }) = piece.read(&mut self.problems) else {
+            return (true, None);
         };
         if format != FORMAT {
-            let reason = Reason::UnknownFormat(format);
-            self.problems.push(in_file(file, reason));
-            return false;
+            self.problems
+                .push(piece.problem(Reason::UnknownFormat(format)));
+            return (false, None);
         }
-        let Some(manifest) = parse(file, &mut self.problems) else {
-            return true;
+        let Some(manifest) = piece.read(&mut self.problems) else {
+            return (true, None);
         };
         let (id, needs, info) = convert::manifest(manifest);
-        for needed in needs {
-            if !self.package_ids.contains(&needed) {
-                let found = mentions(file, "needs", &needed.to_string(), Reason::MissingPackage);
+        for (needed, oldest) in needs {
+            if let Some(reason) = self.unmet(&needed, oldest) {
+                let found = piece.mentions(Some("needs"), &needed.to_string(), &reason);
                 self.problems.extend(found);
             }
         }
-        if self.package_ids.contains(&id) {
+        if self.versions.contains_key(&id) {
             let reason = Reason::RepeatedPackage(id.to_string());
-            self.problems.push(in_file(file, reason));
+            self.problems.push(piece.problem(reason));
         }
+        let version = info.version;
         self.packages.push(info);
-        true
+        (true, Some(version))
     }
 
-    fn add_thing(&mut self, folder: Folder, file: &FoundFile) {
-        let Self { problems, ids, .. } = self;
-        let mut reader = Reader { problems, ids };
-        match folder {
-            Folder::Teams => reader.add(file, &mut self.teams, |team| Ok(convert::team(team))),
-            Folder::Roles => reader.add(file, &mut self.roles, convert::role),
-            Folder::Players => {
-                reader.add(file, &mut self.players, |player| {
-                    Ok(convert::player(player))
-                });
-            }
-        }
+    /// Why the packages so far aren't enough for one that needs `id`.
+    fn unmet(&self, id: &PackageId, needed: Version) -> Option<Reason> {
+        let Some(version) = self.versions.get(id) else {
+            return Some(Reason::MissingPackage(id.to_string()));
+        };
+        version
+            .filter(|found| *found < needed)
+            .map(|found| Reason::OldPackage {
+                id: id.to_string(),
+                needed,
+                found,
+            })
+    }
+
+    fn add_file(&mut self, file: &'a SourceFile) {
+        let whole = Piece::whole(file);
+        let Some(raw::File {
+            teams,
+            roles,
+            players,
+        }) = whole.read(&mut self.problems)
+        else {
+            self.has_hidden_ids = true;
+            return;
+        };
+        let mut reader = Reader {
+            whole,
+            package: self.count,
+            problems: &mut self.problems,
+            ids: &mut self.ids,
+        };
+        reader.add(teams, &mut self.teams, |team| Ok(convert::team(team)));
+        reader.add(roles, &mut self.roles, convert::role);
+        reader.add(players, &mut self.players, |player| {
+            Ok(convert::player(player))
+        });
     }
 
     fn check_references(&mut self) {
-        // What they point at may be in the package that nobody could read.
-        if self.has_unknown_format {
+        if self.has_hidden_ids {
             return;
         }
-        for Entry { value, file } in self.players.values() {
+        for Entry { value, piece } in self.players.values() {
             let team = value.team.as_ref().map(|team| ("team", team.to_string()));
             let missing = team
                 .into_iter()
                 .chain([("role", value.role.to_string())])
-                .filter(|(_, id)| !self.ids.contains(id));
+                .filter(|(_, id)| !self.ids.contains_key(id));
             for (field, id) in missing {
-                let found = mentions(file, field, &id, Reason::NoSuchThing);
-                self.problems.extend(found);
+                let reason = Reason::NoSuchThing(id.clone());
+                self.problems
+                    .extend(piece.mentions(Some(field), &id, &reason));
             }
         }
     }
@@ -168,88 +198,68 @@ impl Draft {
     }
 }
 
-/// Reads things into their lists, and writes down what goes wrong.
-struct Reader<'a> {
-    problems: &'a mut Vec<Problem>,
-    ids: &'a mut BTreeSet<String>,
+/// Reads the things of one file into their lists, and writes down what goes wrong.
+struct Reader<'a, 'draft> {
+    whole: Piece<'a>,
+    package: usize,
+    problems: &'draft mut Vec<Problem>,
+    ids: &'draft mut BTreeMap<String, Seen<'a>>,
 }
 
-impl Reader<'_> {
+impl<'a> Reader<'a, '_> {
     fn add<K, Raw, T>(
         &mut self,
-        found: &FoundFile,
-        entries: &mut Entries<K, T>,
+        raw::Things(things): raw::Things<'a>,
+        entries: &mut Entries<'a, K, T>,
         convert: impl Fn(Raw) -> Result<T, Reason>,
     ) where
         K: Kind + Ord,
-        Raw: DeserializeOwned,
+        Id<K>: Check,
+        Raw: Deserialize<'a>,
     {
-        let Some(id) = Id::new(&found.name) else {
-            self.problems.push(found.problem(Reason::BadFileName));
-            return;
-        };
-        self.ids.insert(id.to_string());
-        let Some(file) = found.read(self.problems) else {
-            return;
-        };
-        let Some(raw) = parse(&file, self.problems) else {
-            return;
-        };
-        match convert(raw) {
-            Ok(value) => {
-                entries.insert(id, Entry { value, file });
+        for (id, thing) in things {
+            let id = self.add_id(self.whole.part(id));
+            let piece = self.whole.part(thing);
+            let Some(raw) = piece.read(self.problems) else {
+                continue;
+            };
+            match (id, convert(raw)) {
+                (Some(id), Ok(value)) => {
+                    entries.insert(id, Entry { value, piece });
+                }
+                // The id already has its own problem.
+                (None, Ok(_)) => {}
+                (_, Err(reason)) => self.problems.push(piece.problem(reason)),
             }
-            Err(reason) => self.problems.push(in_file(&file, reason)),
         }
+    }
+
+    fn add_id<K: Kind>(&mut self, piece: Piece<'a>) -> Option<Id<K>>
+    where
+        Id<K>: Check,
+    {
+        let Checked(id): Checked<Id<K>> = piece.read(self.problems)?;
+        let text = id.to_string();
+        let seen = Seen {
+            package: self.package,
+            file: piece.path(),
+        };
+        if let Some(first) = self.ids.insert(text.clone(), seen)
+            && first.package == self.package
+        {
+            let reason = Reason::SameId {
+                id: text.clone(),
+                first: first.file.to_owned(),
+            };
+            self.problems.extend(piece.mentions(None, &text, &reason));
+        }
+        Some(id)
     }
 }
 
-fn values<K: Ord, T>(entries: Entries<K, T>) -> BTreeMap<Id<K>, T> {
+fn values<K: Ord, T>(entries: Entries<'_, K, T>) -> BTreeMap<Id<K>, T> {
     entries
         .into_iter()
         .map(|(id, entry)| (id, entry.value))
         .collect()
-}
-
-fn in_file(file: &SourceFile, reason: Reason) -> Problem {
-    Problem {
-        file: file.path.clone(),
-        place: None,
-        field: None,
-        reason,
-    }
-}
-
-/// One problem for each line where a file has this id. RON forgets where a value
-/// was, but an id can't be mistaken for anything else.
-fn mentions(
-    file: &SourceFile,
-    field: &str,
-    id: &str,
-    reason: fn(String) -> Reason,
-) -> Vec<Problem> {
-    let whole = Problem {
-        field: Some(field.to_owned()),
-        ..in_file(file, reason(id.to_owned()))
-    };
-    let quoted = format!("\"{id}\"");
-    let found: Vec<Problem> = file
-        .text
-        .lines()
-        .zip(1..)
-        .filter(|(text, _)| !text.trim_start().starts_with("//"))
-        .filter_map(|(text, line)| {
-            let (before, _) = text.split_once(&quoted)?;
-            let column = before.chars().count() + 1;
-            Some(Problem {
-                place: Some(Place { line, column }),
-                ..whole.clone()
-            })
-        })
-        .collect();
-    if found.is_empty() {
-        // The id is there with an escape, such as `\u{61}`. It is still wrong.
-        return vec![whole];
-    }
-    found
 }

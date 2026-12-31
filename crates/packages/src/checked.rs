@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -12,8 +12,8 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::marker::PhantomData;
 
-use app::{PackageId, Reason, Rule};
-use domain::{Country, Date, Language, Name, Skill, Tag, TeamId};
+use app::{PackageId, Reason, Rule, Version};
+use domain::{Country, Date, Language, Name, PlayerId, Skill, Tag, TeamId};
 use moba::RoleId;
 use serde::de::{Deserialize, Deserializer, Error, MapAccess, Unexpected, Visitor};
 
@@ -26,7 +26,7 @@ const SKILL: Rule = Rule::Skill {
     most: Skill::MOST,
 };
 
-const RULES: [Rule; 9] = [
+const RULES: [Rule; 11] = [
     NAME,
     Rule::Tag,
     SKILL,
@@ -36,6 +36,8 @@ const RULES: [Rule; 9] = [
     Rule::TeamId,
     Rule::RoleId,
     Rule::PackageId,
+    Rule::PlayerId,
+    Rule::Version,
 ];
 
 fn word(rule: Rule) -> String {
@@ -109,6 +111,8 @@ check_text! {
     TeamId, Rule::TeamId, |text: &str| text.parse().ok();
     RoleId, Rule::RoleId, |text: &str| text.parse().ok();
     PackageId, Rule::PackageId, |text: &str| text.parse().ok();
+    PlayerId, Rule::PlayerId, |text: &str| text.parse().ok();
+    Version, Rule::Version, |text: &str| text.parse().ok();
 }
 
 /// jiff also reads dates with a time, and other ways to write one. Packages have

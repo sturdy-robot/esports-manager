@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -14,7 +14,7 @@ use app::{
 };
 use packages::Folders;
 
-use disk::{Disk, MANIFEST, PLAYER, TEAM, player_with};
+use disk::{Disk, MANIFEST, PLAYER, ROLE, TEAM, needs_base, one, player_with};
 
 fn at(line: usize, column: usize) -> Place {
     Place { line, column }
@@ -80,7 +80,7 @@ fn a_mod_that_points_at_nothing_is_named() {
         .write("mod/manifest.ron", MANIFEST.replace("base", "mod"))
         .write(
             "mod/players/lost.ron",
-            format!("// \"team:nobody\"\n{lost}"),
+            format!("// \"team:nobody\"\n{}", one("player:lost", &lost)),
         );
     let expected = Problem {
         file: "mod/players/lost.ron".to_owned(),
@@ -105,7 +105,7 @@ fn an_escape_cannot_hide_an_id_that_points_at_nothing() {
 #[test]
 fn every_broken_file_is_listed() {
     let problems = Disk::with_base()
-        .write("base/teams/jacare.ron", "(name: 3)")
+        .write("base/teams/jacare.ron", one("team:jacare", "(name: 3)"))
         .write("base/roles/mid.ron", "(")
         .problems(&["base"]);
     let files: Vec<&str> = problems.iter().map(|problem| &*problem.file).collect();
@@ -120,7 +120,7 @@ fn a_later_package_replaces_a_thing() {
         .write("mod/manifest.ron", MANIFEST.replace("base", "mod"))
         .write(
             "mod/teams/jacare.ron",
-            r#"(name: "Old Jacaré", tag: "OLD")"#,
+            one("team:jacare", r#"(name: "Old Jacaré", tag: "OLD")"#),
         )
         .load(&["base", "mod"])
         .unwrap();
@@ -134,16 +134,115 @@ fn a_later_package_replaces_a_thing() {
 
 // spec: PKGE-007
 #[test]
-fn an_unknown_folder_or_file_is_named() {
-    let known = ["manifest.ron", "teams", "roles", "players"].map(str::to_owned);
-    let disk = Disk::with_base().write("base/player/pavio.ron", PLAYER);
-    let problem = disk.problem();
-    assert_eq!(problem.file, "base/player");
-    let known = known.to_vec();
-    assert_eq!(problem.reason, Reason::UnknownFile { known });
+fn a_misspelled_list_shows_the_real_ones() {
+    let text = one("player:pavio", PLAYER).replace("players:", "player:");
+    let problem = Disk::with_base()
+        .write("base/players/pavio.ron", text)
+        .problem();
+    assert_eq!(problem.place, Some(at(1, 2)));
+    let known = ["teams", "roles", "players"].map(str::to_owned).to_vec();
+    let found = "player".to_owned();
+    assert_eq!(problem.reason, Reason::UnknownField { found, known });
+}
 
-    let disk = Disk::with_base().write("base/teams/jacare.json", TEAM);
-    assert_eq!(disk.problem().reason, Reason::NotRon);
+#[test]
+fn a_file_the_game_does_not_read_is_named() {
+    let problem = Disk::with_base()
+        .write("base/teams/more/chaleira.json", TEAM)
+        .problem();
+    assert_eq!(problem.file, "base/teams/more/chaleira.json");
+    assert_eq!(problem.reason, Reason::NotRon);
+}
+
+// spec: PKGE-011
+#[test]
+fn files_and_folders_can_have_any_name() {
+    let lists = [
+        one("team:jacare", TEAM),
+        one("role:mid", ROLE),
+        one("player:pavio", PLAYER),
+    ];
+    let inside = lists.each_ref().map(|list| &list[1..list.len() - 1]);
+    let together = Disk::new().write("base/manifest.ron", MANIFEST).write(
+        "base/Everything I made.ron",
+        format!("({})", inside.join(", ")),
+    );
+    let [team, role, player] = lists;
+    let apart = Disk::new()
+        .write("base/manifest.ron", MANIFEST)
+        .write("base/a/b/Seleção.ron", team)
+        .write("base/a/roles.ron", role)
+        .write("base/teams/x.ron", player)
+        .write("base/empty.ron", "()");
+    let world = apart.load(&["base"]).unwrap();
+    assert_eq!(world.teams.len(), 1);
+    assert_eq!(together.load(&["base"]).unwrap(), world);
+}
+
+// spec: PKGE-012
+#[test]
+fn an_id_is_in_a_package_once() {
+    let disk = Disk::with_base().write("base/squad.ron", one("player:pavio", PLAYER));
+    let problem = disk.problem();
+    assert_eq!(problem.file, "base/squad.ron");
+    assert_eq!(problem.place, Some(at(1, 12)));
+    let Reason::SameId { id, first } = problem.reason else {
+        panic!("{problem:?}");
+    };
+    assert_eq!(id, "player:pavio");
+    assert!(first.ends_with("pavio.ron"), "{first}");
+}
+
+#[test]
+fn an_id_is_in_a_file_once() {
+    let twice = r#"(teams: {
+      "team:jacare": (name: "Jacaré", tag: "JAC"),
+      // "team:jacare" again
+      "team:jacare": (name: "Jacaré", tag: "JAC"),
+    })"#;
+    let problem = Disk::with_base()
+        .write("base/teams/jacare.ron", twice)
+        .problem();
+    assert_eq!(problem.place, Some(at(4, 7)));
+    assert!(
+        matches!(problem.reason, Reason::SameId { .. }),
+        "{problem:?}"
+    );
+}
+
+// spec: PKGE-013
+#[test]
+fn each_thing_in_a_file_shows_its_mistake() {
+    let good = r#"(teams: {
+      "team:jacare": (name: "Jacaré", tag: "jac"), "team:b": (name: "É", tag: "b"),
+      // The next one is good.
+      "team:c": (name: "C", tag: "CC"),
+      "team:D": (
+        name: "D",
+        tag: "d",
+      ),
+    })"#;
+    let problems = Disk::with_base()
+        .write("base/teams/jacare.ron", good)
+        .problems(&["base"]);
+    let places: Vec<Option<Place>> = problems.iter().map(|problem| problem.place).collect();
+    // RON points at the first character after the quote.
+    let expected = [at(2, 45), at(2, 80), at(5, 8), at(7, 15)].map(Some);
+    assert_eq!(places, expected);
+}
+
+#[test]
+fn players_in_one_file_do_not_share_their_mistakes() {
+    let lost = PLAYER.replace("team:jacare", "team:nobody");
+    let both = format!("(players: {{\"player:a\": {lost},\n\"player:b\": {lost}}})");
+    let problems = Disk::with_base()
+        .write("base/more.ron", both)
+        .problems(&["base"]);
+    let lines: Vec<usize> = problems
+        .iter()
+        .filter_map(|problem| Some(problem.place?.line))
+        .collect();
+    assert_eq!(lines, [8, 24]);
 }
 
 #[test]
@@ -151,6 +250,7 @@ fn files_for_people_are_left_alone() {
     let disk = Disk::with_base()
         .write("base/README.md", "Hello")
         .write("base/LICENSE.txt", "Free")
+        .write("base/LICENSES/MIT.txt", "Free")
         .write("base/.git/HEAD", "x")
         .write("base/teams/README.md", "Hello");
     assert!(disk.load(&["base"]).is_ok());
@@ -159,9 +259,7 @@ fn files_for_people_are_left_alone() {
 // spec: PKGE-008
 #[test]
 fn a_package_says_what_it_needs() {
-    let needs = "genre: Moba,\n  needs: [\"package:base\"],";
-    let manifest = MANIFEST.replace("package:base", "package:mod");
-    let disk = Disk::with_base().write("mod/manifest.ron", manifest.replace("genre: Moba,", needs));
+    let disk = Disk::with_base().write("mod/manifest.ron", needs_base("1.0.0"));
     let expected = Problem {
         file: "mod/manifest.ron".to_owned(),
         place: Some(at(9, 11)),
@@ -171,6 +269,33 @@ fn a_package_says_what_it_needs() {
     assert_eq!(disk.problems(&["mod"]), std::slice::from_ref(&expected));
     assert_eq!(disk.problems(&["mod", "base"]), [expected]);
     assert!(disk.load(&["base", "mod"]).is_ok());
+}
+
+// spec: PKGE-014
+#[test]
+fn a_needed_package_can_be_too_old() {
+    let load = |version| {
+        Disk::with_base()
+            .write(
+                "base/manifest.ron",
+                MANIFEST.replace("\"1.0.0\"", &format!("\"{version}\"")),
+            )
+            .write("mod/manifest.ron", needs_base("1.2.0"))
+            .load(&["base", "mod"])
+    };
+    let expected = Problem {
+        file: "mod/manifest.ron".to_owned(),
+        place: Some(at(9, 11)),
+        field: Some("needs".to_owned()),
+        reason: Reason::OldPackage {
+            id: "package:base".to_owned(),
+            needed: "1.2.0".parse().unwrap(),
+            found: "1.1.9".parse().unwrap(),
+        },
+    };
+    assert_eq!(load("1.1.9").unwrap_err(), [expected]);
+    assert!(load("1.2.0").is_ok());
+    assert!(load("1.10.0").is_ok());
 }
 
 // spec: PKGE-009
@@ -201,7 +326,10 @@ fn each_rule_is_checked_and_named() {
     }
 
     let found = "jac".to_owned();
-    let tag = Disk::with_base().write("base/teams/jacare.ron", TEAM.replace("JAC", "jac"));
+    let tag = Disk::with_base().write(
+        "base/teams/jacare.ron",
+        one("team:jacare", &TEAM.replace("JAC", "jac")),
+    );
     let rule = Rule::Tag;
     assert_eq!(tag.problem().reason, Reason::NotAllowed { rule, found });
 
@@ -210,6 +338,24 @@ fn each_rule_is_checked_and_named() {
     let id = Disk::with_base().write("base/manifest.ron", id);
     let rule = Rule::PackageId;
     assert_eq!(id.problem().reason, Reason::NotAllowed { rule, found });
+
+    let found = "1.0".to_owned();
+    let version = MANIFEST.replace("1.0.0", "1.0");
+    let version = Disk::with_base().write("base/manifest.ron", version);
+    let rule = Rule::Version;
+    assert_eq!(version.problem().reason, Reason::NotAllowed { rule, found });
+
+    let cases = [
+        ("players", "Pavio", Rule::PlayerId, PLAYER),
+        ("teams", "Jacare", Rule::TeamId, TEAM),
+        ("roles", "Mid", Rule::RoleId, ROLE),
+    ];
+    for (list, found, rule, text) in cases {
+        let text = format!("({list}: {{\"{found}\": {text}}})");
+        let problem = Disk::with_base().write("base/more.ron", text).problem();
+        let found = found.to_owned();
+        assert_eq!(problem.reason, Reason::NotAllowed { rule, found });
+    }
 }
 
 #[test]
@@ -223,11 +369,6 @@ fn each_mistake_in_the_text_has_its_own_reason() {
     };
     let cases = [
         ("\"Pavio\",", "\"Pavio\"", Reason::Grammar(Grammar::Comma)),
-        (
-            "laning: 80,\n  ),\n)",
-            "laning: 80,\n  ),\n) x",
-            Reason::Grammar(Grammar::ExtraText),
-        ),
         ("nickname: \"Pavio\",", "", missing),
         (
             "country: \"BR\",",
@@ -255,18 +396,29 @@ fn each_mistake_in_the_text_has_its_own_reason() {
     for (good, bad, reason) in cases {
         assert_eq!(player_with(good, bad).reason, reason, "{bad}");
     }
+}
 
-    let reason_of = |path, text| Disk::with_base().write(path, text).problem().reason;
+#[test]
+fn each_mistake_in_a_whole_file_has_its_own_reason() {
+    let reason_of = |path, text: &str| Disk::with_base().write(path, text).problem().reason;
     let team = "base/teams/jacare.ron";
+    let whole_files = [
+        ("(teams: {\"team:jacare", Reason::Grammar(Grammar::Quote)),
+        ("(teams: {}) x", Reason::Grammar(Grammar::ExtraText)),
+        (
+            "(teams: {\"team:jacare\": @})",
+            Reason::Grammar(Grammar::Other),
+        ),
+        ("(teams: [])", Reason::WrongType(ValueType::Map)),
+        ("[]", Reason::WrongType(ValueType::Fields)),
+    ];
+    for (text, reason) in whole_files {
+        assert_eq!(reason_of(team, text), reason, "{text}");
+    }
     assert_eq!(
-        reason_of(team, "(name: \"Jac"),
-        Reason::Grammar(Grammar::Quote)
+        reason_of(team, &one("team:jacare", "[]")),
+        Reason::WrongType(ValueType::Fields)
     );
-    assert_eq!(
-        reason_of(team, "(name: \"J\", tag: @)"),
-        Reason::WrongType(ValueType::Text)
-    );
-    assert_eq!(reason_of(team, "[]"), Reason::WrongType(ValueType::Fields));
     let authors = MANIFEST.replace("[\"Someone\"]", "\"Someone\"");
     let manifest = "base/manifest.ron";
     assert_eq!(
@@ -279,8 +431,11 @@ fn each_mistake_in_the_text_has_its_own_reason() {
 fn a_mistake_outside_any_field_names_none() {
     let comma = player_with("\"Pavio\",", "\"Pavio\"");
     assert_eq!(comma.field, None);
-    let whole = Disk::with_base().write("base/teams/jacare.ron", "[]");
+    let whole = Disk::with_base().write("base/teams/jacare.ron", one("team:jacare", "[]"));
     assert_eq!(whole.problem().field, None);
+    let text = "(teams: {\"team:jacare\": @})";
+    let broken = Disk::with_base().write("base/teams/jacare.ron", text);
+    assert_eq!(broken.problem().field, None);
 }
 
 #[test]
@@ -297,20 +452,18 @@ fn a_file_that_is_not_text_is_named() {
 }
 
 #[test]
-fn a_file_name_must_be_an_id() {
-    let disk = Disk::with_base().write("base/teams/Jacaré.ron", TEAM);
-    assert_eq!(disk.problem().reason, Reason::BadFileName);
-}
-
-#[test]
 fn a_role_needs_a_weight() {
-    let disk = Disk::with_base().write("base/roles/mid.ron", "(place: 3, weights: ())");
-    assert_eq!(disk.problem().reason, Reason::NoWeights);
+    let role = one("role:mid", "(place: 3, weights: ())");
+    let problem = Disk::with_base()
+        .write("base/roles/mid.ron", role)
+        .problem();
+    assert_eq!(problem.reason, Reason::NoWeights);
+    assert_eq!(problem.place, Some(at(1, 22)));
 }
 
 #[test]
 fn a_package_needs_a_manifest_of_a_known_format() {
-    let disk = Disk::new().write("base/teams/jacare.ron", TEAM);
+    let disk = Disk::new().write("base/teams/jacare.ron", one("team:jacare", TEAM));
     assert_eq!(disk.problem().reason, Reason::NoManifest);
 
     let older = MANIFEST.replace("  format: 1,\n", "");
@@ -323,13 +476,12 @@ fn a_package_needs_a_manifest_of_a_known_format() {
 #[test]
 fn a_newer_package_is_one_problem_and_not_one_for_each_file() {
     let newer = r#"(format: 2, id: "package:base", something_new: 5)"#;
-    let needs = "genre: Moba,\n  needs: [\"package:base\"],";
-    let manifest = MANIFEST.replace("package:base", "package:mod");
     let problems = Disk::new()
         .write("base/manifest.ron", newer)
         .write("base/teams/jacare.ron", "(full_name: 5)")
-        .write("mod/manifest.ron", manifest.replace("genre: Moba,", needs))
-        .write("mod/players/pavio.ron", PLAYER)
+        .write("base/notes.txt", "Hello")
+        .write("mod/manifest.ron", needs_base("1.0.0"))
+        .write("mod/players/pavio.ron", one("player:pavio", PLAYER))
         .problems(&["base", "mod"]);
     assert_eq!(problems.len(), 1, "{problems:#?}");
     assert_eq!(problems[0].reason, Reason::UnknownFormat(2));
@@ -337,11 +489,9 @@ fn a_newer_package_is_one_problem_and_not_one_for_each_file() {
 
 #[test]
 fn a_broken_manifest_still_counts_for_those_that_need_it() {
-    let needs = "genre: Moba,\n  needs: [\"package:base\"],";
-    let manifest = MANIFEST.replace("package:base", "package:mod");
     let problems = Disk::with_base()
         .write("base/manifest.ron", MANIFEST.replace("title", "titel"))
-        .write("mod/manifest.ron", manifest.replace("genre: Moba,", needs))
+        .write("mod/manifest.ron", needs_base("1.0.0"))
         .problems(&["base", "mod"]);
     let files: Vec<&str> = problems.iter().map(|problem| &*problem.file).collect();
     assert_eq!(files, ["base/manifest.ron"]);
@@ -349,7 +499,10 @@ fn a_broken_manifest_still_counts_for_those_that_need_it() {
 
 #[test]
 fn a_file_from_a_windows_editor_is_read() {
-    let disk = Disk::with_base().write("base/teams/jacare.ron", format!("\u{feff}{TEAM}"));
+    let disk = Disk::with_base().write(
+        "base/teams/jacare.ron",
+        format!("\u{feff}{}", one("team:jacare", TEAM)),
+    );
     assert!(disk.load(&["base"]).is_ok());
 }
 

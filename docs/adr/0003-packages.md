@@ -18,7 +18,8 @@ The World Editor and `ofm-cli` were big wins for Openfoot Manager. Its package f
 - **A package** is a folder, or a `.esm` zip of one, with a `manifest.ron` and [RON](https://github.com/ron-rs/ron) content files. The manifest gives its id, version, format version, title, licence, authors, genre and dependencies.
 - **The base game is a package,** loaded by the same code as any mod.
 - A package can define teams, players, staff, regions, competitions, genre content and rules, translations and images.
-- Content has stable text ids, such as `champion:ember_witch`. A later package can replace or extend an earlier one by id.
+- Content has stable text ids, such as `champion:ember_witch`. A later package replaces a thing of an earlier one by using its id.
+- **A file says what it holds.** Its name and folder don't matter, and it can have one thing or many. The [packages spec](../specs/packages.md) has the details.
 - **RON fits this game's rules.** It has comments and trailing commas, and it writes a Rust enum directly, so a map objective can say `respawn: Every(360)` or `respawn: Never`.
 - The loader turns on RON's `implicit_some`, so modders write `nickname: "Ash"` and not `nickname: Some("Ash")`.
 - **Rust types are the only definition of the format.** The loader, the CLI and the World Editor use the same types and the same validation. The format reference for modders is generated from those types.

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -6,7 +6,7 @@ use std::collections::BTreeMap;
 
 use domain::{Id, Kind, Name, Team, TeamId};
 
-use crate::Problem;
+use crate::{Problem, Version};
 
 /// Marks the id of a package.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -25,7 +25,7 @@ pub struct PackageInfo {
     /// The name people see.
     pub title: Name,
     /// The version its author gave it.
-    pub version: Name,
+    pub version: Version,
     /// Everyone who made it.
     pub authors: Vec<Name>,
     /// What others may do with it, as an SPDX name such as `CC-BY-4.0`.

@@ -1,6 +1,8 @@
-// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
+
+use crate::Version;
 
 /// Something wrong in a file of a package. It has no sentence, because the text
 /// depends on the user's language (ADR 0006).
@@ -30,15 +32,8 @@ pub struct Place {
 pub enum Reason {
     /// The file can't be read, or isn't text.
     Unreadable,
-    /// The game has no use for a file or folder with this name.
-    UnknownFile {
-        /// The names that a package can have.
-        known: Vec<String>,
-    },
-    /// A folder of things has something that isn't a `.ron` file.
+    /// The game doesn't read files like this one.
     NotRon,
-    /// The file's name can't be an id.
-    BadFileName,
     /// The folder has no `manifest.ron`.
     NoManifest,
     /// The package was made for another version of the format.
@@ -47,6 +42,22 @@ pub enum Reason {
     RepeatedPackage(String),
     /// The package needs one that doesn't come before it.
     MissingPackage(String),
+    /// The package needs a newer version of another one.
+    OldPackage {
+        /// The other package.
+        id: String,
+        /// The oldest version that would do.
+        needed: Version,
+        /// The version that is there.
+        found: Version,
+    },
+    /// The package already has a thing with this id.
+    SameId {
+        /// The id.
+        id: String,
+        /// The file with the first one.
+        first: String,
+    },
     /// The text isn't valid RON.
     Grammar(Grammar),
     /// The value is of another type.
@@ -137,8 +148,12 @@ pub enum Rule {
     Language,
     /// [`domain::TeamId`].
     TeamId,
+    /// [`domain::PlayerId`].
+    PlayerId,
     /// [`moba::RoleId`].
     RoleId,
     /// [`crate::PackageId`].
     PackageId,
+    /// [`Version`].
+    Version,
 }
