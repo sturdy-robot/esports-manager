@@ -92,7 +92,11 @@ In tables, lists and cards, `Morale`, `Form` and `Performance` show the icon alo
 
 | Component | Use it for | Rules | Built on |
 |---|---|---|---|
-| `Sidebar`, `BottomBar`, `TopBar` | Moving around | | Native nav |
+| `Shell` | The bars around every page of a career | Picks the layout from its own width in rem. Only the page scrolls, so a bar never covers what has the focus. In a very low window everything scrolls | `Sidebar`, `BottomBar`, `TopBar` |
+| `Sidebar` | Every place, in a wide window | Collapses to icons, by choice or when there is no room for words. Each icon shows its name beside it. The last places stay in view | Native nav |
+| `BottomBar` | Up to five places, in a small window | The main button is above it. With very large text only the current place has its word | Native nav |
+| `TopBar` | The user's team, and what works on every page | | Native header |
+| `PlaceLink` | One place in either bar | A line marks the current one. A number says how many things there need the user | Native link |
 | `Tabs` | Parts of one thing | Wrap when labels are long | Radix Tabs |
 | `Steps` | A task with a fixed order | Finished steps have a tick and go back. Later ones wait. In compact only the current one shows its name | Native ordered list |
 | `BackLink` | Leaving a detail page | Says where it goes | Native link |

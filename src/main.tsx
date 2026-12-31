@@ -18,10 +18,16 @@ if (!root) {
   throw new Error("index.html has no #root element");
 }
 // Every component on one page, for the browser tests. Never in a release.
-const Page =
-  import.meta.env.DEV && window.location.hash === "#gallery"
-    ? (await import("./gallery/Gallery")).Gallery
-    : App;
+async function pageToShow() {
+  if (import.meta.env.DEV && window.location.hash.startsWith("#gallery/shell")) {
+    return (await import("./gallery/ShellGallery")).ShellGallery;
+  }
+  if (import.meta.env.DEV && window.location.hash === "#gallery") {
+    return (await import("./gallery/Gallery")).Gallery;
+  }
+  return App;
+}
+const Page = await pageToShow();
 
 createRoot(root).render(
   <StrictMode>

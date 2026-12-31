@@ -76,3 +76,6 @@ gallery-save-failed = The game couldn't save.
 gallery-save-tries = Your last save is safe. You tried again { $tries } times.
 gallery-team = Team
 gallery-inbox = Inbox
+gallery-shell-detail = Wednesday, 10 February
+gallery-shell-action = Continue
+gallery-shell-link = Read the news

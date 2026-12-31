@@ -7,6 +7,17 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
+/* Too low for bars that stay, such as a page at 400%. Everything scrolls. */
+@custom-variant short (@media (max-height: 24rem));
+
+/* The window without the parts a phone's notch or buttons cover. */
+@utility h-window {
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+@utility min-h-window {
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
 @theme inline {
   --font-sans: "Geist Variable", "Segoe UI", system-ui, sans-serif;
 

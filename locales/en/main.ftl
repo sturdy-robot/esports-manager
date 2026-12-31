@@ -148,3 +148,31 @@ squad-role = Role
 squad-age = Age
 squad-count = { NUMBER($count) }
 squad-average-age-value = { NUMBER($age, maximumFractionDigits: 1) }
+
+# The bars around every page
+bars-main = Main
+bars-collapse = Collapse the sidebar
+bars-expand = Expand the sidebar
+
+# The pages that the bars open
+place-home = Home
+place-inbox = Inbox
+place-news = News
+place-squad = Squad
+place-practice = Practice
+place-matches = Matches
+place-staff = Staff
+place-finances = Finances
+place-talent = Talent
+place-transfers = Transfers
+place-leagues = Leagues
+place-meta = Meta
+place-champions = Champions
+place-help = Help
+place-settings = Settings
+place-more = More
+place-group-team = Team
+place-group-market = Market
+place-group-scene = Scene
+# Read after a place's name, such as "Inbox, 3 need you"
+place-waiting = { $count } need you

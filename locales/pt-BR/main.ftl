@@ -131,9 +131,9 @@ role-bot = Atirador
 role-support = Suporte
 
 # The user's own team
-squad-title = Elenco
+squad-title = Equipe
 squad-back = Voltar
-squad-failed = Não foi possível ler o elenco.
+squad-failed = Não foi possível ler a equipe.
 squad-failed-help = Nada foi alterado.
 squad-players = Jogadores
 squad-average-age = Idade média
@@ -148,3 +148,31 @@ squad-role = Função
 squad-age = Idade
 squad-count = { NUMBER($count) }
 squad-average-age-value = { NUMBER($age, maximumFractionDigits: 1) }
+
+# The bars around every page
+bars-main = Principal
+bars-collapse = Recolher a barra lateral
+bars-expand = Expandir a barra lateral
+
+# The pages that the bars open
+place-home = Início
+place-inbox = Caixa de entrada
+place-news = Notícias
+place-squad = Equipe
+place-practice = Treinos
+place-matches = Partidas
+place-staff = Comissão
+place-finances = Finanças
+place-talent = Talentos
+place-transfers = Transferências
+place-leagues = Ligas
+place-meta = Meta
+place-champions = Campeões
+place-help = Ajuda
+place-settings = Configurações
+place-more = Mais
+place-group-team = Equipe
+place-group-market = Mercado
+place-group-scene = Cenário
+# Read after a place's name, such as "Inbox, 3 need you"
+place-waiting = { $count } precisam de você
