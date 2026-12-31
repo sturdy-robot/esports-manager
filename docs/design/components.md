@@ -61,7 +61,8 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Result`, `LastFive` | Won, drawn or lost, once or for the last five matches | A coloured tile with a letter. The newest is at the end | Ours |
 | `Meter` | Stamina, skills, synergy | Never without its number or word | Ours |
 | `EntityRow` | A person, team or champion in a list | Icon, name, one line of detail, rating | Ours |
-| `ChampionLink` | Every mention of a champion | Its picture, or its first two letters, then the name | Native link |
+| `ChampionPicture` | A champion, square or tall | The package's picture, or a figure for its class. The champion's name is always with it, or in its tooltip | Ours |
+| `ChampionLink` | Every mention of a champion | `ChampionPicture`, then the name | Native link |
 | `HelpTopic` | One mechanic on the Help page | A title, two or three sentences, and a link with the icon of its screen | `Card` |
 | `HelpLink` | Beside the title of a card with an icon scale | A question mark that opens Help at that scale | Native link |
 | `ChampionTier` | How strong a champion is on this patch | A letter in a square, S filled. No colour scale | Ours |
@@ -97,6 +98,27 @@ In tables, lists and cards, `Morale`, `Form` and `Performance` show the icon alo
 | `Sheet` | Filters and menus in compact | Rises from the bottom | Radix Dialog |
 | `Explanation` | A game term | A dotted line under the word. Works by click, touch and keyboard | Radix Popover |
 
+## Matches
+
+The genre's names and rules come from its crate, so these only show what they are given.
+
+| Component | Use it for | Rules | Built on |
+|---|---|---|---|
+| `MatchHeader` | The top of every match screen | Both crests and names, with the score, time or step between them | Native header |
+| `TurnBar` | Whose turn it is in the draft | Words, an arrow towards the team, and a filled half. Cyan only for the user. A new turn is announced | Ours |
+| `TurnTimer` | The time left | Digits and a shrinking line. Announced at 10 and 5 seconds, not every second. Hidden when the limit is off | Ours |
+| `PickCard` | One pick in the draft | States: waiting, next, choosing, locked. While choosing, it says that nothing is locked in | Ours |
+| `BanList` | One team's bans | A line crosses the picture. Each has its name for screen readers | Native list |
+| `DraftDock` | Picks and bans at the bottom | One team on each side, the button that locks in between them. Stays in view while the page scrolls | `PickCard`, `BanList` |
+| `ChampionPicker` | Choosing a champion | Search and roles above. Each shows its tier and the best mastery in the team. Banned and picked ones stay in place and say so | Ours |
+| `SuggestionList` | The assistant's three suggestions | Picture, name, role and one reason | Radix Radio Group |
+| `TeamComparison` | What each team is good at | Five steps on each side of a word, and a line for early, mid and late | Ours |
+| `Commentary` | A game in words | Newest first, with the time, what happened and why. Announced as the settings say | Native ordered list |
+| `GoldLead` | Who is ahead | One neutral line around zero, with both teams named | Ours |
+| `TeamTalk` | A talk with the whole team | Someone's words, what the talk can do, and the answers. Once used, it shows the reaction in words | `Card`, `AnswerGroup` |
+
+The pulse around the user's pick stops when the user prefers less motion.
+
 ## Messages
 
 | Component | Use it for | Rules | Built on |
@@ -112,7 +134,7 @@ Every card and table has all three of the last ones.
 
 ## Not designed yet
 
-The draft board, live commentary, brackets and the weekly planner's editor get their design with their own screens.
+The 2D map, brackets and the weekly planner's editor get their design with their own screens.
 
 ## Pictures
 

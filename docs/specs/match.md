@@ -15,6 +15,15 @@ How a MOBA game plays out once the draft is over. Every result has a cause that 
 
 ## Rules
 
+### Match day
+
+- On the day of a match, **Continue** becomes **Play match** and opens the match.
+- Before the first game, the user chooses the strategy and the five who play, sees what the team knows about the opponent, and can leave the whole match to the assistant.
+- The user can go back to Home until the first game starts. From then on they stay in the match until it ends.
+- After each game, the screen gives the main reasons for the result. They come from what happened in the game.
+- Between games, the user can talk to the team, change the plan or the lineup, and then drafts again. The [talks spec](talks.md) has the team talks.
+- After the last game, the user sees how each player did, how morale changed, what the match changed for the team, and has the final team talk.
+
 ### Engine
 
 - The engine moves in steps of a few seconds. Players have a place on the map, gold and experience, and choose what to do at each step.
@@ -57,7 +66,7 @@ How a MOBA game plays out once the draft is over. Every result has a cause that 
 
 - Two casters comment. One describes the action, and the other explains why it happened.
 - The user chooses to read every moment or only the highlights, sets the speed, and can skip to the result.
-- A 2D map comes later, and reads the same data as the commentary.
+- A 2D map comes later, and reads the same data as the commentary. Its mockups decide whether it goes in the centre or in its own tab.
 - The user can't act during a game.
 
 ### Ownership
@@ -70,7 +79,7 @@ Packages define the map's rules: objectives, their timers, waves and what each o
 
 ## Screens
 
-None yet. Mockups follow once the design sessions end.
+The [design language](../design/README.md#match-day) has the pictures. Every screen of a match fills the window, without the sidebar or the bottom bar.
 
 ## Scenarios
 
@@ -109,6 +118,18 @@ None yet. Mockups follow once the design sessions end.
 - **Given** two equal teams, and a patch that gives blue side a bigger advantage than the patch before it
 - **When** they play 10,000 games on each patch
 - **Then** blue side wins more often on the new patch
+
+### MTCH-007: Continue becomes Play match
+
+- **Given** a day with a match for the user's team
+- **When** the user is on Home
+- **Then** the main button says "Play match" and opens the match
+
+### MTCH-008: No way back once a game has started
+
+- **Given** a match whose first game has started
+- **When** the user looks for a way back to Home, in the game or between games
+- **Then** there is none until the match ends
 
 ## Open questions
 
