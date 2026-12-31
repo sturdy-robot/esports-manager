@@ -1,0 +1,54 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import { useLocalization } from "@fluent/react";
+import type { ReactNode } from "react";
+import type { IconName } from "./icons";
+import { PlayerPicture } from "./PlayerPicture";
+import { RoleIcon } from "./RoleIcon";
+
+/** Players as cards, side by side while there is room. */
+export function PlayerDeck({
+  label,
+  children,
+}: {
+  readonly label: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <ul
+      aria-label={label}
+      className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,12.5rem),1fr))] gap-4"
+    >
+      {children}
+    </ul>
+  );
+}
+
+interface PlayerCardProps {
+  readonly id: string;
+  readonly nickname: string;
+  readonly role: { readonly icon: IconName; readonly word: string };
+  readonly ovr: number;
+}
+
+/** A player in the cards view, inside a `PlayerDeck`. */
+export function PlayerCard({ id, nickname, role, ovr }: PlayerCardProps) {
+  const { l10n } = useLocalization();
+  return (
+    <li className="flex min-w-0 flex-col gap-3 bg-raised p-4">
+      <div className="flex flex-wrap justify-between gap-2">
+        <PlayerPicture id={id} size="card" />
+        <dl className="text-end">
+          <dt className="text-muted">{l10n.getString("player-ovr")}</dt>
+          <dd className="font-semibold text-page">{ovr}</dd>
+        </dl>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h3 className="min-w-0 break-words font-semibold text-card">{nickname}</h3>
+        <RoleIcon {...role} />
+      </div>
+    </li>
+  );
+}

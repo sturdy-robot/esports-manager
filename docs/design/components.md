@@ -51,6 +51,9 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `PlayerPicture` | A player | Beside the player's name. A silhouette when the package has no picture | Ours |
 | `TeamLink`, `PlayerLink` | Every mention of a team or a player | Crest or picture, then the name, as one link. A smaller version fits in a sentence | Native link |
 | `PlayerCard` | A player in the cards view | Picture, OVR, potential, name, role, stamina, morale, form, last match and best champion. The name opens the page | `Card`, `PlayerLink` |
+| `PlayerDeck` | The cards of the cards view | As many side by side as fit | Native list |
+| `PlayerName` | A table's first cell, for a player | Picture, then the name | `PlayerPicture` |
+| `PlayerRow` | A player where a table has no room for columns | Picture, name, role and OVR. Wraps with large text | `PlayerPicture`, `RoleIcon` |
 | `ViewSwitch` | Showing people as a list or as cards | Beside the page title. Icon and word | Radix Radio Group |
 | `RoleIcon`, `ClassIcon`, `ActivityIcon` | A role, a champion class or an activity | With its word where there is room | Ours |
 | `Rating` | OVR, skills, potential | Bold means exact. A range stays a range. Potential says "likely" | Ours |

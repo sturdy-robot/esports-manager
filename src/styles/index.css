@@ -40,6 +40,7 @@
   --color-action-pressed: var(--action-pressed);
   --color-on-action: var(--on-action);
   --color-meter: var(--meter-fill);
+  --color-meter-track: var(--meter-track);
   --color-morale-very-high: var(--morale-very-high);
   --color-morale-high: var(--morale-high);
   --color-morale-okay: var(--morale-okay);
