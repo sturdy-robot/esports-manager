@@ -52,9 +52,14 @@ pub(crate) fn team(team: raw::Team) -> domain::Team {
 }
 
 pub(crate) fn role(role: raw::Role) -> Result<moba::Role, Reason> {
-    let raw::Role { place, weights } = role;
+    let raw::Role {
+        name: Checked(name),
+        place,
+        weights,
+    } = role;
     let weights = skills(weights, Option::unwrap_or_default);
     Ok(moba::Role {
+        name,
         place,
         weights: moba::Weights::new(weights).ok_or(Reason::NoWeights)?,
     })

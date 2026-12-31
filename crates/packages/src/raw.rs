@@ -112,6 +112,9 @@ pub(crate) struct Team {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Role {
+    /// The name people see. The game has its own, in every language, for
+    /// `role:top`, `role:jungle`, `role:mid`, `role:bot` and `role:support`.
+    pub(crate) name: Checked<Name>,
     /// Its place in the line-up. The lowest comes first.
     pub(crate) place: u8,
     /// How much each skill counts in the OVR. One that isn't here doesn't count.

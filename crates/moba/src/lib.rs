@@ -11,7 +11,7 @@ mod player;
 mod role;
 mod skills;
 
-pub use content::{Content, Member};
+pub use content::{Content, LineUp, Member};
 pub use player::Player;
 pub use role::{Role, RoleId, RoleKind, Weights};
 pub use skills::Skills;

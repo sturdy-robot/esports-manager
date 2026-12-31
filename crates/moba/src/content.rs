@@ -18,6 +18,15 @@ pub struct Content {
     pub players: BTreeMap<PlayerId, Player>,
 }
 
+/// Who plays for a team, and who waits.
+#[derive(Debug, Clone)]
+pub struct LineUp<'a> {
+    /// One player for each role that has any.
+    pub starters: Vec<Member<'a>>,
+    /// Everyone else.
+    pub substitutes: Vec<Member<'a>>,
+}
+
 /// A player of a team, with how good they are at their role.
 #[derive(Debug, Clone, Copy)]
 pub struct Member<'a> {
@@ -25,27 +34,47 @@ pub struct Member<'a> {
     pub id: &'a PlayerId,
     /// The player.
     pub player: &'a Player,
+    /// The role they play.
+    pub role: &'a Role,
     /// From 1 to 99.
     pub ovr: u32,
 }
 
 impl Content {
-    /// The players of a team, in the order of their roles. The best of each role
-    /// comes first.
+    /// The line-up of a team whose coach hasn't chosen one: the best player in
+    /// each role starts. The first id wins a tie. Both lists go by role.
     #[must_use]
-    pub fn squad(&self, team: &TeamId) -> Vec<Member<'_>> {
-        let mut squad: Vec<(u8, Member<'_>)> = self
+    pub fn best_line_up(&self, team: &TeamId) -> LineUp<'_> {
+        let mut squad: Vec<Member<'_>> = self
             .players
             .iter()
             .filter(|(_, player)| player.team.as_ref() == Some(team))
             .filter_map(|(id, player)| {
                 let role = self.roles.get(&player.role)?;
                 let ovr = role.ovr(&player.skills);
-                Some((role.place, Member { id, player, ovr }))
+                Some(Member {
+                    id,
+                    player,
+                    role,
+                    ovr,
+                })
             })
             .collect();
-        squad.sort_by_key(|(place, member)| (*place, &member.player.role, Reverse(member.ovr)));
-        squad.into_iter().map(|(_, member)| member).collect()
+        squad.sort_by_key(|member| {
+            let role = (member.role.place, &member.player.role);
+            (role, Reverse(member.ovr), member.id)
+        });
+        let mut taken = None;
+        let (starters, substitutes) = squad.into_iter().partition(|member| {
+            let role = Some(&member.player.role);
+            let is_first = taken != role;
+            taken = role;
+            is_first
+        });
+        LineUp {
+            starters,
+            substitutes,
+        }
     }
 }
 
@@ -55,7 +84,7 @@ mod tests {
 
     use domain::{Country, Name, Person, Skill};
 
-    use super::Content;
+    use super::{Content, Member};
     use crate::{Player, Role, Skills, Weights};
 
     fn player(team: Option<&str>, role: &str, skill: i64) -> Player {
@@ -72,33 +101,53 @@ mod tests {
         }
     }
 
-    #[test]
-    fn a_squad_goes_by_role_and_then_by_ovr() {
+    fn content(players: &[(&str, Player)]) -> Content {
         let role = |place| Role {
+            name: Name::new("Role").unwrap(),
             place,
             weights: Weights::new(Skills::all(1)).unwrap(),
         };
-        let players = [
+        Content {
+            roles: [("role:mid", 2), ("role:top", 1)]
+                .map(|(id, place)| (id.parse().unwrap(), role(place)))
+                .into(),
+            players: players
+                .iter()
+                .map(|(id, player)| (id.parse().unwrap(), player.clone()))
+                .collect(),
+        }
+    }
+
+    fn ids(members: &[Member<'_>]) -> Vec<String> {
+        members.iter().map(|member| member.id.to_string()).collect()
+    }
+
+    // spec: MTCH-009
+    #[test]
+    fn the_best_player_in_each_role_starts() {
+        let content = content(&[
             ("player:a", player(Some("team:us"), "role:mid", 60)),
             ("player:b", player(Some("team:us"), "role:mid", 80)),
             ("player:c", player(Some("team:us"), "role:top", 50)),
             ("player:d", player(Some("team:them"), "role:top", 90)),
             ("player:e", player(None, "role:top", 90)),
-        ];
-        let content = Content {
-            roles: [("role:mid", 2), ("role:top", 1)]
-                .map(|(id, place)| (id.parse().unwrap(), role(place)))
-                .into(),
-            players: players
-                .map(|(id, player)| (id.parse().unwrap(), player))
-                .into(),
-        };
-        let squad: Vec<(String, u32)> = content
-            .squad(&"team:us".parse().unwrap())
-            .iter()
-            .map(|member| (member.id.to_string(), member.ovr))
-            .collect();
-        let expected = [("player:c", 50), ("player:b", 80), ("player:a", 60)];
-        assert_eq!(squad, expected.map(|(id, ovr)| (id.to_owned(), ovr)));
+            ("player:f", player(Some("team:us"), "role:top", 40)),
+        ]);
+        let line_up = content.best_line_up(&"team:us".parse().unwrap());
+        assert_eq!(ids(&line_up.starters), ["player:c", "player:b"]);
+        assert_eq!(ids(&line_up.substitutes), ["player:f", "player:a"]);
+        assert_eq!(line_up.starters.first().unwrap().ovr, 50);
+    }
+
+    // spec: MTCH-010
+    #[test]
+    fn a_tie_goes_to_the_first_id_and_an_empty_role_stays_empty() {
+        let content = content(&[
+            ("player:b", player(Some("team:us"), "role:mid", 70)),
+            ("player:a", player(Some("team:us"), "role:mid", 70)),
+        ]);
+        let line_up = content.best_line_up(&"team:us".parse().unwrap());
+        assert_eq!(ids(&line_up.starters), ["player:a"]);
+        assert_eq!(ids(&line_up.substitutes), ["player:b"]);
     }
 }

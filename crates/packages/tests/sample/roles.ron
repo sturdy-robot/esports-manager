@@ -5,6 +5,7 @@
 (
     roles: {
         "role:top": (
+            name: "Top",
             place: 1,
             weights: (
                 mentality: 1,
@@ -19,6 +20,7 @@
             ),
         ),
         "role:jungle": (
+            name: "Jungle",
             place: 2,
             weights: (
                 focus: 1,
@@ -33,6 +35,7 @@
             ),
         ),
         "role:mid": (
+            name: "Mid",
             place: 3,
             weights: (
                 mentality: 1,
@@ -47,6 +50,7 @@
             ),
         ),
         "role:bot": (
+            name: "Bot",
             place: 4,
             weights: (
                 mentality: 1,
@@ -60,6 +64,7 @@
             ),
         ),
         "role:support": (
+            name: "Support",
             place: 5,
             weights: (
                 mentality: 1,

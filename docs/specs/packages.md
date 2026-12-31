@@ -70,7 +70,8 @@ This version reads teams, players and roles. Champions, mastery tiers, translati
 
 - **Team:** name, and a tag of two to four capital letters or digits.
 - **Player:** nickname, birth date (`"2006-03-14"`), country (`"BR"`), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. The game generates the personality, so a package can't set it.
-- **Role:** its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
+- **Role:** its name, its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
+- The game has its own icon and translated name for top, jungle, mid, bot and support, and shows those even when a mod changes one of these roles. Any other role shows the name from its package, with a general icon. Package translations will change this.
 
 ## Screens
 
@@ -161,6 +162,18 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a mod that needs `base` 1.2.0, and `base` 1.1.9
 - **When** the user validates both
 - **Then** the problem names `base` and both versions
+
+### PKGE-015: A role without a name
+
+- **Given** a mod that adds a role and doesn't name it
+- **When** the user validates the world
+- **Then** the problem is in the role's file, and says that `name` is missing
+
+### PKGE-016: A role the game doesn't know
+
+- **Given** a mod that adds a role called "Roamer", and a player with that role
+- **When** the user opens that player's squad
+- **Then** the player's role says "Roamer", in every language
 
 ## Open questions
 

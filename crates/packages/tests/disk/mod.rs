@@ -23,7 +23,7 @@ pub(crate) const MANIFEST: &str = r#"(
 
 pub(crate) const TEAM: &str = r#"(name: "Jacaré Esports", tag: "JAC")"#;
 
-pub(crate) const ROLE: &str = "(place: 3, weights: (laning: 1))";
+pub(crate) const ROLE: &str = "(name: \"Mid\", place: 3, weights: (laning: 1))";
 
 pub(crate) const PLAYER: &str = r#"(
   nickname: "Pavio",

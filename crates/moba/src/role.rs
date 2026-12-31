@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use domain::{Id, Kind, Skill};
+use domain::{Id, Kind, Name, Skill};
 
 use crate::Skills;
 
@@ -20,6 +20,8 @@ pub type RoleId = Id<RoleKind>;
 /// A job in the line-up, such as mid or support.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Role {
+    /// What people call it.
+    pub name: Name,
     /// Its place in every list of the line-up. The lowest comes first.
     pub place: u8,
     /// What makes a player good at it.
@@ -59,13 +61,14 @@ impl Role {
 
 #[cfg(test)]
 mod tests {
-    use domain::Skill;
+    use domain::{Name, Skill};
 
     use super::{Role, Weights};
     use crate::Skills;
 
     fn role(weights: Skills<u8>) -> Role {
         Role {
+            name: Name::new("Mid").unwrap(),
             place: 1,
             weights: Weights::new(weights).unwrap(),
         }
