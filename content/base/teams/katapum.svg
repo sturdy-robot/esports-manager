@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <title>KaTaPuM!</title>
   <path fill="#fa5600" d="M4 20 31 32 25 7 44 24 57 4 62 35 92 26 81 49 92 61 73 65 86 86 59 76 52 92 42 79 24 90 27 74 4 80 10 59 4 47 19 44Z"/>
   <path fill="#ff9600" d="M13 29 37 39 31 18 45 30 55 14 59 40 85 32 77 50 85 59 67 62 77 79 57 71 52 85 43 74 29 83 32 67 8 75 14 58 11 50 25 47Z"/>
   <g fill="none">

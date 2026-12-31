@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <title>RED Canudos</title>
   <path fill="#fff" stroke="#100c11" stroke-width="1.6" stroke-linejoin="round" d="M5 28 9 26Q4 21 8 16L18 6Q21.5 2.5 27.5 5L39 10.5 48 7.5 57 10.5 68.5 5Q74.5 2.5 78 6L88 16Q92 21 87 26L91 28 88 53Q85 77 48 92 11 77 8 53Z"/>
   <path fill="#100c11" d="M8 30 14 27Q7 22 10 18L20 8Q22 6 26.5 8L39 14 48 11 57 14 69.5 8Q74 6 76 8L86 18Q89 22 82 27L88 30 85 53Q82 75 48 89 14 75 11 53Z"/>
   <path fill="#a00f28" d="M11 32 48 14 85 32 82 52Q79 71 48 86 17 71 14 52Z"/>

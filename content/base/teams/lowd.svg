@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <title>LOWD</title>
   <g fill="#13ff00" stroke="#10261a" stroke-width="1.6" stroke-linejoin="round">
     <g transform="translate(49.6 41.8) rotate(32)">
       <path fill-rule="evenodd" d="M-42-16H-21L12-46H19V46H12L-21 16H-42Z M-15 0 6 19.09V-19.09Z"/>

@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <title>Jacaré Esports</title>
   <path fill="#e9e4da" d="M0 0h40v40H0z"/>
   <path fill="#23262b" d="M5 13H35V17L31 22.5L27.2 17L23.6 22.5L20 17L16.4 22.5L12.8 17L9 22.5L5 17ZM5 32H35V28.5L31 23.5L27.2 28.5L23.6 23.5L20 28.5L16.4 23.5L12.8 28.5L9 23.5L5 28.5Z"/>
   <circle cx="29" cy="8.6" r="2.3" fill="#23262b"/>

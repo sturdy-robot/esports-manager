@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <title>Kadê Stars</title>
   <defs>
     <linearGradient id="mask" x2="0" y2="1">
       <stop stop-color="#f8ecff"/>
