@@ -34,10 +34,12 @@ export function pickLanguage(requested: readonly string[]): string {
 }
 
 export function messagesFor(tag: string): FluentBundle {
-  const bundle =
-    tag === PSEUDO.tag
-      ? new FluentBundle(tag, { transform: pseudolocalize })
-      : new FluentBundle(tag);
+  // The game's English is British, so its dates are too.
+  const formats = tag === PORTUGUESE.tag ? PORTUGUESE.tag : "en-GB";
+  const bundle = new FluentBundle(
+    formats,
+    tag === PSEUDO.tag ? { transform: pseudolocalize } : undefined,
+  );
   bundle.addResource(new FluentResource(tag === PORTUGUESE.tag ? portuguese : english));
   return bundle;
 }

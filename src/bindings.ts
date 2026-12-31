@@ -11,6 +11,8 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 /** Commands */
 export const commands = {
 	getAbout: (options?: InvokeOptions) => __TAURI_INVOKE<About>("get_about", undefined, options),
+	/** The career in progress, or nothing outside one. */
+	getCareer: (options?: InvokeOptions) => __TAURI_INVOKE<Career | null>("get_career", undefined, options),
 	/** The user's own team, or nothing outside a career. */
 	getSquad: (options?: InvokeOptions) => __TAURI_INVOKE<Squad | null>("get_squad", undefined, options),
 };
@@ -58,6 +60,14 @@ export type About = {
 	version: string,
 };
 
+/**  What every page of a career shows around it. */
+export type Career = {
+	/**  The user's team. */
+	team: TeamSummary,
+	/**  The day it is in the game, such as `2027-02-10`. */
+	today: string,
+};
+
 /**  What every mention of a role needs. */
 export type RoleSummary = {
 	/**  Its id, such as `role:mid`. */
@@ -68,8 +78,6 @@ export type RoleSummary = {
 
 /**  The user's own team, as the Squad screen shows it. */
 export type Squad = {
-	/**  The team. */
-	team: TeamSummary,
 	/**  One player for each role that has any, in the order of the roles. */
 	starters: SquadPlayer[],
 	/**  The other players, in the same order. */

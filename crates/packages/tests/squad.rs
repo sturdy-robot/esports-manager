@@ -26,7 +26,6 @@ fn jacare() -> Option<Squad> {
 #[test]
 fn a_squad_is_in_the_order_of_its_roles() {
     let squad = jacare().unwrap();
-    assert_eq!(squad.team.name, "Jacaré Esports");
     let shown: Vec<(&str, &str, i16, u32)> = squad
         .starters
         .iter()

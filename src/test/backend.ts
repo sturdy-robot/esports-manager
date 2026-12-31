@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { mockIPC } from "@tauri-apps/api/mocks";
-import type { About, RoleSummary, Squad, SquadPlayer } from "../bindings";
+import type { About, Career, RoleSummary, Squad, SquadPlayer } from "../bindings";
 
 const about: About = { version: "1.2.3" };
 
@@ -11,10 +11,14 @@ function player(nickname: string, role: RoleSummary, age: number, ovr: number): 
   return { id: `player:${nickname.toLowerCase()}`, nickname, role, age, ovr };
 }
 
+const career: Career = {
+  team: { id: "team:jacare", name: "Jacaré Esports" },
+  today: "2027-02-10",
+};
+
 const MID = { id: "role:mid", name: "Mid" };
 
 const squad: Squad = {
-  team: { id: "team:jacare", name: "Jacaré Esports" },
   starters: [
     player("Tijolo", { id: "role:top", name: "Top" }, 24, 78),
     player("Pavio", MID, 20, 91),
@@ -25,8 +29,10 @@ const squad: Squad = {
 };
 
 /** A page asks for another answer in its address, such as `/?squad=none`. */
+const wanted = (what: string) => new URLSearchParams(window.location.search).get(what);
+
 function answerSquad(): Squad | null {
-  switch (new URLSearchParams(window.location.search).get("squad")) {
+  switch (wanted("squad")) {
     case "none":
       return null;
     case "empty":
@@ -44,6 +50,8 @@ export function answerCommands(): void {
     switch (command) {
       case "get_about":
         return about;
+      case "get_career":
+        return wanted("career") === "none" ? null : career;
       case "get_squad":
         return answerSquad();
       default:

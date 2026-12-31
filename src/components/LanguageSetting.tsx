@@ -5,6 +5,7 @@
 import { useLocalization } from "@fluent/react";
 import { availableLanguages } from "../lib/languages";
 import { Select } from "./ui/Select";
+import { Setting } from "./ui/Setting";
 
 const OPTIONS = availableLanguages(import.meta.env.PROD).map(({ tag, name }) => ({
   value: tag,
@@ -12,20 +13,17 @@ const OPTIONS = availableLanguages(import.meta.env.PROD).map(({ tag, name }) => 
   lang: tag,
 }));
 
-interface LanguageSelectProps {
+interface LanguageSettingProps {
   readonly language: string;
   readonly onChange: (tag: string) => void;
 }
 
 /** Each language is written in itself, so its speakers can find it. */
-export function LanguageSelect({ language, onChange }: LanguageSelectProps) {
+export function LanguageSetting({ language, onChange }: LanguageSettingProps) {
   const { l10n } = useLocalization();
   return (
-    <Select
-      label={l10n.getString("language-label")}
-      value={language}
-      options={OPTIONS}
-      onChange={onChange}
-    />
+    <Setting name={l10n.getString("language-label")}>
+      {(words) => <Select words={words} value={language} options={OPTIONS} onChange={onChange} />}
+    </Setting>
   );
 }

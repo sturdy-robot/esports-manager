@@ -12,23 +12,12 @@ use crate::{GenreContent, World};
 /// The user's own team, as the Squad screen shows it.
 #[derive(Debug, PartialEq, Serialize, Type)]
 pub struct Squad {
-    /// The team.
-    pub team: TeamSummary,
     /// One player for each role that has any, in the order of the roles.
     pub starters: Vec<SquadPlayer>,
     /// The other players, in the same order.
     pub substitutes: Vec<SquadPlayer>,
     /// Their mean age. A team without players has none.
     pub average_age: Option<f64>,
-}
-
-/// What every mention of a team needs.
-#[derive(Debug, PartialEq, Eq, Serialize, Type)]
-pub struct TeamSummary {
-    /// Its id, such as `team:jacare`.
-    pub id: String,
-    /// Its full name.
-    pub name: String,
 }
 
 /// What every mention of a role needs.
@@ -58,7 +47,9 @@ pub struct SquadPlayer {
 /// Shows a team to its own coach, or nothing if the world has no such team.
 #[must_use]
 pub fn squad(world: &World, id: &TeamId, today: Date) -> Option<Squad> {
-    let team = world.teams.get(id)?;
+    if !world.teams.contains_key(id) {
+        return None;
+    }
     let GenreContent::Moba(content) = &world.genre;
     let LineUp {
         starters,
@@ -72,10 +63,6 @@ pub fn squad(world: &World, id: &TeamId, today: Date) -> Option<Squad> {
     };
     let (starters, substitutes) = (show(starters), show(substitutes));
     Some(Squad {
-        team: TeamSummary {
-            id: id.to_string(),
-            name: team.name.to_string(),
-        },
         average_age: average(starters.iter().chain(&substitutes).map(|player| player.age)),
         starters,
         substitutes,
@@ -109,7 +96,7 @@ mod tests {
     use domain::{Country, Name, Person, Skill, Tag, Team};
     use moba::{Player, Role, Skills, Weights};
 
-    use super::{RoleSummary, SquadPlayer, TeamSummary, squad};
+    use super::{RoleSummary, SquadPlayer, squad};
     use crate::{GenreContent, World};
 
     fn player(nickname: &str, born: &str) -> Player {
@@ -156,11 +143,6 @@ mod tests {
     fn a_squad_shows_what_a_coach_knows() {
         let today = "2027-02-10".parse().unwrap();
         let squad = squad(&world(), &"team:us".parse().unwrap(), today).unwrap();
-        let team = TeamSummary {
-            id: "team:us".to_owned(),
-            name: "Us".to_owned(),
-        };
-        assert_eq!(squad.team, team);
         assert_eq!(squad.average_age, Some(21.5));
         let ana = SquadPlayer {
             id: "player:a".to_owned(),

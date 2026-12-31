@@ -8,13 +8,16 @@
 use std::io;
 use std::path::Path;
 
-use app::{Squad, World, WorldSource};
+use app::{Career, Squad, World, WorldSource};
 use packages::Folders;
 
 const SAMPLE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../crates/packages/tests/sample"
 );
+
+const TEAM: &str = "team:jacare";
+const TODAY: &str = "2027-02-10";
 
 /// The sample world, or nothing where there is no source code, as on a phone.
 pub(crate) struct Preview(Option<World>);
@@ -39,10 +42,12 @@ impl Preview {
             .map_err(|problems| io::Error::other(format!("{problems:?}")))
     }
 
+    pub(crate) fn career(&self) -> Option<Career> {
+        app::career(self.0.as_ref()?, &TEAM.parse().ok()?, TODAY.parse().ok()?)
+    }
+
     pub(crate) fn squad(&self) -> Option<Squad> {
-        let team = "team:jacare".parse().ok()?;
-        let today = "2027-02-10".parse().ok()?;
-        app::squad(self.0.as_ref()?, &team, today)
+        app::squad(self.0.as_ref()?, &TEAM.parse().ok()?, TODAY.parse().ok()?)
     }
 }
 
@@ -53,21 +58,22 @@ mod tests {
     use super::{Preview, SAMPLE};
 
     #[test]
-    fn a_development_build_has_the_sample_squad() {
-        let squad = Preview::load().unwrap().squad().unwrap();
-        assert_eq!(squad.team.name, "Jacaré Esports");
+    fn a_development_build_has_the_sample_career() {
+        let career = Preview::load().unwrap().career().unwrap();
+        assert_eq!(career.team.name, "Jacaré Esports");
+        assert_eq!(career.today, "2027-02-10");
     }
 
     #[test]
-    fn a_release_has_no_squad() {
+    fn a_release_has_no_career() {
         let preview = Preview::read(false, Path::new(SAMPLE)).unwrap();
-        assert_eq!(preview.squad(), None);
+        assert_eq!(preview.career(), None);
     }
 
     #[test]
     fn a_phone_has_no_source_code_to_read() {
         let preview = Preview::read(true, Path::new("nowhere")).unwrap();
-        assert_eq!(preview.squad(), None);
+        assert_eq!(preview.career(), None);
     }
 
     #[test]

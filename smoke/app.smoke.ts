@@ -40,7 +40,7 @@ async function checkHome(): Promise<void> {
     await version.waitForDisplayed({ timeout: 20_000 });
     console.log(`the desktop app shows "${await version.getText()}"`);
     // These come from the files of the sample package.
-    await app.$("button*=Squad").click();
+    await app.$("button*=Resume").click();
     const player = app.$("span=Pavio");
     await player.waitForDisplayed({ timeout: 20_000 });
     console.log(`the squad has "${await player.getText()}"`);

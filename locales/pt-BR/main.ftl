@@ -4,11 +4,16 @@
 
 app-title = eSports Manager
 app-version = Versão { $version }
-app-restarting = O jogo está sendo refeito. Ainda não há nada para jogar.
+app-restarting = O jogo está sendo refeito. Você já pode dar uma olhada, mas ainda não dá para jogar.
 app-loading = Carregando
 app-failed = O jogo não conseguiu abrir esta tela.
 language-label = Idioma
 
+theme-label = Tema
+theme-help = Sistema segue o seu aparelho.
+theme-system = Sistema
+theme-light = Claro
+theme-dark = Escuro
 theme-to-light = Usar cores claras
 theme-to-dark = Usar cores escuras
 
@@ -131,8 +136,6 @@ role-bot = Atirador
 role-support = Suporte
 
 # The user's own team
-squad-title = Equipe
-squad-back = Voltar
 squad-failed = Não foi possível ler a equipe.
 squad-failed-help = Nada foi alterado.
 squad-players = Jogadores
@@ -176,3 +179,10 @@ place-group-market = Mercado
 place-group-scene = Cenário
 # Read after a place's name, such as "Inbox, 3 need you"
 place-waiting = { $count } precisam de você
+
+settings-display = Tela
+settings-leave = Menu inicial
+home-resume = Retomar
+
+# The day it is in the game
+career-today = { DATETIME($day, weekday: "long", day: "numeric", month: "long") }

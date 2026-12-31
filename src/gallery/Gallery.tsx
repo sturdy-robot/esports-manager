@@ -4,7 +4,7 @@
 
 import { LocalizationProvider, useLocalization } from "@fluent/react";
 import { type ReactNode, useState } from "react";
-import { LanguageSelect } from "../components/LanguageSelect";
+import { LanguageSetting } from "../components/LanguageSetting";
 import { ThemeSwitch } from "../components/ThemeSwitch";
 import { Card } from "../components/ui/Card";
 import { FORM_LEVELS, Form } from "../components/ui/Form";
@@ -51,7 +51,7 @@ function Samples({ language, onLanguageChange }: SamplesProps) {
       <PageHeader title={l10n.getString("gallery-title")}>
         <ThemeSwitch theme={theme} onSwitch={switchTheme} />
       </PageHeader>
-      <LanguageSelect language={language} onChange={onLanguageChange} />
+      <LanguageSetting language={language} onChange={onLanguageChange} />
       <Group title={l10n.getString("gallery-buttons")}>
         <Buttons />
       </Group>

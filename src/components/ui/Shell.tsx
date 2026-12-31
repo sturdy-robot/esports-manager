@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type ReactNode, useState } from "react";
-import { useTitleFocus } from "../../hooks/useTitleFocus";
 import { useWidthInRem } from "../../hooks/useWidthInRem";
 import { BottomBar } from "./BottomBar";
 import type { Place } from "./PlaceLink";
@@ -47,7 +46,6 @@ export function Shell({
 }: ShellProps) {
   const { element, rem, width } = useWidthInRem();
   const [isCollapsed, setCollapsed] = useState(false);
-  useTitleFocus(current);
   const hasSidebar = width >= SIDEBAR_FITS;
   const hasRoomForWords = width >= SIDEBAR_WORDS_FIT;
   return (

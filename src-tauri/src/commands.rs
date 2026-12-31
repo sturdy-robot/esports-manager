@@ -4,7 +4,7 @@
 
 //! Each command calls one use case. No game rules live here (ADR 0001).
 
-use app::{About, Squad};
+use app::{About, Career, Squad};
 use tauri::State;
 
 use crate::preview::Preview;
@@ -12,6 +12,16 @@ use crate::preview::Preview;
 #[tauri::command]
 pub(crate) const fn get_about() -> About {
     app::about()
+}
+
+/// The career in progress, or nothing outside one.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn get_career(preview: State<'_, Preview>) -> Option<Career> {
+    preview.career()
 }
 
 /// The user's own team, or nothing outside a career.
@@ -31,11 +41,13 @@ mod tests {
     use crate::preview::Preview;
 
     #[test]
-    fn get_squad_returns_the_use_cases_answer() {
+    fn the_career_commands_return_the_use_cases_answers() {
         let app = tauri::test::mock_app();
         app.manage(Preview::load().unwrap());
+        let career = super::get_career(app.state());
+        assert_eq!(career.unwrap().team.id, "team:jacare");
         let squad = super::get_squad(app.state());
-        assert_eq!(squad.unwrap().team.id, "team:jacare");
+        assert_eq!(squad.unwrap().starters.len(), 5);
     }
 
     #[test]
