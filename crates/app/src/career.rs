@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use domain::{Team, TeamId};
 use serde::Serialize;
 use specta::Type;
 
@@ -27,6 +28,16 @@ pub struct TeamSummary {
     pub logo: Option<String>,
 }
 
+impl TeamSummary {
+    pub(crate) fn new(id: &TeamId, team: &Team, logo: Option<&Svg>) -> Self {
+        Self {
+            id: id.to_string(),
+            name: team.name.to_string(),
+            logo: logo.map(|Svg(text)| text.clone()),
+        }
+    }
+}
+
 /// Shows the user's career.
 ///
 /// # Errors
@@ -36,11 +47,7 @@ pub fn career(save: &mut impl Save) -> Result<Career, BrokenSave> {
     let Now { today, team: id } = save.now()?;
     let (team, logo) = save.team(&id)?;
     Ok(Career {
-        team: TeamSummary {
-            id: id.to_string(),
-            name: team.name.to_string(),
-            logo: logo.map(|Svg(text)| text),
-        },
+        team: TeamSummary::new(&id, &team, logo.as_ref()),
         today: today.to_string(),
     })
 }

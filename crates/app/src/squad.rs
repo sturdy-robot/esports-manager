@@ -70,14 +70,20 @@ pub fn squad(save: &mut impl Save) -> Result<Squad, BrokenSave> {
     })
 }
 
+impl RoleSummary {
+    pub(crate) fn new(member: &Member<'_>) -> Self {
+        Self {
+            id: member.player.role.to_string(),
+            name: member.role.name.to_string(),
+        }
+    }
+}
+
 fn squad_player(member: &Member<'_>, today: Date) -> SquadPlayer {
     SquadPlayer {
         id: member.id.to_string(),
         nickname: member.player.person.nickname.to_string(),
-        role: RoleSummary {
-            id: member.player.role.to_string(),
-            name: member.role.name.to_string(),
-        },
+        role: RoleSummary::new(member),
         age: member.player.person.age_on(today),
         ovr: member.ovr,
     }
@@ -92,49 +98,21 @@ fn average(ages: impl Iterator<Item = i16>) -> Option<f64> {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
-
-    use domain::{Country, Name, Person, Skill};
-    use moba::{Player, Role, Skills, Weights};
+    use moba::Player;
 
     use super::{RoleSummary, SquadPlayer, squad};
     use crate::save::fake::{Broken, OneTeam, broken};
+    use crate::test_world::{content, player};
 
-    fn player(nickname: &str, born: &str) -> Player {
-        Player {
-            person: Person {
-                nickname: Name::new(nickname).unwrap(),
-                born: born.parse().unwrap(),
-                country: Country::new("BR").unwrap(),
-                languages: BTreeMap::new(),
-            },
-            team: Some("team:us".parse().unwrap()),
-            role: "role:mid".parse().unwrap(),
-            skills: Skills::all(Skill::new(86).unwrap()),
-        }
-    }
-
-    fn save(players: &[(&str, Player)]) -> OneTeam {
-        let role = Role {
-            name: Name::new("Mid").unwrap(),
-            place: 1,
-            weights: Weights::new(Skills::all(1)).unwrap(),
-        };
-        let content = moba::Content {
-            roles: BTreeMap::from([("role:mid".parse().unwrap(), role)]),
-            players: players
-                .iter()
-                .map(|(id, player)| (id.parse().unwrap(), player.clone()))
-                .collect(),
-        };
-        OneTeam::us(None, content)
+    fn save<const COUNT: usize>(players: [(&str, Player); COUNT]) -> OneTeam {
+        OneTeam::us(None, content(players))
     }
 
     #[test]
     fn a_squad_shows_what_a_coach_knows() {
-        let mut save = save(&[
-            ("player:a", player("Ana", "2006-03-14")),
-            ("player:b", player("Bia", "2003-03-14")),
+        let mut save = save([
+            ("player:a", player("Ana", "2006-03-14", "team:us", 86)),
+            ("player:b", player("Bia", "2003-03-14", "team:us", 86)),
         ]);
         let squad = squad(&mut save).unwrap();
         assert_eq!(squad.average_age, Some(21.5));
@@ -159,7 +137,7 @@ mod tests {
 
     #[test]
     fn a_team_without_players_has_no_average_age() {
-        let squad = squad(&mut save(&[])).unwrap();
+        let squad = squad(&mut save([])).unwrap();
         assert_eq!((squad.starters.len(), squad.average_age), (0, None));
     }
 

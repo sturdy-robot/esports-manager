@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use crate::{About, Id, Kind, Name};
+use crate::{About, Country, Id, Kind, Name};
 
 /// Marks the id of a coach's background.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -22,4 +22,28 @@ pub struct Background {
     pub name: Name,
     /// What it means for a new coach.
     pub about: About,
+}
+
+/// Marks the id of a picture that comes with the game.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum PictureKind {}
+
+impl Kind for PictureKind {
+    const NAME: &'static str = "picture";
+}
+
+/// Names a picture, such as `picture:coach_1`.
+pub type PictureId = Id<PictureKind>;
+
+/// The person that the user plays.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Coach {
+    /// What everyone calls them.
+    pub name: Name,
+    /// The country they are from.
+    pub country: Country,
+    /// Their face.
+    pub picture: PictureId,
+    /// What they did before.
+    pub background: BackgroundId,
 }

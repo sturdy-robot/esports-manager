@@ -15,7 +15,7 @@ mod skill;
 mod start;
 mod team;
 
-pub use coach::{Background, BackgroundId, BackgroundKind};
+pub use coach::{Background, BackgroundId, BackgroundKind, Coach, PictureId, PictureKind};
 pub use estimate::Estimate;
 pub use id::{Id, Kind, NotAnId};
 /// A day, with no time or time zone (ADR 0012).
