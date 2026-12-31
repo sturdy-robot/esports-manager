@@ -4,9 +4,9 @@
 
 (
     teams: {
-        "team:jacare": (
-            name: "Jacaré Esports",
-            tag: "JAC",
+        "team:maen": (
+            name: "mãeN Gaming",
+            tag: "MAE",
             region: "region:brazil",
         ),
     },
@@ -19,7 +19,7 @@
                 "pt": Native,
                 "en": Basic,
             },
-            team: "team:jacare",
+            team: "team:maen",
             role: "role:top",
             skills: (
                 mentality: 76,
@@ -46,7 +46,7 @@
                 "pt": Native,
                 "en": Good,
             },
-            team: "team:jacare",
+            team: "team:maen",
             role: "role:jungle",
             skills: (
                 mentality: 65,
@@ -73,7 +73,7 @@
                 "pt": Native,
                 "es": Good,
             },
-            team: "team:jacare",
+            team: "team:maen",
             role: "role:mid",
             skills: (
                 mentality: 92,
@@ -99,7 +99,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:jacare",
+            team: "team:maen",
             role: "role:bot",
             skills: (
                 mentality: 83,
@@ -126,7 +126,7 @@
                 "pt": Native,
                 "en": Fluent,
             },
-            team: "team:jacare",
+            team: "team:maen",
             role: "role:support",
             skills: (
                 mentality: 81,

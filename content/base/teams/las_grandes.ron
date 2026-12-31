@@ -4,9 +4,9 @@
 
 (
     teams: {
-        "team:sextou": (
-            name: "Sextou",
-            tag: "SXT",
+        "team:las_grandes": (
+            name: "LAS Grandes",
+            tag: "LAS",
             region: "region:brazil",
         ),
     },
@@ -20,7 +20,7 @@
                 "en": Basic,
                 "pt": VeryBasic,
             },
-            team: "team:sextou",
+            team: "team:las_grandes",
             role: "role:top",
             skills: (
                 mentality: 77,
@@ -47,7 +47,7 @@
                 "pt": Native,
                 "en": Basic,
             },
-            team: "team:sextou",
+            team: "team:las_grandes",
             role: "role:jungle",
             skills: (
                 mentality: 59,
@@ -75,7 +75,7 @@
                 "en": Basic,
                 "pt": VeryBasic,
             },
-            team: "team:sextou",
+            team: "team:las_grandes",
             role: "role:mid",
             skills: (
                 mentality: 77,
@@ -101,7 +101,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:sextou",
+            team: "team:las_grandes",
             role: "role:bot",
             skills: (
                 mentality: 71,
@@ -128,7 +128,7 @@
                 "pt": Native,
                 "en": Good,
             },
-            team: "team:sextou",
+            team: "team:las_grandes",
             role: "role:support",
             skills: (
                 mentality: 72,

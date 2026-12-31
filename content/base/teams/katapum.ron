@@ -4,9 +4,9 @@
 
 (
     teams: {
-        "team:boleto": (
-            name: "Boleto",
-            tag: "BOL",
+        "team:katapum": (
+            name: "KaTaPuM!",
+            tag: "KTP",
             region: "region:brazil",
         ),
     },
@@ -18,7 +18,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:boleto",
+            team: "team:katapum",
             role: "role:top",
             skills: (
                 mentality: 82,
@@ -45,7 +45,7 @@
                 "pt": Native,
                 "en": Basic,
             },
-            team: "team:boleto",
+            team: "team:katapum",
             role: "role:jungle",
             skills: (
                 mentality: 75,
@@ -72,7 +72,7 @@
                 "pt": Native,
                 "en": Good,
             },
-            team: "team:boleto",
+            team: "team:katapum",
             role: "role:mid",
             skills: (
                 mentality: 80,
@@ -98,7 +98,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:boleto",
+            team: "team:katapum",
             role: "role:bot",
             skills: (
                 mentality: 78,
@@ -125,7 +125,7 @@
                 "pt": Native,
                 "en": Basic,
             },
-            team: "team:boleto",
+            team: "team:katapum",
             role: "role:support",
             skills: (
                 mentality: 85,
@@ -151,7 +151,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:boleto",
+            team: "team:katapum",
             role: "role:mid",
             skills: (
                 mentality: 89,

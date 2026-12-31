@@ -4,9 +4,9 @@
 
 (
     teams: {
-        "team:volume": (
-            name: "Volume",
-            tag: "VOL",
+        "team:lowd": (
+            name: "LOWD",
+            tag: "LWD",
             region: "region:brazil",
         ),
     },
@@ -18,7 +18,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:volume",
+            team: "team:lowd",
             role: "role:top",
             skills: (
                 mentality: 91,
@@ -45,7 +45,7 @@
                 "pt": Native,
                 "en": Basic,
             },
-            team: "team:volume",
+            team: "team:lowd",
             role: "role:jungle",
             skills: (
                 mentality: 66,
@@ -72,7 +72,7 @@
                 "pt": Native,
                 "en": Good,
             },
-            team: "team:volume",
+            team: "team:lowd",
             role: "role:mid",
             skills: (
                 mentality: 81,
@@ -99,7 +99,7 @@
                 "es": Native,
                 "pt": Good,
             },
-            team: "team:volume",
+            team: "team:lowd",
             role: "role:bot",
             skills: (
                 mentality: 89,
@@ -126,7 +126,7 @@
                 "pt": Native,
                 "en": Basic,
             },
-            team: "team:volume",
+            team: "team:lowd",
             role: "role:support",
             skills: (
                 mentality: 85,
