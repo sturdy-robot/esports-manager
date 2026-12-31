@@ -24,6 +24,7 @@ Openfoot Manager is installed and keeps its files in a fixed system folder. We w
   4. the `data` folder next to the program
 - **The game never switches folders silently.** If it can't write to the chosen folder, it says so and asks for another. That happens when someone puts it in a protected folder, or when macOS runs a downloaded app from a temporary read-only copy.
 - Files inside `data` refer to each other by relative path, so the folder can be moved.
+- **Every desktop download includes the CLI.** `esm` is next to the game, so modders can check a package without the source code or Rust. Openfoot Manager's CLI has to be built from source.
 - The desktop app and the CLI find the folder with the same code.
 - **Android and iOS** only allow an app its own private folder, so the game uses that. Users move saves and packages in and out with the system's file picker.
 
@@ -41,4 +42,5 @@ Openfoot Manager is installed and keeps its files in a fixed system folder. We w
 
 - One module resolves the folder. A lint bans asking the system for its folders anywhere else.
 - Tests cover the order above and a folder that can't be written.
+- The release build unpacks each desktop download, runs its `esm` on the base package, and fails if that doesn't work.
 - The desktop smoke test runs the game from a temporary folder and fails if it writes outside it.
