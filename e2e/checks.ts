@@ -53,10 +53,16 @@ export async function expectAllTranslated(page: Page, allowed: readonly string[]
 /** Everything the user can press is at least 44 by 44 pixels (ADR 0010). */
 export async function expectTouchSized(page: Page): Promise<void> {
   const small = await page.evaluate(() =>
-    [...document.querySelectorAll("a, button, input, [role=option], [role=tab], [role=menuitem]")]
+    [
+      ...document.querySelectorAll(
+        "a, button, input, textarea, [role=option], [role=tab], [role=menuitem]",
+      ),
+    ]
       .filter((element) => element.checkVisibility() && !element.closest("[aria-hidden=true]"))
       .filter((element) => {
-        const { width, height } = element.getBoundingClientRect();
+        // Pressing the label around a checkbox presses the checkbox.
+        const target = element.closest("label") ?? element;
+        const { width, height } = target.getBoundingClientRect();
         // An element between two pixels measures a hair under its real size.
         return width < 43.99 || height < 43.99;
       })
