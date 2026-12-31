@@ -28,8 +28,10 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
             commands::get_about,
             commands::get_career,
             commands::get_offer,
+            commands::get_offered_pictures,
             commands::get_settings,
             commands::get_squad,
+            commands::get_squad_pictures,
             commands::save_settings,
             commands::start_career
         ])

@@ -9,13 +9,16 @@ import { Players } from "../components/Players";
 import { Card } from "../components/ui/Card";
 import { Crest } from "../components/ui/Crest";
 import { Facts } from "../components/ui/Facts";
+import type { Pictured } from "../components/ui/PlayerPicture";
 import { EmptyState, ErrorState, LoadingState } from "../components/ui/States";
 import { type View, ViewSwitch } from "../components/ui/ViewSwitch";
+import { PICTURE } from "../test/picture";
 import { TEAM } from "../test/team";
 
-const PLAYERS: readonly SquadPlayer[] = [
+const PLAYERS: readonly (SquadPlayer & Pictured)[] = [
   {
     id: "player:tijolo",
+    picture: null,
     nickname: "Tijolo",
     role: { id: "role:top", name: "Top" },
     age: 24,
@@ -23,6 +26,7 @@ const PLAYERS: readonly SquadPlayer[] = [
   },
   {
     id: "player:abraco",
+    picture: PICTURE,
     nickname: "Abraço",
     role: { id: "role:support", name: "Support" },
     age: 26,

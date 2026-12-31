@@ -8,6 +8,7 @@ mod career_rows;
 mod error;
 mod file;
 mod moba_rows;
+mod picture_rows;
 mod read;
 mod rows;
 mod saves;

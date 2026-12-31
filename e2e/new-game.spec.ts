@@ -129,6 +129,19 @@ test("a country has its flag, and the United Kingdom finds its nations", async (
   await expect(page.getByRole("option")).toHaveCount(13);
 });
 
+// spec: PLYR-013
+test("the players of a team have their pictures", async ({ page }) => {
+  await goTo(page, "team");
+  const panel = page.getByRole("region", { name: "Jacaré Esports" });
+  // A phone has no room for the team's players.
+  test.skip((page.viewportSize()?.width ?? 0) < 768);
+  const picture = panel
+    .locator("tr, li")
+    .filter({ hasText: "Pavio", visible: true })
+    .locator("img");
+  await expect(picture).not.toHaveJSProperty("naturalWidth", 0);
+});
+
 // spec: PKGE-021
 test("the game translates its own names and shows a mod's as they are", async ({ page }) => {
   await goTo(page, "coach");

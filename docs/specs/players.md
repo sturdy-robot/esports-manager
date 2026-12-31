@@ -23,7 +23,7 @@ What a player is good at, who they are, how they feel today, and how that change
 - **A country shows its flag and its name,** also in lists. The name is in the user's language.
 - England, Scotland, Wales and Northern Ireland are in the list instead of the United Kingdom. Searching for the United Kingdom finds all four.
 - The list has places that have their own ISO code and people who live there, such as Puerto Rico, and Kosovo.
-- A package can give a player a picture. Without one, the game shows a silhouette.
+- A package can give a player a picture. Without one, or if its file is damaged, the game shows a silhouette.
 - **Value** is what other teams would probably pay. It is an estimate, like potential, and follows OVR, potential, age, contract length and fans.
 
 ### Skills
@@ -190,6 +190,12 @@ The [design language](../design/README.md#pictures) has the pictures of the Squa
 - **Given** a package whose player has no picture
 - **When** the user opens the squad
 - **Then** the player has a silhouette, and the package loads without a warning
+
+### PLYR-013: A player with a picture
+
+- **Given** a package whose player has a picture
+- **When** the user looks at the player's team in New Game, or opens the squad
+- **Then** the picture is beside the player's name
 
 ### PLYR-012: The nations of the United Kingdom
 

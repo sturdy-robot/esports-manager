@@ -8,6 +8,7 @@
 
 mod about;
 mod career;
+mod image;
 mod offer;
 mod picture;
 mod problem;
@@ -22,11 +23,12 @@ mod world;
 
 pub use about::{About, about};
 pub use career::{Career, TeamSummary, career};
+pub use image::{Image, ImageFormat, Pictures, offered_pictures, squad_pictures};
 pub use offer::{
     BackgroundOffer, Effect, EffectOffer, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer,
     RegionOffer, StarterOffer, TeamOffer, offer,
 };
-pub use problem::{Grammar, Place, Problem, Reason, Rule, ValueType};
+pub use problem::{BadPicture, Grammar, Place, Problem, Reason, Rule, ValueType};
 pub use save::{BrokenSave, Now, Save};
 pub use settings::{
     BrokenSettings, NotSaved, OvrLook, Settings, SettingsAtStart, SettingsStore, ThemeChoice,

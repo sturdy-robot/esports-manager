@@ -4,17 +4,18 @@
 
 use std::collections::BTreeMap;
 
-use app::{BrokenSave, GenreContent, Now, Save, Svg};
+use app::{BrokenSave, GenreContent, Image, Now, Save, Svg};
 use diesel::prelude::*;
 use domain::{Background, Coach, Language, LanguageLevel, PlayerId, Team, TeamId};
 use moba::{Player, Role, RoleId};
 
 use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
 use crate::moba_rows::{MobaPlayerRow, RoleRow};
+use crate::picture_rows::PictureRow;
 use crate::rows::{LanguageRow, PlayerRow, TeamRow};
 use crate::schema::{
     background_effects, backgrounds, career, coach, moba_players, moba_roles, player_languages,
-    players, stamp, teams,
+    player_pictures, players, stamp, teams,
 };
 use crate::{SaveError, SaveFile, Stamp};
 
@@ -32,6 +33,10 @@ impl Save for SaveFile {
             roles: roles(&mut self.connection)?,
             players: players_of(&mut self.connection, team)?,
         }))
+    }
+
+    fn pictures_of(&mut self, team: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave> {
+        Ok(pictures_of(&mut self.connection, team)?)
     }
 }
 
@@ -118,6 +123,18 @@ fn players_of(
             Ok((id, player))
         })
         .collect()
+}
+
+fn pictures_of(
+    connection: &mut SqliteConnection,
+    team: &TeamId,
+) -> Result<BTreeMap<PlayerId, Image>, SaveError> {
+    let rows: Vec<PictureRow> = player_pictures::table
+        .inner_join(players::table)
+        .filter(players::team.eq(team.to_string()))
+        .select(PictureRow::as_select())
+        .load(connection)?;
+    rows.into_iter().map(PictureRow::read).collect()
 }
 
 /// What each player of a team speaks, by the player's id.

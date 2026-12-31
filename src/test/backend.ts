@@ -17,6 +17,7 @@ import type {
   SquadPlayer,
 } from "../bindings";
 import { OFFER } from "./offer";
+import { PICTURE } from "./picture";
 import { TEAM } from "./team";
 
 const about: About = { version: "1.2.3" };
@@ -92,6 +93,18 @@ function answerSquad(): Squad | null {
   }
 }
 
+/** One player has a picture. With `/?pictures=damaged`, its file is broken. */
+function answerPictures(): Readonly<Record<string, string>> {
+  switch (wanted("pictures")) {
+    case "broken":
+      throw new Error("the pictures are broken");
+    case "damaged":
+      return { "player:pavio": "data:image/png;base64,aGk=" };
+    default:
+      return { "player:pavio": PICTURE };
+  }
+}
+
 function answerSettings(): SettingsAtStart {
   const broken = wanted("settings") === "broken" ? { kept_as: "settings.broken.ron" } : null;
   return { settings: { language: null, theme: "system", ovr_look: "numbers" }, broken };
@@ -146,6 +159,9 @@ export function answerCommands(): void {
         return answerSettings();
       case "save_settings":
         return answerSave();
+      case "get_squad_pictures":
+      case "get_offered_pictures":
+        return answerPictures();
       case "get_squad":
         return answerSquad();
       default:

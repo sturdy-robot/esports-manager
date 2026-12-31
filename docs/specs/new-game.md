@@ -50,7 +50,7 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 | Streamer | The team gains some fans when they join | Losing streaks cost more fans |
 
 - **An effect that doesn't work yet says "coming soon" on the card.** The Analyst's plus works. The others wait for scouting, trust, talks, job offers, fans, news and the board.
-- **A narrow range is always inside the wide one,** at a place that says nothing about the number.
+- **A narrow range is always inside the wide one.** On its own, neither one says where in it the number is.
 
 ### How people refer to the coach
 

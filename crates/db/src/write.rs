@@ -9,10 +9,11 @@ use moba::Player;
 
 use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
 use crate::moba_rows::{MobaPlayerRow, RoleRow};
+use crate::picture_rows::PictureRow;
 use crate::rows::{LanguageRow, PackageRow, PlayerRow, RegionRow, TeamRow};
 use crate::schema::{
     background_effects, backgrounds, career, coach, moba_players, moba_roles, packages,
-    player_languages, players, regions, stamp, teams,
+    player_languages, player_pictures, players, regions, stamp, teams,
 };
 use crate::{Beginning, SaveError};
 
@@ -30,6 +31,7 @@ pub(crate) fn world(
         regions,
         teams,
         logos,
+        pictures,
         genre: GenreContent::Moba(content),
     } = world;
     for (place, package) in (1..).zip(packages) {
@@ -60,7 +62,13 @@ pub(crate) fn world(
         }
     }
     career(connection, beginning)?;
-    moba(connection, content)
+    moba(connection, content)?;
+    for (id, picture) in pictures {
+        insert_into(player_pictures::table)
+            .values(PictureRow::new(id, picture))
+            .execute(connection)?;
+    }
+    Ok(())
 }
 
 fn career(connection: &mut SqliteConnection, beginning: Beginning<'_>) -> Result<(), SaveError> {

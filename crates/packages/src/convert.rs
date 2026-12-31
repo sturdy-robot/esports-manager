@@ -7,11 +7,11 @@
 
 use std::collections::BTreeMap;
 
-use app::{PackageId, PackageInfo, Reason, Svg, Version};
+use app::{BadPicture, Image, ImageFormat, PackageId, PackageInfo, Reason, Svg, Version};
 use domain::{Effect, GeneralSkills, LanguageLevel, Person, Pronouns, StartDates};
 
 use crate::checked::{Checked, UniqueMap};
-use crate::picture::Pictures;
+use crate::picture::{Picture, Pictures};
 use crate::raw;
 
 pub(crate) struct Manifest {
@@ -92,6 +92,12 @@ const fn effect(effect: raw::Effect) -> Effect {
     }
 }
 
+/// A picture that a file names. It has no value if it has a problem of its own.
+fn find<'a>(pictures: &'a Pictures, path: &str) -> Result<Option<&'a Picture>, Reason> {
+    let found = pictures.get(path).map(Option::as_ref);
+    found.ok_or_else(|| Reason::Picture(BadPicture::Missing(path.to_owned())))
+}
+
 /// A team, and its logo if it has one.
 pub(crate) fn team(
     team: raw::Team,
@@ -104,10 +110,11 @@ pub(crate) fn team(
         region: Checked(region),
     } = team;
     let logo = match logo {
-        Some(path) => pictures
-            .get(&path)
-            .ok_or(Reason::NoSuchPicture(path))?
-            .clone(),
+        Some(path) => match find(pictures, &path)? {
+            Some(Picture::Shapes(logo)) => Some(logo.clone()),
+            Some(Picture::Pixels(_)) => return Err(Reason::Picture(BadPicture::LogoNotSvg(path))),
+            None => None,
+        },
         None => None,
     };
     Ok((domain::Team { name, tag, region }, logo))
@@ -127,10 +134,15 @@ pub(crate) fn role(role: raw::Role) -> Result<moba::Role, Reason> {
     })
 }
 
-pub(crate) fn player(player: raw::Player) -> moba::Player {
+/// A player, and their picture if they have one.
+pub(crate) fn player(
+    player: raw::Player,
+    pictures: &Pictures,
+) -> Result<(moba::Player, Option<Image>), Reason> {
     let raw::Player {
         nickname: Checked(nickname),
         born: Checked(born),
+        picture,
         pronouns: written_pronouns,
         country: Checked(country),
         languages: UniqueMap(languages),
@@ -142,7 +154,11 @@ pub(crate) fn player(player: raw::Player) -> moba::Player {
         .into_iter()
         .map(|(Checked(language), level)| (language, language_level(level)))
         .collect();
-    moba::Player {
+    let picture = match picture {
+        Some(path) => find(pictures, &path)?.map(image),
+        None => None,
+    };
+    let player = moba::Player {
         person: Person {
             nickname,
             born,
@@ -153,6 +169,17 @@ pub(crate) fn player(player: raw::Player) -> moba::Player {
         team: team.map(|Checked(team)| team),
         role,
         skills: skills(written, |Checked(skill)| skill),
+    };
+    Ok((player, picture))
+}
+
+fn image(picture: &Picture) -> Image {
+    match picture {
+        Picture::Shapes(Svg(text)) => Image {
+            format: ImageFormat::Svg,
+            bytes: text.clone().into_bytes(),
+        },
+        Picture::Pixels(image) => image.clone(),
     }
 }
 

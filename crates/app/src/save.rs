@@ -2,11 +2,13 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use domain::{Date, Team, TeamId};
+use std::collections::BTreeMap;
+
+use domain::{Date, PlayerId, Team, TeamId};
 use serde::Serialize;
 use specta::Type;
 
-use crate::{GenreContent, Svg};
+use crate::{GenreContent, Image, Svg};
 
 /// A career that the game keeps, such as in a file. Each method reads only what
 /// it returns, so a long career opens as fast as a new one.
@@ -31,6 +33,13 @@ pub trait Save {
     ///
     /// See [`Save::now`].
     fn players_of(&mut self, team: &TeamId) -> Result<GenreContent, BrokenSave>;
+
+    /// The pictures of the players of one team. Not every player has one.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn pictures_of(&mut self, team: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave>;
 }
 
 /// Where a career is.
@@ -51,10 +60,12 @@ pub struct BrokenSave {
 
 #[cfg(test)]
 pub(crate) mod fake {
-    use domain::{Name, Tag, Team, TeamId};
+    use std::collections::BTreeMap;
+
+    use domain::{Name, PlayerId, Tag, Team, TeamId};
 
     use super::{BrokenSave, Now, Save};
-    use crate::{GenreContent, Svg};
+    use crate::{GenreContent, Image, Svg};
 
     /// A save with one team.
     pub(crate) struct OneTeam {
@@ -62,6 +73,8 @@ pub(crate) mod fake {
         team: Team,
         logo: Option<Svg>,
         content: moba::Content,
+        /// None, until a test adds some.
+        pub(crate) pictures: BTreeMap<PlayerId, Image>,
     }
 
     impl OneTeam {
@@ -79,6 +92,7 @@ pub(crate) mod fake {
                 },
                 logo,
                 content,
+                pictures: BTreeMap::new(),
             }
         }
     }
@@ -96,6 +110,11 @@ pub(crate) mod fake {
         fn players_of(&mut self, team: &TeamId) -> Result<GenreContent, BrokenSave> {
             assert_eq!(*team, self.now.team);
             Ok(GenreContent::Moba(self.content.clone()))
+        }
+
+        fn pictures_of(&mut self, team: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave> {
+            assert_eq!(*team, self.now.team);
+            Ok(self.pictures.clone())
         }
     }
 
@@ -118,6 +137,10 @@ pub(crate) mod fake {
         }
 
         fn players_of(&mut self, _: &TeamId) -> Result<GenreContent, BrokenSave> {
+            Err(broken())
+        }
+
+        fn pictures_of(&mut self, _: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave> {
             Err(broken())
         }
     }

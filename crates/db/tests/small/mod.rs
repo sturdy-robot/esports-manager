@@ -7,10 +7,10 @@
 
 use std::collections::BTreeMap;
 
-use app::{GenreContent, Now, PackageInfo, Svg, World};
+use app::{GenreContent, Image, ImageFormat, Now, PackageInfo, Svg, World};
 use domain::{
     About, Background, Coach, Country, Effect, GeneralSkills, Language, LanguageLevel, Name,
-    Person, Pronouns, Skill, StartDates, Tag, Team, TeamId,
+    Person, PlayerId, Pronouns, Skill, StartDates, Tag, Team, TeamId,
 };
 use moba::{Player, Role, Skills, Weights};
 
@@ -88,6 +88,28 @@ fn player(team: Option<TeamId>, first: u8, languages: &[(&str, LanguageLevel)]) 
     }
 }
 
+fn package(id: &str) -> PackageInfo {
+    PackageInfo {
+        id: id.parse().unwrap(),
+        title: name("A world"),
+        version: "1.2.3".parse().unwrap(),
+        authors: Vec::new(),
+        licence: name("CC-BY-4.0"),
+    }
+}
+
+/// One in each format, for the first players. The last one has none.
+fn pictures() -> BTreeMap<PlayerId, Image> {
+    ["player:a", "player:b", "player:c"]
+        .into_iter()
+        .zip(ImageFormat::ALL)
+        .map(|(id, format)| {
+            let bytes = vec![0, 159, 146, 150];
+            (id.parse().unwrap(), Image { format, bytes })
+        })
+        .collect()
+}
+
 /// One team with a logo and one without, and someone who has no team.
 pub(crate) fn world() -> World {
     let [ours, theirs]: [TeamId; 2] = ["team:us", "team:them"].map(|id| id.parse().unwrap());
@@ -115,13 +137,6 @@ pub(crate) fn world() -> World {
         ("player:d", player(None, 60, &every_level)),
     ];
     let [season, roster] = ["2027-01-04", "2026-11-16"].map(|day| day.parse().unwrap());
-    let package = |id: &str| PackageInfo {
-        id: id.parse().unwrap(),
-        title: name("A world"),
-        version: "1.2.3".parse().unwrap(),
-        authors: Vec::new(),
-        licence: name("CC-BY-4.0"),
-    };
     World {
         packages: vec![package("package:base"), package("package:a_mod")],
         start: StartDates::new(season, roster).unwrap(),
@@ -142,6 +157,7 @@ pub(crate) fn world() -> World {
             (theirs, team("Them", "THM")),
         ]),
         logos: BTreeMap::from([(ours, Svg("<svg/>".to_owned()))]),
+        pictures: pictures(),
         genre: GenreContent::Moba(moba::Content {
             roles: BTreeMap::from([("role:mid".parse().unwrap(), role)]),
             players: players

@@ -198,6 +198,9 @@ pub(crate) struct Player {
     pub(crate) nickname: Checked<Name>,
     /// Their birth date, as `"2006-03-14"`.
     pub(crate) born: Checked<Date>,
+    /// Their picture: an SVG, PNG, JPEG or WebP file of the same package, by its
+    /// path from the package's folder, such as `"players/pavio.webp"`.
+    pub(crate) picture: Option<String>,
     /// How people refer to them. Without it, texts avoid words with a gender.
     pub(crate) pronouns: Option<Pronouns>,
     /// The country they represent, such as `"BR"`.

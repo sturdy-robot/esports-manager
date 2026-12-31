@@ -9,7 +9,7 @@ mod small;
 
 use std::fs;
 
-use app::{GenreContent, Now, Save};
+use app::{GenreContent, ImageFormat, Now, Save};
 use db::{SaveError, SaveFile};
 use diesel::dsl::{select, sql};
 use diesel::sql_types::Text;
@@ -77,6 +77,10 @@ fn a_save_gives_back_the_world_it_was_made_from() {
             .players
             .retain(|_, player| player.team.as_ref() == Some(&id));
         assert!(!expected.players.is_empty());
+        let mut pictures = world.pictures.clone();
+        pictures.retain(|player, _| expected.players.contains_key(player));
+        assert!(!pictures.is_empty());
+        assert_eq!(save.pictures_of(&id).unwrap(), pictures);
         assert_eq!(save.players_of(&id).unwrap(), GenreContent::Moba(expected));
     }
 }
@@ -122,6 +126,27 @@ fn the_words_for_effects_never_change() {
         tamper(&file, &sql);
         let (_, background) = SaveFile::open(&file).unwrap().coach().unwrap();
         assert_eq!(background.effects, [effect].into(), "{word}");
+    }
+}
+
+/// If this fails, careers that players already have can't be opened.
+#[test]
+fn the_words_for_picture_formats_never_change() {
+    let (_home, file) = new_save();
+    let us = "team:us".parse().unwrap();
+    for (word, format) in ["svg", "png", "jpeg", "webp"]
+        .into_iter()
+        .zip(ImageFormat::ALL)
+    {
+        tamper(
+            &file,
+            &format!("UPDATE player_pictures SET format = '{word}'"),
+        );
+        let pictures = SaveFile::open(&file).unwrap().pictures_of(&us).unwrap();
+        assert!(
+            pictures.values().all(|picture| picture.format == format),
+            "{word}"
+        );
     }
 }
 
@@ -299,6 +324,10 @@ const WRONG: &[(&str, &str)] = &[
         "UPDATE player_languages SET language = upper(language)",
         "can't be the language of player:",
     ),
+    (
+        "UPDATE player_pictures SET format = 'gif'",
+        "`gif` can't be the picture format of player:",
+    ),
 ];
 
 // spec: GAME-011
@@ -315,6 +344,7 @@ fn a_value_that_the_game_never_writes_is_named() {
             .map(drop)
             .and_then(|()| save.team(&team).map(drop))
             .and_then(|()| save.players_of(&team).map(drop))
+            .and_then(|()| save.pictures_of(&team).map(drop))
             .and_then(|()| Ok(save.coach().map(drop)?));
         let problem = problem.unwrap_err();
         assert!(problem.detail.contains(detail), "{}", problem.detail);

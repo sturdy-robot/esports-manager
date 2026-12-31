@@ -15,6 +15,7 @@ publish.workspace = true
 [dependencies]
 app.workspace = true
 domain.workspace = true
+image.workspace = true
 moba.workspace = true
 ron.workspace = true
 roxmltree.workspace = true

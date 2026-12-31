@@ -18,10 +18,17 @@ export const commands = {
 	getCareer: (options?: InvokeOptions) => __TAURI_INVOKE<Career | null>("get_career", undefined, options),
 	/** Everything that New Game shows. */
 	getOffer: (options?: InvokeOptions) => __TAURI_INVOKE<Offer>("get_offer", undefined, options),
+	/**
+	 * The pictures of a team that New Game shows. They come one team at a time,
+	 * because a world can have hundreds.
+	 */
+	getOfferedPictures: (team: string, options?: InvokeOptions) => __TAURI_INVOKE<{ [key in string]: string }>("get_offered_pictures", { team }, options),
 	/** The user's settings, and whether their file was broken. */
 	getSettings: (options?: InvokeOptions) => __TAURI_INVOKE<SettingsAtStart>("get_settings", undefined, options),
 	/** The user's own team, or nothing outside a career. */
 	getSquad: (options?: InvokeOptions) => __TAURI_INVOKE<Squad | null>("get_squad", undefined, options),
+	/** The pictures of the user's own players, or nothing outside a career. */
+	getSquadPictures: (options?: InvokeOptions) => __TAURI_INVOKE<{ [key in string]: string } | null>("get_squad_pictures", undefined, options),
 	/** Keeps the user's settings. */
 	saveSettings: (settings: Settings, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_settings", { settings }, options),
 	/** Starts a career and makes it the one in progress. */

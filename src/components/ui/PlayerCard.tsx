@@ -6,7 +6,7 @@ import { useLocalization } from "@fluent/react";
 import type { ReactNode } from "react";
 import type { IconName } from "./icons";
 import { Ovr } from "./Ovr";
-import { PlayerPicture } from "./PlayerPicture";
+import { type Pictured, PlayerPicture } from "./PlayerPicture";
 import { RoleIcon } from "./RoleIcon";
 
 /** Players as cards, side by side while there is room. */
@@ -27,20 +27,19 @@ export function PlayerDeck({
   );
 }
 
-interface PlayerCardProps {
-  readonly id: string;
+interface PlayerCardProps extends Pictured {
   readonly nickname: string;
   readonly role: { readonly icon: IconName; readonly word: string };
   readonly ovr: number;
 }
 
 /** A player in the cards view, inside a `PlayerDeck`. */
-export function PlayerCard({ id, nickname, role, ovr }: PlayerCardProps) {
+export function PlayerCard({ id, picture, nickname, role, ovr }: PlayerCardProps) {
   const { l10n } = useLocalization();
   return (
     <li className="flex min-w-0 flex-col gap-3 bg-raised p-4">
       <div className="flex flex-wrap justify-between gap-2">
-        <PlayerPicture id={id} size="card" />
+        <PlayerPicture id={id} picture={picture} size="card" />
         <dl className="text-end">
           <dt className="text-muted">{l10n.getString("player-ovr")}</dt>
           <dd className="text-page">

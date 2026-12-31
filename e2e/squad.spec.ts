@@ -61,6 +61,31 @@ test("starters and substitutes have their own lists", async ({ page }) => {
   await expect(page.getByRole("definition")).toHaveText([/4/, /20\.5/]);
 });
 
+/** The picture beside a starter's name, which only shows if its file is good. */
+const pictureOf = (page: Page, name: string) =>
+  players(page, "Starters").filter({ hasText: name }).locator("img");
+const silhouetteOf = (page: Page, name: string) =>
+  players(page, "Starters").filter({ hasText: name }).locator('svg[viewBox="0 0 96 96"]');
+
+// spec: PLYR-009
+// spec: PLYR-013
+test("a player has their picture, or a silhouette", async ({ page }) => {
+  await openSquad(page);
+  await expect(pictureOf(page, "Pavio")).toBeVisible();
+  await expect(pictureOf(page, "Pavio")).not.toHaveJSProperty("naturalWidth", 0);
+  await expect(silhouetteOf(page, "Pavio")).toHaveCount(0);
+  await expect(silhouetteOf(page, "Tijolo")).toBeVisible();
+  await expect(pictureOf(page, "Tijolo")).toHaveCount(0);
+});
+
+for (const pictures of ["broken", "damaged"]) {
+  test(`the squad still shows when its pictures are ${pictures}`, async ({ page }) => {
+    await openSquad(page, `?pictures=${pictures}`);
+    await expect(silhouetteOf(page, "Pavio")).toBeVisible({ timeout: 15_000 });
+    await expect(pictureOf(page, "Pavio")).toHaveCount(0);
+  });
+}
+
 test("the columns of both tables line up", async ({ page }) => {
   test.skip(isPhone(page), "a phone has no columns");
   await openSquad(page);
