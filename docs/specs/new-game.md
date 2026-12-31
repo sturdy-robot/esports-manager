@@ -43,7 +43,7 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 
 - Saves are grouped by career. Each one says when it is in the game, when it was made, and if it was automatic.
 - The user can rename, export and delete saves, and import one from another device.
-- A save whose world isn't installed stays in the list. It says what is missing and offers to install it.
+- **A save opens without its world,** because New Game copied the world into it. The list says which world and version it came from, and whether that world is installed.
 - Deleting asks first, and names what is lost.
 - The game only opens its own saves. It refuses any other file, and a save from a newer version of the game, without changing them.
 - **A damaged save never becomes a guess.** If a value can't be right, such as a skill of 0, the game says that it can't read the save, and the user can still use the rest of the game. The details name the value and whose it is, for a bug report.
@@ -86,11 +86,11 @@ The [design language](../design/README.md#main-menu) has the pictures. In compac
 - **When** the user tries to save
 - **Then** the game says that they can save after the match
 
-### GAME-005: A missing world is named
+### GAME-005: A save needs no installed world
 
-- **Given** a save that uses a world that isn't installed
+- **Given** a save whose world isn't installed any more
 - **When** the user opens Load game
-- **Then** the save is listed, can't be loaded, and names the missing world
+- **Then** the save names its world, says that it isn't installed, and can be loaded
 
 ### GAME-006: Resume opens the newest save
 
