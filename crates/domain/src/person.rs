@@ -21,6 +21,16 @@ pub struct Person {
     pub languages: BTreeMap<Language, LanguageLevel>,
 }
 
+impl Person {
+    /// How old they are on a day. Someone born on 29 February turns a year older
+    /// on 1 March in the other years.
+    #[must_use]
+    pub fn age_on(&self, day: Date) -> i16 {
+        let is_before_birthday = (day.month(), day.day()) < (self.born.month(), self.born.day());
+        day.year() - self.born.year() - i16::from(is_before_birthday)
+    }
+}
+
 /// A country, as its two-letter ISO 3166 code, such as `BR`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Country(String);
@@ -65,7 +75,33 @@ pub enum LanguageLevel {
 
 #[cfg(test)]
 mod tests {
-    use super::{Country, Language};
+    use std::collections::BTreeMap;
+
+    use jiff::civil::date;
+
+    use super::{Country, Language, Person};
+    use crate::Name;
+
+    #[test]
+    fn a_birthday_makes_someone_a_year_older() {
+        let born = |year, month, day| Person {
+            nickname: Name::new("Pavio").unwrap(),
+            born: date(year, month, day),
+            country: Country::new("BR").unwrap(),
+            languages: BTreeMap::new(),
+        };
+        let pavio = born(2006, 3, 14);
+        assert_eq!(pavio.age_on(date(2027, 3, 13)), 20);
+        assert_eq!(pavio.age_on(date(2027, 3, 14)), 21);
+        assert_eq!(pavio.age_on(date(2027, 2, 28)), 20);
+        assert_eq!(pavio.age_on(date(2027, 4, 1)), 21);
+        assert_eq!(pavio.age_on(date(2006, 3, 14)), 0);
+
+        let leap = born(2004, 2, 29);
+        assert_eq!(leap.age_on(date(2027, 2, 28)), 22);
+        assert_eq!(leap.age_on(date(2027, 3, 1)), 23);
+        assert_eq!(leap.age_on(date(2028, 2, 29)), 24);
+    }
 
     #[test]
     fn a_country_is_two_capital_letters() {
