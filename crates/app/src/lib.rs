@@ -8,15 +8,22 @@
 
 mod about;
 mod career;
+mod offer;
 mod problem;
 mod save;
 mod settings;
 mod squad;
+mod start;
+#[cfg(test)]
+mod test_world;
 mod version;
 mod world;
 
 pub use about::{About, about};
 pub use career::{Career, TeamSummary, career};
+pub use offer::{
+    BackgroundOffer, Offer, OvrRange, PackageOffer, RegionOffer, StarterOffer, TeamOffer, offer,
+};
 pub use problem::{Grammar, Place, Problem, Reason, Rule, ValueType};
 pub use save::{BrokenSave, Now, Save};
 pub use settings::{
@@ -24,6 +31,7 @@ pub use settings::{
     Unreadable, settings_at_start,
 };
 pub use squad::{RoleSummary, Squad, SquadPlayer, squad};
+pub use start::{Careers, Choices, NotStarted, Start, start};
 pub use version::{NotAVersion, Version};
 pub use world::{
     GenreContent, PackageId, PackageInfo, PackageKind, Svg, World, WorldSource, WorldSummary,
