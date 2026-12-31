@@ -57,6 +57,11 @@ pattern = '''["'\s:](-?(ml|mr|pl|pr|left|right)-[\w\[]|text-(left|right)\b|borde
 reason = "ADR 0006: use start and end (ms-, me-, ps-, pe-, text-start), not left and right"
 
 [[forbidden]]
+paths = ["src/"]
+pattern = '''["'\s:]rounded(-(xs|sm|md|lg|xl|[2-4]xl|\[)|["'\s])'''
+reason = "docs/design: corners are square. Only a radio button is round"
+
+[[forbidden]]
 paths = ["src/components/", "src/screens/", "src/App.tsx"]
 pattern = '#[0-9a-fA-F]{3,8}\b|\b(rgb|hsl|oklch)a?\('
 reason = "ADR 0007: use a design token, not a raw colour"

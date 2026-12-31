@@ -8,22 +8,56 @@
 @import "./tokens.css";
 
 @theme inline {
-  --color-surface: var(--surface-base);
+  --font-sans: "Geist Variable", "Segoe UI", system-ui, sans-serif;
+
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.25rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
+  --text-card: 1rem;
+  --text-card--line-height: 1.5rem;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.5rem;
+  --text-name: 1.375rem;
+  --text-name--line-height: 1.75rem;
+  --text-page: 1.625rem;
+  --text-page--line-height: 2rem;
+
+  --color-base-surface: var(--surface-base);
+  --color-sunken: var(--surface-sunken);
   --color-raised: var(--surface-raised);
+  --color-active: var(--surface-active);
+  --color-action-soft: var(--surface-action-soft);
   --color-primary: var(--text-primary);
   --color-muted: var(--text-muted);
+  --color-link: var(--text-link);
+  --color-danger: var(--text-danger);
   --color-control: var(--border-control);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-pressed: var(--action-pressed);
+  --color-on-action: var(--on-action);
+  --color-meter: var(--meter-fill);
+  --color-morale-very-high: var(--morale-very-high);
+  --color-morale-high: var(--morale-high);
+  --color-morale-okay: var(--morale-okay);
+  --color-morale-low: var(--morale-low);
+  --color-morale-very-low: var(--morale-very-low);
+  --color-on-morale: var(--on-morale);
 }
 
 body {
   background: var(--surface-base);
   color: var(--text-primary);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-variant-numeric: tabular-nums;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
 }
 
 :focus-visible {
-  outline: 3px solid var(--focus-ring);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
