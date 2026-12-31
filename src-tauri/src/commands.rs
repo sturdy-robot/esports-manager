@@ -119,11 +119,13 @@ pub(crate) fn save_settings(
 #[cfg(test)]
 mod tests {
     use std::fs;
+    use std::path::Path;
 
     use app::{Choices, NotStarted, Start, ThemeChoice};
     use data_folder::DataFolder;
     use db::Saves;
-    use tauri::Manager;
+    use tauri::test::MockRuntime;
+    use tauri::{App, Manager};
 
     use crate::new_game::{BaseWorld, stamp};
 
@@ -139,13 +141,19 @@ mod tests {
         }
     }
 
+    /// The game with its saves in `home` and its world in `world`.
+    fn app_in(home: &Path, world: &'static str) -> App<MockRuntime> {
+        let app = tauri::test::mock_app();
+        app.manage(BaseWorld::at(world));
+        app.manage(Saves::resume(home.to_owned(), stamp));
+        app
+    }
+
     /// spec: GAME-006
     #[test]
     fn a_career_goes_on_after_a_restart() {
         let home = tempfile::tempdir().unwrap();
-        let app = tauri::test::mock_app();
-        app.manage(BaseWorld::at("../content/base"));
-        app.manage(Saves::resume(home.path().to_owned(), stamp));
+        let app = app_in(home.path(), "../content/base");
         assert_eq!(super::get_career(app.state()), Ok(None));
         assert_eq!(super::get_squad(app.state()), Ok(None));
         assert_eq!(super::get_squad_pictures(app.state()), Ok(None));
@@ -169,9 +177,7 @@ mod tests {
     #[test]
     fn a_player_keeps_their_picture_in_a_career() {
         let home = tempfile::tempdir().unwrap();
-        let app = tauri::test::mock_app();
-        app.manage(BaseWorld::at("../content/base"));
-        app.manage(Saves::resume(home.path().to_owned(), stamp));
+        let app = app_in(home.path(), "../content/base");
         let offered = super::get_offered_pictures(app.state(), "team:furada".to_owned()).unwrap();
         // Every player of the base world has a picture.
         assert_eq!(offered.len(), 5);
@@ -204,9 +210,7 @@ mod tests {
     #[test]
     fn a_missing_world_only_stops_new_game() {
         let home = tempfile::tempdir().unwrap();
-        let app = tauri::test::mock_app();
-        app.manage(BaseWorld::at("nowhere"));
-        app.manage(Saves::resume(home.path().to_owned(), stamp));
+        let app = app_in(home.path(), "nowhere");
         assert!(super::get_offer(app.state()).is_err());
         let result = super::start_career(app.state(), app.state(), choices("team:furada"));
         assert_eq!(result, Err(NotStarted::NoWorld));
