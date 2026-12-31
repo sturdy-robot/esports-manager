@@ -69,6 +69,18 @@ impl DataFolder {
     }
 }
 
+/// The world that comes with the game, in a folder next to it (ADR 0009). It may
+/// be missing.
+///
+/// # Errors
+///
+/// Returns an error if the system doesn't say where the program is.
+pub fn base_world() -> Result<PathBuf, FolderError> {
+    let exe = env::current_exe().map_err(FolderError::NoProgram)?;
+    let program = program::folder(&exe, |name| env::var_os(name));
+    Ok(program.join("worlds").join("base"))
+}
+
 /// `language: "en"` and not `language: Some("en")`, as in packages (ADR 0003).
 fn ron_options() -> Options {
     Options::default().with_default_extension(Extensions::IMPLICIT_SOME)

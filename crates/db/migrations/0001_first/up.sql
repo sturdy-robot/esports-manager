@@ -23,6 +23,32 @@ CREATE TABLE teams (
     logo TEXT
 ) STRICT;
 
+-- What a coach can have done before.
+CREATE TABLE backgrounds (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    about TEXT NOT NULL
+) STRICT;
+
+-- The person that the user plays. It has one row.
+CREATE TABLE coach (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    name TEXT NOT NULL,
+    country TEXT NOT NULL,
+    picture TEXT NOT NULL,
+    background TEXT NOT NULL REFERENCES backgrounds (id)
+) STRICT;
+
+-- Which save this is. It has one row. Every save of a career has the same
+-- career and seed. SQLite has no unsigned numbers, so these two can be
+-- negative here. The time is in milliseconds since 1970.
+CREATE TABLE stamp (
+    id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    career INTEGER NOT NULL,
+    seed INTEGER NOT NULL,
+    made INTEGER NOT NULL
+) STRICT;
+
 -- Where the career is. It has one row.
 CREATE TABLE career (
     id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),

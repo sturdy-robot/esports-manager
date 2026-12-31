@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use app::{Now, PackageInfo, Svg};
+use app::{PackageInfo, Svg};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 use domain::{
@@ -16,7 +16,7 @@ use domain::{
 };
 
 use crate::SaveError;
-use crate::schema::{career, packages, player_languages, players, regions, teams};
+use crate::schema::{packages, player_languages, players, regions, teams};
 
 /// A value that can't be `what` of a thing.
 pub(crate) fn bad(value: &(impl ToString + ?Sized), what: &'static str, of: &str) -> SaveError {
@@ -31,7 +31,7 @@ pub(crate) fn id<K: Kind>(text: &str, what: &'static str, of: &str) -> Result<Id
     text.parse().map_err(|_| bad(text, what, of))
 }
 
-fn name(text: &str, of: &str) -> Result<Name, SaveError> {
+pub(crate) fn name(text: &str, of: &str) -> Result<Name, SaveError> {
     Name::new(text).ok_or_else(|| bad(text, "name", of))
 }
 
@@ -109,34 +109,6 @@ impl TeamRow {
             region: id(&self.region, "region", of)?,
         };
         Ok((team, self.logo.map(Svg)))
-    }
-}
-
-#[derive(Queryable, Selectable, Insertable)]
-#[diesel(table_name = career, check_for_backend(Sqlite))]
-pub(crate) struct CareerRow {
-    id: i32,
-    today: String,
-    team: String,
-}
-
-impl CareerRow {
-    pub(crate) fn new(now: &Now) -> Self {
-        let Now { today, team } = now;
-        Self {
-            id: 1,
-            today: today.to_string(),
-            team: team.to_string(),
-        }
-    }
-
-    pub(crate) fn read(&self) -> Result<Now, SaveError> {
-        let of = "the career";
-        let today = self.today.parse();
-        Ok(Now {
-            today: today.map_err(|_| bad(&self.today, "day", of))?,
-            team: id(&self.team, "team", of)?,
-        })
     }
 }
 

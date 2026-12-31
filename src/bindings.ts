@@ -16,12 +16,16 @@ export const commands = {
 	getAbout: (options?: InvokeOptions) => __TAURI_INVOKE<About>("get_about", undefined, options),
 	/** The career in progress, or nothing outside one. */
 	getCareer: (options?: InvokeOptions) => __TAURI_INVOKE<Career | null>("get_career", undefined, options),
+	/** Everything that New Game shows. */
+	getOffer: (options?: InvokeOptions) => __TAURI_INVOKE<Offer>("get_offer", undefined, options),
 	/** The user's settings, and whether their file was broken. */
 	getSettings: (options?: InvokeOptions) => __TAURI_INVOKE<SettingsAtStart>("get_settings", undefined, options),
 	/** The user's own team, or nothing outside a career. */
 	getSquad: (options?: InvokeOptions) => __TAURI_INVOKE<Squad | null>("get_squad", undefined, options),
 	/** Keeps the user's settings. */
 	saveSettings: (settings: Settings, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_settings", { settings }, options),
+	/** Starts a career and makes it the one in progress. */
+	startCareer: (choices: Choices, options?: InvokeOptions) => __TAURI_INVOKE<null>("start_career", { choices }, options),
 };
 
 /** Built-in Tauri events */
@@ -67,6 +71,16 @@ export type About = {
 	version: string,
 };
 
+/**  What a coach can have done before. */
+export type BackgroundOffer = {
+	/**  Its id, such as `background:analyst`. */
+	id: string,
+	/**  The name its package gives it. */
+	name: string,
+	/**  What it means for a new coach. */
+	about: string,
+};
+
 /**  The save can't be read. Trying again won't help. */
 export type BrokenSave = {
 	/**  What is wrong, in English, for a bug report. */
@@ -87,9 +101,31 @@ export type Career = {
 	today: string,
 };
 
+/**  What the user chose in New Game. */
+export type Choices = {
+	/**  The coach's name, as the user typed it. */
+	name: string,
+	/**  The coach's country, such as `BR`. */
+	country: string,
+	/**  The id of the coach's picture. */
+	picture: string,
+	/**  The id of the coach's background. */
+	background: string,
+	/**  The id of the team. */
+	team: string,
+	/**  When the career begins. */
+	start: Start,
+};
+
 /**  No browser opened, so the user has to go to the address themselves. */
 export type NoBrowser = {
 	address: string,
+};
+
+/**  The world can't be used, so no career can start in it. */
+export type NoWorld = {
+	/**  What is wrong, in English, for a bug report. */
+	detail: string,
 };
 
 /**  Why the settings are not in the file. */
@@ -99,6 +135,35 @@ export type NotSaved =
 /**  Anything else, such as a folder that became protected. */
 "refused";
 
+/**  Why a career didn't start. */
+export type NotStarted = 
+/**  The name is empty or too long. */
+"bad_name" | 
+/**  The world can't be read any more. */
+"no_world" | 
+/**  The world doesn't have one of the choices. The page never offers one. */
+"not_offered" | 
+/**  The disk has no space left. */
+"full" | 
+/**  The save couldn't be written for another reason. */
+"refused";
+
+/**  Everything a new coach can choose from. */
+export type Offer = {
+	/**  The packages of the world, in order. */
+	packages: PackageOffer[],
+	/**  The day of a start with the season, such as `2027-01-04`. */
+	season_start: string,
+	/**  The day of a start that builds the roster first. */
+	roster_start: string,
+	/**  The ids of the pictures that come with the game. */
+	pictures: string[],
+	/**  What a coach can have done before. */
+	backgrounds: BackgroundOffer[],
+	/**  Every region that has a team. */
+	regions: RegionOffer[],
+};
+
 /**  How every OVR shows its colour. */
 export type OvrLook = 
 /**  The number has the colour. */
@@ -106,10 +171,36 @@ export type OvrLook =
 /**  The number is on a tile of the colour. */
 "tiles";
 
+/**  An OVR that isn't known exactly. Both ends are included. */
+export type OvrRange = {
+	/**  The lowest it can be. */
+	least: number,
+	/**  The highest it can be. */
+	most: number,
+};
+
+/**  A package of the world. */
+export type PackageOffer = {
+	/**  The name people see. */
+	title: string,
+	/**  What others may do with it. */
+	licence: string,
+};
+
 /**  Every page that the game can open. It can't open any other address. */
 export type Page = 
 /**  The source code. */
 "github";
+
+/**  A region and its teams. */
+export type RegionOffer = {
+	/**  Its id, such as `region:brazil`. */
+	id: string,
+	/**  The name its package gives it. */
+	name: string,
+	/**  The best team comes first. */
+	teams: TeamOffer[],
+};
 
 /**  What every mention of a role needs. */
 export type RoleSummary = {
@@ -165,6 +256,35 @@ export type SquadPlayer = {
 	age: number,
 	/**  How good they are at their role. It is exact, because they are the user's. */
 	ovr: number,
+};
+
+/**  When a career begins. */
+export type Start = 
+/**  Just before the first match. */
+"season" | 
+/**  When the transfer window opens. */
+"roster";
+
+/**  A player as someone outside the team knows them. */
+export type StarterOffer = {
+	/**  Their id. */
+	id: string,
+	/**  The name everyone knows them by. */
+	nickname: string,
+	/**  The role they play. */
+	role: RoleSummary,
+	/**  How good they may be. */
+	ovr: OvrRange,
+};
+
+/**  A team that needs a coach. */
+export type TeamOffer = {
+	/**  The team. */
+	team: TeamSummary,
+	/**  How good it may be. A team without players has none. */
+	ovr?: OvrRange | null,
+	/**  Who would start, in the order of the roles. */
+	starters: StarterOffer[],
 };
 
 /**  What every mention of a team needs. */

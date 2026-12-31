@@ -31,6 +31,33 @@ diesel::table! {
 }
 
 diesel::table! {
+    backgrounds (id) {
+        id -> Text,
+        name -> Text,
+        about -> Text,
+    }
+}
+
+diesel::table! {
+    coach (id) {
+        id -> Integer,
+        name -> Text,
+        country -> Text,
+        picture -> Text,
+        background -> Text,
+    }
+}
+
+diesel::table! {
+    stamp (id) {
+        id -> Integer,
+        career -> BigInt,
+        seed -> BigInt,
+        made -> BigInt,
+    }
+}
+
+diesel::table! {
     career (id) {
         id -> Integer,
         today -> Text,
@@ -96,6 +123,8 @@ skill_table! {
     }
 }
 
+diesel::joinable!(coach -> backgrounds (background));
 diesel::joinable!(player_languages -> players (player));
 diesel::joinable!(moba_players -> players (player));
+diesel::allow_tables_to_appear_in_same_query!(coach, backgrounds);
 diesel::allow_tables_to_appear_in_same_query!(players, player_languages, moba_players);

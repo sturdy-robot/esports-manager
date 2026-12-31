@@ -6,7 +6,8 @@ use domain::{Coach, Country, Name};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
-use crate::{NotSaved, Now, World};
+use crate::picture::is_picture;
+use crate::{NoWorld, NotSaved, Now, World};
 
 /// What the user chose in New Game.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Type)]
@@ -41,12 +42,20 @@ pub enum Start {
 pub enum NotStarted {
     /// The name is empty or too long.
     BadName,
+    /// The world can't be read any more.
+    NoWorld,
     /// The world doesn't have one of the choices. The page never offers one.
     NotOffered,
     /// The disk has no space left.
     Full,
     /// The save couldn't be written for another reason.
     Refused,
+}
+
+impl From<NoWorld> for NotStarted {
+    fn from(_: NoWorld) -> Self {
+        Self::NoWorld
+    }
 }
 
 impl From<NotSaved> for NotStarted {
@@ -101,8 +110,9 @@ fn chosen(world: &World, choices: &Choices, name: Name) -> Option<(Coach, Now)> 
         },
         team: team.parse().ok()?,
     };
-    let is_offered =
-        world.backgrounds.contains_key(&coach.background) && world.teams.contains_key(&now.team);
+    let is_offered = is_picture(picture)
+        && world.backgrounds.contains_key(&coach.background)
+        && world.teams.contains_key(&now.team);
     is_offered.then_some((coach, now))
 }
 
@@ -139,7 +149,7 @@ mod tests {
         Choices {
             name: " Rafa Moraes ".to_owned(),
             country: "BR".to_owned(),
-            picture: "picture:coach_1".to_owned(),
+            picture: "picture:silhouette_1".to_owned(),
             background: "background:analyst".to_owned(),
             team: "team:strong".to_owned(),
             start: Start::Season,
@@ -164,7 +174,7 @@ mod tests {
             assert_eq!(now.team.to_string(), "team:strong");
             assert_eq!(coach.name.to_string(), "Rafa Moraes");
             assert_eq!(coach.country.as_str(), "BR");
-            assert_eq!(coach.picture.to_string(), "picture:coach_1");
+            assert_eq!(coach.picture.to_string(), "picture:silhouette_1");
             assert_eq!(coach.background.to_string(), "background:analyst");
         }
     }
@@ -189,7 +199,7 @@ mod tests {
         );
         for change in [
             |new: &mut Choices| new.country = "Brazil".to_owned(),
-            |new: &mut Choices| new.picture = "me.png".to_owned(),
+            |new: &mut Choices| new.picture = "picture:me".to_owned(),
             |new: &mut Choices| new.background = "background:king".to_owned(),
             |new: &mut Choices| new.team = "team:nobody".to_owned(),
         ] {

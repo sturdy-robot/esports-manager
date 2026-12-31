@@ -7,15 +7,39 @@
 
 use std::collections::BTreeMap;
 
-use app::{GenreContent, PackageInfo, Svg, World};
+use app::{GenreContent, Now, PackageInfo, Svg, World};
 use domain::{
-    Country, GeneralSkills, Language, LanguageLevel, Name, Person, Skill, StartDates, Tag, Team,
-    TeamId,
+    About, Background, Coach, Country, GeneralSkills, Language, LanguageLevel, Name, Person, Skill,
+    StartDates, Tag, Team, TeamId,
 };
 use moba::{Player, Role, Skills, Weights};
 
 fn name(text: &str) -> Name {
     Name::new(text).unwrap()
+}
+
+fn background(text: &str) -> Background {
+    Background {
+        name: name(text),
+        about: About::new(&format!("{text} for years.")).unwrap(),
+    }
+}
+
+/// The user, whose background only a mod has.
+pub(crate) fn coach() -> Coach {
+    Coach {
+        name: name("Rafa Moraes"),
+        country: Country::new("BR").unwrap(),
+        picture: "picture:silhouette_2".parse().unwrap(),
+        background: "background:streamer".parse().unwrap(),
+    }
+}
+
+pub(crate) fn now() -> Now {
+    Now {
+        today: "2026-11-16".parse().unwrap(),
+        team: "team:us".parse().unwrap(),
+    }
 }
 
 /// A different number for each skill, from `first` up.
@@ -94,7 +118,12 @@ pub(crate) fn world() -> World {
     World {
         packages: vec![package("package:base"), package("package:a_mod")],
         start: StartDates::new(season, roster).unwrap(),
-        backgrounds: BTreeMap::new(),
+        backgrounds: [
+            ("background:analyst", "Analyst"),
+            ("background:streamer", "Streamer"),
+        ]
+        .map(|(id, text)| (id.parse().unwrap(), background(text)))
+        .into(),
         regions: BTreeMap::from([(
             "region:brazil".parse().unwrap(),
             domain::Region {

@@ -12,6 +12,7 @@ use diesel::sql_types::Integer;
 use diesel::sqlite::Sqlite;
 use diesel::{Connection, ConnectionError, RunQueryDsl, SqliteConnection, dsl, select};
 use diesel_migrations::{EmbeddedMigrations, MigrationHarness, embed_migrations};
+use domain::Coach;
 
 use crate::{SaveError, write};
 
@@ -25,6 +26,28 @@ pub struct SaveFile {
     pub(crate) connection: SqliteConnection,
 }
 
+/// Which save this is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Stamp {
+    /// Every save of a career has the same number, and no other career has it.
+    pub career: u64,
+    /// Decides everything random in the career (ADR 0005).
+    pub seed: u64,
+    /// When the user made it, in milliseconds since 1970.
+    pub made: i64,
+}
+
+/// How a career begins.
+#[derive(Debug, Clone, Copy)]
+pub struct Beginning<'a> {
+    /// Which save this is.
+    pub stamp: Stamp,
+    /// The person that the user plays.
+    pub coach: &'a Coach,
+    /// The day and the team.
+    pub now: &'a Now,
+}
+
 impl SaveFile {
     /// Makes a save that starts from this world, and opens it. It copies the
     /// world, so a later change to a package doesn't alter the save (ADR 0003).
@@ -33,7 +56,7 @@ impl SaveFile {
     ///
     /// Returns an error if the file exists or can't be written. It never leaves
     /// half a save behind.
-    pub fn create(file: &Path, world: &World, now: &Now) -> Result<Self, SaveError> {
+    pub fn create(file: &Path, world: &World, beginning: Beginning<'_>) -> Result<Self, SaveError> {
         let not_created = |source| SaveError::NotCreated {
             file: file.to_owned(),
             source,
@@ -44,7 +67,7 @@ impl SaveFile {
             .map_err(not_created)?
             .into_temp_path();
         let mut save = Self::connect(&draft)?;
-        save.fill(world, now)?;
+        save.fill(world, beginning)?;
         drop(save);
         draft
             .persist_noclobber(file)
@@ -92,14 +115,14 @@ impl SaveFile {
         Ok(Self { connection })
     }
 
-    fn fill(&mut self, world: &World, now: &Now) -> Result<(), SaveError> {
+    fn fill(&mut self, world: &World, beginning: Beginning<'_>) -> Result<(), SaveError> {
         self.connection
             .batch_execute(&format!("PRAGMA application_id = {APPLICATION}"))?;
         self.connection
             .run_pending_migrations(MIGRATIONS)
             .map_err(SaveError::NoTables)?;
         self.connection
-            .transaction(|connection| write::world(connection, world, now))
+            .transaction(|connection| write::world(connection, world, beginning))
     }
 
     fn application(&mut self) -> Result<i32, diesel::result::Error> {

@@ -14,32 +14,41 @@ use db::{SaveError, SaveFile};
 use diesel::dsl::{select, sql};
 use diesel::sql_types::Text;
 use diesel::{Connection, RunQueryDsl, SqliteConnection};
-use helper::{new_save, now, tamper};
-use small::world;
+use helper::{STAMP, create, new_save, tamper};
+use small::{coach, now, world};
 
 #[cfg(test)]
 mod helper {
     use std::path::{Path, PathBuf};
 
     use app::Now;
-    use db::SaveFile;
+    use db::{Beginning, SaveError, SaveFile, Stamp};
     use diesel::connection::SimpleConnection;
     use diesel::{Connection, SqliteConnection};
     use tempfile::TempDir;
 
-    use crate::small::world;
+    use crate::small::{coach, now, world};
 
-    pub(crate) fn now() -> Now {
-        Now {
-            today: "2026-11-16".parse().unwrap(),
-            team: "team:us".parse().unwrap(),
-        }
+    /// Both numbers are too large for a signed one.
+    pub(crate) const STAMP: Stamp = Stamp {
+        career: u64::MAX,
+        seed: u64::MAX - 1,
+        made: 1_798_675_200_000,
+    };
+
+    pub(crate) fn create(file: &Path, now: &Now) -> Result<SaveFile, SaveError> {
+        let beginning = Beginning {
+            stamp: STAMP,
+            coach: &coach(),
+            now,
+        };
+        SaveFile::create(file, &world(), beginning)
     }
 
     pub(crate) fn new_save() -> (TempDir, PathBuf) {
         let home = tempfile::tempdir().unwrap();
         let file = home.path().join("a save.sqlite");
-        SaveFile::create(&file, &world(), &now()).unwrap();
+        create(&file, &now()).unwrap();
         (home, file)
     }
 
@@ -71,6 +80,19 @@ fn a_save_gives_back_the_world_it_was_made_from() {
     }
 }
 
+/// The streamer comes from a mod, which may be gone when the save opens.
+// spec: GAME-005
+#[test]
+fn a_save_gives_back_its_coach_and_its_stamp() {
+    let (_home, file) = new_save();
+    let mut save = SaveFile::open(&file).unwrap();
+    assert_eq!(save.stamp().unwrap(), STAMP);
+    let (kept, background) = save.coach().unwrap();
+    assert_eq!(kept, coach());
+    let expected = world().backgrounds.remove(&kept.background);
+    assert_eq!(Some(background), expected);
+}
+
 #[test]
 fn a_save_is_one_file() {
     let (home, file) = new_save();
@@ -86,7 +108,7 @@ fn a_save_is_one_file() {
 fn a_new_save_never_replaces_another() {
     let (home, file) = new_save();
     let before = fs::read(&file).unwrap();
-    let again = SaveFile::create(&file, &world(), &now());
+    let again = create(&file, &now());
     assert!(matches!(again, Err(SaveError::NotCreated { .. })));
     assert_eq!(fs::read(&file).unwrap(), before);
     assert_eq!(fs::read_dir(home.path()).unwrap().count(), 1);
@@ -100,12 +122,12 @@ fn a_save_that_fails_leaves_nothing_behind() {
         team: "team:nobody".parse().unwrap(),
         ..now()
     };
-    let save = SaveFile::create(&home.path().join("a.sqlite"), &world(), &nowhere);
+    let save = create(&home.path().join("a.sqlite"), &nowhere);
     assert!(matches!(save, Err(SaveError::Refused(_))));
     assert_eq!(fs::read_dir(home.path()).unwrap().count(), 0);
 
     let nowhere = home.path().join("no folder/a.sqlite");
-    let save = SaveFile::create(&nowhere, &world(), &now());
+    let save = create(&nowhere, &now());
     assert!(matches!(save, Err(SaveError::NotCreated { .. })));
 }
 
@@ -149,6 +171,30 @@ fn a_save_of_another_version_does_not_open() {
 /// What another program could write, and what the game says about it. A skill
 /// of 0 must not become a 1, and so on.
 const WRONG: &[(&str, &str)] = &[
+    (
+        "UPDATE coach SET name = ''",
+        "`` can't be the name of the coach",
+    ),
+    (
+        "UPDATE coach SET country = 'Brazil'",
+        "`Brazil` can't be the country of the coach",
+    ),
+    (
+        "UPDATE coach SET picture = 'me.png'",
+        "`me.png` can't be the picture of the coach",
+    ),
+    (
+        "UPDATE backgrounds SET id = 'king' WHERE id = 'background:streamer'; UPDATE coach SET background = 'king'",
+        "`king` can't be the background of the coach",
+    ),
+    (
+        "UPDATE backgrounds SET name = ''",
+        "`` can't be the name of background:streamer",
+    ),
+    (
+        "UPDATE backgrounds SET about = ''",
+        "`` can't be the text of background:streamer",
+    ),
     (
         "UPDATE career SET today = 'soon'",
         "`soon` can't be the day of the career",
@@ -224,7 +270,8 @@ fn a_value_that_the_game_never_writes_is_named() {
             .now()
             .map(drop)
             .and_then(|()| save.team(&team).map(drop))
-            .and_then(|()| save.players_of(&team).map(drop));
+            .and_then(|()| save.players_of(&team).map(drop))
+            .and_then(|()| Ok(save.coach().map(drop)?));
         let problem = problem.unwrap_err();
         assert!(problem.detail.contains(detail), "{}", problem.detail);
     }

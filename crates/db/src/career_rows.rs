@@ -1,0 +1,138 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The rows of the user's own career. They follow the rules of `rows`.
+
+use app::Now;
+use diesel::prelude::*;
+use diesel::sqlite::Sqlite;
+use domain::{About, Background, BackgroundId, Coach, Country};
+
+use crate::rows::{bad, id, name};
+use crate::schema::{backgrounds, career, coach, stamp};
+use crate::{SaveError, Stamp};
+
+#[derive(Queryable, Selectable, Insertable)]
+#[diesel(table_name = backgrounds, check_for_backend(Sqlite))]
+pub(crate) struct BackgroundRow {
+    id: String,
+    name: String,
+    about: String,
+}
+
+impl BackgroundRow {
+    pub(crate) fn new(id: &BackgroundId, background: &Background) -> Self {
+        let Background { name, about } = background;
+        Self {
+            id: id.to_string(),
+            name: name.to_string(),
+            about: about.to_string(),
+        }
+    }
+
+    pub(crate) fn read(&self) -> Result<Background, SaveError> {
+        let of = &self.id;
+        let about = About::new(&self.about);
+        Ok(Background {
+            name: name(&self.name, of)?,
+            about: about.ok_or_else(|| bad(&self.about, "text", of))?,
+        })
+    }
+}
+
+#[derive(Queryable, Selectable, Insertable)]
+#[diesel(table_name = coach, check_for_backend(Sqlite))]
+pub(crate) struct CoachRow {
+    id: i32,
+    name: String,
+    country: String,
+    picture: String,
+    background: String,
+}
+
+impl CoachRow {
+    pub(crate) fn new(coach: &Coach) -> Self {
+        let Coach {
+            name,
+            country,
+            picture,
+            background,
+        } = coach;
+        Self {
+            id: 1,
+            name: name.to_string(),
+            country: country.as_str().to_owned(),
+            picture: picture.to_string(),
+            background: background.to_string(),
+        }
+    }
+
+    pub(crate) fn read(&self) -> Result<Coach, SaveError> {
+        let of = "the coach";
+        let country = Country::new(&self.country);
+        Ok(Coach {
+            name: name(&self.name, of)?,
+            country: country.ok_or_else(|| bad(&self.country, "country", of))?,
+            picture: id(&self.picture, "picture", of)?,
+            background: id(&self.background, "background", of)?,
+        })
+    }
+}
+
+#[derive(Queryable, Selectable, Insertable)]
+#[diesel(table_name = stamp, check_for_backend(Sqlite))]
+pub(crate) struct StampRow {
+    id: i32,
+    career: i64,
+    seed: i64,
+    made: i64,
+}
+
+impl StampRow {
+    pub(crate) const fn new(stamp: Stamp) -> Self {
+        let Stamp { career, seed, made } = stamp;
+        Self {
+            id: 1,
+            career: career.cast_signed(),
+            seed: seed.cast_signed(),
+            made,
+        }
+    }
+
+    pub(crate) const fn read(&self) -> Stamp {
+        Stamp {
+            career: self.career.cast_unsigned(),
+            seed: self.seed.cast_unsigned(),
+            made: self.made,
+        }
+    }
+}
+
+#[derive(Queryable, Selectable, Insertable)]
+#[diesel(table_name = career, check_for_backend(Sqlite))]
+pub(crate) struct CareerRow {
+    id: i32,
+    today: String,
+    team: String,
+}
+
+impl CareerRow {
+    pub(crate) fn new(now: &Now) -> Self {
+        let Now { today, team } = now;
+        Self {
+            id: 1,
+            today: today.to_string(),
+            team: team.to_string(),
+        }
+    }
+
+    pub(crate) fn read(&self) -> Result<Now, SaveError> {
+        let of = "the career";
+        let today = self.today.parse();
+        Ok(Now {
+            today: today.map_err(|_| bad(&self.today, "day", of))?,
+            team: id(&self.team, "team", of)?,
+        })
+    }
+}

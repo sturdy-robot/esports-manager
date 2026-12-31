@@ -26,6 +26,7 @@ app.workspace = true
 clap.workspace = true
 data-folder.workspace = true
 db.workspace = true
+getrandom.workspace = true
 open.workspace = true
 packages.workspace = true
 serde.workspace = true

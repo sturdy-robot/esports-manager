@@ -6,13 +6,16 @@ use std::collections::BTreeMap;
 
 use app::{BrokenSave, GenreContent, Now, Save, Svg};
 use diesel::prelude::*;
-use domain::{Language, LanguageLevel, PlayerId, Team, TeamId};
+use domain::{Background, Coach, Language, LanguageLevel, PlayerId, Team, TeamId};
 use moba::{Player, Role, RoleId};
 
+use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, StampRow};
 use crate::moba_rows::{MobaPlayerRow, RoleRow};
-use crate::rows::{CareerRow, LanguageRow, PlayerRow, TeamRow};
-use crate::schema::{career, moba_players, moba_roles, player_languages, players, teams};
-use crate::{SaveError, SaveFile};
+use crate::rows::{LanguageRow, PlayerRow, TeamRow};
+use crate::schema::{
+    backgrounds, career, coach, moba_players, moba_roles, player_languages, players, stamp, teams,
+};
+use crate::{SaveError, SaveFile, Stamp};
 
 impl Save for SaveFile {
     fn now(&mut self) -> Result<Now, BrokenSave> {
@@ -28,6 +31,33 @@ impl Save for SaveFile {
             roles: roles(&mut self.connection)?,
             players: players_of(&mut self.connection, team)?,
         }))
+    }
+}
+
+impl SaveFile {
+    /// Which save this is.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the save is damaged.
+    pub fn stamp(&mut self) -> Result<Stamp, SaveError> {
+        let row: StampRow = stamp::table
+            .select(StampRow::as_select())
+            .first(&mut self.connection)?;
+        Ok(row.read())
+    }
+
+    /// The person that the user plays, and what they did before.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the save is damaged.
+    pub fn coach(&mut self) -> Result<(Coach, Background), SaveError> {
+        let (coach, background): (CoachRow, BackgroundRow) = coach::table
+            .inner_join(backgrounds::table)
+            .select((CoachRow::as_select(), BackgroundRow::as_select()))
+            .first(&mut self.connection)?;
+        Ok((coach.read()?, background.read()?))
     }
 }
 
