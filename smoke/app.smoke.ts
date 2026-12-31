@@ -92,6 +92,22 @@ function checkFolders(): void {
   console.log("the game wrote only in its data folder");
 }
 
+/**
+ * The web view closes a moment after the app, and still writes files.
+ * `maxRetries` doesn't delete files that appear after it starts, so this starts over.
+ */
+async function removeHome(): Promise<void> {
+  for (let attempt = 1; attempt < ATTEMPTS; attempt += 1) {
+    try {
+      rmSync(home, { recursive: true, force: true });
+      return;
+    } catch {
+      await sleep(200);
+    }
+  }
+  rmSync(home, { recursive: true, force: true });
+}
+
 // Keeps the test out of the real user folders.
 const home = mkdtempSync(join(tmpdir(), "esm-smoke-"));
 const data = join(home, "data");
@@ -120,6 +136,5 @@ try {
   const stopped = once(driver, "exit");
   driver.kill();
   await stopped;
-  // The web view closes a moment after the app, and still writes there.
-  rmSync(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  await removeHome();
 }
