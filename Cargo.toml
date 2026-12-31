@@ -19,6 +19,7 @@ app = { path = "crates/app" }
 data-folder = { path = "crates/data-folder" }
 domain = { path = "crates/domain" }
 moba = { path = "crates/moba" }
+open = "5.4"
 packages = { path = "crates/packages" }
 
 anyhow = "1.0"

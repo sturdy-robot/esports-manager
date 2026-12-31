@@ -15,6 +15,12 @@ pub(crate) const fn get_about() -> About {
     app::about()
 }
 
+/// Whether the game can close itself. On a phone, the system does that.
+#[tauri::command]
+pub(crate) const fn can_quit() -> bool {
+    cfg!(desktop)
+}
+
 /// The career in progress, or nothing outside one.
 #[tauri::command]
 #[expect(
@@ -87,6 +93,11 @@ mod tests {
         super::save_settings(app.state(), settings).unwrap();
         let settings = super::get_settings(app.state()).settings;
         assert_eq!(settings.theme, ThemeChoice::Dark);
+    }
+
+    #[test]
+    fn a_computer_can_quit_the_game() {
+        assert!(super::can_quit());
     }
 
     #[test]

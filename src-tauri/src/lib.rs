@@ -4,6 +4,7 @@
 
 //! The desktop app: a window around the use cases in `app` (ADR 0001).
 
+mod browser;
 mod commands;
 #[cfg(target_os = "linux")]
 mod linux_graphics;
@@ -21,6 +22,8 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
         // One TypeScript type for each Rust type.
         .disable_serde_phases()
         .commands(tauri_specta::collect_commands![
+            browser::open_page,
+            commands::can_quit,
             commands::get_about,
             commands::get_career,
             commands::get_settings,
@@ -44,6 +47,7 @@ pub fn run() -> anyhow::Result<()> {
     linux_graphics::prepare()?;
     let data = find_data_folder()?;
     tauri::Builder::default()
+        .manage(browser::Browser(|address| open::that_detached(address)))
         .manage(preview::Preview::load()?)
         .invoke_handler(commands().invoke_handler())
         .setup(move |app| {

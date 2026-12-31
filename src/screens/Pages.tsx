@@ -11,7 +11,7 @@ import { useAddress } from "../hooks/useAddress";
 import { useCareer } from "../hooks/useCareer";
 import { useTitleFocus } from "../hooks/useTitleFocus";
 import type { Theme } from "../lib/theme";
-import { Home } from "./Home";
+import { MainMenu } from "./MainMenu";
 import { Settings, type SettingsInUse } from "./Settings";
 import { Squad } from "./Squad";
 
@@ -28,7 +28,7 @@ function open(address: string): void {
   window.location.hash = address;
 }
 
-/** The page that the address names. An unknown one is Home. */
+/** The page that the address names. An unknown one is the main menu. */
 export function Pages({ settings, onSettingsChange, theme, onThemeSwitch, notice }: PagesProps) {
   const { l10n } = useLocalization();
   const address = useAddress();
@@ -42,7 +42,7 @@ export function Pages({ settings, onSettingsChange, theme, onThemeSwitch, notice
   const isSettings = address === "#/settings";
   if (!isSettings && !(address === "#/squad" && career.data)) {
     return (
-      <Home
+      <MainMenu
         notice={notice}
         hasCareer={Boolean(career.data)}
         onResume={() => open("/squad")}

@@ -6,7 +6,7 @@ License-Filename: LICENSES/GPL-3.0-or-later
 
 <div align="center">
 
-![eSports Manager Logo](docs/img/logo.svg)
+![eSports Manager Logo](src/assets/logo.svg)
 
 # eSports Manager
 

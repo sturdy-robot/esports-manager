@@ -4,4 +4,8 @@
 
 # The entry points only start a program, and xtask has its own tests.
 exclude_globs = ["xtask/**", "**/main.rs"]
-exclude_re = ['src-tauri/src/lib\.rs.*replace run -> ']
+exclude_re = [
+  'src-tauri/src/lib\.rs.*replace run -> ',
+  # The tests run on a computer, where this is the right answer.
+  'commands\.rs.*replace can_quit -> bool with true',
+]

@@ -23,13 +23,20 @@ type State =
   | { readonly status: "busy"; readonly label: string }
   | { readonly status: "unavailable"; readonly reason: string };
 
-interface ButtonProps {
+interface CommonProps {
   readonly label: string;
   readonly icon: IconName;
-  readonly onPress: () => void;
   readonly kind?: keyof typeof KINDS;
-  readonly state?: State;
+  /** Fills its row and is a little taller, as in the main menu. */
+  readonly isWide?: boolean;
 }
+
+type ButtonProps = CommonProps &
+  (
+    | { readonly onPress: () => void; readonly state?: State }
+    // Something that never works yet has nothing to do.
+    | { readonly onPress?: never; readonly state: State & { readonly status: "unavailable" } }
+  );
 
 const READY: State = { status: "ready" };
 
@@ -37,11 +44,19 @@ const READY: State = { status: "ready" };
  * An action, as an icon and a short verb. It keeps the focus while it is busy
  * or unavailable, so a keyboard user doesn't lose their place.
  */
-export function Button({ label, icon, onPress, kind = "normal", state = READY }: ButtonProps) {
+export function Button({
+  label,
+  icon,
+  onPress,
+  kind = "normal",
+  isWide = false,
+  state = READY,
+}: ButtonProps) {
   const reasonId = useId();
   const isReady = state.status === "ready";
   const isUnavailable = state.status === "unavailable";
   const look = isUnavailable ? "border-control border-dashed text-muted" : KINDS[kind];
+  const size = isWide ? "min-h-13 w-full text-card" : "min-h-11";
   // The arrow of "Continue" points onwards, so it follows the word.
   const order = icon === "continue" ? "flex-row-reverse" : "";
   const button = (
@@ -50,7 +65,7 @@ export function Button({ label, icon, onPress, kind = "normal", state = READY }:
       aria-disabled={!isReady}
       aria-describedby={isUnavailable ? reasonId : undefined}
       onClick={isReady ? onPress : undefined}
-      className={`inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-2 border px-4 py-2 text-center font-medium aria-disabled:cursor-default ${order} ${look}`}
+      className={`inline-flex min-w-11 max-w-full items-center justify-center gap-2 border px-4 py-2 text-center font-medium aria-disabled:cursor-default ${size} ${order} ${look}`}
     >
       {state.status === "busy" ? <Spinner /> : <Icon name={icon} />}
       <span className="min-w-0 break-words">{state.status === "busy" ? state.label : label}</span>
@@ -60,7 +75,7 @@ export function Button({ label, icon, onPress, kind = "normal", state = READY }:
     return button;
   }
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className={`flex flex-col gap-1 ${isWide ? "items-center" : "items-start"}`}>
       {button}
       <p id={reasonId} className="text-muted">
         {state.reason}

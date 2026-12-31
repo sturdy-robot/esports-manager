@@ -25,7 +25,9 @@ anyhow.workspace = true
 app.workspace = true
 clap.workspace = true
 data-folder.workspace = true
+open.workspace = true
 packages.workspace = true
+serde.workspace = true
 # `collect_commands!` refers to it by name.
 specta.workspace = true
 tauri.workspace = true

@@ -14,8 +14,8 @@ Screens are built from these. When a screen needs something new, add it here fir
 
 | Component | Use it for | Rules | Built on |
 |---|---|---|---|
-| `Button` | Any action | Kinds: main, card, normal, quiet, danger. Icon and a short verb. "Continue" has its arrow after the word. One main button per screen, one card button per card | Native button |
-| `IconButton` | A well-known action with no room for a word | Always named | Native button, Radix Tooltip |
+| `Button` | Any action | Kinds: main, card, normal, quiet, danger. Icon and a short verb. "Continue" has its arrow after the word. One main button per screen, one card button per card. In the main menu each fills its row | Native button |
+| `IconButton` | A well-known action with no room for a word | Always named. When it is unavailable, its name also says why | Native button, Radix Tooltip |
 | `DelegateButton` | Leaving a task to the assistant | Sits beside the task's own button and has the assistant's name | `Button` |
 | `SegmentedChoice` | Two to four short options that apply at once | More options become a `Select` | Radix Radio Group |
 | `ChoiceCards` | A few big choices that need explaining | The selected card has a tick and a line | Radix Radio Group |

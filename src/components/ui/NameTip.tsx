@@ -14,7 +14,7 @@ export function NameTips({ children }: { readonly children: ReactNode }) {
 interface NameTipProps {
   readonly name: string;
   /** Leave it out for a picture that can't be pressed. */
-  readonly onPress?: () => void;
+  readonly onPress?: (() => void) | undefined;
   /** In a column of icons, the name goes beside its icon, so it covers no other. */
   readonly isBeside?: boolean;
   /** One element that passes its props on to the DOM. */

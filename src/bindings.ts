@@ -10,6 +10,9 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 
 /** Commands */
 export const commands = {
+	openPage: (page: Page, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_page", { page }, options),
+	/** Whether the game can close itself. On a phone, the system does that. */
+	canQuit: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("can_quit", undefined, options),
 	getAbout: (options?: InvokeOptions) => __TAURI_INVOKE<About>("get_about", undefined, options),
 	/** The career in progress, or nothing outside one. */
 	getCareer: (options?: InvokeOptions) => __TAURI_INVOKE<Career | null>("get_career", undefined, options),
@@ -78,6 +81,11 @@ export type Career = {
 	today: string,
 };
 
+/**  No browser opened, so the user has to go to the address themselves. */
+export type NoBrowser = {
+	address: string,
+};
+
 /**  Why the settings are not in the file. */
 export type NotSaved = 
 /**  The disk has no space left. */
@@ -91,6 +99,11 @@ export type OvrLook =
 "numbers" | 
 /**  The number is on a tile of the colour. */
 "tiles";
+
+/**  Every page that the game can open. It can't open any other address. */
+export type Page = 
+/**  The source code. */
+"github";
 
 /**  What every mention of a role needs. */
 export type RoleSummary = {

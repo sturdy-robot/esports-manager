@@ -4,7 +4,6 @@
 
 app-title = eSports Manager
 app-version = Version { $version }
-app-restarting = The game is being rebuilt. You can look around, but not play yet.
 app-loading = Loading
 app-failed = The game could not start this screen.
 language-label = Language
@@ -189,7 +188,21 @@ settings-broken = The game couldn't read your settings.
 # $file is the name of a file
 settings-broken-help = It uses the defaults now. Your old file is still in the data folder, as { $file }.
 settings-broken-read = Got it
-home-resume = Resume
+
+# The main menu
+menu-resume = Resume
+menu-new = New game
+menu-load = Load game
+menu-no-saves = No saves yet
+menu-editor = World Editor
+menu-quit = Quit
+menu-soon = Coming soon
+menu-github = GitHub
+menu-discord-soon = Discord, coming soon
+menu-report-soon = Report a bug, coming soon
+menu-no-browser = Your browser didn't open.
+# $address is a web address
+menu-no-browser-help = Go to { $address } yourself, or try again.
 
 # The day it is in the game
 career-today = { DATETIME($day, weekday: "long", day: "numeric", month: "long") }
