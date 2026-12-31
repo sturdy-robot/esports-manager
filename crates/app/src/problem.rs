@@ -91,6 +91,15 @@ pub enum Reason {
     },
     /// Nothing in the world has this id.
     NoSuchThing(String),
+    /// The package has no picture in this file.
+    NoSuchPicture(String),
+    /// The file isn't an SVG picture.
+    NotAPicture,
+    /// The picture is too big to keep in every save.
+    BigPicture {
+        /// The biggest one, in kilobytes.
+        most: usize,
+    },
     /// Every skill of a role has a weight of zero.
     NoWeights,
     /// No package says when a career starts.

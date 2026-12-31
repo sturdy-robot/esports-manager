@@ -34,7 +34,7 @@ export function CareerShell({ career, address, theme, onThemeSwitch, children }:
       fixed={[settings]}
       compact={[squad, settings]}
       current={address}
-      team={career.team.name}
+      team={career.team}
       detail={l10n.getString("career-today", { day: gameDay(career.today) })}
       tools={<ThemeSwitch theme={theme} onSwitch={onThemeSwitch} />}
     >

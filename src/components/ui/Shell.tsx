@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type ReactNode, useState } from "react";
+import type { TeamSummary } from "../../bindings";
 import { useWidthInRem } from "../../hooks/useWidthInRem";
 import { BottomBar } from "./BottomBar";
 import type { Place } from "./PlaceLink";
@@ -22,7 +23,7 @@ interface ShellProps {
   readonly compact: readonly Place[];
   /** The address of the page in use. */
   readonly current: string;
-  readonly team: string;
+  readonly team: Pick<TeamSummary, "name" | "logo">;
   readonly detail: string;
   /** Icon buttons in the top bar. */
   readonly tools: ReactNode;

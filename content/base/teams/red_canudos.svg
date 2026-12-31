@@ -1,0 +1,33 @@
+<!--
+SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96">
+  <path fill="#fff" stroke="#100c11" stroke-width="1.6" stroke-linejoin="round" d="M5 28 9 26Q4 21 8 16L18 6Q21.5 2.5 27.5 5L39 10.5 48 7.5 57 10.5 68.5 5Q74.5 2.5 78 6L88 16Q92 21 87 26L91 28 88 53Q85 77 48 92 11 77 8 53Z"/>
+  <path fill="#100c11" d="M8 30 14 27Q7 22 10 18L20 8Q22 6 26.5 8L39 14 48 11 57 14 69.5 8Q74 6 76 8L86 18Q89 22 82 27L88 30 85 53Q82 75 48 89 14 75 11 53Z"/>
+  <path fill="#a00f28" d="M11 32 48 14 85 32 82 52Q79 71 48 86 17 71 14 52Z"/>
+  <path fill="#100c11" d="M15 37 48 19 81 37 79 47 73 50 78 51 74 59 69 60 72 62 66 70 64 79 48 83 32 79 30 70 24 62 27 60 22 59 18 51 23 50 17 47Z"/>
+  <g transform="translate(0 1)">
+  <g stroke="#100c11" stroke-width="12" stroke-linejoin="round" fill="none">
+    <path d="M14 22 24 12 68 33"/>
+    <path stroke="#fff" stroke-width="7" d="M14 22 24 12 68 33"/>
+    <path stroke="#f21b39" stroke-width="7" d="M14 22 17.5 18.5M21.5 14.5 24 12 27 13.43M33 16.3 39 19.16M45 22.02 51 24.89M57 27.75 63 30.61"/>
+    <path d="M82 22 72 12 28 33"/>
+    <path stroke="#fff" stroke-width="7" d="M82 22 72 12 28 33"/>
+    <path stroke="#f21b39" stroke-width="7" d="M82 22 78.5 18.5M74.5 14.5 72 12 69 13.43M63 16.3 57 19.16M51 22.02 45 24.89M39 27.75 33 30.61"/>
+  </g>
+  <g fill="#100c11" stroke="#f21b39" stroke-width="1.4">
+    <ellipse cx="14" cy="22" rx="2.8" ry="1.7" transform="rotate(45 14 22)"/>
+    <ellipse cx="82" cy="22" rx="2.8" ry="1.7" transform="rotate(-45 82 22)"/>
+  </g>
+  </g>
+  <path fill="#fff" d="M23 42H73L64 78Q48 84 32 78Z"/>
+  <path fill="#f21b39" d="M26 43H70L62 76Q48 81 34 76Z"/>
+  <path fill="#a10022" d="M70 43 62 76Q58 77.4 54 78L61 43Z"/>
+  <path fill="#fff" d="M31 66Q47 67 68 56L66 65Q52 74 33 75Z"/>
+  <path fill="#100c11" d="M17 47V38L22 35 25 30Q48 28 71 30L74 35 79 38V47L69 49Q62 60 48 60 34 60 27 49Z"/>
+  <path fill="#fff" d="M20 44V40L25 37 28 33Q48 31 68 33L71 37 76 40V44L68 45Q67 52 61 56L60 46 55 51 52 46H44L41 51 36 46 35 56Q29 52 28 45Z"/>
+  <path fill="#100c11" d="M26.5 35 42 39 39 44 30 41ZM69.5 35 54 39 57 44 66 41ZM42 41 45 39H51L54 41 50 46H46Z"/>
+  <path fill="#f21b39" d="M31 38 39 40 37.8 42 33 40.5ZM65 38 57 40 58.2 42 63 40.5ZM39 55Q43 51 48 53 53 51 57 55 48 59 39 55Z"/>
+</svg>

@@ -7,10 +7,11 @@
 
 use std::collections::BTreeMap;
 
-use app::{PackageId, PackageInfo, Reason, Version};
+use app::{PackageId, PackageInfo, Reason, Svg, Version};
 use domain::{GeneralSkills, LanguageLevel, Person, StartDates};
 
 use crate::checked::{Checked, UniqueMap};
+use crate::picture::Pictures;
 use crate::raw;
 
 pub(crate) struct Manifest {
@@ -69,13 +70,25 @@ pub(crate) fn background(background: raw::Background) -> domain::Background {
     domain::Background { name, about }
 }
 
-pub(crate) fn team(team: raw::Team) -> domain::Team {
+/// A team, and its logo if it has one.
+pub(crate) fn team(
+    team: raw::Team,
+    pictures: &Pictures,
+) -> Result<(domain::Team, Option<Svg>), Reason> {
     let raw::Team {
         name: Checked(name),
         tag: Checked(tag),
+        logo,
         region: Checked(region),
     } = team;
-    domain::Team { name, tag, region }
+    let logo = match logo {
+        Some(path) => pictures
+            .get(&path)
+            .ok_or(Reason::NoSuchPicture(path))?
+            .clone(),
+        None => None,
+    };
+    Ok((domain::Team { name, tag, region }, logo))
 }
 
 pub(crate) fn role(role: raw::Role) -> Result<moba::Role, Reason> {

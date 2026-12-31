@@ -7,6 +7,7 @@
         "team:furada": (
             name: "FURADA",
             tag: "FRD",
+            logo: "teams/furada.svg",
             region: "region:brazil",
         ),
     },

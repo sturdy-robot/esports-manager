@@ -57,6 +57,14 @@ async function checkSquad(app: WebdriverIO.Browser): Promise<void> {
   const player = app.$("span=Pavio");
   await player.waitForDisplayed({ timeout: 20_000 });
   console.log(`the squad has "${await player.getText()}"`);
+  // Only the real app has the rules that say which pictures may load.
+  await app.waitUntil(() =>
+    app.execute(() => {
+      const logo = document.querySelector<HTMLImageElement>("header img");
+      return logo !== null && logo.naturalWidth > 0;
+    }),
+  );
+  console.log("the team has its logo");
 }
 
 const theme = (app: WebdriverIO.Browser) => app.$("html").getAttribute("data-theme");

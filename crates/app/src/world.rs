@@ -47,9 +47,15 @@ pub struct World {
     pub regions: BTreeMap<RegionId, Region>,
     /// Every team.
     pub teams: BTreeMap<TeamId, Team>,
+    /// The logos of the teams that have one.
+    pub logos: BTreeMap<TeamId, Svg>,
     /// What belongs to the genre (ADR 0002).
     pub genre: GenreContent,
 }
+
+/// The text of an SVG picture.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Svg(pub String);
 
 /// The content of one genre. A world has only one.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -91,6 +97,7 @@ pub fn validate(source: &impl WorldSource) -> Result<WorldSummary, Vec<Problem>>
         backgrounds: _,
         regions: _,
         teams,
+        logos: _,
         genre: GenreContent::Moba(moba),
     } = source.load()?;
     Ok(WorldSummary {
@@ -111,6 +118,7 @@ impl World {
             backgrounds: BTreeMap::new(),
             regions: BTreeMap::new(),
             teams: BTreeMap::new(),
+            logos: BTreeMap::new(),
             genre: GenreContent::Moba(moba::Content {
                 roles: BTreeMap::new(),
                 players: BTreeMap::new(),

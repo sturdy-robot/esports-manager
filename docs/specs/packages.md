@@ -36,7 +36,9 @@ How the files of a world are laid out, and what the game says when one of them i
 - **An id is written the same way everywhere:** its kind, a colon and a name, such as `team:jacare`. The name has only lowercase letters without accents, digits and `_`.
 - An id is in a package only once. The game reports the second one and names the file that has the first.
 - A misspelled list, such as `player` instead of `players`, is a problem. If the game ignored it, those players would vanish without a word.
-- For the same reason, a file that isn't `.ron` is a problem. `README.md`, names that start with `LICENSE` and names that start with a dot are allowed, and the game doesn't look inside those folders.
+- For the same reason, a file that isn't `.ron` or `.svg` is a problem. `README.md`, names that start with `LICENSE` and names that start with a dot are allowed, and the game doesn't look inside those folders.
+- **A team's logo is an SVG file of the same package,** written as its path from the package's folder: `logo: "teams/jacare.svg"`. A logo can't be over 100 KB, because every save keeps a copy. A file that isn't an SVG picture is a problem.
+- The game shows a logo as an image, so one from a mod can't run scripts or load anything.
 - The World Editor puts new things in a folder for each kind, such as `teams` and `players`. It keeps the others in the file where it found them.
 
 ### Manifest
@@ -72,7 +74,7 @@ How the files of a world are laid out, and what the game says when one of them i
 This version reads regions, teams, players, roles and backgrounds. Champions, mastery tiers, translations and pictures come next, each with the screen that uses it.
 
 - **Region:** its name. New Game groups the teams by region.
-- **Team:** name, a tag of two to four capital letters or digits, and its region.
+- **Team:** name, a tag of two to four capital letters or digits, its region, and a logo if it has one. A square logo looks best. It must read well at 24 pixels, on dark and on light.
 - **Player:** nickname, birth date (`"2006-03-14"`), country (`"BR"`), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. The game generates the personality, so a package can't set it.
 - **Role:** its name, its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
 - **Background:** its name, and what it means for a new coach in one line of up to 160 characters. It has no effects until reputation and trust exist.
@@ -210,6 +212,24 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a mod that adds a region called "Oceania" and a background called "Streamer"
 - **When** the user starts a new game
 - **Then** both show the text of the package, in every language
+
+### PKGE-022: A team with a logo
+
+- **Given** a base package whose team has a logo, and a mod that replaces the team and gives it none
+- **When** the game loads the base alone, and then both
+- **Then** the team has its logo, and then none
+
+### PKGE-023: A logo that isn't there
+
+- **Given** a team whose logo names a file that its package doesn't have
+- **When** the user validates the package
+- **Then** the problem is on that team, and names the file
+
+### PKGE-024: A logo that isn't a picture
+
+- **Given** a team whose logo is a text file called `logo.svg`
+- **When** the user validates the package
+- **Then** the only problem is that file
 
 ## Open questions
 

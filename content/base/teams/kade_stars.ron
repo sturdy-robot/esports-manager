@@ -7,6 +7,7 @@
         "team:kade_stars": (
             name: "Kadê Stars",
             tag: "KDS",
+            logo: "teams/kade_stars.svg",
             region: "region:brazil",
         ),
     },

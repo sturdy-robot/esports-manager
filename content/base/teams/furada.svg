@@ -1,0 +1,35 @@
+<!--
+SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <g fill="#070809" stroke-linejoin="round">
+    <path stroke="#070809" stroke-width="8" d="M13 31C7 20 8 8 16 8Q21 8 29 12C44 6 60 9 69 15L65 16Q72 19 75 26L86 29C91 31 87 37 86 39Q90 46 82 50L75 49L73 46L70 47Q69 55 60 58L59 47Q50 44 42 53Q47 65 59 70Q65 72 72 66C80 70 77 86 56 84L46 82L50 88Q32 86 20 72L19 78Q8 67 11 51L7 55Q7 40 13 31Z"/>
+    <path stroke="#fff" stroke-width="5.6" d="M13 31C7 20 8 8 16 8Q21 8 29 12C44 6 60 9 69 15L65 16Q72 19 75 26L86 29C91 31 87 37 86 39Q90 46 82 50L75 49L73 46L70 47Q69 55 60 58L59 47Q50 44 42 53Q47 65 59 70Q65 72 72 66C80 70 77 86 56 84L46 82L50 88Q32 86 20 72L19 78Q8 67 11 51L7 55Q7 40 13 31Z"/>
+    <path d="M13 31C7 20 8 8 16 8Q21 8 29 12C44 6 60 9 69 15L65 16Q72 19 75 26L86 29C91 31 87 37 86 39Q90 46 82 50L75 49L73 46L70 47Q69 55 60 58L59 47Q50 44 42 53Q47 65 59 70Q65 72 72 66C80 70 77 86 56 84L46 82L50 88Q32 86 20 72L19 78Q8 67 11 51L7 55Q7 40 13 31Z"/>
+  </g>
+  <g fill="white">
+    <path d="M17 26Q11 17 15 13Q17 11 21 13Q16 14 17 26Z"/>
+    <path d="M11 44Q12 36 18 31Q17 36 11 44ZM16 46Q19 60 29 72Q12 61 16 46Z"/>
+    <path d="M48 23C51 7 55 18 66 25Q56 24 53 20Z"/>
+    <path d="M46 27Q52 21 68 31Q64 40 55 37Q49 35 46 27Z"/>
+    <ellipse cx="58" cy="31.8" rx="4" ry="4.8" fill="#070809"/>
+    <circle cx="59.4" cy="30.4" r="1.5"/>
+    <path d="M68 26L85 32Q78 32 77 38Q74 30 68 26Z"/>
+    <path d="M35 56C36 43 47 39 58 41Q75 44 82 38Q80 43 68 45Q67 51 62 54L62 45C51 42 41 46 35 56Z"/>
+    <path d="M74 45L84 41Q84 45 82 47L79 45.7L76.5 47.3Z"/>
+    <path d="M41 58Q57 76 72 70Q71 77 63 77Q51 76 41 58Z"/>
+    <path d="M30 46Q28 65 52 79Q34 75 29 61L29 66Q22 55 30 46Z"/>
+  </g>
+  <g transform="translate(32.5 26) rotate(45)">
+    <rect x="-5" y="-15" width="10" height="30" rx="3" fill="#d9985c"/>
+    <rect x="-15" y="-6" width="30" height="12" rx="4" fill="#070809"/>
+    <rect x="-14" y="-5" width="28" height="10" rx="3" fill="#ffdaa1"/>
+    <rect x="-4.8" y="-3.8" width="9.6" height="7.6" rx="1.4" fill="#eeb67b"/>
+    <g fill="#995b37">
+      <circle cx="-9.5" cy="-1.9" r="1.2"/><circle cx="-9.5" cy="1.9" r="1.2"/>
+      <circle cx="9.5" cy="-1.9" r="1.2"/><circle cx="9.5" cy="1.9" r="1.2"/>
+    </g>
+  </g>
+</svg>

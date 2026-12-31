@@ -30,6 +30,7 @@ fluent-syntax = "0.12.0"
 # No time zones (ADR 0012).
 jiff = { version = "1.1", default-features = false, features = ["std"] }
 regex = "1.12"
+roxmltree = "0.21"
 ron = "0.12.3"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0"

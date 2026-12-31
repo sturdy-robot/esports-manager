@@ -13,6 +13,7 @@ import type {
   Squad,
   SquadPlayer,
 } from "../bindings";
+import { TEAM } from "./team";
 
 const about: About = { version: "1.2.3" };
 
@@ -21,7 +22,7 @@ function player(nickname: string, role: RoleSummary, age: number, ovr: number): 
 }
 
 const career: Career = {
-  team: { id: "team:jacare", name: "Jacaré Esports" },
+  team: TEAM,
   today: "2027-02-10",
 };
 

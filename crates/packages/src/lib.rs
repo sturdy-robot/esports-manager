@@ -9,6 +9,7 @@ mod convert;
 mod files;
 mod load;
 mod parse;
+mod picture;
 mod piece;
 mod raw;
 

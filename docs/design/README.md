@@ -100,7 +100,7 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 - What an icon stands for is explained once, on the [Help page](../specs/help.md). Screens don't repeat it. Mastery shows its icon and name, for example, and never "+30%".
 - Every icon has a name. It shows on hover, focus and a long press, and screen readers say it.
 - In tables, lists and cards, the user chooses in the [settings](../specs/settings.md) which groups of icons have a word beside them.
-- Packages supply team crests. A team without one gets an empty square.
+- Packages supply team crests, as SVG files. A team without one gets an empty square.
 - Packages can supply player pictures. A player without one gets a silhouette.
 - Packages can supply champion pictures. A champion without one gets a figure for its class, with a symbol behind it.
 

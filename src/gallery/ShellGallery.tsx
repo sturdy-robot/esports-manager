@@ -17,9 +17,9 @@ import { useLanguage } from "../hooks/useLanguage";
 import { useTheme } from "../hooks/useTheme";
 import { useTitleFocus } from "../hooks/useTitleFocus";
 import { otherTheme } from "../lib/theme";
+import { TEAM } from "../test/team";
 import { galleryMessagesFor } from "./messages";
 
-const TEAM = "Jacaré Esports";
 const LINKS = 12;
 
 /** The bars with every approved place, at `#gallery/shell/home`. */

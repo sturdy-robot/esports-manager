@@ -1,0 +1,20 @@
+<!--
+SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <g transform="translate(0 1)">
+    <g fill="#11131d" stroke="#11131d" stroke-width="6" stroke-linejoin="round">
+      <path d="M32 26 36 13C52 -1 62 25 82 10L78 23C62 37 52 11 32 26Z"/>
+      <path transform="matrix(1 0 -.31 1 11.47 0)" d="M7 37H50V42L56 37H62Q68 37 71 42L77 37H81Q93 37 93 49V85H80V55L77 52H72V85H59V55L56 52H50V85H37V59H22L13 51H37V47H18Z"/>
+      <path stroke="none" d="M12 57H41L31 80 22 81 11 71Z"/>
+      <path d="M13 85C10 80 6 75 6 69C6 63 11 61 14 66L15 68 17 65C21 60 27 64 25 71 23 77 17 82 13 85Z"/>
+    </g>
+    <g fill="#fff">
+      <path d="M32 26 36 13C52 -1 62 25 82 10L78 23C62 37 52 11 32 26Z"/>
+      <path transform="matrix(1 0 -.31 1 11.47 0)" d="M7 37H50V42L56 37H62Q68 37 71 42L77 37H81Q93 37 93 49V85H80V55L77 52H72V85H59V55L56 52H50V85H37V59H22L13 51H37V47H18Z"/>
+    </g>
+    <path fill="#ef2940" d="M13 85C10 80 6 75 6 69C6 63 11 61 14 66L15 68 17 65C21 60 27 64 25 71 23 77 17 82 13 85Z"/>
+  </g>
+</svg>

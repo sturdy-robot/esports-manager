@@ -167,6 +167,8 @@ export type TeamSummary = {
 	id: string,
 	/**  Its full name. */
 	name: string,
+	/**  Its logo, as the text of an SVG picture. Not every team has one. */
+	logo?: string | null,
 };
 
 /**  The colours of the whole game. */

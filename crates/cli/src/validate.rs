@@ -122,6 +122,13 @@ fn reason(texts: &Texts, reason: &Reason) -> Result<String, TextError> {
         Reason::NoSuchThing(id) => {
             texts.text("problem-no-such-thing", &[("id", id.as_str().into())])
         }
+        Reason::NoSuchPicture(path) => {
+            texts.text("problem-no-such-picture", &[("path", path.as_str().into())])
+        }
+        Reason::NotAPicture => texts.text("problem-not-a-picture", &[]),
+        Reason::BigPicture { most } => {
+            texts.text("problem-big-picture", &[("most", (*most).into())])
+        }
         Reason::NoWeights => texts.text("problem-no-weights", &[]),
         Reason::NoStart => texts.text("problem-no-start", &[]),
         Reason::NoBackground => texts.text("problem-no-background", &[]),
@@ -244,6 +251,9 @@ mod tests {
                 known: vec![text()],
             },
             Reason::NoSuchThing(text()),
+            Reason::NoSuchPicture(text()),
+            Reason::NotAPicture,
+            Reason::BigPicture { most: 100 },
             Reason::NoWeights,
             Reason::NoStart,
             Reason::NoBackground,

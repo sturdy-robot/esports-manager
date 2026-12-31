@@ -11,8 +11,8 @@ import { Crest } from "../components/ui/Crest";
 import { Facts } from "../components/ui/Facts";
 import { EmptyState, ErrorState, LoadingState } from "../components/ui/States";
 import { type View, ViewSwitch } from "../components/ui/ViewSwitch";
+import { TEAM } from "../test/team";
 
-const TEAM = "Jacaré Esports";
 const PLAYERS: readonly SquadPlayer[] = [
   {
     id: "player:tijolo",
@@ -74,9 +74,10 @@ function States() {
         />
       </Card>
       <Card title={l10n.getString("gallery-team")}>
-        <p className="flex items-center gap-3 font-semibold">
-          <Crest />
-          {TEAM}
+        <p className="flex flex-wrap items-center gap-3 font-semibold">
+          <Crest logo={TEAM.logo} />
+          <Crest logo={null} />
+          {TEAM.name}
         </p>
       </Card>
     </div>

@@ -24,5 +24,6 @@ pub use settings::{
 pub use squad::{RoleSummary, Squad, SquadPlayer, squad};
 pub use version::{NotAVersion, Version};
 pub use world::{
-    GenreContent, PackageId, PackageInfo, PackageKind, World, WorldSource, WorldSummary, validate,
+    GenreContent, PackageId, PackageInfo, PackageKind, Svg, World, WorldSource, WorldSummary,
+    validate,
 };
