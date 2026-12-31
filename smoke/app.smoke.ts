@@ -71,21 +71,35 @@ async function checkCountries(app: WebdriverIO.Browser): Promise<void> {
   console.log(`${count} countries have a name and a flag`);
 }
 
+/** The list changes while it filters, so a click before it settles can miss. */
+async function chooseCountry(app: WebdriverIO.Browser, name: string): Promise<void> {
+  const field = app.$('input[role="combobox"]');
+  await field.setValue(name);
+  await app.waitUntil(async () => (await app.$$("[role=option]").length) === 1);
+  await app.$("[role=option]").click();
+  await app.$("[role=listbox]").waitForDisplayed({ reverse: true });
+  if ((await field.getValue()) !== name) {
+    throw new Error(`the coach has no country after choosing ${name}`);
+  }
+}
+
 /** The choices come from the files of the world that comes with the game. */
 async function startCareer(app: WebdriverIO.Browser): Promise<string> {
   const next = app.$("footer").$("button*=Next");
   await app.$("button*=New game").click();
   await app.$("h1=Which world?").waitForDisplayed({ timeout: 20_000 });
   await next.click();
+  await app.$("h1=Who are you?").waitForDisplayed();
   await app.$('input[type="text"]:not([role])').setValue("Rafa Moraes");
   await app.$("label=She").click();
   await checkCountries(app);
-  await app.$('input[role="combobox"]').setValue("Brazil");
-  await app.$("[role=option]").click();
+  await chooseCountry(app, "Brazil");
   await next.click();
+  await app.$("h1=Which team?").waitForDisplayed();
   // The best team comes first.
   const team = await app.$("h2").getText();
   await next.click();
+  await app.$("h1=When do you start?").waitForDisplayed();
   await app.$("footer").$("button*=Start").click();
   await app.$("h1=Squad").waitForDisplayed({ timeout: 20_000 });
   console.log(`a career starts with ${team}`);
