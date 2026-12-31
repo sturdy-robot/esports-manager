@@ -15,12 +15,14 @@ interface NameTipProps {
   readonly name: string;
   /** Leave it out for a picture that can't be pressed. */
   readonly onPress?: () => void;
+  /** In a column of icons, the name goes beside its icon, so it covers no other. */
+  readonly isBeside?: boolean;
   /** One element that passes its props on to the DOM. */
   readonly children: ReactElement;
 }
 
 /** Shows the name of an icon on hover, focus and a long press. */
-export function NameTip({ name, onPress, children }: NameTipProps) {
+export function NameTip({ name, onPress, isBeside = false, children }: NameTipProps) {
   const { isOpen, setOpen, touch } = useLongPress(onPress);
   return (
     <Tooltip.Root open={isOpen} onOpenChange={setOpen}>
@@ -29,6 +31,7 @@ export function NameTip({ name, onPress, children }: NameTipProps) {
       </Tooltip.Trigger>
       <Tooltip.Portal>
         <Tooltip.Content
+          side={isBeside ? "right" : "top"}
           sideOffset={6}
           collisionPadding={8}
           className="z-10 max-w-64 border border-control bg-raised px-3 py-2 text-primary"

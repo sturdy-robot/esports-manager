@@ -2,19 +2,12 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { useTitleFocus } from "./useTitleFocus";
 
 /** The page in use. Opening one moves the focus to its title. */
 export function usePage<Page extends string>(first: Page) {
-  const [page, setPage] = useState(first);
-  const shown = useRef(first);
-
-  useEffect(() => {
-    if (shown.current !== page) {
-      shown.current = page;
-      document.querySelector("h1")?.focus();
-    }
-  }, [page]);
-
-  return { page, openPage: setPage };
+  const [page, openPage] = useState(first);
+  useTitleFocus(page);
+  return { page, openPage };
 }

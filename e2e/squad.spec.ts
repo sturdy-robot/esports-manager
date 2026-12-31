@@ -62,7 +62,7 @@ test("a role from a mod keeps its name in every language", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("combobox").click();
   await page.getByRole("option", { name: "Português" }).click();
-  await page.getByRole("button", { name: "Elenco" }).click();
+  await page.getByRole("button", { name: "Equipe" }).click();
   await expect(players(page, "Titulares")).toHaveText([/Topo/, /Meio/, /Roamer/]);
 });
 
