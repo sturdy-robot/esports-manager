@@ -13,7 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 ## Principles
 
 1. **Dense but calm.** Tables and facts stay on screen. Greys carry them, and corners are square.
-2. **Cyan means you can act.** It marks buttons, links and the current item, and nothing else.
+2. **Cyan means you can act.** It marks buttons, links, the current item and the user's turn in the draft, and nothing else.
 3. **Icons first, words close by.** Every button, activity, role and team has an icon. Labels are short, one or two words when that is clear.
 4. **Colour never works alone.** Position, shape, an icon or a word says the same thing.
 5. **Dark and light are equals.** Every component is designed and tested in both.
@@ -93,6 +93,7 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 - In tables, lists and cards, the user chooses in the [settings](../specs/settings.md) which groups of icons have a word beside them.
 - Packages supply team crests. A team without one gets an empty square.
 - Packages can supply player pictures. A player without one gets a silhouette.
+- Packages can supply champion pictures. A champion without one gets a figure for its class, with a symbol behind it.
 
 | Group | Icons |
 |---|---|
@@ -104,6 +105,7 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 | Game | Resume, load, save, automatic save, world, import, export, delete, no team, leave, report a bug |
 | Answers | Listen, encourage, be direct, demand more |
 | Actions | Continue, talk, contract, edit, skip, release, compare, filter, add, done, close, retry, more |
+| Match | Play, pause, to the end, fight, tower, dragon, Baron, gold, ban, swap |
 | Performance | Terrible, bad, good, awesome, excellent, perfect |
 | Views | List, cards, tiers |
 | Signals | Warning, good to know, locked |
@@ -113,6 +115,7 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 - **Wide:** a sidebar that collapses to icons, a top bar with the team, search, theme and **Continue**, then the page. **Help** and **Settings** are at the bottom of the sidebar. When the window is short, the places above them scroll and they stay.
 - **Compact:** a bottom bar with five places, and **Continue** above it. The fifth place, "More", lists everything else, Meta, Help and Settings included.
 - **Outside a career**, on the main menu and in new game and load game, there is no sidebar. The main menu is only the full logo and buttons in the centre, with the links at the bottom left and the version at the bottom right. A task with steps has Back and Next at the bottom, in the same place on every step.
+- **In a match** there is no sidebar or bottom bar. The top has both teams with the score or the turn between them, and the main button is at the bottom. An arrow at the top left goes back to Home until the first game starts.
 - A component measures its own container, in rem. Larger text therefore switches to the smaller layout sooner, and nothing gets cut.
 - With very large text, the bottom bar shows the word only for the current place.
 
@@ -124,7 +127,7 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 
 ## Words
 
-- Buttons are verbs: "Prepare", "Release Pavio". The button that ends the turn is always "Continue", and no other button uses that word. Opening the last save is "Resume", and moving through steps is "Next".
+- Buttons are verbs: "Prepare", "Release Pavio". The button that ends the turn is always "Continue", and no other button uses that word. On a match day it becomes "Play match". Opening the last save is "Resume", and moving through steps is "Next".
 - Labels must still fit when Portuguese makes them longer. They wrap and never shrink.
 
 ## Pictures
@@ -140,6 +143,25 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ![The Home screen, light](mockups/home-light.webp)
 ![The Home screen on a phone, dark](mockups/home-compact-dark.webp)
 ![The Home screen on a phone, light](mockups/home-compact-light.webp)
+
+### Match day
+
+![Home on a match day](mockups/home-match-day-dark.webp)
+![Before the match](mockups/match-day-dark.webp)
+![The draft, the user's pick, dark](mockups/draft-pick-dark.webp)
+![The draft, the user's pick, light](mockups/draft-pick-light.webp)
+![The draft, the other team's pick](mockups/draft-other-team-dark.webp)
+![The draft, the user's ban](mockups/draft-ban-dark.webp)
+![Who plays what](mockups/draft-roles-dark.webp)
+![A game with commentary, dark](mockups/match-live-dark.webp)
+![A game with commentary, light](mockups/match-live-light.webp)
+![Between games](mockups/match-break-dark.webp)
+![The result](mockups/match-result-dark.webp)
+![The draft on a phone, the user's pick](mockups/draft-pick-compact-dark.webp)
+![The draft on a phone, the other team's pick](mockups/draft-other-team-compact-dark.webp)
+![A game on a phone](mockups/match-live-compact-dark.webp)
+![Between games on a phone](mockups/match-break-compact-dark.webp)
+![The result on a phone](mockups/match-result-compact-dark.webp)
 
 ### Main menu
 

@@ -62,12 +62,24 @@ Each champion has a page. Every mention of a champion leads to it.
 
 ### Drafting
 
-- The draft has no timer.
+- Each pick or ban has a time limit of 30 seconds. The [settings](settings.md) can make it 60 seconds or remove it.
+- When the time runs out, the game locks in the champion the user has selected. With none selected, it takes the assistant's first suggestion.
+- Selecting a champion doesn't lock it in. The user can change it until they press the button or the time runs out.
+- During the other team's turn, the user can look at champions and select one for their own next turn.
 - The user sees what the team has learned about the opponent, from matches, scrims and opponent review.
 - The assistant suggests three picks at each turn, with a reason for each. Better knowledge of the opponent and a better assistant give better suggestions.
 - After the picks, the user decides which player gets which champion.
-- The user can delegate the draft.
-- AI teams draft with the same knowledge rules. They never see something the user couldn't see in their place.
+- The user can delegate the draft at any turn. The assistant does what is left of it.
+- Before the first game of a match, the user can go back to Home during the draft. The draft pauses with every pick, ban and the time left, and continues from there. It never starts again.
+- AI teams draft with the same knowledge rules. They never see something the user couldn't see in their place, and that includes a champion the user has selected but not locked in.
+
+### The other team's turn
+
+- The other team takes 3 to 8 seconds for most picks and bans, and up to 20 when its best options are close to each other. It never runs out of time.
+- While it decides, it shows the champions it is looking at. Its slot says that nothing is locked in.
+- Some of those champions are a bluff. How often a team bluffs depends on its coach.
+- The assistant says when they think it is a bluff. A better assistant is right more often.
+- The waiting is only for show. The choice comes from the same seed, however long the wait is.
 
 ### What a draft is worth
 
@@ -84,7 +96,13 @@ Packages define champions, classes, tier limits, patches and the draft rules of 
 
 ## Screens
 
-The [design language](../design/README.md#champions) has the pictures of the champions page and of one champion. In compact, they are under "More". The draft's own mockups come later.
+The [design language](../design/README.md#champions) has the pictures of the champions page and of one champion. In compact, they are under "More".
+
+The draft has [its own pictures](../design/README.md#match-day): the user's pick, the other team's pick and the user's ban.
+
+- The top bar says whose turn it is and whether they pick or ban, with an arrow towards that team and the time left. The user's turn fills their half with cyan.
+- Picks and bans are at the bottom, one team on each side, with the button that locks in between them.
+- The middle has the champions, how both teams compare so far, and the assistant's suggestions.
 
 ## Scenarios
 
@@ -129,6 +147,48 @@ The [design language](../design/README.md#champions) has the pictures of the cha
 - **Given** a player of another team who the user never scouted
 - **When** the user opens the page of a champion that player uses
 - **Then** the page shows their games and wins, and says "not scouted" for their mastery
+
+### DRFT-008: Time runs out with a champion selected
+
+- **Given** the user's turn to pick, with a champion selected
+- **When** the time runs out
+- **Then** the user's team picks that champion
+
+### DRFT-009: Time runs out with nothing selected
+
+- **Given** the user's turn to ban, with no champion selected
+- **When** the time runs out
+- **Then** the user's team bans the assistant's first suggestion
+
+### DRFT-010: No time limit
+
+- **Given** the user turned off the time limit
+- **When** ten minutes pass on their turn
+- **Then** nothing is locked in, and the screen shows no countdown
+
+### DRFT-011: Leaving doesn't restart the draft
+
+- **Given** the first game's draft, with three picks made and 12 seconds left on the user's turn
+- **When** the user goes back to Home and then opens the match again
+- **Then** the same picks and bans are there, and the user has 12 seconds left
+
+### DRFT-012: Looking isn't picking
+
+- **Given** the other team shows a champion without locking it in
+- **When** its turn ends with another champion
+- **Then** only the second champion is picked, and the user can still pick the first
+
+### DRFT-013: The wait doesn't change the draft
+
+- **Given** the same teams, seed and user choices
+- **When** the draft runs once with the waiting and once without it
+- **Then** every pick and ban is the same
+
+### DRFT-014: The other team doesn't read the user's mind
+
+- **Given** two copies of the same draft, where the user selected a different champion in each before letting the other team choose
+- **When** the other team picks
+- **Then** it picks the same champion in both
 
 ## Open questions
 

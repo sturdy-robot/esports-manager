@@ -24,9 +24,17 @@ How the user talks to players and what comes of it. Two Openfoot Manager bugs sh
 
 - The user can delegate a 1on1 to the assistant. The player then trusts the assistant more, not the user.
 
+### Team talks
+
+- The user can talk to the whole team once after every game of a match.
+- Between games, the talk changes morale before the next game starts. It can lift the team or make things worse, and each player reacts in their own way.
+- After the last game it is the **final team talk**, with its own approaches. After a win they are celebrate, praise a player, stay grounded or point out mistakes.
+- The final team talk changes morale only. The match is over, so nothing else can change.
+- The user can skip a team talk. Delegating the match delegates its team talks too.
+
 ### Limits
 
-- The user can start two 1on1s a day. A talk that a player starts doesn't count.
+- The user can start two 1on1s a day. A talk that a player starts doesn't count, and neither does a team talk.
 - Repeating a topic with the same player soon has no effect, and then annoys them.
 - A talk or an answer takes effect once, even if the user presses the button twice.
 
@@ -47,11 +55,11 @@ How the user talks to players and what comes of it. Two Openfoot Manager bugs sh
 
 ## Moddable data
 
-Packages define topics and the lines people say, in each language.
+Packages define topics, the approaches of the final team talk and the lines people say, in each language.
 
 ## Screens
 
-None yet. Mockups follow once the design sessions end.
+The [design language](../design/README.md#match-day) has the pictures of both team talks. 1on1s are on Home and on the player's page.
 
 ## Scenarios
 
@@ -78,6 +86,24 @@ None yet. Mockups follow once the design sessions end.
 - **Given** the user promised a player a starting place by a date
 - **When** that date passes and the player hasn't started
 - **Then** the player's trust in the user falls, and the promise is marked as broken
+
+### TALK-005: One team talk after each game
+
+- **Given** the user talked to the team after the first game
+- **When** they try to talk to the team again before the second game
+- **Then** the game refuses, and they can talk again after the second game
+
+### TALK-006: A team talk can backfire
+
+- **Given** a team whose players react badly to being pushed
+- **When** the user demands more after a lost game
+- **Then** morale falls for at least one player before the next game
+
+### TALK-007: The final team talk changes only morale
+
+- **Given** a match that has ended
+- **When** the user has the final team talk
+- **Then** morale can change, and the result, the standings and the fans stay the same
 
 ## Open questions
 

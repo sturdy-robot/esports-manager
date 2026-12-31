@@ -25,6 +25,7 @@ How the user fits the game to themselves. The main menu and the sidebar open the
 | General | Theme | System, light, dark | System |
 | General | Commentary | Every moment, highlights, result only | Highlights |
 | General | Speed | Slow, normal, fast | Normal |
+| General | Time to pick or ban | 30 seconds, 60 seconds, off | 30 seconds |
 | General | Words next to icons: roles | On, off | On |
 | General | Words next to icons: champion classes | On, off | On |
 | General | Words next to icons: champion mastery | On, off | On |
@@ -35,6 +36,7 @@ How the user fits the game to themselves. The main menu and the sidebar open the
 | Accessibility | Motion | System, less | System |
 | Accessibility | Commentary for screen readers | At the match speed, slower, only when asked | At the match speed |
 
+- "Time to pick or ban" is the user's limit in the [draft](draft.md). Some people need longer to read, choose or press, so it can always be turned off.
 - "Words next to icons" is for tables, lists and cards. The page of one player or champion always has the words.
 - With the words on or off, every icon still shows its name on hover, on focus and on a long press. The Mid icon says "Mid", for example. Screen readers always say the name.
 - Each genre crate says which icon groups it has, so an FPS has its own switches.
