@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Competitions and calendar
 
 - **Prefix:** `COMP`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 

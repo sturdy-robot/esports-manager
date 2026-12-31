@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Components
 
-- **Status:** Draft, with the [design language](README.md).
+- **Status:** Accepted on 2026-12-30, with the [design language](README.md).
 
 Screens are built from these. When a screen needs something new, add it here first. The names are the names in code, under `src/components/ui`. Those marked "ours" have no Radix base and need their own keyboard and screen-reader tests ([ADR 0007](../adr/0007-accessibility.md)).
 
@@ -98,3 +98,34 @@ Every card and table has all three of the last ones.
 ## Not designed yet
 
 The draft board, live commentary, brackets and the weekly planner's editor get their design with their own screens.
+
+## Pictures
+
+### Buttons and choices
+
+![Buttons and choices, dark](mockups/buttons-dark.webp)
+![Buttons and choices, light](mockups/buttons-light.webp)
+
+### Fields
+
+![Fields, selectors and comboboxes, dark](mockups/fields-dark.webp)
+![Fields, selectors and comboboxes, light](mockups/fields-light.webp)
+
+### Cards and game data
+
+![Cards and game data, dark](mockups/cards-dark.webp)
+![Cards and game data, light](mockups/cards-light.webp)
+
+### Tables
+
+![Tables, dark](mockups/tables-dark.webp)
+![Tables, light](mockups/tables-light.webp)
+![A table on a phone, dark](mockups/phone-list-dark.webp)
+![A table on a phone, light](mockups/phone-list-light.webp)
+![Filters on a phone, dark](mockups/phone-filters-dark.webp)
+![Filters on a phone, light](mockups/phone-filters-light.webp)
+
+### Navigation, dialogs and messages
+
+![Navigation, dialogs and messages, dark](mockups/navigation-dark.webp)
+![Navigation, dialogs and messages, light](mockups/navigation-light.webp)

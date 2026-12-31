@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # World Editor
 
 - **Prefix:** `EDIT`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 

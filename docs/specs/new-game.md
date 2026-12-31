@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # New game and saving
 
 - **Prefix:** `GAME`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 
