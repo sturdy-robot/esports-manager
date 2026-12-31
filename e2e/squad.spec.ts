@@ -125,6 +125,14 @@ test("a squad that can't be read can be tried again", async ({ page }) => {
   await expect(players(page, "Starters")).toHaveCount(3);
 });
 
+test("a squad that is gone is an error, not a wait", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Squad" })).toBeVisible();
+  await page.evaluate(() => window.history.replaceState(null, "", "/?squad=none"));
+  await page.getByRole("button", { name: "Squad" }).click();
+  await expect(page.getByRole("alert")).toContainText("The squad couldn't be read.");
+});
+
 test("outside a career there is no squad to open", async ({ page }) => {
   await page.goto("/?squad=none");
   await expect(page.getByText(/1\.2\.3/)).toBeVisible();

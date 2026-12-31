@@ -23,16 +23,16 @@ export function Squad({ onBack }: { readonly onBack: () => void }) {
       <PageHeader title={l10n.getString("squad-title")}>
         <Button label={l10n.getString("squad-back")} icon="back" onPress={onBack} />
       </PageHeader>
-      {squad.isError ? (
+      {squad.data ? (
+        <Team squad={squad.data} />
+      ) : squad.isPending ? (
+        <LoadingState rows={5} />
+      ) : (
         <ErrorState
           title={l10n.getString("squad-failed")}
           help={l10n.getString("squad-failed-help")}
           onRetry={() => squad.refetch()}
         />
-      ) : squad.data ? (
-        <Team squad={squad.data} />
-      ) : (
-        <LoadingState rows={5} />
       )}
     </main>
   );
