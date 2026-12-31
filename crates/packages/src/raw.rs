@@ -166,3 +166,17 @@ pub(crate) struct Skills<T> {
     pub(crate) objective_control: T,
     pub(crate) game_sense: T,
 }
+
+#[cfg(test)]
+mod tests {
+    use serde::Deserialize;
+    use serde::de::value::{Error, StrDeserializer};
+
+    use super::Things;
+
+    #[test]
+    fn things_say_what_they_should_be() {
+        let read = Things::deserialize(StrDeserializer::<Error>::new("x"));
+        assert!(read.unwrap_err().to_string().contains("a map"));
+    }
+}

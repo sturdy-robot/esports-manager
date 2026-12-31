@@ -113,6 +113,11 @@ fn only_text_nobody_could_read_can_hide_an_id() {
         reasons.collect::<Vec<_>>(),
         [Reason::Unreadable, Reason::NotRon]
     );
+
+    let disk = disk
+        .write("mod/manifest.ron", needs_base("1.0.0"))
+        .write("mod/broken.ron", [0xff, 0xfe]);
+    assert_eq!(disk.problems(&["base", "mod"]).len(), 3);
 }
 
 #[test]
