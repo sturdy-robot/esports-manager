@@ -4,7 +4,7 @@
 
 import { type ReactLocalization, useLocalization } from "@fluent/react";
 import { useMemo } from "react";
-import type { Effect, Offer } from "../../bindings";
+import type { Offer } from "../../bindings";
 import { coachPictureName } from "../../components/coachPictureName";
 import { countriesByName } from "../../components/countries";
 import { Button } from "../../components/ui/Button";
@@ -18,6 +18,7 @@ import { RadioGroup } from "../../components/ui/RadioGroup";
 import { TextField } from "../../components/ui/TextField";
 import { backgroundWords } from "../../components/worldWords";
 import { type Draft, nameProblem } from "./choices";
+import { EffectLine } from "./EffectLine";
 
 export interface StepProps {
   readonly offer: Offer;
@@ -92,8 +93,8 @@ export function CoachStep({ offer, draft, onChange, isChecked }: CoachStepProps)
               children: (
                 <>
                   <span className="block text-muted">{about}</span>
-                  {background.effects.map((effect) => (
-                    <EffectLine key={effect} effect={effect} />
+                  {background.effects.map((one) => (
+                    <EffectLine key={one.effect} {...one} />
                   ))}
                 </>
               ),
@@ -103,26 +104,6 @@ export function CoachStep({ offer, draft, onChange, isChecked }: CoachStepProps)
       </section>
     </div>
   );
-}
-
-/** What the background changes in the game, unlike the story above it. */
-function EffectLine({ effect }: { readonly effect: Effect }) {
-  const { l10n } = useLocalization();
-  return (
-    <span className="mt-1 flex items-start gap-2">
-      <span className="flex h-lh shrink-0 items-center text-link">
-        <Icon name="add" />
-      </span>
-      <span className="min-w-0 break-words">{effectText(l10n, effect)}</span>
-    </span>
-  );
-}
-
-function effectText(l10n: ReactLocalization, effect: Effect): string {
-  switch (effect) {
-    case "close_rival_ranges":
-      return l10n.getString("effect-close-rival-ranges");
-  }
 }
 
 function nameError(l10n: ReactLocalization, name: string, longest: number): string | undefined {

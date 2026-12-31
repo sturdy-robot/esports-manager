@@ -299,6 +299,18 @@ background-streamer = Streamer
 background-streamer-about = You have more followers than some teams. Nobody is sure you can coach, but they'll all be watching.
 # What a background changes, after an icon that says if it is good or bad
 effect-close-rival-ranges = Rival players' OVR ranges are 3 points wide, not 5
+effect-close-solo-queue-ranges = Solo queue players' OVR ranges are 3 points wide, not 5
+effect-more-trust = Your players trust you a little more at first
+effect-better-first-talks = Your first 1on1s go a little better
+effect-better-team-talks = Your team talks work a little better
+effect-patient-board = The board's mood drops more slowly after losses
+effect-gain-fans = Your team gains some fans when you join
+effect-less-trust = Your players trust you a little less at first
+effect-less-trust-from-veterans = Players over 25 trust you a little less at first
+effect-fewer-offers = You get fewer job offers at first
+effect-harsher-news = The news is harsher after bad results
+effect-impatient-board = The board's mood drops faster after losses
+effect-lose-fans = Losing streaks cost your team more fans
 # What each picture of a coach shows, for people who can't see it
 picture-coach-1 = Black hair parted in the middle, black hoodie
 picture-coach-2 = Black bob with a fringe, navy jacket

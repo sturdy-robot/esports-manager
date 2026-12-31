@@ -35,7 +35,7 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 
 ### Backgrounds
 
-- A background has one small plus and one small minus. The card shows both, so the user knows what they choose.
+- A background has a small plus and a small minus. New face has two minuses. The card shows both, so the user knows what they choose.
 - The effects fade during the first season. They never change a match directly, and the [board's rules](board.md) for firing a coach stay the same.
 - Players and the news sometimes mention the coach's background.
 
@@ -49,7 +49,7 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 | Solo queue legend | Solo queue players' OVR ranges are 3 points wide, not 5 | Players over 25 trust them a little less at first |
 | Streamer | The team gains some fans when they join | Losing streaks cost more fans |
 
-- **A card shows a plus or a minus once it works.** The first is the Analyst's. The others wait for scouting, trust, talks, job offers, fans and the board.
+- **An effect that doesn't work yet says "coming soon" on the card.** The Analyst's plus works. The others wait for scouting, trust, talks, job offers, fans, news and the board.
 - **A narrow range is always inside the wide one,** at a place that says nothing about the number.
 
 ### How people refer to the coach

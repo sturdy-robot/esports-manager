@@ -299,6 +299,18 @@ background-streamer = Streamer
 background-streamer-about = Você tem mais seguidores do que alguns times. Ninguém sabe se você entende de treino, mas todo mundo vai assistir.
 # O que uma história muda, depois de um ícone que diz se é bom ou ruim
 effect-close-rival-ranges = As faixas de OVR dos rivais têm 3 pontos, em vez de 5
+effect-close-solo-queue-ranges = As faixas de OVR de quem joga solo queue têm 3 pontos, em vez de 5
+effect-more-trust = No começo, seus jogadores confiam um pouco mais em você
+effect-better-first-talks = Suas primeiras conversas individuais vão um pouco melhor
+effect-better-team-talks = Suas conversas com o time funcionam um pouco melhor
+effect-patient-board = O humor da diretoria cai mais devagar depois de derrotas
+effect-gain-fans = Seu time ganha alguns fãs quando você chega
+effect-less-trust = No começo, seus jogadores confiam um pouco menos em você
+effect-less-trust-from-veterans = No começo, jogadores com mais de 25 anos confiam um pouco menos em você
+effect-fewer-offers = No começo, você recebe menos propostas de trabalho
+effect-harsher-news = As notícias são mais duras depois de maus resultados
+effect-impatient-board = O humor da diretoria cai mais rápido depois de derrotas
+effect-lose-fans = Sequências de derrotas custam mais fãs ao seu time
 # What each picture of a coach shows, for people who can't see it
 picture-coach-1 = Cabelo preto repartido ao meio, moletom preto
 picture-coach-2 = Cabelo preto curto com franja, jaqueta azul-marinho

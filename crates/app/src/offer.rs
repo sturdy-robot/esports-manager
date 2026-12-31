@@ -53,8 +53,29 @@ pub struct BackgroundOffer {
     pub name: String,
     /// What it means for a new coach.
     pub about: String,
-    /// What it changes in a career.
-    pub effects: Vec<Effect>,
+    /// What it changes in a career. The good ones come first.
+    pub effects: Vec<EffectOffer>,
+}
+
+/// Something small that a background changes, and what to say about it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+pub struct EffectOffer {
+    /// What it changes.
+    pub effect: Effect,
+    /// Whether it helps the coach.
+    pub is_plus: bool,
+    /// Whether the game already has what it changes.
+    pub is_built: bool,
+}
+
+impl From<domain::Effect> for EffectOffer {
+    fn from(effect: domain::Effect) -> Self {
+        Self {
+            effect: effect.into(),
+            is_plus: effect.is_plus(),
+            is_built: effect.is_built(),
+        }
+    }
 }
 
 /// Something small that a background changes.
@@ -63,12 +84,48 @@ pub struct BackgroundOffer {
 pub enum Effect {
     /// The coach sees the close ranges of [`HiddenOvr`].
     CloseRivalRanges,
+    /// The OVR ranges of players from solo queue are narrow.
+    CloseSoloQueueRanges,
+    /// The players trust the coach a little more at first.
+    MoreTrust,
+    /// The first 1on1s go a little better.
+    BetterFirstTalks,
+    /// Team talks work a little better.
+    BetterTeamTalks,
+    /// The board's mood drops more slowly after losses.
+    PatientBoard,
+    /// The team gains some fans when the coach joins.
+    GainFans,
+    /// The players trust the coach a little less at first.
+    LessTrust,
+    /// Players over 25 trust the coach a little less at first.
+    LessTrustFromVeterans,
+    /// Fewer teams offer the coach a job at first.
+    FewerOffers,
+    /// The news is harsher after bad results.
+    HarsherNews,
+    /// The board's mood drops faster after losses.
+    ImpatientBoard,
+    /// Losing streaks cost the team more fans.
+    LoseFans,
 }
 
 impl From<domain::Effect> for Effect {
     fn from(effect: domain::Effect) -> Self {
         match effect {
             domain::Effect::CloseRivalRanges => Self::CloseRivalRanges,
+            domain::Effect::CloseSoloQueueRanges => Self::CloseSoloQueueRanges,
+            domain::Effect::MoreTrust => Self::MoreTrust,
+            domain::Effect::BetterFirstTalks => Self::BetterFirstTalks,
+            domain::Effect::BetterTeamTalks => Self::BetterTeamTalks,
+            domain::Effect::PatientBoard => Self::PatientBoard,
+            domain::Effect::GainFans => Self::GainFans,
+            domain::Effect::LessTrust => Self::LessTrust,
+            domain::Effect::LessTrustFromVeterans => Self::LessTrustFromVeterans,
+            domain::Effect::FewerOffers => Self::FewerOffers,
+            domain::Effect::HarsherNews => Self::HarsherNews,
+            domain::Effect::ImpatientBoard => Self::ImpatientBoard,
+            domain::Effect::LoseFans => Self::LoseFans,
         }
     }
 }
@@ -241,7 +298,7 @@ fn starter(member: &Member<'_>) -> StarterOffer {
 
 #[cfg(test)]
 mod tests {
-    use super::{BackgroundOffer, Effect, HiddenOvr, OvrRange, PackageOffer, offer};
+    use super::{BackgroundOffer, Effect, EffectOffer, HiddenOvr, OvrRange, PackageOffer, offer};
     use crate::test_world::world;
 
     #[test]
@@ -258,11 +315,20 @@ mod tests {
         assert_eq!(offer.pictures.first().unwrap(), "picture:coach_1");
         assert_eq!(offer.season_start, "2027-01-04");
         assert_eq!(offer.roster_start, "2026-11-16");
+        // The one that helps is also the one that is built.
+        let effect = |effect, is_plus| EffectOffer {
+            effect,
+            is_plus,
+            is_built: is_plus,
+        };
         let analyst = BackgroundOffer {
             id: "background:analyst".to_owned(),
             name: "Analyst".to_owned(),
             about: "Known by coaches.".to_owned(),
-            effects: vec![Effect::CloseRivalRanges],
+            effects: vec![
+                effect(Effect::CloseRivalRanges, true),
+                effect(Effect::LessTrust, false),
+            ],
         };
         assert_eq!(offer.backgrounds, [analyst]);
     }

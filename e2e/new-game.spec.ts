@@ -148,6 +148,7 @@ test("another team shows ranges", async ({ page }) => {
   await expect(card(page, /^Jacaré Esports/)).toContainText(/80.*–.*82/);
   await button(page, "Back").click();
   await expect(card(page, /^Analyst/)).toContainText("3 points wide");
+  await expect(card(page, /^Analyst/)).toContainText("less at firstComing soon");
   await card(page, /^Caster/).click();
   await button(page, "Next").click();
   await expect(card(page, /^Jacaré Esports/)).toContainText(/79.*–.*83/);

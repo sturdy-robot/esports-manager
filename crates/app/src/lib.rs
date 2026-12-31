@@ -23,8 +23,8 @@ mod world;
 pub use about::{About, about};
 pub use career::{Career, TeamSummary, career};
 pub use offer::{
-    BackgroundOffer, Effect, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer, RegionOffer,
-    StarterOffer, TeamOffer, offer,
+    BackgroundOffer, Effect, EffectOffer, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer,
+    RegionOffer, StarterOffer, TeamOffer, offer,
 };
 pub use problem::{Grammar, Place, Problem, Reason, Rule, ValueType};
 pub use save::{BrokenSave, Now, Save};

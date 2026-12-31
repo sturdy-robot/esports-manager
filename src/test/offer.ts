@@ -53,29 +53,66 @@ export const OFFER: Offer = {
       id: "background:analyst",
       name: "In English only",
       about: "In English only.",
-      effects: ["close_rival_ranges"],
+      effects: [
+        { effect: "close_rival_ranges", is_plus: true, is_built: true },
+        { effect: "less_trust", is_plus: false, is_built: false },
+      ],
     },
     {
       id: "background:assistant_coach",
       name: "In English only",
       about: "In English only.",
-      effects: [],
+      effects: [
+        { effect: "better_first_talks", is_plus: true, is_built: false },
+        { effect: "fewer_offers", is_plus: false, is_built: false },
+      ],
     },
-    { id: "background:caster", name: "In English only", about: "In English only.", effects: [] },
+    {
+      id: "background:caster",
+      name: "In English only",
+      about: "In English only.",
+      effects: [
+        { effect: "better_team_talks", is_plus: true, is_built: false },
+        { effect: "harsher_news", is_plus: false, is_built: false },
+      ],
+    },
     {
       id: "background:former_pro",
       name: "In English only",
       about: "In English only.",
-      effects: [],
+      effects: [
+        { effect: "more_trust", is_plus: true, is_built: false },
+        { effect: "impatient_board", is_plus: false, is_built: false },
+      ],
     },
-    { id: "background:new_face", name: "In English only", about: "In English only.", effects: [] },
+    {
+      id: "background:new_face",
+      name: "In English only",
+      about: "In English only.",
+      effects: [
+        { effect: "patient_board", is_plus: true, is_built: false },
+        { effect: "less_trust", is_plus: false, is_built: false },
+        { effect: "fewer_offers", is_plus: false, is_built: false },
+      ],
+    },
     {
       id: "background:solo_queue_legend",
       name: "In English only",
       about: "In English only.",
-      effects: [],
+      effects: [
+        { effect: "close_solo_queue_ranges", is_plus: true, is_built: false },
+        { effect: "less_trust_from_veterans", is_plus: false, is_built: false },
+      ],
     },
-    { id: "background:streamer", name: "In English only", about: "In English only.", effects: [] },
+    {
+      id: "background:streamer",
+      name: "In English only",
+      about: "In English only.",
+      effects: [
+        { effect: "gain_fans", is_plus: true, is_built: false },
+        { effect: "lose_fans", is_plus: false, is_built: false },
+      ],
+    },
     {
       id: "background:chess",
       name: "Chess coach",
