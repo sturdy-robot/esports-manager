@@ -80,33 +80,11 @@ fn average(ages: impl Iterator<Item = i16>) -> Option<f64> {
 mod tests {
     use std::collections::BTreeMap;
 
-    use domain::{Country, GeneralSkills, Name, Person, Skill, Tag, Team};
+    use domain::{Country, Name, Person, Skill, Tag, Team};
     use moba::{Player, Role, Skills, Weights};
 
     use super::{SquadPlayer, TeamSummary, squad};
     use crate::{GenreContent, World};
-
-    /// The same value for every skill.
-    fn all<T: Copy>(value: T) -> Skills<T> {
-        Skills {
-            general: GeneralSkills {
-                mentality: value,
-                focus: value,
-                tilt_resistance: value,
-                communication: value,
-            },
-            laning: value,
-            farming: value,
-            reflexes: value,
-            accuracy: value,
-            kiting: value,
-            positioning: value,
-            improvisation: value,
-            support: value,
-            objective_control: value,
-            game_sense: value,
-        }
-    }
 
     fn player(nickname: &str, born: &str) -> Player {
         Player {
@@ -118,7 +96,7 @@ mod tests {
             },
             team: Some("team:us".parse().unwrap()),
             role: "role:mid".parse().unwrap(),
-            skills: all(Skill::new(86).unwrap()),
+            skills: Skills::all(Skill::new(86).unwrap()),
         }
     }
 
@@ -129,7 +107,7 @@ mod tests {
         };
         let role = Role {
             place: 1,
-            weights: Weights::new(all(1)).unwrap(),
+            weights: Weights::new(Skills::all(1)).unwrap(),
         };
         World {
             packages: Vec::new(),
