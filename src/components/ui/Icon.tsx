@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { ICONS, type IconName } from "./icons";
+import { FILLS, ICONS, type IconName } from "./icons";
 
 const SIZES = { small: "size-4", normal: "size-5", large: "size-6" } as const;
 
@@ -24,6 +24,7 @@ export function Icon({ name, size = "normal" }: IconProps) {
       strokeLinejoin="round"
       className={`shrink-0 ${SIZES[size]}`}
     >
+      {FILLS[name] && <path d={FILLS[name]} fill="currentColor" stroke="none" />}
       <path d={ICONS[name]} />
     </svg>
   );

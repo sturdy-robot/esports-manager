@@ -2,6 +2,9 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+const STAR =
+  "M12 4 L14.4 9 L19.8 9.7 L15.9 13.5 L16.8 18.9 L12 16.3 L7.2 18.9 L8.1 13.5 L4.2 9.7 L9.6 9 Z";
+
 /**
  * Every icon, as a line drawn on a 24 by 24 grid. One icon has one meaning in
  * the whole game (docs/design/README.md).
@@ -80,6 +83,14 @@ export const ICONS = {
   snowflake:
     "M12 3 V21 M4.2 7.5 L19.8 16.5 M19.8 7.5 L4.2 16.5 M9.5 4.5 L12 7 L14.5 4.5 M9.5 19.5 L12 17 L14.5 19.5",
   steady: "M12 20 A8 8 0 1 0 12 4 A8 8 0 0 0 12 20 M8 12 H16",
+  // Match performance
+  skull:
+    "M12 3.5 C7.5 3.5 4.5 6.8 4.5 10.8 C4.5 13.4 5.7 15.3 7.5 16.4 V20 H16.5 V16.4 C18.3 15.3 19.5 13.4 19.5 10.8 C19.5 6.8 16.5 3.5 12 3.5 Z M10.5 20 V17.5 M13.5 20 V17.5 M9 11 V11.6 M15 11 V11.6",
+  "star-crossed": `${STAR} M4 3.5 L20 20.5`,
+  star: STAR,
+  "star-half": STAR,
+  "star-full": STAR,
+  crown: "M4 7.5 L8.3 11.5 L12 5 L15.7 11.5 L20 7.5 L18.5 18.5 H5.5 Z",
   // Themes
   light:
     "M12 16 A4 4 0 1 0 12 8 A4 4 0 0 0 12 16 M12 2.8 V5 M12 19 V21.2 M2.8 12 H5 M19 12 H21.2 M5.5 5.5 L7 7 M17 17 L18.5 18.5 M18.5 5.5 L17 7 M7 17 L5.5 18.5",
@@ -87,3 +98,9 @@ export const ICONS = {
 } as const;
 
 export type IconName = keyof typeof ICONS;
+
+/** The solid part of the icons that have one, drawn under the line. */
+export const FILLS: Partial<Record<IconName, string>> = {
+  "star-half": "M12 4 L9.6 9 L4.2 9.7 L8.1 13.5 L7.2 18.9 L12 16.3 Z",
+  "star-full": STAR,
+};

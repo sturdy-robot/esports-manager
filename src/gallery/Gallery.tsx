@@ -10,7 +10,10 @@ import { FORM_LEVELS, Form } from "../components/ui/Form";
 import { Icon } from "../components/ui/Icon";
 import { ICONS, type IconName } from "../components/ui/icons";
 import { MORALE_LEVELS, Morale } from "../components/ui/Morale";
+import { NameTips } from "../components/ui/NameTip";
 import { PageHeader } from "../components/ui/PageHeader";
+import { PERFORMANCE_MARKS, Performance } from "../components/ui/Performance";
+import { LastFive, RESULTS, Result } from "../components/ui/Result";
 import { useLanguage } from "../hooks/useLanguage";
 import { Buttons } from "./Buttons";
 import { galleryMessagesFor } from "./messages";
@@ -20,7 +23,9 @@ export function Gallery() {
   const { language, setLanguage, l10n } = useLanguage(() => "en", galleryMessagesFor);
   return (
     <LocalizationProvider l10n={l10n}>
-      <Samples language={language} onLanguageChange={setLanguage} />
+      <NameTips>
+        <Samples language={language} onLanguageChange={setLanguage} />
+      </NameTips>
     </LocalizationProvider>
   );
 }
@@ -56,6 +61,23 @@ function Samples({ language, onLanguageChange }: SamplesProps) {
         {FORM_LEVELS.map((level) => (
           <Form key={level} level={level} />
         ))}
+      </Group>
+      <Group title={l10n.getString("gallery-performance")}>
+        {PERFORMANCE_MARKS.map((mark) => (
+          <Performance key={mark} mark={mark} showWord />
+        ))}
+        {PERFORMANCE_MARKS.map((mark) => (
+          <Performance key={mark} mark={mark} />
+        ))}
+      </Group>
+      <Group title={l10n.getString("gallery-results")}>
+        {RESULTS.map((result) => (
+          <Result key={result} result={result} showWord />
+        ))}
+        {RESULTS.map((result) => (
+          <Result key={result} result={result} />
+        ))}
+        <LastFive results={["won", "won", "won", "drawn", "lost"]} />
       </Group>
       <Group title={l10n.getString("gallery-icons")}>
         {(Object.keys(ICONS) as IconName[]).map((name) => (

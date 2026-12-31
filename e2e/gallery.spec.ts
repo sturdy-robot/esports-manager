@@ -100,8 +100,49 @@ test("holding a finger on an icon button shows its name without pressing it", as
   await expect(pressed(page, 1)).toBeVisible();
 });
 
-test("morale and form have a name without the word beside them", async ({ page }) => {
-  for (const name of ["Very high", "Very low", "Hot", "Cold"]) {
+// spec: SETT-006
+test("pointing at an icon shows its name, with or without the word", async ({ page }) => {
+  await page.getByRole("img", { name: "Terrible", exact: true }).hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Terrible");
+  await page.mouse.move(0, 0, { steps: 40 });
+  await expect(page.getByRole("tooltip")).toBeHidden();
+  await page.getByText("Terrible", { exact: true }).locator("svg").hover();
+  await expect(page.getByRole("tooltip")).toHaveText("Terrible");
+});
+
+// spec: SETT-006
+test("an icon without its word shows its name on focus", async ({ page }) => {
+  await page.getByRole("img", { name: "Very high", exact: true }).focus();
+  await expect(page.getByRole("tooltip")).toHaveText("Very high");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("img", { name: "High", exact: true })).toBeFocused();
+  await expect(page.getByRole("tooltip")).toHaveText("High");
+});
+
+// spec: SETT-006
+test("holding a finger on an icon shows its name", async ({ page }) => {
+  const icon = page.getByRole("img", { name: "Perfect", exact: true });
+  const finger = { pointerType: "touch", bubbles: true };
+  await icon.dispatchEvent("pointerdown", finger);
+  await expect(page.getByRole("tooltip")).toHaveText("Perfect");
+  await icon.dispatchEvent("pointerup", finger);
+  await icon.dispatchEvent("click");
+  await expect(page.getByRole("tooltip")).toHaveText("Perfect");
+});
+
+test("every scale has a name without the word beside it", async ({ page }) => {
+  const names = ["Very high", "Very low", "Hot", "Cold", "Terrible", "Perfect", "Won", "Lost"];
+  for (const name of names) {
     await expect(page.getByRole("img", { name, exact: true })).toBeVisible();
   }
+});
+
+test("the last matches are read out as one list, in the user's language", async ({ page }) => {
+  const row = page.getByRole("img", {
+    name: /^Last matches, newest at the end: .*Won, Drawn, Lost/,
+  });
+  await expect(row).toHaveText("WWWDL");
+  await page.getByRole("combobox").click();
+  await page.getByRole("option", { name: "Português (Brasil)" }).click();
+  await expect(page.getByRole("img", { name: /Vitória, Empate, Derrota/ })).toHaveText("VVVED");
 });

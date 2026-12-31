@@ -18,3 +18,5 @@ gallery-pressed = Pressed { $count } times
 gallery-morale = Morale
 gallery-form = Form
 gallery-icons = Icons
+gallery-performance = Match performance
+gallery-results = Results

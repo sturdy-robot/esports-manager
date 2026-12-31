@@ -25,3 +25,21 @@ form-good = Boa
 form-steady = Estável
 form-poor = Ruim
 form-cold = Péssima
+
+# How a player did in one match, from worst to best
+performance-terrible = Péssima
+performance-bad = Ruim
+performance-good = Boa
+performance-awesome = Incrível
+performance-excellent = Excelente
+performance-perfect = Perfeita
+
+# How a match ended for a team. The letter fits in a small square.
+result-won = Vitória
+result-won-letter = V
+result-drawn = Empate
+result-drawn-letter = E
+result-lost = Derrota
+result-lost-letter = D
+# $results is a list such as "Vitória, Derrota, Vitória"
+last-matches = Últimas partidas, a mais recente no fim: { $results }

@@ -18,3 +18,5 @@ gallery-pressed = Pressionado { $count } vezes
 gallery-morale = Moral
 gallery-form = Fase
 gallery-icons = Ícones
+gallery-performance = Desempenho na partida
+gallery-results = Resultados
