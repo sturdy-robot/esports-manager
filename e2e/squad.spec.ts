@@ -78,6 +78,24 @@ test("a player has their picture, or a silhouette", async ({ page }) => {
   await expect(pictureOf(page, "Tijolo")).toHaveCount(0);
 });
 
+test("a large picture keeps every pixel when a list makes it small", async ({ page }) => {
+  await openSquad(page, "?pictures=large");
+  const picture = pictureOf(page, "Pavio");
+  await expect(picture).not.toHaveJSProperty("naturalWidth", 512);
+  const { shown, width, colour } = await picture.evaluate((element: HTMLImageElement) => {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    context?.drawImage(element, 0, 0);
+    const width = element.naturalWidth;
+    const shown = element.clientWidth * window.devicePixelRatio;
+    return { shown, width, colour: context?.getImageData(5, 5, 1, 1).data[0] ?? 0 };
+  });
+  expect(width).toBeGreaterThanOrEqual(shown);
+  expect(width).toBeLessThan(shown * 2);
+  expect(colour).toBeGreaterThan(100);
+  expect(colour).toBeLessThan(155);
+});
+
 for (const pictures of ["broken", "damaged"]) {
   test(`the squad still shows when its pictures are ${pictures}`, async ({ page }) => {
     await openSquad(page, `?pictures=${pictures}`);
