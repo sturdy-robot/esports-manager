@@ -87,6 +87,7 @@ function Option({ id, option, isChosen, isActive, onPick }: OptionProps) {
       className={`flex min-h-11 items-center gap-3 px-3 py-1 hover:bg-active aria-disabled:text-muted aria-selected:font-semibold ${isActive ? "-outline-offset-2 bg-active outline-2 outline-focus" : ""}`}
     >
       <span className="w-5 shrink-0 text-link">{isChosen && <Icon name="done" />}</span>
+      {option.picture}
       <span className="min-w-0 break-words">
         {before}
         {match !== "" && (

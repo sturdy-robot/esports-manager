@@ -184,6 +184,9 @@ importers:
       '@tauri-apps/api':
         specifier: 2.13.0
         version: 2.13.0
+      flag-icons:
+        specifier: 7.10.0
+        version: 7.10.0
       radix-ui:
         specifier: 1.10.1
         version: 1.10.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -2183,6 +2186,9 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
+
+  flag-icons@7.10.0:
+    resolution: {integrity: sha512-U/L79AtPhg4xHqHJT/wdqk/IZ946opcWxmEjH1c6qLuDxKy5ki8MUp13aR0Ue9rRe/t4sqR+wcnzdTrPftJmJg==}
 
   formatly@0.14.1:
     resolution: {integrity: sha512-4JWAuOhSHsXsmi+GSDjXmCzefEdX7uW2VwIcbREqalZYeVeOSwoE+ZkTyWzXHQnFdUt6muOlcrrRhUCUYeaCXA==}
@@ -4735,6 +4741,8 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
+
+  flag-icons@7.10.0: {}
 
   formatly@0.14.1:
     dependencies:

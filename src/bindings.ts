@@ -162,6 +162,8 @@ export type Offer = {
 	longest_name: number,
 	/**  The ids of the pictures that come with the game. */
 	pictures: string[],
+	/**  The code of every country, such as `BR`. */
+	countries: string[],
 	/**  What a coach can have done before. */
 	backgrounds: BackgroundOffer[],
 	/**  Every region that has a team. */

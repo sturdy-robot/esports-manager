@@ -20,6 +20,9 @@ What a player is good at, who they are, how they feel today, and how that change
 - A player has a nickname, an age, a nationality and the languages they speak, each with a level.
 - People refer to a player as She, He or They. This only changes words. It never changes skills, money or who can play where, and every team is open to everyone.
 - "They" is for people who chose it, and for a player whose package doesn't say. [ADR 0006](../adr/0006-i18n.md) says how each language writes it.
+- **A country shows its flag and its name,** also in lists. The name is in the user's language.
+- England, Scotland, Wales and Northern Ireland are in the list instead of the United Kingdom. Searching for the United Kingdom finds all four.
+- The list has places that have their own ISO code and people who live there, such as Puerto Rico, and Kosovo.
 - A package can give a player a picture. Without one, the game shows a silhouette.
 - **Value** is what other teams would probably pay. It is an estimate, like potential, and follows OVR, potential, age, contract length and fans.
 
@@ -187,6 +190,12 @@ The [design language](../design/README.md#pictures) has the pictures of the Squa
 - **Given** a package whose player has no picture
 - **When** the user opens the squad
 - **Then** the player has a silhouette, and the package loads without a warning
+
+### PLYR-012: The nations of the United Kingdom
+
+- **Given** a new coach
+- **When** the user looks for "United Kingdom" in the nationalities
+- **Then** they find England, Scotland, Wales and Northern Ireland, each with its own flag
 
 ## Open questions
 

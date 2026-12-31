@@ -22,9 +22,11 @@ interface ComboboxProps extends FieldWords {
 
 /** One from a long list, found by typing part of its name. */
 export function Combobox(props: ComboboxProps) {
-  const { label, help, error, value, example, count, none } = props;
+  const { label, help, error, value, options, example, count, none } = props;
   const { l10n } = useLocalization();
   const { text, found, isOpen, activeValue, pick, handlers } = useCombobox(props);
+  // While the user types, the picture of the last choice would be wrong.
+  const picture = options.find((one) => one.value === value && one.label === text)?.picture;
   const hasFound = found.length > 0;
   const notes = hasFound ? [count(found.length)] : [none(text), l10n.getString("search-none-help")];
   return (
@@ -36,7 +38,7 @@ export function Combobox(props: ComboboxProps) {
           <Popover.Root open={isOpen}>
             <Popover.Anchor className="relative flex items-center">
               <span className="pointer-events-none absolute start-3 text-muted">
-                <Icon name="talent" />
+                {picture ?? <Icon name="talent" />}
               </span>
               <input
                 {...words}
@@ -50,7 +52,7 @@ export function Combobox(props: ComboboxProps) {
                 aria-activedescendant={activeId}
                 placeholder={example}
                 value={text}
-                className="min-h-11 w-full min-w-0 text-ellipsis border border-control bg-base-surface px-10 placeholder:text-muted hover:bg-active aria-invalid:border-danger aria-invalid:inset-ring aria-invalid:inset-ring-danger"
+                className={`min-h-11 w-full min-w-0 text-ellipsis border border-control bg-base-surface pe-10 placeholder:text-muted hover:bg-active aria-invalid:border-danger aria-invalid:inset-ring aria-invalid:inset-ring-danger ${picture ? "ps-12" : "ps-10"}`}
               />
               <span className="pointer-events-none absolute end-3">
                 <Icon name={isOpen ? "collapse" : "expand"} />

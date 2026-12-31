@@ -110,6 +110,25 @@ test("going back keeps what the user chose", async ({ page }) => {
   await expect(button(page, "Settings")).toBeVisible();
 });
 
+// spec: PLYR-012
+test("a country has its flag, and the United Kingdom finds its nations", async ({ page }) => {
+  await goTo(page, "coach");
+  const field = page.getByRole("combobox", { name: "Nationality" });
+  await field.fill("united kingdom");
+  await expect(page.getByRole("option")).toHaveCount(4);
+  await expect(page.getByRole("listbox")).not.toContainText("United Kingdom");
+  const wales = page.getByRole("option", { name: "Wales" });
+  const flag = wales.locator("img");
+  await expect(flag).toHaveJSProperty("complete", true);
+  await expect(flag).not.toHaveJSProperty("naturalWidth", 0);
+  await expectAccessible(page);
+  await expectNothingClipped(page);
+  await wales.click();
+  await expect(field).toHaveValue("Wales");
+  await field.fill("");
+  await expect(page.getByRole("option")).toHaveCount(13);
+});
+
 // spec: PKGE-021
 test("the game translates its own names and shows a mod's as they are", async ({ page }) => {
   await goTo(page, "coach");

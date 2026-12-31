@@ -30,7 +30,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `TextField` | Short or long text | | Native input |
 | `NumberField` | Money, lengths, skills | Buttons and typing. Shows its limit in the help | Ours |
 | `Select` | Up to about ten fixed options | The current one has a tick | Radix Select |
-| `Combobox` | Long lists: champions, teams, players | Filters while typing, underlines the match and announces the count. Extra facts on the right. An option that can't be picked says why | Ours |
+| `Combobox` | Long lists: champions, teams, players | Filters while typing, underlines the match and announces the count. A picture, such as a flag, goes before the name. Extra facts on the right. An option that can't be picked says why | Ours |
 | `MultiCombobox` | Several from a long list | Chosen items are chips with a remove button | Ours |
 | `Checkbox` | Choices that wait for Save | Has a "some" state | Radix Checkbox |
 | `RadioGroup` | One of a few, in a form | | Radix Radio Group |
@@ -50,6 +50,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Count` | How many things wait | Announced with what it counts | Ours |
 | `Crest` | A team | Beside the team's name | Ours |
 | `PlayerPicture` | A player | Beside the player's name. A silhouette when the package has no picture | Ours |
+| `Flag` | A country | Beside the country's name. A thin line keeps white flags visible | `flag-icons` |
 | `CoachPicture` | The user's coach | Beside words. It comes with the game, not with a package | Ours |
 | `TeamLink`, `PlayerLink` | Every mention of a team or a player | Crest or picture, then the name, as one link. A smaller version fits in a sentence | Native link |
 | `PlayerCard` | A player in the cards view | Picture, OVR, potential, name, role, stamina, morale, form, last match and best champion. The name opens the page | `Card`, `PlayerLink` |

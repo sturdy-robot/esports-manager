@@ -6,17 +6,17 @@ import { type ReactLocalization, useLocalization } from "@fluent/react";
 import { useMemo } from "react";
 import type { Offer } from "../../bindings";
 import { coachPictureName } from "../../components/coachPictureName";
+import { countriesByName } from "../../components/countries";
 import { Button } from "../../components/ui/Button";
 import { ChoiceCards } from "../../components/ui/ChoiceCards";
 import { CoachPicture } from "../../components/ui/CoachPicture";
 import { Combobox } from "../../components/ui/Combobox";
+import { Flag } from "../../components/ui/Flag";
 import { Icon } from "../../components/ui/Icon";
 import { PicturePicker } from "../../components/ui/PicturePicker";
 import { RadioGroup } from "../../components/ui/RadioGroup";
 import { TextField } from "../../components/ui/TextField";
 import { backgroundWords } from "../../components/worldWords";
-import { countriesIn } from "../../lib/countries";
-import { languageOf } from "../../lib/languages";
 import { type Draft, nameProblem } from "./choices";
 
 export interface StepProps {
@@ -73,7 +73,7 @@ export function CoachStep({ offer, draft, onChange, isChecked }: CoachStepProps)
           ]}
           onChange={(pronouns) => onChange({ pronouns })}
         />
-        <Nationality draft={draft} onChange={onChange} isChecked={isChecked} />
+        <Nationality offer={offer} draft={draft} onChange={onChange} isChecked={isChecked} />
       </div>
       <section aria-labelledby="new-background" className="flex min-w-0 flex-col gap-2">
         <h2 id="new-background" className="font-semibold text-card">
@@ -109,10 +109,18 @@ function nameError(l10n: ReactLocalization, name: string, longest: number): stri
   }
 }
 
-function Nationality({ draft, onChange, isChecked }: Omit<CoachStepProps, "offer">) {
+function Nationality({ offer, draft, onChange, isChecked }: CoachStepProps) {
   const { l10n } = useLocalization();
-  const language = languageOf(l10n);
-  const countries = useMemo(() => countriesIn(language), [language]);
+  const countries = useMemo(
+    () =>
+      countriesByName(l10n, offer.countries).map(({ code, name, alias }) => ({
+        value: code,
+        label: name,
+        picture: <Flag country={code} />,
+        ...(alias !== undefined && { alias }),
+      })),
+    [l10n, offer.countries],
+  );
   const isMissing = isChecked && draft.country === undefined;
   return (
     <Combobox

@@ -4,7 +4,7 @@
 
 use std::cmp::Reverse;
 
-use domain::{Estimate, Name, RegionId};
+use domain::{Country, Estimate, Name, RegionId};
 use moba::Member;
 use serde::Serialize;
 use specta::Type;
@@ -25,6 +25,8 @@ pub struct Offer {
     pub longest_name: u32,
     /// The ids of the pictures that come with the game.
     pub pictures: Vec<String>,
+    /// The code of every country, such as `BR`.
+    pub countries: Vec<String>,
     /// What a coach can have done before.
     pub backgrounds: Vec<BackgroundOffer>,
     /// Every region that has a team.
@@ -139,6 +141,9 @@ pub fn offer(world: &World) -> Offer {
         roster_start: world.start.roster().to_string(),
         longest_name: u32::try_from(Name::MOST).unwrap_or(u32::MAX),
         pictures: pictures(),
+        countries: Country::all()
+            .map(|country| country.as_str().to_owned())
+            .collect(),
         backgrounds: world
             .backgrounds
             .iter()
@@ -208,6 +213,7 @@ mod tests {
         };
         assert_eq!(offer.packages, [package]);
         assert_eq!(offer.longest_name, 40);
+        assert_eq!(offer.countries.len(), domain::Country::all().count());
         assert_eq!(offer.pictures.first().unwrap(), "picture:coach_1");
         assert_eq!(offer.season_start, "2027-01-04");
         assert_eq!(offer.roster_start, "2026-11-16");
