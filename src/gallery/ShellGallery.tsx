@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { LocalizationProvider, useLocalization } from "@fluent/react";
+import { useState } from "react";
+import type { ThemeChoice } from "../bindings";
 import { ThemeSwitch } from "../components/ThemeSwitch";
 import { Button } from "../components/ui/Button";
 import type { IconName } from "../components/ui/icons";
@@ -14,6 +16,7 @@ import { useAddress } from "../hooks/useAddress";
 import { useLanguage } from "../hooks/useLanguage";
 import { useTheme } from "../hooks/useTheme";
 import { useTitleFocus } from "../hooks/useTitleFocus";
+import { otherTheme } from "../lib/theme";
 import { galleryMessagesFor } from "./messages";
 
 const TEAM = "Jacaré Esports";
@@ -22,7 +25,7 @@ const LINKS = 12;
 /** The bars with every approved place, at `#gallery/shell/home`. */
 export function ShellGallery() {
   const isPseudo = new URLSearchParams(window.location.search).has("pseudo");
-  const { l10n } = useLanguage(() => (isPseudo ? "en-XA" : "en"), galleryMessagesFor);
+  const l10n = useLanguage(isPseudo ? "en-XA" : "en", galleryMessagesFor);
   return (
     <LocalizationProvider l10n={l10n}>
       <NameTips>
@@ -34,7 +37,8 @@ export function ShellGallery() {
 
 function Sample() {
   const { l10n } = useLocalization();
-  const { theme, switchTheme } = useTheme();
+  const [choice, setChoice] = useState<ThemeChoice>("system");
+  const theme = useTheme(choice);
   const address = useAddress();
   useTitleFocus(address);
   const place = (id: string, icon: IconName, name: string): Place => ({
@@ -77,13 +81,13 @@ function Sample() {
       current={address}
       team={TEAM}
       detail={l10n.getString("gallery-shell-detail")}
-      tools={<ThemeSwitch theme={theme} onSwitch={switchTheme} />}
+      tools={<ThemeSwitch theme={theme} onSwitch={() => setChoice(otherTheme(theme))} />}
       action={
         <Button
           kind="main"
           label={l10n.getString("gallery-shell-action")}
           icon="continue"
-          onPress={switchTheme}
+          onPress={() => setChoice(otherTheme(theme))}
         />
       }
     >

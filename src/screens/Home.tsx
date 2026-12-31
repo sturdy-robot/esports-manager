@@ -3,21 +3,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { Localized, useLocalization } from "@fluent/react";
+import type { ReactNode } from "react";
 import { Button } from "../components/ui/Button";
 import { PageHeader } from "../components/ui/PageHeader";
 import { useAbout } from "../hooks/useAbout";
 
 interface HomeProps {
+  readonly notice: ReactNode;
   readonly hasCareer: boolean;
   readonly onResume: () => void;
   readonly onOpenSettings: () => void;
 }
 
 /** A placeholder until the main menu and New Game exist. */
-export function Home({ hasCareer, onResume, onOpenSettings }: HomeProps) {
+export function Home({ notice, hasCareer, onResume, onOpenSettings }: HomeProps) {
   const { l10n } = useLocalization();
   return (
     <main className="mx-auto flex min-h-window max-w-xl flex-col justify-center gap-6 p-6">
+      {notice}
       <PageHeader title={l10n.getString("app-title")} />
       <Localized id="app-restarting">
         <p />

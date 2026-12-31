@@ -80,7 +80,7 @@ test("the OVR can be coloured numbers or tiles", async ({ page }) => {
 });
 
 test("an error can be tried again", async ({ page }) => {
-  const error = page.getByRole("alert").filter({ hasText: "couldn't save" });
+  const error = page.getByRole("alert").filter({ hasText: "Your last save is safe." });
   await error.getByRole("button", { name: "Try again" }).click();
   await expect(error).toContainText(/tried again \W?1/);
 });

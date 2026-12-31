@@ -29,8 +29,9 @@ packages   reads and validates content packages
 db         stores saves in SQLite
            uses domain, moba, app
 data-folder
-           finds the folder for everything the game writes (ADR 0009)
-           uses nothing
+           finds the folder for everything the game writes (ADR 0009), and keeps
+           the settings in it
+           uses app
 cli        plays, scripts and benchmarks the game without a window
            uses app, packages, db, data-folder
 src-tauri  the desktop app

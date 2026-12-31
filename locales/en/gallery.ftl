@@ -79,3 +79,7 @@ gallery-inbox = Inbox
 gallery-shell-detail = Wednesday, 10 February
 gallery-shell-action = Continue
 gallery-shell-link = Read the news
+gallery-short = Thursday's scrim is one player short.
+gallery-short-help = Fix it today or it is cancelled.
+gallery-change = Change the plan
+gallery-save-help = The disk is full. Free some space, then try again.

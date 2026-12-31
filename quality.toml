@@ -12,7 +12,7 @@ moba = ["domain"]
 app = ["domain", "moba"]
 packages = ["domain", "moba", "app"]
 db = ["domain", "moba", "app"]
-data-folder = []
+data-folder = ["app"]
 cli = ["app", "packages", "db", "data-folder"]
 esports-manager = ["app", "packages", "db", "data-folder"]
 

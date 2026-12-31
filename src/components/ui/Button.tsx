@@ -50,7 +50,7 @@ export function Button({ label, icon, onPress, kind = "normal", state = READY }:
       aria-disabled={!isReady}
       aria-describedby={isUnavailable ? reasonId : undefined}
       onClick={isReady ? onPress : undefined}
-      className={`inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border px-4 py-2 text-center font-medium aria-disabled:cursor-default ${order} ${look}`}
+      className={`inline-flex min-h-11 min-w-11 max-w-full items-center justify-center gap-2 border px-4 py-2 text-center font-medium aria-disabled:cursor-default ${order} ${look}`}
     >
       {state.status === "busy" ? <Spinner /> : <Icon name={icon} />}
       <span className="min-w-0 break-words">{state.status === "busy" ? state.label : label}</span>

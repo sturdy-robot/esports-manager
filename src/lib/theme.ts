@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import type { ThemeChoice } from "../bindings";
+
 export type Theme = "light" | "dark";
-export type ThemeChoice = Theme | "system";
 
 export function themeInUse(choice: ThemeChoice, systemIsDark: boolean): Theme {
   if (choice !== "system") {

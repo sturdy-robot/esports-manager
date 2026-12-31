@@ -4,11 +4,13 @@
 
 import type { FluentBundle } from "@fluent/bundle";
 import { ReactLocalization } from "@fluent/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 
-/** The language in use, its messages, and a way to change it. */
-export function useLanguage(initial: () => string, messagesFor: (tag: string) => FluentBundle) {
-  const [language, setLanguage] = useState(initial);
+/** The messages of a language. */
+export function useLanguage(
+  language: string,
+  messagesFor: (tag: string) => FluentBundle,
+): ReactLocalization {
   const l10n = useMemo(
     () => new ReactLocalization([messagesFor(language)]),
     [language, messagesFor],
@@ -19,5 +21,5 @@ export function useLanguage(initial: () => string, messagesFor: (tag: string) =>
     document.documentElement.lang = language;
   }, [language]);
 
-  return { language, setLanguage, l10n };
+  return l10n;
 }

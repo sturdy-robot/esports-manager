@@ -563,6 +563,7 @@ dependencies = [
 name = "data-folder"
 version = "0.0.0"
 dependencies = [
+ "app",
  "ron",
  "serde",
  "tempfile",

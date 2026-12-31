@@ -79,3 +79,7 @@ gallery-inbox = Caixa de entrada
 gallery-shell-detail = Quarta, 10 de fevereiro
 gallery-shell-action = Continuar
 gallery-shell-link = Ler as notícias
+gallery-short = Falta um jogador no treino de quinta-feira.
+gallery-short-help = Resolva hoje, ou ele será cancelado.
+gallery-change = Mudar o plano
+gallery-save-help = O disco está cheio. Libere espaço e tente de novo.

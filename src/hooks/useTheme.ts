@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { otherTheme, type ThemeChoice, themeInUse } from "../lib/theme";
+import { useEffect, useSyncExternalStore } from "react";
+import type { ThemeChoice } from "../bindings";
+import { type Theme, themeInUse } from "../lib/theme";
 
 const systemIsDark = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -12,19 +13,15 @@ function onSystemChange(notify: () => void): () => void {
   return () => systemIsDark.removeEventListener("change", notify);
 }
 
-/**
- * The colours in use, and two ways to change them. The choice lasts until the
- * game closes. Keeping it needs the settings file of ADR 0009.
- */
-export function useTheme() {
-  const [themeChoice, chooseTheme] = useState<ThemeChoice>("system");
+/** The colours in use, for what the user chose. */
+export function useTheme(choice: ThemeChoice): Theme {
   const isDark = useSyncExternalStore(onSystemChange, () => systemIsDark.matches);
-  const theme = themeInUse(themeChoice, isDark);
+  const theme = themeInUse(choice, isDark);
 
   // tokens.css reads it.
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
-  return { theme, themeChoice, chooseTheme, switchTheme: () => chooseTheme(otherTheme(theme)) };
+  return theme;
 }
