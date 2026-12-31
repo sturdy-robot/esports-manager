@@ -4,6 +4,7 @@
 
 import { useState } from "react";
 import { pickFor } from "../../lib/pick";
+import { Portrait } from "./Portrait";
 import { HAIR, Silhouette } from "./Silhouette";
 
 const SIZES = { row: "size-7", list: "size-9", card: "size-22" } as const;
@@ -26,14 +27,7 @@ export function PlayerPicture({ id, picture, size = "row" }: PlayerPictureProps)
     return <span aria-hidden="true" className={`shrink-0 bg-meter-track ${SIZES[size]}`} />;
   }
   if (picture !== null && picture !== broken) {
-    return (
-      <img
-        alt=""
-        src={picture}
-        onError={() => setBroken(picture)}
-        className={`shrink-0 object-cover ${SIZES[size]}`}
-      />
-    );
+    return <Portrait src={picture} size={SIZES[size]} onError={() => setBroken(picture)} />;
   }
   return <Silhouette hair={pickFor(id, HAIR)} size={SIZES[size]} />;
 }

@@ -17,7 +17,7 @@ import type {
   SquadPlayer,
 } from "../bindings";
 import { OFFER } from "./offer";
-import { PICTURE } from "./picture";
+import { largePicture, PICTURE } from "./picture";
 import { TEAM } from "./team";
 
 const about: About = { version: "1.2.3" };
@@ -93,11 +93,16 @@ function answerSquad(): Squad | null {
   }
 }
 
-/** One player has a picture. With `/?pictures=damaged`, its file is broken. */
+/**
+ * One player has a picture. With `/?pictures=damaged`, its file is
+ * broken, and with `/?pictures=large`, it has far more pixels than a list shows.
+ */
 function answerPictures(): Readonly<Record<string, string>> {
   switch (wanted("pictures")) {
     case "broken":
       throw new Error("the pictures are broken");
+    case "large":
+      return { "player:pavio": largePicture() };
     case "damaged":
       return { "player:pavio": "data:image/png;base64,aGk=" };
     default:
