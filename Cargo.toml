@@ -16,6 +16,7 @@ publish = false
 
 [workspace.dependencies]
 app = { path = "crates/app" }
+data-folder = { path = "crates/data-folder" }
 domain = { path = "crates/domain" }
 moba = { path = "crates/moba" }
 packages = { path = "crates/packages" }

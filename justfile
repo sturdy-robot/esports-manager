@@ -72,7 +72,7 @@ coverage:
 
 # The game compiles for Android and iOS (ADR 0010).
 mobile:
-    cargo check --locked --lib -p app -p domain -p moba -p packages -p db --target aarch64-linux-android --target aarch64-apple-ios
+    cargo check --locked --lib -p app -p domain -p moba -p packages -p db -p data-folder --target aarch64-linux-android --target aarch64-apple-ios
 
 deny:
     cargo deny --locked check

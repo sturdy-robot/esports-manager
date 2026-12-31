@@ -28,10 +28,13 @@ packages   reads and validates content packages
            uses domain, moba, app
 db         stores saves in SQLite
            uses domain, moba, app
+data-folder
+           finds the folder for everything the game writes (ADR 0009)
+           uses nothing
 cli        plays, scripts and benchmarks the game without a window
-           uses app, packages, db
+           uses app, packages, db, data-folder
 src-tauri  the desktop app
-           uses app, packages, db
+           uses app, packages, db, data-folder
 src        the React interface, talks only to src-tauri
 ```
 

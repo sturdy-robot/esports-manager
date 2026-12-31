@@ -19,6 +19,13 @@ disallowed-methods = [
     { path = "jiff::Timestamp::now", reason = "ADR 0005: game code never reads the clock" },
     { path = "rand::rng", reason = "ADR 0005: take a random stream as an argument", allow-invalid = true },
     { path = "rand::random", reason = "ADR 0005: take a random stream as an argument", allow-invalid = true },
+    # Only the `data-folder` crate decides where the game writes.
+    { path = "std::env::home_dir", reason = "ADR 0009: use `DataFolder`" },
+    { path = "tauri::path::PathResolver::app_cache_dir", reason = "ADR 0009: use `DataFolder`", allow-invalid = true },
+    { path = "tauri::path::PathResolver::app_config_dir", reason = "ADR 0009: use `DataFolder`", allow-invalid = true },
+    { path = "tauri::path::PathResolver::app_data_dir", reason = "ADR 0009: use `DataFolder`", allow-invalid = true },
+    { path = "tauri::path::PathResolver::app_local_data_dir", reason = "ADR 0009: use `DataFolder`", allow-invalid = true },
+    { path = "tauri::path::PathResolver::app_log_dir", reason = "ADR 0009: use `DataFolder`", allow-invalid = true },
 ]
 disallowed-types = [
     { path = "std::collections::HashMap", reason = "ADR 0005: order must be repeatable, use BTreeMap" },

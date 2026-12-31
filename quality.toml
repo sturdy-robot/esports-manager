@@ -12,8 +12,9 @@ moba = ["domain"]
 app = ["domain", "moba"]
 packages = ["domain", "moba", "app"]
 db = ["domain", "moba", "app"]
-cli = ["app", "packages", "db"]
-esports-manager = ["app", "packages", "db"]
+data-folder = []
+cli = ["app", "packages", "db", "data-folder"]
+esports-manager = ["app", "packages", "db", "data-folder"]
 
 # External crates that must not appear anywhere below these crates (ADR 0001).
 [banned]
@@ -32,6 +33,7 @@ moba = 90
 app = 90
 packages = 80
 db = 80
+data-folder = 80
 cli = 60
 esports-manager = 60
 

@@ -5,7 +5,7 @@
 /** Starts the real desktop app and checks that React and Rust can talk. */
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -49,15 +49,41 @@ async function checkHome(): Promise<void> {
   }
 }
 
+/** Linux libraries share these between programs, and only they write there. */
+const SHARED = /^(dconf|fontconfig|gstreamer-1\.0|ibus|mesa_shader_cache.*|pulse)$/;
+
+/** Everything the game writes goes in its data folder (ADR 0009). */
+function checkFolders(): void {
+  if (!existsSync(join(data, "webview"))) {
+    throw new Error("the web view did not use the data folder");
+  }
+  const outside = existsSync(system) ? readdirSync(system) : [];
+  const ours = outside.filter((name) => !SHARED.test(name));
+  if (ours.length > 0) {
+    throw new Error(`the game wrote outside its data folder: ${ours.join(", ")}`);
+  }
+  console.log("the game wrote only in its data folder");
+}
+
 // Keeps the test out of the real user folders.
 const home = mkdtempSync(join(tmpdir(), "esm-smoke-"));
+const data = join(home, "data");
+const system = join(home, "system");
 const driver = spawn("tauri-driver", ["--port", String(PORT)], {
   stdio: "inherit",
-  env: { ...process.env, XDG_DATA_HOME: home, XDG_CACHE_HOME: home, XDG_CONFIG_HOME: home },
+  env: {
+    ...process.env,
+    ESM_DATA_DIR: data,
+    HOME: system,
+    XDG_DATA_HOME: system,
+    XDG_CACHE_HOME: system,
+    XDG_CONFIG_HOME: system,
+  },
 });
 try {
   await waitForDriver();
   await checkHome();
+  checkFolders();
 } finally {
   const stopped = once(driver, "exit");
   driver.kill();
