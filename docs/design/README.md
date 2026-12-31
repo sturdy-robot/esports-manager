@@ -46,7 +46,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 - The logo's cyan is too pale for text on light grey, so light links use a deeper shade.
 - Each `--text-*` colour has a contrast of at least 4.5 on each `--surface-*`. Borders of controls and the focus ring have at least 3.
-- **Morale is the only coloured scale.** From very high to very low, its tiles are `#4fc37a`, `#b4cf4a`, `#f2cf4a`, `#f0964a` and `#ee6a62`, with an arrow in `#14161a`, in both themes. The arrow turns from up to down, so the scale also reads without colour.
+- **Only morale and results use a coloured scale.** For morale, from very high to very low, its tiles are `#4fc37a`, `#b4cf4a`, `#f2cf4a`, `#f0964a` and `#ee6a62`, with an arrow in `#14161a`, in both themes. The arrow turns from up to down, so the scale also reads without colour.
+- **Results** are a green `#4fc37a` tile for a win, a grey `#b9c0c8` one for a draw and a red `#ee6a62` one for a loss. Each always has its letter, in the user's language.
 - Team crests keep their own colours.
 
 ## Type
@@ -89,6 +90,7 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 - One icon has one meaning in the whole game.
 - An icon alone has a name. It shows on hover, focus and a long press, and screen readers say it.
 - Packages supply team crests. A team without one gets an empty square.
+- Packages can supply player pictures. A player without one gets a silhouette.
 
 | Group | Icons |
 |---|---|
@@ -97,6 +99,8 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 | Places | Home, inbox, news, squad, practice plan, staff, talent, transfers, leagues, finances |
 | Answers | Listen, encourage, be direct, demand more |
 | Actions | Continue, talk, contract, edit, skip, release, compare, filter, add, done, close, retry, more |
+| Performance | Terrible, bad, good, awesome, excellent, perfect |
+| Views | List, cards |
 | Signals | Warning, help, locked |
 
 ## Layout
@@ -105,6 +109,12 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 - **Compact:** a bottom bar with five places, and **Continue** above it.
 - A component measures its own container, in rem. Larger text therefore switches to the smaller layout sooner, and nothing gets cut.
 - With very large text, the bottom bar shows the word only for the current place.
+
+## People and teams
+
+- **Mentions:** wherever the game names a player it shows their picture, and wherever it names a team it shows the crest. Both open their page, in tables and in sentences too. Inside a row or card that is already one link, only the picture shows.
+- **Pages:** a player opens on their own page, never in a panel beside a list. On wide screens its content is in tabs, below a card with the picture, role and ratings and a card with the contract and personal facts.
+- **Views:** a list of people can switch between a list and cards. Both show the same people and lead to the same pages. The game remembers the choice for each screen.
 
 ## Words
 
@@ -124,3 +134,23 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ![The Home screen, light](mockups/home-light.webp)
 ![The Home screen on a phone, dark](mockups/home-compact-dark.webp)
 ![The Home screen on a phone, light](mockups/home-compact-light.webp)
+
+### Squad
+
+![Squad as a list, dark](mockups/squad-dark.webp)
+![Squad as a list, light](mockups/squad-light.webp)
+![Squad as cards, dark](mockups/squad-cards-dark.webp)
+![Squad as cards, light](mockups/squad-cards-light.webp)
+![Squad as a list on a phone](mockups/squad-compact-dark.webp)
+![Squad as cards on a phone](mockups/squad-cards-compact-dark.webp)
+
+### Player
+
+![A player's overview, dark](mockups/player-overview-dark.webp)
+![A player's overview, light](mockups/player-overview-light.webp)
+![A player's skills](mockups/player-skills-dark.webp)
+![A player's champions](mockups/player-champions-dark.webp)
+![A player's matches](mockups/player-matches-dark.webp)
+![A player's contract](mockups/player-contract-dark.webp)
+![A player's talks](mockups/player-talks-dark.webp)
+![A player on a phone](mockups/player-compact-dark.webp)

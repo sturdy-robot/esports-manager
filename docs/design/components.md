@@ -47,15 +47,21 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Tag` | A fact about something | Never pressable. Amber and red have an icon | Ours |
 | `Count` | How many things wait | Announced with what it counts | Ours |
 | `Crest` | A team | Beside the team's name | Ours |
+| `PlayerPicture` | A player | Beside the player's name. A silhouette when the package has no picture | Ours |
+| `TeamLink`, `PlayerLink` | Every mention of a team or a player | Crest or picture, then the name, as one link. A smaller version fits in a sentence | Native link |
+| `PlayerCard` | A player in the cards view | Picture, OVR, potential, name, role, stamina, morale, form, last match and best champion. The name opens the page | `Card`, `PlayerLink` |
+| `ViewSwitch` | Showing people as a list or as cards | Beside the page title. Icon and word | Radix Radio Group |
 | `RoleIcon`, `ActivityIcon` | A role or an activity | With its word where there is room | Ours |
 | `Rating` | OVR, skills, potential | Bold means exact. A range stays a range. Potential says "likely" | Ours |
 | `Morale` | A player's morale | Five arrows: up is very high, then high, okay, low, and down is very low | Ours |
 | `Form` | A player's form | Five icons: hot, good, steady, poor, cold. A filled tile marks the two extremes | Ours |
+| `Performance` | How a player did in one match | Six icons: a skull for terrible, a crossed star for bad, then a star that fills up for good, awesome and excellent, and a crown for perfect | Ours |
+| `Result`, `LastFive` | Won, drawn or lost, once or for the last five matches | A coloured tile with a letter. The newest is at the end | Ours |
 | `Meter` | Stamina, skills, synergy | Never without its number or word | Ours |
 | `EntityRow` | A person, team or champion in a list | Icon, name, one line of detail, rating | Ours |
 | `TalkCard` | A 1on1 | Their words, what you know, your answers, and afterwards the reaction in words | `Card`, `AnswerGroup` |
 
-`Morale` and `Form` show the icon alone in tables. A profile adds the word.
+`Morale`, `Form` and `Performance` show the icon alone in tables. A profile adds the word.
 
 ## Tables
 
