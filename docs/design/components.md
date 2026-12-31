@@ -18,7 +18,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `IconButton` | A well-known action with no room for a word | Always named. When it is unavailable, its name also says why | Native button, Radix Tooltip |
 | `DelegateButton` | Leaving a task to the assistant | Sits beside the task's own button and has the assistant's name | `Button` |
 | `SegmentedChoice` | Two to four short options that apply at once | More options become a `Select` | Radix Radio Group |
-| `PickCards` | One of a few big choices that need explaining, such as a team | Picture, title, a line or two and at most one number. The selected card has a tick and a line. A card that can't be picked says why | Radix Radio Group |
+| `ChoiceCards` | One of a few big choices that need explaining, such as a team | Picture, title, a line or two and at most one number. The selected card has a tick and a line. A card that can't be picked says why | Radix Radio Group |
 | `PicturePicker` | One of a set of pictures | Each picture has words for screen readers. The selected one has a frame and a line | Radix Radio Group |
 | `AnswerGroup` | Answers with no right order, as in a talk | Two per row, or all four in one row when they fit | `Button` |
 

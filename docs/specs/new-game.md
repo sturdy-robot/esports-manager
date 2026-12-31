@@ -26,7 +26,7 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 ### Starting
 
 1. The user picks a world.
-2. They create their coach: a picture, a name, how people refer to them, a nationality and a background. The base game's backgrounds are Former pro, Analyst and New face.
+2. They create their coach: a picture, a name, how people refer to them, a nationality and a background. The base world has seven backgrounds: Analyst, Former assistant coach, Caster, Former pro, New face, Solo queue legend and Streamer.
 3. They choose a team, or start unemployed. OVRs are ranges here, because the user hasn't worked with anyone yet.
 4. They choose when to start:
    - **Start with the season** begins just before the first match, with the roster as it is. This is the default.
@@ -161,7 +161,13 @@ The [design language](../design/README.md#main-menu) has the pictures. In compac
 - **When** the user picks each of them
 - **Then** the game says what is wrong with it, and the coach keeps the picture they had
 
-### GAME-015: The game uses the coach's words
+### GAME-015: A career keeps how people refer to the coach
+
+- **Given** a career whose coach is "She"
+- **When** the user closes the game and resumes the career
+- **Then** the coach is still "She"
+
+### GAME-016: The game uses the coach's words
 
 - **Given** a coach whose user chose "She", with the game in Brazilian Portuguese
 - **When** the news writes about the coach

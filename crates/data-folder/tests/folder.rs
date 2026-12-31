@@ -73,3 +73,10 @@ fn is_administrator() -> bool {
 
     fs::metadata("/proc/self").is_ok_and(|process| process.uid() == 0)
 }
+
+#[test]
+fn the_base_world_is_next_to_the_program() {
+    let world = data_folder::base_world().unwrap();
+    let program = std::env::current_exe().unwrap();
+    assert_eq!(world, program.parent().unwrap().join("worlds/base"));
+}

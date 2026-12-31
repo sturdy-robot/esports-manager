@@ -138,6 +138,27 @@ mod tests {
         }
     }
 
+    /// Without its file, a picture would show as a silhouette.
+    #[test]
+    fn every_drawn_picture_on_offer_has_its_file() {
+        let app = tauri::test::mock_app();
+        app.manage(BaseWorld::at("../content/base"));
+        let offer = super::get_offer(app.state()).unwrap();
+        let mut drawn: Vec<String> = offer
+            .pictures
+            .iter()
+            .filter_map(|id| id.strip_prefix("picture:coach_"))
+            .map(|number| format!("coach_{number}.webp"))
+            .collect();
+        drawn.sort();
+        let mut files: Vec<String> = std::fs::read_dir("../src/assets/coaches")
+            .unwrap()
+            .map(|file| file.unwrap().file_name().into_string().unwrap())
+            .collect();
+        files.sort();
+        assert_eq!(drawn, files);
+    }
+
     #[test]
     fn a_missing_world_only_stops_new_game() {
         let home = tempfile::tempdir().unwrap();

@@ -7,10 +7,10 @@ import { useMemo } from "react";
 import type { Offer } from "../../bindings";
 import { coachPictureName } from "../../components/coachPictureName";
 import { Button } from "../../components/ui/Button";
+import { ChoiceCards } from "../../components/ui/ChoiceCards";
 import { CoachPicture } from "../../components/ui/CoachPicture";
 import { Combobox } from "../../components/ui/Combobox";
 import { Icon } from "../../components/ui/Icon";
-import { PickCards } from "../../components/ui/PickCards";
 import { PicturePicker } from "../../components/ui/PicturePicker";
 import { RadioGroup } from "../../components/ui/RadioGroup";
 import { TextField } from "../../components/ui/TextField";
@@ -79,7 +79,7 @@ export function CoachStep({ offer, draft, onChange, isChecked }: CoachStepProps)
         <h2 id="new-background" className="font-semibold text-card">
           {l10n.getString("new-coach-background")}
         </h2>
-        <PickCards
+        <ChoiceCards
           label={l10n.getString("new-coach-background")}
           value={draft.background}
           onChange={(background) => onChange({ background })}

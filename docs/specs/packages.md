@@ -81,7 +81,7 @@ This version reads regions, teams, players, roles and backgrounds. Champions, ma
 - **Role:** its name, its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
 - **Background:** its name, and what it means for a new coach in one line of up to 160 characters. It has no effects until reputation and trust exist.
 - The game has its own icon and translated name for top, jungle, mid, bot and support, and shows those even when a mod changes one of these roles. Any other role shows the name from its package, with a general icon. Package translations will change this.
-- The same goes for the regions Brazil, China, Europe, Korea and North America, and for the backgrounds Former pro, Analyst and New face.
+- The same goes for the regions Brazil, China, Europe, Korea and North America, and for the seven backgrounds of the base world.
 
 ## Screens
 
@@ -211,7 +211,7 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 
 ### PKGE-021: A region or background the game doesn't know
 
-- **Given** a mod that adds a region called "Oceania" and a background called "Streamer"
+- **Given** a mod that adds a region called "Oceania" and a background called "Chess coach"
 - **When** the user starts a new game
 - **Then** both show the text of the package, in every language
 

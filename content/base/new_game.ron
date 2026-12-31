@@ -8,17 +8,33 @@
         "region:brazil": (name: "Brazil"),
     },
     backgrounds: {
-        "background:former_pro": (
-            name: "Former pro",
-            about: "Known in your region. Players respect you at once, and boards expect results.",
-        ),
         "background:analyst": (
             name: "Analyst",
-            about: "Known by coaches. Players wait to see what you can do.",
+            about: "You prepared the drafts and reviewed the matches while someone else gave the interviews. Other coaches know your work. The fans don't.",
+        ),
+        "background:assistant_coach": (
+            name: "Former assistant coach",
+            about: "You ran practice for years while the head coach did the talking. The players liked you. The job always went to someone else.",
+        ),
+        "background:caster": (
+            name: "Caster",
+            about: "You spent years on air explaining what teams did wrong. Now you have to get it right, and all the clips are still online.",
+        ),
+        "background:former_pro": (
+            name: "Former pro",
+            about: "You played for years, and people still bring up that one final. Half your players grew up watching you.",
         ),
         "background:new_face": (
             name: "New face",
-            about: "Nobody knows you. Trust is slow to earn, and boards are patient.",
+            about: "You sent a lot of emails and one team wrote back. Nobody in the scene knows who you are.",
+        ),
+        "background:solo_queue_legend": (
+            name: "Solo queue legend",
+            about: "You reached rank one so many times that pros complained about facing you. You've never been on a stage.",
+        ),
+        "background:streamer": (
+            name: "Streamer",
+            about: "You have more followers than some teams. Nobody is sure you can coach, but they'll all be watching.",
         ),
     },
 )

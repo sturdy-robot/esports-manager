@@ -6,10 +6,10 @@ import { type ReactLocalization, useLocalization } from "@fluent/react";
 import type { OvrRange, TeamOffer } from "../../bindings";
 import { mobaRole } from "../../components/mobaRole";
 import { playerColumns } from "../../components/playerColumns";
+import { ChoiceCards } from "../../components/ui/ChoiceCards";
 import { Crest } from "../../components/ui/Crest";
 import { DataTable } from "../../components/ui/DataTable";
 import { Icon } from "../../components/ui/Icon";
-import { PickCards } from "../../components/ui/PickCards";
 import { PlayerRow } from "../../components/ui/PlayerRow";
 import { SegmentedChoice } from "../../components/ui/SegmentedChoice";
 import { EmptyState } from "../../components/ui/States";
@@ -47,7 +47,7 @@ export function TeamStep({ offer, draft, onChange }: StepProps) {
         </div>
       )}
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-        <PickCards
+        <ChoiceCards
           label={l10n.getString("new-team")}
           value={draft.team}
           onChange={(id) => onChange({ team: id })}
