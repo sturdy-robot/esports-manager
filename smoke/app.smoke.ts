@@ -103,6 +103,18 @@ async function checkSquad(app: WebdriverIO.Browser, team: string): Promise<void>
     }),
   );
   console.log("the squad has its team and its logo");
+  await checkPictures(app);
+}
+
+/** Every starter of the base world has a picture, beside their role. */
+async function checkPictures(app: WebdriverIO.Browser): Promise<void> {
+  await app.waitUntil(() =>
+    app.execute(() => {
+      const pictures = [...document.querySelectorAll<HTMLImageElement>("main img")];
+      return pictures.length >= 5 && pictures.every((picture) => picture.naturalWidth > 0);
+    }),
+  );
+  console.log("the players have their pictures");
 }
 
 const theme = (app: WebdriverIO.Browser) => app.$("html").getAttribute("data-theme");

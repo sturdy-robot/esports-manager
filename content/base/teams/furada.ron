@@ -12,8 +12,9 @@
         ),
     },
     players: {
-        "player:sigla": (
-            nickname: "Sigla",
+        "player:fgts": (
+            nickname: "fGtS",
+            picture: "players/fgts.webp",
             born: "2000-07-11",
             pronouns: He,
             country: "BR",
@@ -40,8 +41,9 @@
                 game_sense: 85,
             ),
         ),
-        "player:tamandua": (
-            nickname: "Tamanduá",
+        "player:tatui": (
+            nickname: "Tatuí",
+            picture: "players/tatui.webp",
             born: "2004-09-23",
             pronouns: He,
             country: "BR",
@@ -67,8 +69,9 @@
                 game_sense: 84,
             ),
         ),
-        "player:relampago": (
-            nickname: "Relâmpago",
+        "player:putsz": (
+            nickname: "Putsz",
+            picture: "players/putsz.webp",
             born: "2003-02-05",
             pronouns: He,
             country: "BR",
@@ -95,8 +98,9 @@
                 game_sense: 92,
             ),
         ),
-        "player:lambari": (
-            nickname: "Lambari",
+        "player:ayuda": (
+            nickname: "Ayuda",
+            picture: "players/ayuda.webp",
             born: "2004-12-02",
             pronouns: He,
             country: "BR",
@@ -122,8 +126,9 @@
                 game_sense: 70,
             ),
         ),
-        "player:geladinho": (
-            nickname: "Geladinho",
+        "player:tosty": (
+            nickname: "tosty",
+            picture: "players/tosty.webp",
             born: "2002-06-18",
             pronouns: He,
             country: "BR",
