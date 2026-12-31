@@ -28,6 +28,6 @@ The design sessions write these, one topic at a time.
 | `GAME` | [New game and saving](new-game.md) | Accepted |
 | `EDIT` | [World Editor](world-editor.md) | Accepted |
 | `NEWS` | [Inbox and news](news.md) | Accepted |
-| `SETT` | [Settings](settings.md) | Draft |
-| `BUGR` | [Bug report](bug-report.md) | Draft |
-| `HELP` | [Help](help.md) | Draft |
+| `SETT` | [Settings](settings.md) | Accepted |
+| `BUGR` | [Bug report](bug-report.md) | Accepted |
+| `HELP` | [Help](help.md) | Accepted |

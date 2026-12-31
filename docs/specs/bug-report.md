@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Bug report
 
 - **Prefix:** `BUGR`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 
