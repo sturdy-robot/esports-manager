@@ -64,7 +64,9 @@ impl SettingsStore for DataFolder {
             ovr_look,
         };
         let text = ron_options()
-            .to_string_pretty(&file, PrettyConfig::default())
+            // The data folder can move to another system (ADR 0009), so the
+            // file is the same on all of them.
+            .to_string_pretty(&file, PrettyConfig::default().new_line("\n"))
             .map_err(|_| NotSaved::Refused)?;
         self.replace(FILE, &text).map_err(|error| why(&error))
     }
