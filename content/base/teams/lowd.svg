@@ -1,0 +1,13 @@
+<!--
+SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <g fill="#13ff00" stroke="#10261a" stroke-width="1.6" stroke-linejoin="round">
+    <g transform="translate(49.6 41.8) rotate(32)">
+      <path fill-rule="evenodd" d="M-42-16H-21L12-46H19V46H12L-21 16H-42Z M-15 0 6 19.09V-19.09Z"/>
+      <path d="M28.99-12.63A21.5 21.5 0 0 1 28.99 12.63L37.48 18.8A32 32 0 0 0 37.48-18.8Z"/>
+    </g>
+  </g>
+</svg>

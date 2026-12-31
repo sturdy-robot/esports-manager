@@ -12,7 +12,7 @@ use packages::Folders;
 const ROLES: [&str; 5] = ["top", "jungle", "mid", "bot", "support"];
 
 #[test]
-fn every_team_of_the_base_world_can_play() {
+fn every_team_of_the_base_world_can_play_and_has_a_logo() {
     let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
     let world = Folders(vec![base]).load().unwrap();
     assert_eq!((world.teams.len(), world.backgrounds.len()), (8, 3));
@@ -23,6 +23,7 @@ fn every_team_of_the_base_world_can_play() {
             .iter()
             .map(|starter| starter.player.role.to_string())
             .collect();
+        assert!(world.logos.contains_key(team), "{team} has no logo");
         assert_eq!(roles, ROLES.map(|role| format!("role:{role}")), "{team}");
     }
 }

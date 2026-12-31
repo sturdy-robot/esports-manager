@@ -7,7 +7,9 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use app::{GenreContent, PackageId, PackageInfo, Problem, Reason, Version, World, WorldSource};
+use app::{
+    GenreContent, PackageId, PackageInfo, Problem, Reason, Svg, Version, World, WorldSource,
+};
 use domain::{
     Background, BackgroundId, BackgroundKind, Id, Kind, PlayerKind, Region, RegionKind, StartDates,
     Team, TeamKind,
@@ -17,6 +19,7 @@ use serde::Deserialize;
 
 use crate::checked::{Check, Checked};
 use crate::files::{self, PackageFiles, SourceFile};
+use crate::picture::Pictures;
 use crate::piece::Piece;
 use crate::{convert, raw};
 
@@ -76,7 +79,7 @@ struct Draft<'a> {
     has_hidden_start: bool,
     regions: Entries<'a, RegionKind, Region>,
     backgrounds: Entries<'a, BackgroundKind, Background>,
-    teams: Entries<'a, TeamKind, Team>,
+    teams: Entries<'a, TeamKind, (Team, Option<Svg>)>,
     roles: Entries<'a, RoleKind, Role>,
     players: Entries<'a, PlayerKind, Player>,
 }
@@ -98,7 +101,7 @@ impl<'a> Draft<'a> {
             .any(|problem| problem.reason == Reason::Unreadable);
         self.problems.extend(problems);
         for file in &package.others {
-            self.add_file(file);
+            self.add_file(file, &package.pictures);
         }
     }
 
@@ -174,7 +177,7 @@ impl<'a> Draft<'a> {
             })
     }
 
-    fn add_file(&mut self, file: &'a SourceFile) {
+    fn add_file(&mut self, file: &'a SourceFile, pictures: &Pictures) {
         let whole = Piece::whole(file);
         let Some(raw::File {
             regions,
@@ -199,7 +202,7 @@ impl<'a> Draft<'a> {
         reader.add(backgrounds, &mut self.backgrounds, |background| {
             Ok(convert::background(background))
         });
-        reader.add(teams, &mut self.teams, |team| Ok(convert::team(team)));
+        reader.add(teams, &mut self.teams, |team| convert::team(team, pictures));
         reader.add(roles, &mut self.roles, convert::role);
         reader.add(players, &mut self.players, |player| {
             Ok(convert::player(player))
@@ -213,7 +216,7 @@ impl<'a> Draft<'a> {
         let teams = self
             .teams
             .values()
-            .map(|Entry { value, piece }| (piece, "region", value.region.to_string()));
+            .map(|Entry { value, piece }| (piece, "region", value.0.region.to_string()));
         let players = self.players.values().flat_map(|Entry { value, piece }| {
             let team = value.team.as_ref();
             let team = team.map(|team| (piece, "team", team.to_string()));
@@ -256,12 +259,19 @@ impl<'a> Draft<'a> {
             self.problems.sort();
             return Err(self.problems);
         };
+        let mut logos = BTreeMap::new();
+        let mut teams = BTreeMap::new();
+        for (id, (team, logo)) in values(self.teams) {
+            logos.extend(logo.map(|logo| (id.clone(), logo)));
+            teams.insert(id, team);
+        }
         Ok(World {
             packages: self.packages,
             start,
             backgrounds: values(self.backgrounds),
             regions: values(self.regions),
-            teams: values(self.teams),
+            teams,
+            logos,
             genre: GenreContent::Moba(moba::Content {
                 roles: values(self.roles),
                 players: values(self.players),

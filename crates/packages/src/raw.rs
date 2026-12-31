@@ -151,6 +151,9 @@ pub(crate) struct Team {
     pub(crate) name: Checked<Name>,
     /// Two to four capital letters or digits.
     pub(crate) tag: Checked<Tag>,
+    /// Its logo: an SVG file of the same package, by its path from the package's
+    /// folder, such as `"teams/jacare.svg"`. A square one looks best.
+    pub(crate) logo: Option<String>,
     /// Where it plays, such as `"region:brazil"`.
     pub(crate) region: Checked<RegionId>,
 }

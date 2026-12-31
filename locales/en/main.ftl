@@ -92,7 +92,7 @@ world-problems =
 
 # What is wrong with a file of a package. The file, line and field come before it.
 problem-unreadable = The game can't read this. Check that it exists and that it is a text file.
-problem-not-ron = The game doesn't read files like this one. A package has .ron files, and it can have a README.md and a LICENSE.
+problem-not-ron = The game doesn't read files like this one. A package has .ron files and .svg pictures, and it can have a README.md and a LICENSE.
 problem-no-manifest = This folder has no manifest.ron, so it isn't a package.
 problem-unknown-format = This package uses format { $found }, which this version of the game can't read.
 problem-repeated-package = { $id } is in this world twice.
@@ -129,6 +129,9 @@ problem-player-id = { $found } isn't a player's id. Write it like player:pavio.
 problem-package-id = { $found } isn't a package's id. Write it like package:base.
 problem-version = { $found } isn't a version. Write three numbers, such as 1.2.0.
 problem-no-such-thing = Nothing in this world has the id { $id }.
+problem-no-such-picture = This package has no picture called { $path }. Write its path from the package's folder, such as teams/jacare.svg.
+problem-not-a-picture = This isn't an SVG picture.
+problem-big-picture = This picture is too big. The most is { $most } KB.
 problem-no-weights = Give at least one skill a weight above 0.
 problem-no-start = Nothing in this world says when a career starts. Write it here, such as start: (season: "2027-01-04", roster: "2026-11-16").
 problem-no-background = This world has no background for the user's coach. A package needs at least one, in backgrounds.

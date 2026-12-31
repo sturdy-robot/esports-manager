@@ -8,7 +8,9 @@ use std::fs::{self, DirEntry};
 use std::io;
 use std::path::{Path, PathBuf};
 
-use app::{Problem, Reason};
+use app::{Problem, Reason, Svg};
+
+use crate::picture::{self, Pictures};
 
 /// The text of a file that problems can point at.
 #[derive(Debug)]
@@ -23,8 +25,9 @@ const MANIFEST: &str = "manifest.ron";
 #[derive(Debug)]
 pub(crate) struct PackageFiles {
     pub(crate) manifest: Option<SourceFile>,
-    /// Every other file, always in the same order.
+    /// Every other `.ron` file, always in the same order.
     pub(crate) others: Vec<SourceFile>,
+    pub(crate) pictures: Pictures,
 }
 
 /// Reads every file of the package in `root`, and lists those it can't read.
@@ -32,6 +35,13 @@ pub(crate) fn read(root: &Path) -> (PackageFiles, Vec<Problem>) {
     let mut problems = Vec::new();
     let mut paths = Vec::new();
     find(root, &mut paths, &mut problems);
+    let (pictures, paths): (Vec<PathBuf>, Vec<PathBuf>) = paths
+        .into_iter()
+        .partition(|path| has_extension(path, "svg"));
+    let pictures = pictures
+        .iter()
+        .map(|path| (path_inside(root, path), read_picture(path, &mut problems)))
+        .collect();
     let is_manifest = |path: &PathBuf| *path == root.join(MANIFEST);
     let (manifests, others): (Vec<PathBuf>, Vec<PathBuf>) =
         paths.into_iter().partition(is_manifest);
@@ -46,6 +56,7 @@ pub(crate) fn read(root: &Path) -> (PackageFiles, Vec<Problem>) {
     let files = PackageFiles {
         manifest: read_all(manifests).pop(),
         others: read_all(others),
+        pictures,
     };
     (files, problems)
 }
@@ -65,10 +76,33 @@ fn find(folder: &Path, paths: &mut Vec<PathBuf>, problems: &mut Vec<Problem>) {
         // A link to a folder isn't followed, because it could lead back here.
         if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
             find(&path, paths, problems);
-        } else if path.extension().is_some_and(|extension| extension == "ron") {
+        } else if has_extension(&path, "ron") || has_extension(&path, "svg") {
             paths.push(path);
         } else {
             problems.push(whole_file(&path, Reason::NotRon));
+        }
+    }
+}
+
+fn has_extension(path: &Path, wanted: &str) -> bool {
+    path.extension()
+        .is_some_and(|extension| extension == wanted)
+}
+
+/// The path from the package's folder, written the same way on every system.
+fn path_inside(root: &Path, path: &Path) -> String {
+    let inside = path.strip_prefix(root).unwrap_or(path);
+    let parts: Vec<_> = inside.iter().map(|part| part.to_string_lossy()).collect();
+    parts.join("/")
+}
+
+fn read_picture(path: &Path, problems: &mut Vec<Problem>) -> Option<Svg> {
+    let file = read_file(path, problems)?;
+    match picture::read(file.text) {
+        Ok(picture) => Some(picture),
+        Err(reason) => {
+            problems.push(whole_file(path, reason));
+            None
         }
     }
 }

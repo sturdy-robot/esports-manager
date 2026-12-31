@@ -24,6 +24,8 @@ pub struct TeamSummary {
     pub id: String,
     /// Its full name.
     pub name: String,
+    /// Its logo, as the text of an SVG picture. Not every team has one.
+    pub logo: Option<String>,
 }
 
 /// Shows a coach's career, or nothing if the world has no such team.
@@ -34,6 +36,7 @@ pub fn career(world: &World, id: &TeamId, today: Date) -> Option<Career> {
         team: TeamSummary {
             id: id.to_string(),
             name: team.name.to_string(),
+            logo: world.logos.get(id).map(|logo| logo.0.clone()),
         },
         today: today.to_string(),
     })
@@ -46,7 +49,7 @@ mod tests {
     use domain::{Name, Tag, Team};
 
     use super::{Career, TeamSummary, career};
-    use crate::World;
+    use crate::{Svg, World};
 
     fn world() -> World {
         let us = Team {
@@ -56,6 +59,7 @@ mod tests {
         };
         World {
             teams: BTreeMap::from([("team:us".parse().unwrap(), us)]),
+            logos: BTreeMap::from([("team:us".parse().unwrap(), Svg("<svg/>".to_owned()))]),
             ..World::empty()
         }
     }
@@ -67,6 +71,7 @@ mod tests {
             team: TeamSummary {
                 id: "team:us".to_owned(),
                 name: "Us".to_owned(),
+                logo: Some("<svg/>".to_owned()),
             },
             today: "2027-02-10".to_owned(),
         };

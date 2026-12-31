@@ -680,3 +680,68 @@ fn a_world_without_packages_is_a_problem() {
     let reasons: Vec<Reason> = problems.into_iter().map(|found| found.reason).collect();
     assert_eq!(reasons, [Reason::NoStart, Reason::NoBackground]);
 }
+
+const LOGO: &str =
+    r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9"><path d="M0 0h9"/></svg>"#;
+
+fn with_logo(path: &str) -> Disk {
+    let team = TEAM.replace("tag:", &format!("logo: \"{path}\", tag:"));
+    Disk::with_base().write("base/teams/jacare.ron", one("team:jacare", &team))
+}
+
+// spec: PKGE-022
+#[test]
+fn a_team_has_the_logo_of_its_package() {
+    let world = with_logo("teams/jacare.svg")
+        .write("base/teams/jacare.svg", LOGO)
+        .load(&["base"])
+        .unwrap();
+    let logo = world.logos.get(&"team:jacare".parse().unwrap());
+    assert_eq!(logo.map(|logo| &*logo.0), Some(LOGO));
+
+    let world = with_logo("teams/jacare.svg")
+        .write("base/teams/jacare.svg", LOGO)
+        .write("mod/manifest.ron", needs_base("1.0.0"))
+        .write("mod/team.ron", one("team:jacare", TEAM))
+        .load(&["base", "mod"])
+        .unwrap();
+    assert!(world.logos.is_empty());
+}
+
+// spec: PKGE-023
+#[test]
+fn a_logo_is_a_file_of_the_same_package() {
+    let problem = with_logo("jacare.svg")
+        .write("base/teams/jacare.svg", LOGO)
+        .problem();
+    assert_eq!(problem.file, "base/teams/jacare.ron");
+    let missing = "jacare.svg".to_owned();
+    assert_eq!(problem.reason, Reason::NoSuchPicture(missing));
+
+    let outside = with_logo("../mod/jacare.svg")
+        .write("mod/manifest.ron", needs_base("1.0.0"))
+        .write("mod/jacare.svg", LOGO);
+    assert_eq!(outside.problems(&["base", "mod"]).len(), 1);
+}
+
+// spec: PKGE-024
+#[test]
+fn a_file_that_is_not_a_picture_is_named_once() {
+    let elsewhere = LOGO.replace("http://www.w3.org/2000/svg", "http://example.org");
+    let trap = format!("<!DOCTYPE svg [<!ENTITY a \"b\">]>{LOGO}");
+    let html = "<html xmlns=\"http://www.w3.org/2000/svg\"/>";
+    for text in ["Hello", "<svg", html, &elsewhere, &trap] {
+        let problem = with_logo("logo.svg").write("base/logo.svg", text).problem();
+        assert_eq!(problem.file, "base/logo.svg");
+        assert_eq!(problem.reason, Reason::NotAPicture, "{text}");
+    }
+}
+
+#[test]
+fn a_logo_has_a_largest_size() {
+    let padded = |size: usize| format!("{LOGO}{}", " ".repeat(size - LOGO.len()));
+    let disk = with_logo("logo.svg").write("base/logo.svg", padded(102_400));
+    assert!(disk.load(&["base"]).is_ok());
+    let problem = disk.write("base/logo.svg", padded(102_401)).problem();
+    assert_eq!(problem.reason, Reason::BigPicture { most: 100 });
+}

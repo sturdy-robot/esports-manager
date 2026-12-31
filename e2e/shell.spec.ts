@@ -38,6 +38,13 @@ test("a place opens its page, marks itself and moves the focus to the title", as
   await expect(page.getByRole("heading", { level: 1, name: "Home" })).toBeFocused();
 });
 
+test("the top bar shows the logo of the team", async ({ page }) => {
+  const logo = page.getByRole("banner").locator("img");
+  await expect(logo).toBeVisible();
+  const size = await logo.evaluate((image: HTMLImageElement) => image.naturalWidth);
+  expect(size).toBeGreaterThan(0);
+});
+
 test("a small window has five places and its main button above them", async ({ page }) => {
   test.skip(!isCompact(page), "the window is wide");
   const places = page.getByRole("navigation", NAV).getByRole("link");
