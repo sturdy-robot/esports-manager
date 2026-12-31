@@ -22,6 +22,12 @@ impl Skill {
     }
 }
 
+impl From<Skill> for u8 {
+    fn from(skill: Skill) -> Self {
+        skill.0
+    }
+}
+
 impl From<Skill> for u32 {
     fn from(skill: Skill) -> Self {
         Self::from(skill.0)
@@ -62,6 +68,7 @@ mod tests {
     fn a_skill_goes_from_1_to_99() {
         assert_eq!(Skill::new(1).map(u32::from), Some(1));
         assert_eq!(Skill::new(99).map(u32::from), Some(99));
+        assert_eq!(Skill::new(99).map(u8::from), Some(99));
         for wrong in [0, 100, -1, 257] {
             assert_eq!(Skill::new(wrong), None, "{wrong}");
         }

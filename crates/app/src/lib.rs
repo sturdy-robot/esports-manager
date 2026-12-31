@@ -9,6 +9,7 @@
 mod about;
 mod career;
 mod problem;
+mod save;
 mod settings;
 mod squad;
 mod version;
@@ -17,6 +18,7 @@ mod world;
 pub use about::{About, about};
 pub use career::{Career, TeamSummary, career};
 pub use problem::{Grammar, Place, Problem, Reason, Rule, ValueType};
+pub use save::{BrokenSave, Now, Save};
 pub use settings::{
     BrokenSettings, NotSaved, OvrLook, Settings, SettingsAtStart, SettingsStore, ThemeChoice,
     Unreadable, settings_at_start,

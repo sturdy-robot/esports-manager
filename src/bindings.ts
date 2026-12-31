@@ -67,6 +67,12 @@ export type About = {
 	version: string,
 };
 
+/**  The save can't be read. Trying again won't help. */
+export type BrokenSave = {
+	/**  What is wrong, in English, for a bug report. */
+	detail: string,
+};
+
 /**  A settings file that the game couldn't read. */
 export type BrokenSettings = {
 	/**  What the file is called now, so the user can still repair it. */

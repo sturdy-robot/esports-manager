@@ -131,16 +131,11 @@ impl<'a> Draft<'a> {
         let Some(manifest) = piece.read(&mut self.problems) else {
             return (true, None);
         };
-        let convert::Manifest {
-            id,
-            needs,
-            start,
-            info,
-        } = convert::manifest(manifest);
+        let convert::Manifest { needs, start, info } = convert::manifest(manifest);
         self.start = start.or(self.start);
         self.check_needs(piece, needs);
-        if self.versions.contains_key(&id) {
-            let reason = Reason::RepeatedPackage(id.to_string());
+        if self.versions.contains_key(&info.id) {
+            let reason = Reason::RepeatedPackage(info.id.to_string());
             self.problems.push(piece.problem(reason));
         }
         let version = info.version;

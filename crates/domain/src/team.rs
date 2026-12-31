@@ -45,6 +45,12 @@ impl Tag {
         let is_tag = (2..=4).contains(&text.len()) && text.bytes().all(is_allowed);
         is_tag.then(|| Self(text.to_owned()))
     }
+
+    /// The tag as text.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
 }
 
 #[cfg(test)]
@@ -54,7 +60,7 @@ mod tests {
     #[test]
     fn a_tag_is_short_and_loud() {
         for tag in ["T1", "JAC", "G2AB"] {
-            assert!(Tag::new(tag).is_some(), "{tag}");
+            assert_eq!(Tag::new(tag).unwrap().as_str(), tag);
         }
         for wrong in ["", "J", "JACAR", "jac", "J C", "JÉ"] {
             assert_eq!(Tag::new(wrong), None, "{wrong}");

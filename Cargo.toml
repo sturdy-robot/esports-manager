@@ -17,13 +17,19 @@ publish = false
 [workspace.dependencies]
 app = { path = "crates/app" }
 data-folder = { path = "crates/data-folder" }
+db = { path = "crates/db" }
 domain = { path = "crates/domain" }
+# `bundled` compiles SQLite into the game, so every platform runs the same one.
+libsqlite3-sys = { version = "0.40", features = ["bundled"] }
 moba = { path = "crates/moba" }
 open = "5.4"
 packages = { path = "crates/packages" }
 
 anyhow = "1.0"
 cargo_metadata = "0.23.1"
+# Only `db` uses Diesel, and it compiles SQLite into the game (ADR 0004).
+diesel = { version = "2.4", default-features = false, features = ["32-column-tables", "sqlite"] }
+diesel_migrations = { version = "2.4", default-features = false, features = ["sqlite"] }
 clap = { version = "4.6", features = ["derive"] }
 fluent-bundle = "0.16.0"
 fluent-syntax = "0.12.0"

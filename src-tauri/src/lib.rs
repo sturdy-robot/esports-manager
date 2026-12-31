@@ -37,7 +37,7 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
 /// # Errors
 ///
 /// Returns an error if the game can't write to its `data` folder, if the window
-/// can't be created, or if a development build can't read the sample world.
+/// can't be created, or if a development build can't make the sample save.
 // `generate_context!` builds Tauri's own table of files with a `HashMap`. It
 // holds no game state, so ADR 0005 doesn't apply.
 #[allow(clippy::disallowed_types)]
@@ -48,11 +48,12 @@ pub fn run() -> anyhow::Result<()> {
     let data = find_data_folder()?;
     tauri::Builder::default()
         .manage(browser::Browser(|address| open::that_detached(address)))
-        .manage(preview::Preview::load()?)
         .invoke_handler(commands().invoke_handler())
         .setup(move |app| {
             // The page asks for the settings as soon as it opens.
-            app.manage(data(app)?);
+            let data = data(app)?;
+            app.manage(preview::Preview::load(&data)?);
+            app.manage(data);
             window::open(app, &app.state::<DataFolder>())?;
             Ok(())
         })

@@ -15,7 +15,6 @@ use crate::picture::Pictures;
 use crate::raw;
 
 pub(crate) struct Manifest {
-    pub(crate) id: PackageId,
     /// The oldest version of each package it needs.
     pub(crate) needs: BTreeMap<PackageId, Version>,
     pub(crate) start: Option<StartDates>,
@@ -37,6 +36,7 @@ pub(crate) fn manifest(manifest: raw::Manifest) -> Manifest {
         start,
     } = manifest;
     let info = PackageInfo {
+        id,
         title,
         version,
         authors: authors.into_iter().map(|Checked(author)| author).collect(),
@@ -48,7 +48,6 @@ pub(crate) fn manifest(manifest: raw::Manifest) -> Manifest {
         .map(|(Checked(id), Checked(oldest))| (id, oldest))
         .collect();
     Manifest {
-        id,
         needs,
         start: start.map(|Checked(start)| start),
         info,

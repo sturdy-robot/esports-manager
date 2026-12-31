@@ -41,6 +41,12 @@ impl Weights {
             .any(|weight| weight > 0)
             .then_some(Self(weights))
     }
+
+    /// The weight of each skill.
+    #[must_use]
+    pub const fn skills(&self) -> &Skills<u8> {
+        &self.0
+    }
 }
 
 impl Role {

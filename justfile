@@ -20,7 +20,7 @@ check: rust frontend e2e reuse
 check-all: check smoke mutants
 
 # Cargo commands share one build lock, so these run in order.
-rust: fmt-check clippy repo coverage mobile deny machete
+rust: fmt-check clippy repo coverage android deny machete
 
 [parallel]
 frontend: typecheck lint knip duplicates unit
@@ -70,9 +70,26 @@ coverage:
     cargo test --locked -p xtask
     cargo xtask coverage target/coverage.json
 
-# The game compiles for Android and iOS (ADR 0010).
-mobile:
-    cargo check --locked --lib -p app -p domain -p moba -p packages -p db -p data-folder --target aarch64-linux-android --target aarch64-apple-ios
+# The crates that a phone also needs.
+phone := "-p app -p domain -p moba -p packages -p db -p data-folder"
+
+# The oldest Android that Tauri supports, as an API level.
+android := "24"
+
+# The shared crates compile for Android (ADR 0010). SQLite is C, so this needs
+# the Android NDK.
+android ndk=env("ANDROID_NDK_HOME", ""):
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tools=("{{ ndk }}"/toolchains/llvm/prebuilt/*/bin)
+    [ -d "${tools[0]}" ] || { echo "Set ANDROID_NDK_HOME to the folder of an Android NDK."; exit 1; }
+    export CC_aarch64_linux_android="${tools[0]}/aarch64-linux-android{{ android }}-clang"
+    export AR_aarch64_linux_android="${tools[0]}/llvm-ar"
+    cargo check --locked --lib {{ phone }} --target aarch64-linux-android
+
+# The same for iOS. Only a Mac has the tools.
+ios:
+    cargo check --locked --lib {{ phone }} --target aarch64-apple-ios
 
 deny:
     cargo deny --locked check

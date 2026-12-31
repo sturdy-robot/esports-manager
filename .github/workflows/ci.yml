@@ -55,6 +55,18 @@ jobs:
           tool: just,cargo-llvm-cov,cargo-deny,cargo-machete
       - run: just rust
 
+  ios:
+    name: Compiles for iOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - run: just ios
+
   frontend:
     name: Frontend gates
     runs-on: ubuntu-latest
