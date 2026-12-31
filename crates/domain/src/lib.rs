@@ -7,6 +7,7 @@
 //! Pure Rust with no IO, and no word that belongs to one genre (ADR 0002).
 
 mod coach;
+mod estimate;
 mod id;
 mod line;
 mod person;
@@ -15,6 +16,7 @@ mod start;
 mod team;
 
 pub use coach::{Background, BackgroundId, BackgroundKind};
+pub use estimate::Estimate;
 pub use id::{Id, Kind, NotAnId};
 /// A day, with no time or time zone (ADR 0012).
 pub use jiff::civil::Date;
