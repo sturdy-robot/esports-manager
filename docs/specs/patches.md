@@ -26,9 +26,9 @@ The game changes under the teams, as the real one does. A patch moves which cham
 
 - It shows the current patch, when it came out, and when the next one comes and how big it is.
 - **Overview** has the most contested champions, the user's players with how the patch changed their best champion, how often each side of the map wins, and what the assistant makes of it.
-- **Champions** lists every champion with its OVR, the change, how often it is picked or banned, how often it wins, and who on the user's team plays it.
 - **Patch notes** lists what got stronger or weaker and why, for this patch and earlier ones.
 - Numbers come from professional matches on that patch. They can cover all leagues or one. A champion with few games says so.
+- The full list is on the [champions page](draft.md#champions-page).
 - Everyone sees the same numbers, AI teams included. A better assistant gives better advice about them.
 
 ### Ownership

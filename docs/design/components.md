@@ -61,6 +61,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Meter` | Stamina, skills, synergy | Never without its number or word | Ours |
 | `EntityRow` | A person, team or champion in a list | Icon, name, one line of detail, rating | Ours |
 | `ChampionLink` | Every mention of a champion | Its picture, or its first two letters, then the name | Native link |
+| `ChampionTier` | How strong a champion is on this patch | A letter in a square, S filled. No colour scale | Ours |
 | `PatchChange` | How a patch changed a number | An arrow and a word, never a colour | Ours |
 | `SaveRow` | A saved game | A disk for a save made by hand, a clock for an automatic one. One that can't open says why | Radix Radio Group |
 | `TalkCard` | A 1on1 | Their words, what you know, your answers, and afterwards the reaction in words | `Card`, `AnswerGroup` |

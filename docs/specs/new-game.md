@@ -15,11 +15,13 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 
 ## Rules
 
-### Start page
+### Main menu
 
-- It shows the last career, and **Resume** opens its newest save.
-- It also leads to New game, Load game, the World Editor and [Settings](settings.md).
-- Before the first career, New game takes the place of Resume, and Load game says that there are no saves. The user can choose their language and accessibility settings there.
+- It has the full logo and the buttons, in the centre: Resume, New game, Load game, World Editor, [Settings](settings.md) and Quit.
+- **Resume** opens the save that was made last, in any career.
+- Before the first career there is no Resume, and Load game says that there are no saves.
+- The bottom left has links to GitHub and Discord, and the [bug report](bug-report.md). Discord says "coming soon" until there is a server. The bottom right has the version.
+- On Android and iOS there is no Quit.
 
 ### Starting
 
@@ -52,7 +54,7 @@ A world is one or more packages.
 
 ## Screens
 
-The [design language](../design/README.md#start-page) has the pictures. In compact, careers are in a selector above the saves.
+The [design language](../design/README.md#main-menu) has the pictures. In compact, careers are in a selector above the saves.
 
 ## Scenarios
 
