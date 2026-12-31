@@ -28,7 +28,7 @@ The game is about people first and the draft second. When two systems compete fo
 
 - One turn is one day. A day has three slots: morning, afternoon and night.
 - Scrims, solo queue, streaming and rest compete for those slots.
-- **Continue** moves time forward to the next thing that needs the user. On a match day it becomes **Play match**, as the [match spec](match.md) says.
+- **Continue** moves time forward to the next thing that needs the user. On a match day it becomes **Play match**, as the [match spec](match.md) says. The [inbox spec](news.md#messages) says what it does with unanswered messages.
 
 ### Season
 

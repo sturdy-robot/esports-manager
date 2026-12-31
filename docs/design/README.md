@@ -153,6 +153,23 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ![The Home screen on a phone, dark](mockups/home-compact-dark.webp)
 ![The Home screen on a phone, light](mockups/home-compact-light.webp)
 
+### Inbox
+
+![The inbox with a message open, dark](mockups/inbox-dark.webp)
+![The inbox with a message open, light](mockups/inbox-light.webp)
+![After an answer](mockups/inbox-answered-now-dark.webp)
+![A scrim request](mockups/inbox-scrim-dark.webp)
+![A sponsor's offer](mockups/inbox-offer-dark.webp)
+![Choosing Continue with messages on their last day](mockups/inbox-continue-dark.webp)
+![Promises](mockups/inbox-promises-dark.webp)
+![Answered messages](mockups/inbox-history-dark.webp)
+![No messages](mockups/inbox-empty-dark.webp)
+![The inbox while it loads](mockups/inbox-loading-dark.webp)
+![The inbox can't open](mockups/inbox-error-dark.webp)
+![The inbox on a phone](mockups/inbox-compact-dark.webp)
+![A message on a phone](mockups/inbox-message-compact-dark.webp)
+![Choosing Continue on a phone](mockups/inbox-continue-compact-dark.webp)
+
 ### Match day
 
 ![Home on a match day](mockups/home-match-day-dark.webp)

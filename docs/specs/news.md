@@ -19,6 +19,14 @@ How the world tells the user what happened. Things that need an answer never mix
 - The **news page** holds results, transfers, new patches, awards and satirical stories.
 - News never says anything about a player's private life, and never uses a real name, nickname or logo.
 
+### Messages
+
+- Every message that needs an answer has a last day, and says what happens if the user doesn't answer. A match day has neither, since **Play match** is its answer.
+- A message stops **Continue** on the day it arrives. After that it stops **Continue** only on its last day.
+- When a message is on its last day, **Continue** opens it instead of moving time forward. If the user chooses **Continue** again, the game asks once whether to leave those messages unanswered, and names what each one will cause. If the user agrees, time moves forward and each effect happens.
+- The user can leave talks and scrim requests to the assistant. They can't leave sponsor deals, transfers or job offers, because those commit the team's money or the user's career.
+- The inbox also keeps the user's promises, and the messages they answered with what came of them. The [talks spec](talks.md#promises) defines promises.
+
 ### Ownership
 
 `domain` owns both. A genre crate adds its own kinds of news, such as patch notes.
@@ -29,7 +37,7 @@ Packages define news stories and when they appear, in each language.
 
 ## Screens
 
-None yet. Mockups follow once the design sessions end.
+The [design language](../design/README.md#inbox) has the pictures of the inbox. In a wide window, the list and the open message are side by side. In compact, each message has its own page. The news page has no pictures yet.
 
 ## Scenarios
 
@@ -44,6 +52,36 @@ None yet. Mockups follow once the design sessions end.
 - **Given** a player asks to talk tomorrow
 - **When** the user continues
 - **Then** the game stops tomorrow with that message in the inbox
+
+### NEWS-003: Continue opens a message on its last day
+
+- **Given** a message whose last day is today
+- **When** the user chooses Continue
+- **Then** the game opens that message, and the day stays the same
+
+### NEWS-004: The game asks before it leaves messages unanswered
+
+- **Given** Continue has opened a message on its last day, and the user hasn't answered it
+- **When** the user chooses Continue again
+- **Then** the game asks once, and names what will happen for each message on its last day
+
+### NEWS-005: Leaving a message unanswered has its effect
+
+- **Given** the game asks whether to leave a player's talk unanswered
+- **When** the user agrees
+- **Then** time moves forward, and the talk has the effect of being ignored, once
+
+### NEWS-006: A later last day doesn't stop time
+
+- **Given** an offer that arrived yesterday, with its last day on Friday, and nothing else needs the user today
+- **When** the user chooses Continue on Wednesday
+- **Then** time moves forward
+
+### NEWS-007: Some messages are only for the user
+
+- **Given** a sponsor deal, a transfer and a job offer in the inbox, and a team with an assistant coach
+- **When** the user opens each one
+- **Then** none of them can be left to the assistant
 
 ## Open questions
 
