@@ -6,19 +6,23 @@
 //!
 //! Pure Rust with no IO, and no word that belongs to one genre (ADR 0002).
 
+mod coach;
 mod id;
-mod name;
+mod line;
 mod person;
 mod skill;
+mod start;
 mod team;
 
+pub use coach::{Background, BackgroundId, BackgroundKind};
 pub use id::{Id, Kind, NotAnId};
 /// A day, with no time or time zone (ADR 0012).
 pub use jiff::civil::Date;
-pub use name::Name;
+pub use line::{About, Line, Name};
 pub use person::{Country, Language, LanguageLevel, Person};
 pub use skill::{GeneralSkills, Skill};
-pub use team::{Tag, Team};
+pub use start::StartDates;
+pub use team::{Region, RegionId, RegionKind, Tag, Team};
 
 /// Marks the id of a team.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

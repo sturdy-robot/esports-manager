@@ -2,7 +2,25 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use crate::Name;
+use crate::{Id, Kind, Name};
+
+/// Marks the id of a region.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum RegionKind {}
+
+impl Kind for RegionKind {
+    const NAME: &'static str = "region";
+}
+
+/// Names a region, such as `region:brazil`.
+pub type RegionId = Id<RegionKind>;
+
+/// A part of the world with its own teams, such as Brazil or Europe.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Region {
+    /// What people call it.
+    pub name: Name,
+}
 
 /// An esports team.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -11,6 +29,8 @@ pub struct Team {
     pub name: Name,
     /// The short form, for tables and scoreboards.
     pub tag: Tag,
+    /// Where it plays.
+    pub region: RegionId,
 }
 
 /// Two to four capital letters or digits, such as `JAC`.

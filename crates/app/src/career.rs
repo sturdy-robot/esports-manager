@@ -46,20 +46,17 @@ mod tests {
     use domain::{Name, Tag, Team};
 
     use super::{Career, TeamSummary, career};
-    use crate::{GenreContent, World};
+    use crate::World;
 
     fn world() -> World {
         let us = Team {
             name: Name::new("Us").unwrap(),
             tag: Tag::new("US").unwrap(),
+            region: "region:brazil".parse().unwrap(),
         };
         World {
-            packages: Vec::new(),
             teams: BTreeMap::from([("team:us".parse().unwrap(), us)]),
-            genre: GenreContent::Moba(moba::Content {
-                roles: BTreeMap::new(),
-                players: BTreeMap::new(),
-            }),
+            ..World::empty()
         }
     }
 

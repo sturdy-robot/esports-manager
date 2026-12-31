@@ -8,16 +8,21 @@
 use std::collections::BTreeMap;
 
 use app::{PackageId, PackageInfo, Reason, Version};
-use domain::{GeneralSkills, LanguageLevel, Person};
+use domain::{GeneralSkills, LanguageLevel, Person, StartDates};
 
 use crate::checked::{Checked, UniqueMap};
 use crate::raw;
 
-/// The package's id, the oldest version of each one it needs, and what people
-/// see of it.
-pub(crate) fn manifest(
-    manifest: raw::Manifest,
-) -> (PackageId, BTreeMap<PackageId, Version>, PackageInfo) {
+pub(crate) struct Manifest {
+    pub(crate) id: PackageId,
+    /// The oldest version of each package it needs.
+    pub(crate) needs: BTreeMap<PackageId, Version>,
+    pub(crate) start: Option<StartDates>,
+    /// What people see of it.
+    pub(crate) info: PackageInfo,
+}
+
+pub(crate) fn manifest(manifest: raw::Manifest) -> Manifest {
     let raw::Manifest {
         format: _,
         id: Checked(id),
@@ -28,6 +33,7 @@ pub(crate) fn manifest(
         // A second genre must decide here what a world can mix.
         genre: raw::Genre::Moba,
         needs,
+        start,
     } = manifest;
     let info = PackageInfo {
         title,
@@ -40,15 +46,36 @@ pub(crate) fn manifest(
         .flat_map(|UniqueMap(needs)| needs)
         .map(|(Checked(id), Checked(oldest))| (id, oldest))
         .collect();
-    (id, needs, info)
+    Manifest {
+        id,
+        needs,
+        start: start.map(|Checked(start)| start),
+        info,
+    }
+}
+
+pub(crate) fn region(region: raw::Region) -> domain::Region {
+    let raw::Region {
+        name: Checked(name),
+    } = region;
+    domain::Region { name }
+}
+
+pub(crate) fn background(background: raw::Background) -> domain::Background {
+    let raw::Background {
+        name: Checked(name),
+        about: Checked(about),
+    } = background;
+    domain::Background { name, about }
 }
 
 pub(crate) fn team(team: raw::Team) -> domain::Team {
     let raw::Team {
         name: Checked(name),
         tag: Checked(tag),
+        region: Checked(region),
     } = team;
-    domain::Team { name, tag }
+    domain::Team { name, tag, region }
 }
 
 pub(crate) fn role(role: raw::Role) -> Result<moba::Role, Reason> {

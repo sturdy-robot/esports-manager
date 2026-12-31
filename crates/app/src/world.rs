@@ -4,7 +4,9 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Id, Kind, Name, Team, TeamId};
+use domain::{
+    Background, BackgroundId, Id, Kind, Name, Region, RegionId, StartDates, Team, TeamId,
+};
 
 use crate::{Problem, Version};
 
@@ -37,6 +39,12 @@ pub struct PackageInfo {
 pub struct World {
     /// The packages it was made from, in order.
     pub packages: Vec<PackageInfo>,
+    /// When a career can begin.
+    pub start: StartDates,
+    /// What the user's coach can have done before. There is at least one.
+    pub backgrounds: BTreeMap<BackgroundId, Background>,
+    /// Every region that a team can be in.
+    pub regions: BTreeMap<RegionId, Region>,
     /// Every team.
     pub teams: BTreeMap<TeamId, Team>,
     /// What belongs to the genre (ADR 0002).
@@ -79,6 +87,9 @@ pub struct WorldSummary {
 pub fn validate(source: &impl WorldSource) -> Result<WorldSummary, Vec<Problem>> {
     let World {
         packages,
+        start: _,
+        backgrounds: _,
+        regions: _,
         teams,
         genre: GenreContent::Moba(moba),
     } = source.load()?;
@@ -87,4 +98,23 @@ pub fn validate(source: &impl WorldSource) -> Result<WorldSummary, Vec<Problem>>
         teams: teams.len(),
         players: moba.players.len(),
     })
+}
+
+#[cfg(test)]
+impl World {
+    /// A world with nothing in it, for a test to fill.
+    pub(crate) fn empty() -> Self {
+        let [season, roster] = ["2027-01-04", "2026-11-16"].map(|day| day.parse().unwrap());
+        Self {
+            packages: Vec::new(),
+            start: StartDates::new(season, roster).unwrap(),
+            backgrounds: BTreeMap::new(),
+            regions: BTreeMap::new(),
+            teams: BTreeMap::new(),
+            genre: GenreContent::Moba(moba::Content {
+                roles: BTreeMap::new(),
+                players: BTreeMap::new(),
+            }),
+        }
+    }
 }

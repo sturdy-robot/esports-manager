@@ -11,4 +11,5 @@
     authors: ["Sturdy Robot"],
     licence: "GPL-3.0-or-later",
     genre: Moba,
+    start: (season: "2027-01-04", roster: "2026-11-16"),
 )

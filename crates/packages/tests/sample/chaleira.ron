@@ -7,6 +7,7 @@
         "team:chaleira": (
             name: "Chaleira Gaming",
             tag: "CHA",
+            region: "region:brazil",
         ),
     },
     players: {

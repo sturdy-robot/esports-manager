@@ -7,7 +7,7 @@
 use std::fmt;
 
 use app::{PackageId, Version};
-use domain::{Country, Date, Language, Name, Skill, Tag, TeamId};
+use domain::{About, Country, Date, Language, Name, RegionId, Skill, StartDates, Tag, TeamId};
 use moba::RoleId;
 use ron::value::RawValue;
 use serde::Deserialize;
@@ -51,6 +51,26 @@ pub(crate) struct Manifest {
     /// The packages that must come before it, with the oldest version that
     /// works, such as `{"package:base": "1.2.0"}`.
     pub(crate) needs: Option<UniqueMap<Checked<PackageId>, Checked<Version>>>,
+    /// When a career starts. The last package that has it counts, and at least
+    /// one must.
+    pub(crate) start: Option<Checked<StartDates>>,
+}
+
+/// In `start`: the two days that a new game offers.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Start {
+    /// The day for those who want to play soon, such as `"2027-01-04"`.
+    pub(crate) season: Checked<Date>,
+    /// The day the transfer window opens, such as `"2026-11-16"`. It comes first.
+    pub(crate) roster: Checked<Date>,
+}
+
+/// The part that is wrong when the two don't fit.
+impl fmt::Display for Start {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.roster.0.fmt(formatter)
+    }
 }
 
 /// Any other `.ron` file: lists of things. Leave out the lists it doesn't use.
@@ -58,11 +78,15 @@ pub(crate) struct Manifest {
 #[serde(deny_unknown_fields)]
 pub(crate) struct File<'a> {
     #[serde(borrow, default)]
+    pub(crate) regions: Things<'a>,
+    #[serde(borrow, default)]
     pub(crate) teams: Things<'a>,
     #[serde(borrow, default)]
     pub(crate) roles: Things<'a>,
     #[serde(borrow, default)]
     pub(crate) players: Things<'a>,
+    #[serde(borrow, default)]
+    pub(crate) backgrounds: Things<'a>,
 }
 
 /// Each id, and the thing it names. Nobody has read them yet.
@@ -98,6 +122,27 @@ pub(crate) enum Genre {
     Moba,
 }
 
+/// In `regions`: a part of the world with its own teams.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Region {
+    /// The name people see. The game has its own, in every language, for
+    /// `region:brazil`, `region:china`, `region:europe`, `region:korea` and
+    /// `region:north_america`.
+    pub(crate) name: Checked<Name>,
+}
+
+/// In `backgrounds`: what the user's coach did before their first job.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Background {
+    /// The name people see. The game has its own texts, in every language, for
+    /// `background:former_pro`, `background:analyst` and `background:new_face`.
+    pub(crate) name: Checked<Name>,
+    /// What it means for a new coach, in a sentence or two.
+    pub(crate) about: Checked<About>,
+}
+
 /// In `teams`: an esports team.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -106,6 +151,8 @@ pub(crate) struct Team {
     pub(crate) name: Checked<Name>,
     /// Two to four capital letters or digits.
     pub(crate) tag: Checked<Tag>,
+    /// Where it plays, such as `"region:brazil"`.
+    pub(crate) region: Checked<RegionId>,
 }
 
 /// In `roles`: a job in the line-up.

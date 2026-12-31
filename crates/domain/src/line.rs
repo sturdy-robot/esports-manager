@@ -4,27 +4,33 @@
 
 use std::fmt;
 
-/// A name as people read it: one line of 1 to 40 characters.
+/// A name as people read it. Every screen has room for the longest one.
+pub type Name = Line<40>;
+
+/// What something is, in a sentence or two.
+pub type About = Line<160>;
+
+/// Text for people, in one line of 1 to `MOST` characters.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Name(String);
+pub struct Line<const MOST: usize>(String);
 
-impl Name {
-    /// The longest name that every screen has room for.
-    pub const MOST: usize = 40;
+impl<const MOST: usize> Line<MOST> {
+    /// The most characters it can have.
+    pub const MOST: usize = MOST;
 
-    /// Makes a name, or nothing if it is empty, too long, has a line break, or
+    /// Makes a line, or nothing if it is empty, too long, has a line break, or
     /// has a space at either end.
     #[must_use]
     pub fn new(text: &str) -> Option<Self> {
         let length = text.chars().count();
-        let is_name = (1..=Self::MOST).contains(&length)
+        let is_line = (1..=MOST).contains(&length)
             && text.trim() == text
             && !text.chars().any(char::is_control);
-        is_name.then(|| Self(text.to_owned()))
+        is_line.then(|| Self(text.to_owned()))
     }
 }
 
-impl fmt::Display for Name {
+impl<const MOST: usize> fmt::Display for Line<MOST> {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter.write_str(&self.0)
     }
