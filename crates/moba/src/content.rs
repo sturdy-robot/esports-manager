@@ -56,8 +56,7 @@ mod tests {
     use domain::{Country, Name, Person, Skill};
 
     use super::Content;
-    use crate::skills::all;
-    use crate::{Player, Role, Weights};
+    use crate::{Player, Role, Skills, Weights};
 
     fn player(team: Option<&str>, role: &str, skill: i64) -> Player {
         Player {
@@ -69,7 +68,7 @@ mod tests {
             },
             team: team.map(|team| team.parse().unwrap()),
             role: role.parse().unwrap(),
-            skills: all(Skill::new(skill).unwrap()),
+            skills: Skills::all(Skill::new(skill).unwrap()),
         }
     }
 
@@ -77,7 +76,7 @@ mod tests {
     fn a_squad_goes_by_role_and_then_by_ovr() {
         let role = |place| Role {
             place,
-            weights: Weights::new(all(1)).unwrap(),
+            weights: Weights::new(Skills::all(1)).unwrap(),
         };
         let players = [
             ("player:a", player(Some("team:us"), "role:mid", 60)),

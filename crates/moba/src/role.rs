@@ -63,7 +63,6 @@ mod tests {
 
     use super::{Role, Weights};
     use crate::Skills;
-    use crate::skills::all;
 
     fn role(weights: Skills<u8>) -> Role {
         Role {
@@ -78,8 +77,8 @@ mod tests {
 
     #[test]
     fn equal_skills_give_that_ovr_in_every_role() {
-        assert_eq!(role(all(7)).ovr(&all(skill(1))), 1);
-        assert_eq!(role(all(255)).ovr(&all(skill(99))), 99);
+        assert_eq!(role(Skills::all(7)).ovr(&Skills::all(skill(1))), 1);
+        assert_eq!(role(Skills::all(255)).ovr(&Skills::all(skill(99))), 99);
     }
 
     #[test]
@@ -87,12 +86,12 @@ mod tests {
         let weights = Skills {
             laning: 3,
             farming: 1,
-            ..all(0)
+            ..Skills::all(0)
         };
         let skills = Skills {
             laning: skill(80),
             farming: skill(40),
-            ..all(skill(1))
+            ..Skills::all(skill(1))
         };
         assert_eq!(role(weights).ovr(&skills), 70);
     }
@@ -103,13 +102,13 @@ mod tests {
             role(Skills {
                 laning,
                 farming,
-                ..all(0)
+                ..Skills::all(0)
             })
         };
         let skills = Skills {
             laning: skill(70),
             farming: skill(71),
-            ..all(skill(1))
+            ..Skills::all(skill(1))
         };
         assert_eq!(weights(1, 1).ovr(&skills), 71);
         assert_eq!(weights(2, 1).ovr(&skills), 70);
@@ -118,11 +117,11 @@ mod tests {
 
     #[test]
     fn a_role_needs_a_skill_that_counts() {
-        assert_eq!(Weights::new(all(0)), None);
+        assert_eq!(Weights::new(Skills::all(0)), None);
         assert!(
             Weights::new(Skills {
                 game_sense: 1,
-                ..all(0)
+                ..Skills::all(0)
             })
             .is_some()
         );
