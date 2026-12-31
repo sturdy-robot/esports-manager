@@ -80,6 +80,7 @@ pub(crate) fn player(player: raw::Player) -> moba::Player {
 
 fn language_level(level: raw::LanguageLevel) -> LanguageLevel {
     match level {
+        raw::LanguageLevel::VeryBasic => LanguageLevel::VeryBasic,
         raw::LanguageLevel::Basic => LanguageLevel::Basic,
         raw::LanguageLevel::Good => LanguageLevel::Good,
         raw::LanguageLevel::Fluent => LanguageLevel::Fluent,

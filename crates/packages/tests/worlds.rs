@@ -216,7 +216,7 @@ fn each_rule_is_checked_and_named() {
 fn each_mistake_in_the_text_has_its_own_reason() {
     let missing = Reason::MissingField("nickname".to_owned());
     let twice = Reason::Repeated("country".to_owned());
-    let levels = ["Basic", "Good", "Fluent", "Native"].map(str::to_owned);
+    let levels = ["VeryBasic", "Basic", "Good", "Fluent", "Native"].map(str::to_owned);
     let level = Reason::UnknownOption {
         found: "Great".to_owned(),
         known: levels.to_vec(),

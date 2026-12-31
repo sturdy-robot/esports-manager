@@ -96,6 +96,7 @@ pub(crate) struct Player {
 
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub(crate) enum LanguageLevel {
+    VeryBasic,
     Basic,
     Good,
     Fluent,
