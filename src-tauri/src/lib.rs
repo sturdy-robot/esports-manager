@@ -5,6 +5,8 @@
 //! The desktop app: a window around the use cases in `app` (ADR 0001).
 
 mod commands;
+#[cfg(target_os = "linux")]
+mod linux_graphics;
 
 /// The commands React can call. The TypeScript bindings come from this list.
 fn commands() -> tauri_specta::Builder<tauri::Wry> {
@@ -21,6 +23,8 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
 #[allow(clippy::disallowed_types)]
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() -> tauri::Result<()> {
+    #[cfg(target_os = "linux")]
+    linux_graphics::prepare()?;
     tauri::Builder::default()
         .invoke_handler(commands().invoke_handler())
         .run(tauri::generate_context!())

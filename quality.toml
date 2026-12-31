@@ -62,6 +62,11 @@ pattern = '''["'\s:]rounded(-(xs|sm|md|lg|xl|[2-4]xl|\[)|["'\s])'''
 reason = "docs/design: corners are square. Only a radio button is round"
 
 [[forbidden]]
+paths = ["src/"]
+pattern = 'backdrop-(blur|filter)|backdropFilter|startViewTransition'
+reason = "ADR 0011: it fails on Linux when WebKitGTK uses its safe path"
+
+[[forbidden]]
 paths = ["src/components/", "src/screens/", "src/App.tsx"]
 pattern = '#[0-9a-fA-F]{3,8}\b|\b(rgb|hsl|oklch)a?\('
 reason = "ADR 0007: use a design token, not a raw colour"
