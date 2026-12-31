@@ -141,6 +141,7 @@ pub(crate) fn player(
 ) -> Result<(moba::Player, Option<Image>), Reason> {
     let raw::Player {
         nickname: Checked(nickname),
+        full_name,
         born: Checked(born),
         picture,
         pronouns: written_pronouns,
@@ -161,6 +162,7 @@ pub(crate) fn player(
     let player = moba::Player {
         person: Person {
             nickname,
+            full_name: full_name.map(|Checked(name)| name),
             born,
             pronouns: written_pronouns.map_or_default(pronouns),
             country,

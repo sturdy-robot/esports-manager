@@ -77,6 +77,7 @@ diesel::table! {
     players (id) {
         id -> Text,
         nickname -> Text,
+        full_name -> Nullable<Text>,
         born -> Text,
         pronouns -> Text,
         country -> Text,

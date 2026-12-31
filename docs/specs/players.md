@@ -17,7 +17,8 @@ What a player is good at, who they are, how they feel today, and how that change
 
 ### Who they are
 
-- A player has a nickname, an age, a nationality and the languages they speak, each with a level.
+- A player has a nickname, and can have a full name. The player's page shows the full name in small text under the nickname, and every other page shows only the nickname.
+- A player has an age, a nationality and the languages they speak, each with a level.
 - People refer to a player as She, He or They. This only changes words. It never changes skills, money or who can play where, and every team is open to everyone.
 - "They" is for people who chose it, and for a player whose package doesn't say. [ADR 0006](../adr/0006-i18n.md) says how each language writes it.
 - **A country shows its flag and its name,** also in lists. The name is in the user's language.
@@ -196,6 +197,12 @@ The [design language](../design/README.md#pictures) has the pictures of the Squa
 - **Given** a package whose player has a picture
 - **When** the user looks at the player's team in New Game, or opens the squad
 - **Then** the picture is beside the player's name
+
+### PLYR-014: A player's full name
+
+- **Given** a package where one player has a full name and another has none
+- **When** the user opens each player's page
+- **Then** the first shows the full name under the nickname, and the second shows only the nickname
 
 ### PLYR-012: The nations of the United Kingdom
 

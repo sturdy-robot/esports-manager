@@ -102,6 +102,7 @@ mod tests {
         Player {
             person: Person {
                 nickname: Name::new("Someone").unwrap(),
+                full_name: None,
                 born: "2006-03-14".parse().unwrap(),
                 pronouns: Pronouns::They,
                 country: Country::new("BR").unwrap(),

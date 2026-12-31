@@ -14,6 +14,7 @@
     players: {
         "player:boato": (
             nickname: "Boato",
+            full_name: "Felipe Boaventura",
             picture: "players/boato.webp",
             born: "2002-05-09",
             pronouns: He,
@@ -43,6 +44,7 @@
         ),
         "player:stopz": (
             nickname: "STOPZ",
+            full_name: "Eloi Parada",
             picture: "players/stopz.webp",
             born: "2004-02-17",
             pronouns: He,
@@ -72,6 +74,7 @@
         ),
         "player:namoro": (
             nickname: "Namoro",
+            full_name: "Daniel Tortelli",
             picture: "players/namoro.webp",
             born: "2006-03-14",
             pronouns: He,
@@ -101,6 +104,7 @@
         ),
         "player:kabelo": (
             nickname: "Kabelo",
+            full_name: "Guilherme Munhoz",
             picture: "players/kabelo.webp",
             born: "2003-08-30",
             pronouns: He,
@@ -129,6 +133,7 @@
         ),
         "player:carymbo": (
             nickname: "Carymbo",
+            full_name: "Adam Trybuna",
             picture: "players/carymbo.webp",
             born: "2000-11-21",
             pronouns: He,

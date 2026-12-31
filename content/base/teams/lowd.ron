@@ -14,6 +14,7 @@
     players: {
         "player:xynelo": (
             nickname: "xynelo",
+            full_name: "Carlos Chinelato",
             picture: "players/xynelo.webp",
             born: "2004-03-27",
             pronouns: He,
@@ -42,6 +43,7 @@
         ),
         "player:sinatrava": (
             nickname: "Sinatrava",
+            full_name: "Lorenzo Cândido",
             picture: "players/sinatrava.webp",
             born: "2005-08-14",
             pronouns: He,
@@ -71,6 +73,7 @@
         ),
         "player:kuaze": (
             nickname: "Kuaze",
+            full_name: "Luca Feijó",
             picture: "players/kuaze.webp",
             born: "2003-11-09",
             pronouns: He,
@@ -100,6 +103,7 @@
         ),
         "player:cfo": (
             nickname: "cfo",
+            full_name: "Renzo Estévez",
             picture: "players/cfo.webp",
             born: "2005-05-30",
             pronouns: He,
@@ -129,6 +133,7 @@
         ),
         "player:auzent": (
             nickname: "auZent",
+            full_name: "Mateus Caramelo",
             picture: "players/auzent.webp",
             born: "2001-10-16",
             pronouns: He,

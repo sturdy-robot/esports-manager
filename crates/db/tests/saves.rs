@@ -305,6 +305,10 @@ const WRONG: &[(&str, &str)] = &[
         "` ` can't be the name of player:",
     ),
     (
+        "UPDATE players SET full_name = '  '",
+        "`  ` can't be the name of player:",
+    ),
+    (
         "UPDATE players SET born = '2006-02-30'",
         "`2006-02-30` can't be the birth date of player:",
     ),
