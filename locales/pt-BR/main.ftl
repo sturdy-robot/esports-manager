@@ -92,7 +92,7 @@ world-problems =
 
 # O que há de errado em um arquivo de um pacote. O arquivo, a linha e o campo vêm antes.
 problem-unreadable = O jogo não consegue ler isto. Confira se existe e se é um arquivo de texto.
-problem-not-ron = O jogo não lê arquivos como este. Um pacote tem arquivos .ron e imagens .svg, e pode ter um README.md e um LICENSE.
+problem-not-ron = O jogo não lê arquivos como este. Um pacote tem arquivos .ron e imagens (.svg, .png, .jpg, .jpeg ou .webp), e pode ter um README.md e um LICENSE.
 problem-no-manifest = Esta pasta não tem manifest.ron, então não é um pacote.
 problem-unknown-format = Este pacote usa o formato { $found }, que esta versão do jogo não consegue ler.
 problem-repeated-package = { $id } aparece duas vezes neste mundo.
@@ -130,7 +130,10 @@ problem-package-id = { $found } não é o id de um pacote. Escreva como package:
 problem-version = { $found } não é uma versão. Escreva três números, como 1.2.0.
 problem-no-such-thing = Nada neste mundo tem o id { $id }.
 problem-no-such-picture = Este pacote não tem uma imagem chamada { $path }. Escreva o caminho a partir da pasta do pacote, como teams/jacare.svg.
-problem-not-a-picture = Isto não é uma imagem SVG.
+problem-not-a-picture = O jogo não consegue ler esta imagem. Ela precisa ser mesmo um arquivo SVG, PNG, JPEG ou WebP.
+problem-logo-not-svg = Um logo precisa ser uma imagem SVG, e { $path } não é.
+problem-not-square = Esta imagem tem { $width } × { $height } pixels. Ela precisa ser quadrada.
+problem-large-picture = Esta imagem tem { $side } × { $side } pixels. O máximo é { $most } × { $most }.
 problem-big-picture = Esta imagem é grande demais. O máximo é { $most } KB.
 problem-no-weights = Dê um peso acima de 0 a pelo menos uma habilidade.
 problem-no-start = Nada neste mundo diz quando uma carreira começa. Escreva aqui, por exemplo start: (season: "2027-01-04", roster: "2026-11-16").

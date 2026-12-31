@@ -4,19 +4,18 @@
 
 import type { ReactNode } from "react";
 import type { IconName } from "./icons";
-import { PlayerPicture } from "./PlayerPicture";
+import { type Pictured, PlayerPicture } from "./PlayerPicture";
 import { RoleIcon } from "./RoleIcon";
 
-interface PlayerNameProps {
-  readonly id: string;
+interface PlayerNameProps extends Pictured {
   readonly nickname: string;
 }
 
 /** A picture and a name, for a table's first cell. */
-export function PlayerName({ id, nickname }: PlayerNameProps) {
+export function PlayerName({ id, picture, nickname }: PlayerNameProps) {
   return (
     <span className="flex items-center gap-2">
-      <PlayerPicture id={id} />
+      <PlayerPicture id={id} picture={picture} />
       <span className="min-w-0 break-words">{nickname}</span>
     </span>
   );
@@ -29,10 +28,10 @@ interface PlayerRowProps extends PlayerNameProps {
 }
 
 /** A player in a list with no room for columns, as on a phone. */
-export function PlayerRow({ id, nickname, role, ovr }: PlayerRowProps) {
+export function PlayerRow({ id, picture, nickname, role, ovr }: PlayerRowProps) {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <PlayerPicture id={id} size="list" />
+      <PlayerPicture id={id} picture={picture} size="list" />
       <div className="min-w-min max-w-full grow basis-0">
         <p className="break-words font-semibold">{nickname}</p>
         <RoleIcon {...role} />

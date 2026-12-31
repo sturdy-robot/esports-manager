@@ -49,7 +49,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Tag` | A fact about something | Never pressable. Amber and red have an icon | Ours |
 | `Count` | How many things wait | Announced with what it counts | Ours |
 | `Crest` | A team | Beside the team's name | Ours |
-| `PlayerPicture` | A player | Beside the player's name. A silhouette when the package has no picture | Ours |
+| `PlayerPicture` | A player | Beside the player's name. An empty square until the picture is there, and a silhouette when the package has none | Ours |
 | `Flag` | A country | Beside the country's name. A thin line keeps white flags visible | `flag-icons` |
 | `CoachPicture` | The user's coach | Beside words. It comes with the game, not with a package | Ours |
 | `TeamLink`, `PlayerLink` | Every mention of a team or a player | Crest or picture, then the name, as one link. A smaller version fits in a sentence | Native link |

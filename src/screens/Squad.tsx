@@ -10,6 +10,7 @@ import { Facts } from "../components/ui/Facts";
 import { PageHeader } from "../components/ui/PageHeader";
 import { EmptyState, ErrorState, LoadingState } from "../components/ui/States";
 import { type View, ViewSwitch } from "../components/ui/ViewSwitch";
+import { useSquadPictures } from "../hooks/usePictures";
 import { useSquad } from "../hooks/useSquad";
 
 /** The user's own team. */
@@ -61,11 +62,12 @@ interface LineupProps {
 
 function Lineup({ squad, view }: LineupProps) {
   const { l10n } = useLocalization();
+  const withPictures = useSquadPictures();
   return (
     <>
       <Players
         title={l10n.getString("squad-starters")}
-        players={squad.starters}
+        players={withPictures(squad.starters)}
         view={view}
         empty={
           <EmptyState
@@ -76,7 +78,7 @@ function Lineup({ squad, view }: LineupProps) {
       />
       <Players
         title={l10n.getString("squad-substitutes")}
-        players={squad.substitutes}
+        players={withPictures(squad.substitutes)}
         view={view}
         empty={
           <EmptyState

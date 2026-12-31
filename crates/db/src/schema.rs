@@ -85,6 +85,14 @@ diesel::table! {
 }
 
 diesel::table! {
+    player_pictures (player) {
+        player -> Text,
+        format -> Text,
+        bytes -> Binary,
+    }
+}
+
+diesel::table! {
     player_languages (player, language) {
         player -> Text,
         language -> Text,
@@ -133,7 +141,13 @@ skill_table! {
 }
 
 diesel::joinable!(coach -> backgrounds (background));
+diesel::joinable!(player_pictures -> players (player));
 diesel::joinable!(player_languages -> players (player));
 diesel::joinable!(moba_players -> players (player));
 diesel::allow_tables_to_appear_in_same_query!(coach, backgrounds);
-diesel::allow_tables_to_appear_in_same_query!(players, player_languages, moba_players);
+diesel::allow_tables_to_appear_in_same_query!(
+    players,
+    player_languages,
+    player_pictures,
+    moba_players
+);

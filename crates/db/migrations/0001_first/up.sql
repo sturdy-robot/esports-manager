@@ -74,6 +74,13 @@ CREATE TABLE players (
     team TEXT REFERENCES teams (id)
 ) STRICT;
 
+-- Apart from `players`, so a list of players doesn't read them.
+CREATE TABLE player_pictures (
+    player TEXT NOT NULL PRIMARY KEY REFERENCES players (id),
+    format TEXT NOT NULL,
+    bytes BLOB NOT NULL
+) STRICT;
+
 CREATE INDEX players_by_team ON players (team);
 
 CREATE TABLE player_languages (

@@ -10,12 +10,15 @@ mod disk;
 use std::path::PathBuf;
 
 use app::{
-    GenreContent, Grammar, Place, Problem, Reason, Rule, ValueType, World, WorldSource, validate,
+    BadPicture, GenreContent, Grammar, Image, ImageFormat, Place, Problem, Reason, Rule, ValueType,
+    World, WorldSource, validate,
 };
 use domain::{Effect, Pronouns};
 use packages::Folders;
 
-use disk::{BACKGROUND, Disk, MANIFEST, PLAYER, REGION, ROLE, TEAM, needs_base, one, player_with};
+use disk::{
+    BACKGROUND, Disk, MANIFEST, PLAYER, REGION, ROLE, TEAM, needs_base, one, pixels, player_with,
+};
 
 fn at(line: usize, column: usize) -> Place {
     Place { line, column }
@@ -748,7 +751,10 @@ fn a_logo_is_a_file_of_the_same_package() {
         .problem();
     assert_eq!(problem.file, "base/teams/jacare.ron");
     let missing = "jacare.svg".to_owned();
-    assert_eq!(problem.reason, Reason::NoSuchPicture(missing));
+    assert_eq!(
+        problem.reason,
+        Reason::Picture(BadPicture::Missing(missing))
+    );
 
     let outside = with_logo("../mod/jacare.svg")
         .write("mod/manifest.ron", needs_base("1.0.0"))
@@ -765,7 +771,11 @@ fn a_file_that_is_not_a_picture_is_named_once() {
     for text in ["Hello", "<svg", html, &elsewhere, &trap] {
         let problem = with_logo("logo.svg").write("base/logo.svg", text).problem();
         assert_eq!(problem.file, "base/logo.svg");
-        assert_eq!(problem.reason, Reason::NotAPicture, "{text}");
+        assert_eq!(
+            problem.reason,
+            Reason::Picture(BadPicture::Unknown),
+            "{text}"
+        );
     }
 }
 
@@ -775,5 +785,115 @@ fn a_logo_has_a_largest_size() {
     let disk = with_logo("logo.svg").write("base/logo.svg", padded(102_400));
     assert!(disk.load(&["base"]).is_ok());
     let problem = disk.write("base/logo.svg", padded(102_401)).problem();
-    assert_eq!(problem.reason, Reason::BigPicture { most: 100 });
+    assert_eq!(
+        problem.reason,
+        Reason::Picture(BadPicture::Heavy { most: 100 })
+    );
+}
+
+fn with_picture(path: &str) -> Disk {
+    let player = PLAYER.replace("born:", &format!("picture: \"{path}\", born:"));
+    Disk::with_base().write("base/players/pavio.ron", one("player:pavio", &player))
+}
+
+// spec: PKGE-027
+#[test]
+fn a_player_has_the_picture_of_their_package() {
+    use image::ImageFormat as Written;
+    let files = [
+        ("pavio.svg", LOGO.as_bytes().to_vec(), ImageFormat::Svg),
+        (
+            "pavio.png",
+            pixels(512, 512, Written::Png),
+            ImageFormat::Png,
+        ),
+        ("pavio.jpg", pixels(8, 8, Written::Jpeg), ImageFormat::Jpeg),
+        ("pavio.webp", pixels(8, 8, Written::WebP), ImageFormat::WebP),
+        // What is in the file counts, not its name.
+        ("pavio.jpeg", pixels(8, 8, Written::Png), ImageFormat::Png),
+    ];
+    for (name, bytes, format) in files {
+        let disk = with_picture(name).write(&format!("base/{name}"), &bytes);
+        let world = disk.load(&["base"]).unwrap();
+        let expected = [("player:pavio".parse().unwrap(), Image { format, bytes })];
+        assert_eq!(world.pictures, expected.into(), "{name}");
+
+        let replaced = disk
+            .write("mod/manifest.ron", needs_base("1.0.0"))
+            .write("mod/pavio.ron", one("player:pavio", PLAYER));
+        let world = replaced.load(&["base", "mod"]).unwrap();
+        assert!(world.pictures.is_empty(), "{name}");
+    }
+}
+
+// spec: PKGE-025
+#[test]
+fn a_picture_with_the_wrong_sides_is_named() {
+    let png = |width, height| {
+        let bytes = pixels(width, height, image::ImageFormat::Png);
+        // A flat picture is a small file, so only its sides are wrong.
+        assert!(bytes.len() < 100 * 1024);
+        let problem = with_picture("pavio.png")
+            .write("base/pavio.png", bytes)
+            .problem();
+        assert_eq!(problem.file, "base/pavio.png");
+        problem.reason
+    };
+    let large = |side| Reason::Picture(BadPicture::Large { side, most: 512 });
+    assert_eq!(png(2000, 2000), large(2000));
+    assert_eq!(png(513, 513), large(513));
+    let (width, height) = (300, 200);
+    assert_eq!(
+        png(width, height),
+        Reason::Picture(BadPicture::NotSquare { width, height })
+    );
+}
+
+#[test]
+fn a_file_with_no_pixels_is_not_a_picture() {
+    let cut = pixels(8, 8, image::ImageFormat::Png)[..12].to_vec();
+    let gif = b"GIF89a\x01\x00\x01\x00\x00\x00\x00;".to_vec();
+    for bytes in [cut, gif, LOGO.as_bytes().to_vec(), Vec::new()] {
+        let disk = with_picture("pavio.png").write("base/pavio.png", bytes);
+        assert_eq!(disk.problem().reason, Reason::Picture(BadPicture::Unknown));
+    }
+}
+
+#[test]
+fn a_picture_of_pixels_has_a_largest_size() {
+    let mut bytes = pixels(8, 8, image::ImageFormat::Png);
+    bytes.resize(102_400, 0);
+    let disk = with_picture("pavio.png").write("base/pavio.png", &bytes);
+    assert!(disk.load(&["base"]).is_ok());
+    bytes.push(0);
+    let problem = disk.write("base/pavio.png", bytes).problem();
+    assert_eq!(
+        problem.reason,
+        Reason::Picture(BadPicture::Heavy { most: 100 })
+    );
+}
+
+#[test]
+fn a_player_can_only_name_a_picture_that_is_there() {
+    let problem = with_picture("pavio.png").problem();
+    assert_eq!(problem.file, "base/players/pavio.ron");
+    let missing = "pavio.png".to_owned();
+    assert_eq!(
+        problem.reason,
+        Reason::Picture(BadPicture::Missing(missing))
+    );
+}
+
+#[test]
+fn a_logo_has_no_pixels() {
+    let bytes = pixels(8, 8, image::ImageFormat::Png);
+    let problem = with_logo("logo.png")
+        .write("base/logo.png", bytes)
+        .problem();
+    assert_eq!(problem.file, "base/teams/jacare.ron");
+    let logo = "logo.png".to_owned();
+    assert_eq!(
+        problem.reason,
+        Reason::Picture(BadPicture::LogoNotSvg(logo))
+    );
 }

@@ -14,6 +14,7 @@ import { PlayerRow } from "../../components/ui/PlayerRow";
 import { SegmentedChoice } from "../../components/ui/SegmentedChoice";
 import { EmptyState } from "../../components/ui/States";
 import { regionName } from "../../components/worldWords";
+import { useOfferedPictures } from "../../hooks/usePictures";
 import type { StepProps } from "./CoachStep";
 import { findTeam } from "./choices";
 
@@ -96,6 +97,7 @@ interface TeamPanelProps {
 function TeamPanel({ offer: { team, starters }, region, ovrText }: TeamPanelProps) {
   const { l10n } = useLocalization();
   const title = l10n.getString("new-team-starters");
+  const withPictures = useOfferedPictures(team.id);
   return (
     <section
       aria-labelledby="new-team-name"
@@ -115,7 +117,7 @@ function TeamPanel({ offer: { team, starters }, region, ovrText }: TeamPanelProp
         <DataTable
           isSmall
           label={title}
-          rows={starters}
+          rows={withPictures(starters)}
           keyOf={(player) => player.id}
           columns={[
             ...playerColumns(l10n),

@@ -91,21 +91,44 @@ pub enum Reason {
     },
     /// Nothing in the world has this id.
     NoSuchThing(String),
-    /// The package has no picture in this file.
-    NoSuchPicture(String),
-    /// The file isn't an SVG picture.
-    NotAPicture,
-    /// The picture is too big to keep in every save.
-    BigPicture {
-        /// The biggest one, in kilobytes.
-        most: usize,
-    },
+    /// Something is wrong with a picture.
+    Picture(BadPicture),
     /// Every skill of a role has a weight of zero.
     NoWeights,
     /// No package says when a career starts.
     NoStart,
     /// No package has a background for the user's coach.
     NoBackground,
+}
+
+/// What is wrong with a picture.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub enum BadPicture {
+    /// The package has no picture in this file.
+    Missing(String),
+    /// The file isn't a picture that the game can read.
+    Unknown,
+    /// A team's logo is a picture of another kind.
+    LogoNotSvg(String),
+    /// The sides of a picture of pixels aren't the same.
+    NotSquare {
+        /// How wide it is, in pixels.
+        width: u32,
+        /// How high it is, in pixels.
+        height: u32,
+    },
+    /// It has more pixels than the game shows.
+    Large {
+        /// How wide and how high it is, in pixels.
+        side: u32,
+        /// The longest side, in pixels.
+        most: u32,
+    },
+    /// The file is too big to keep in every save.
+    Heavy {
+        /// The biggest one, in kilobytes.
+        most: u64,
+    },
 }
 
 /// A mistake in how a file is written.

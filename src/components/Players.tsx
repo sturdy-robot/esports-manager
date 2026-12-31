@@ -11,12 +11,13 @@ import { Card } from "./ui/Card";
 import { DataTable } from "./ui/DataTable";
 import { Ovr } from "./ui/Ovr";
 import { PlayerCard, PlayerDeck } from "./ui/PlayerCard";
+import type { Pictured } from "./ui/PlayerPicture";
 import { PlayerRow } from "./ui/PlayerRow";
 import type { View } from "./ui/ViewSwitch";
 
 interface PlayersProps {
   readonly title: string;
-  readonly players: readonly SquadPlayer[];
+  readonly players: readonly (SquadPlayer & Pictured)[];
   readonly view: View;
   /** What to show when there is nobody. */
   readonly empty: ReactNode;

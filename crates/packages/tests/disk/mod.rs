@@ -5,6 +5,7 @@
 //! Packages that a test writes to a real folder.
 
 use std::fs;
+use std::io::Cursor;
 use std::path::PathBuf;
 
 use app::{Problem, World, WorldSource};
@@ -59,6 +60,14 @@ pub(crate) fn needs_base(version: &str) -> String {
         "genre: Moba,",
         &format!("genre: Moba,\n  needs: {{\"package:base\": \"{version}\"}},"),
     )
+}
+
+/// The file of a black picture.
+pub(crate) fn pixels(width: u32, height: u32, format: image::ImageFormat) -> Vec<u8> {
+    let mut file = Cursor::new(Vec::new());
+    let picture = image::RgbImage::new(width, height);
+    picture.write_to(&mut file, format).unwrap();
+    file.into_inner()
 }
 
 /// Folders that the test writes and that go away with it.

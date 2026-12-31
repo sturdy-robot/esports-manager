@@ -5,7 +5,7 @@
 //! Each command calls one use case. No game rules live here (ADR 0001).
 
 use app::{
-    About, BrokenSave, Career, Choices, NoWorld, NotSaved, NotStarted, Offer, Settings,
+    About, BrokenSave, Career, Choices, NoWorld, NotSaved, NotStarted, Offer, Pictures, Settings,
     SettingsAtStart, SettingsStore, Squad,
 };
 use data_folder::DataFolder;
@@ -43,6 +43,30 @@ pub(crate) fn get_career(saves: State<'_, Saves>) -> Result<Option<Career>, Brok
 )]
 pub(crate) fn get_squad(saves: State<'_, Saves>) -> Result<Option<Squad>, BrokenSave> {
     saves.ask(app::squad)
+}
+
+/// The pictures of the user's own players, or nothing outside a career.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn get_squad_pictures(saves: State<'_, Saves>) -> Result<Option<Pictures>, BrokenSave> {
+    saves.ask(app::squad_pictures)
+}
+
+/// The pictures of a team that New Game shows. They come one team at a time,
+/// because a world can have hundreds.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its arguments by value"
+)]
+pub(crate) fn get_offered_pictures(
+    world: State<'_, BaseWorld>,
+    team: String,
+) -> Result<Pictures, NoWorld> {
+    Ok(app::offered_pictures(&world.load()?, &team))
 }
 
 /// Everything that New Game shows.
@@ -94,10 +118,14 @@ pub(crate) fn save_settings(
 
 #[cfg(test)]
 mod tests {
+    use std::fs;
+    use std::path::Path;
+
     use app::{Choices, NotStarted, Start, ThemeChoice};
     use data_folder::DataFolder;
     use db::Saves;
     use tauri::Manager;
+    use tempfile::TempDir;
 
     use crate::new_game::{BaseWorld, stamp};
 
@@ -122,6 +150,7 @@ mod tests {
         app.manage(Saves::resume(home.path().to_owned(), stamp));
         assert_eq!(super::get_career(app.state()), Ok(None));
         assert_eq!(super::get_squad(app.state()), Ok(None));
+        assert_eq!(super::get_squad_pictures(app.state()), Ok(None));
 
         let offer = super::get_offer(app.state()).unwrap();
         let team = &offer.regions.first().unwrap().teams.first().unwrap().team;
@@ -138,6 +167,41 @@ mod tests {
         }
     }
 
+    /// Copies the base world, and gives one player of FURADA a picture.
+    fn world_with_a_picture() -> TempDir {
+        let world = tempfile::tempdir().unwrap();
+        let base = Path::new("../content/base");
+        fs::create_dir(world.path().join("teams")).unwrap();
+        for folder in ["", "teams"] {
+            let files = fs::read_dir(base.join(folder)).unwrap();
+            let paths = files.map(|file| file.unwrap().path());
+            for from in paths.filter(|path| path.is_file()) {
+                let name = from.file_name().unwrap();
+                fs::copy(&from, world.path().join(folder).join(name)).unwrap();
+            }
+        }
+        let furada = world.path().join("teams/furada.ron");
+        let text = fs::read_to_string(&furada).unwrap();
+        let picture = "picture: \"teams/furada.svg\", nickname:";
+        fs::write(furada, text.replacen("nickname:", picture, 1)).unwrap();
+        world
+    }
+
+    /// spec: PLYR-013
+    #[test]
+    fn a_player_keeps_their_picture_in_a_career() {
+        let home = tempfile::tempdir().unwrap();
+        let world = world_with_a_picture();
+        let app = tauri::test::mock_app();
+        app.manage(BaseWorld::at(world.path().to_str().unwrap()));
+        app.manage(Saves::resume(home.path().to_owned(), stamp));
+        let offered = super::get_offered_pictures(app.state(), "team:furada".to_owned()).unwrap();
+        assert_eq!(offered.len(), 1);
+        super::start_career(app.state(), app.state(), choices("team:furada")).unwrap();
+        let kept = super::get_squad_pictures(app.state()).unwrap();
+        assert_eq!(kept, Some(offered));
+    }
+
     /// Without its file, a picture would show as a silhouette.
     #[test]
     fn every_drawn_picture_on_offer_has_its_file() {
@@ -151,7 +215,7 @@ mod tests {
             .map(|number| format!("coach_{number}.webp"))
             .collect();
         drawn.sort();
-        let mut files: Vec<String> = std::fs::read_dir("../src/assets/coaches")
+        let mut files: Vec<String> = fs::read_dir("../src/assets/coaches")
             .unwrap()
             .map(|file| file.unwrap().file_name().into_string().unwrap())
             .collect();

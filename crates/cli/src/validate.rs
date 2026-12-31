@@ -4,7 +4,7 @@
 
 use std::path::PathBuf;
 
-use app::{Grammar, Problem, Reason, Rule, ValueType, WorldSummary};
+use app::{BadPicture, Grammar, Problem, Reason, Rule, ValueType, WorldSummary};
 use packages::Folders;
 
 use crate::Output;
@@ -122,16 +122,33 @@ fn reason(texts: &Texts, reason: &Reason) -> Result<String, TextError> {
         Reason::NoSuchThing(id) => {
             texts.text("problem-no-such-thing", &[("id", id.as_str().into())])
         }
-        Reason::NoSuchPicture(path) => {
-            texts.text("problem-no-such-picture", &[("path", path.as_str().into())])
-        }
-        Reason::NotAPicture => texts.text("problem-not-a-picture", &[]),
-        Reason::BigPicture { most } => {
-            texts.text("problem-big-picture", &[("most", (*most).into())])
-        }
+        Reason::Picture(problem) => bad_picture(texts, problem),
         Reason::NoWeights => texts.text("problem-no-weights", &[]),
         Reason::NoStart => texts.text("problem-no-start", &[]),
         Reason::NoBackground => texts.text("problem-no-background", &[]),
+    }
+}
+
+fn bad_picture(texts: &Texts, problem: &BadPicture) -> Result<String, TextError> {
+    match problem {
+        BadPicture::Missing(path) => {
+            texts.text("problem-no-such-picture", &[("path", path.as_str().into())])
+        }
+        BadPicture::Unknown => texts.text("problem-not-a-picture", &[]),
+        BadPicture::LogoNotSvg(path) => {
+            texts.text("problem-logo-not-svg", &[("path", path.as_str().into())])
+        }
+        BadPicture::NotSquare { width, height } => texts.text(
+            "problem-not-square",
+            &[("width", (*width).into()), ("height", (*height).into())],
+        ),
+        BadPicture::Large { side, most } => texts.text(
+            "problem-large-picture",
+            &[("side", (*side).into()), ("most", (*most).into())],
+        ),
+        BadPicture::Heavy { most } => {
+            texts.text("problem-big-picture", &[("most", (*most).into())])
+        }
     }
 }
 
@@ -180,7 +197,7 @@ fn not_allowed(texts: &Texts, rule: Rule, found: &str) -> Result<String, TextErr
 
 #[cfg(test)]
 mod tests {
-    use app::{Grammar, Problem, Reason, Rule, ValueType};
+    use app::{BadPicture, Grammar, Problem, Reason, Rule, ValueType};
 
     use super::{bad, reason};
     use crate::{Language, Texts};
@@ -204,6 +221,23 @@ mod tests {
     ];
 
     /// Every reason. A new one belongs here too, so that both languages show it.
+    fn bad_pictures() -> [BadPicture; 6] {
+        [
+            BadPicture::Missing("a".to_owned()),
+            BadPicture::Unknown,
+            BadPicture::LogoNotSvg("a".to_owned()),
+            BadPicture::NotSquare {
+                width: 300,
+                height: 200,
+            },
+            BadPicture::Large {
+                side: 2000,
+                most: 512,
+            },
+            BadPicture::Heavy { most: 100 },
+        ]
+    }
+
     fn reasons() -> Vec<Reason> {
         let text = || "x".to_owned();
         let grammar = [
@@ -251,13 +285,11 @@ mod tests {
                 known: vec![text()],
             },
             Reason::NoSuchThing(text()),
-            Reason::NoSuchPicture(text()),
-            Reason::NotAPicture,
-            Reason::BigPicture { most: 100 },
             Reason::NoWeights,
             Reason::NoStart,
             Reason::NoBackground,
         ];
+        all.extend(bad_pictures().map(Reason::Picture));
         all.extend(grammar.map(Reason::Grammar));
         all.extend(types.map(Reason::WrongType));
         all.extend(RULES.map(not_allowed));

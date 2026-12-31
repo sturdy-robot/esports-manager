@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use app::{
-    GenreContent, PackageId, PackageInfo, Problem, Reason, Svg, Version, World, WorldSource,
+    GenreContent, Image, PackageId, PackageInfo, Problem, Reason, Svg, Version, World, WorldSource,
 };
 use domain::{
     Background, BackgroundId, BackgroundKind, Id, Kind, PlayerKind, Region, RegionKind, StartDates,
@@ -81,7 +81,7 @@ struct Draft<'a> {
     backgrounds: Entries<'a, BackgroundKind, Background>,
     teams: Entries<'a, TeamKind, (Team, Option<Svg>)>,
     roles: Entries<'a, RoleKind, Role>,
-    players: Entries<'a, PlayerKind, Player>,
+    players: Entries<'a, PlayerKind, (Player, Option<Image>)>,
 }
 
 impl<'a> Draft<'a> {
@@ -200,7 +200,7 @@ impl<'a> Draft<'a> {
         reader.add(teams, &mut self.teams, |team| convert::team(team, pictures));
         reader.add(roles, &mut self.roles, convert::role);
         reader.add(players, &mut self.players, |player| {
-            Ok(convert::player(player))
+            convert::player(player, pictures)
         });
     }
 
@@ -213,9 +213,9 @@ impl<'a> Draft<'a> {
             .values()
             .map(|Entry { value, piece }| (piece, "region", value.0.region.to_string()));
         let players = self.players.values().flat_map(|Entry { value, piece }| {
-            let team = value.team.as_ref();
+            let team = value.0.team.as_ref();
             let team = team.map(|team| (piece, "team", team.to_string()));
-            let role = (piece, "role", value.role.to_string());
+            let role = (piece, "role", value.0.role.to_string());
             team.into_iter().chain([role])
         });
         let missing = teams
@@ -260,6 +260,12 @@ impl<'a> Draft<'a> {
             logos.extend(logo.map(|logo| (id.clone(), logo)));
             teams.insert(id, team);
         }
+        let mut pictures = BTreeMap::new();
+        let mut players = BTreeMap::new();
+        for (id, (player, picture)) in values(self.players) {
+            pictures.extend(picture.map(|picture| (id.clone(), picture)));
+            players.insert(id, player);
+        }
         Ok(World {
             packages: self.packages,
             start,
@@ -267,9 +273,10 @@ impl<'a> Draft<'a> {
             regions: values(self.regions),
             teams,
             logos,
+            pictures,
             genre: GenreContent::Moba(moba::Content {
                 roles: values(self.roles),
-                players: values(self.players),
+                players,
             }),
         })
     }

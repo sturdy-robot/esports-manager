@@ -6,11 +6,11 @@ import type { ReactLocalization } from "@fluent/react";
 import type { RoleSummary } from "../bindings";
 import { mobaRole } from "./mobaRole";
 import type { Column } from "./ui/DataTable";
+import type { Pictured } from "./ui/PlayerPicture";
 import { PlayerName } from "./ui/PlayerRow";
 import { RoleIcon } from "./ui/RoleIcon";
 
-interface Listed {
-  readonly id: string;
+interface Listed extends Pictured {
   readonly nickname: string;
   readonly role: RoleSummary;
 }
