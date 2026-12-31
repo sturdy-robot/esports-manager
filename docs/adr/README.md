@@ -29,3 +29,4 @@ Numbering restarted on 2026-12-30. The ADRs on `backup/rust-rewrite-2026-10` hav
 | 0009 | [Portable by default](0009-portable-data-folder.md) | Accepted |
 | 0010 | [Designed for desktop and mobile](0010-desktop-and-mobile.md) | Accepted |
 | 0011 | [Start on NVIDIA cards under Linux](0011-linux-graphics.md) | Accepted |
+| 0012 | [Calendar dates with jiff](0012-dates.md) | Proposed |

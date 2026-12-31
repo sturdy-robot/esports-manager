@@ -55,3 +55,57 @@ number-wrong = Write a whole number from { $least } to { $most }.
 
 # Under a search that found nothing
 search-none-help = Check the spelling, or clear the search.
+
+# What `esm validate` says.
+world-package = { $title } { $version }
+world-authors = Authors: { $authors }
+world-licence = Licence: { $licence }
+world-size =
+    { $teams ->
+        [one] { $teams } team
+       *[other] { $teams } teams
+    }, { $players ->
+        [one] { $players } player
+       *[other] { $players } players
+    }
+world-good = No problems found.
+world-problems =
+    { $count ->
+        [one] { $count } problem found.
+       *[other] { $count } problems found.
+    }
+
+# What is wrong with a file of a package. The file, line and field come before it.
+problem-unreadable = The game can't read this. Check that it exists and that it is a text file.
+problem-unknown-file = The game doesn't know this name. A package can have { $known }.
+problem-not-ron = Only .ron files go in this folder.
+problem-bad-file-name = The file's name is its id, so it can only have lowercase letters without accents, digits and _.
+problem-no-manifest = This folder has no manifest.ron, so it isn't a package.
+problem-unknown-format = This package uses format { $found }, which this version of the game can't read.
+problem-repeated-package = { $id } is in this world twice.
+problem-missing-package = This package needs { $id } to come before it.
+problem-comma = A comma is missing before this.
+problem-quote = This text has no closing quote.
+problem-extra-text = There is something after the end.
+problem-grammar = This isn't valid RON.
+problem-number = Write a whole number here, without quotes.
+problem-text = Write text here, between quotes.
+problem-list = Write a list here, between [ and ].
+problem-map = Write keys and values here, between {"{"} and {"}"}.
+problem-fields = Write fields here, between ( and ).
+problem-number-too-far = This number is too low or too high for this field.
+problem-unknown-field = There is no field called { $found }. The fields are { $known }.
+problem-missing-field = The field { $field } is missing.
+problem-repeated = { $found } is written twice.
+problem-unknown-option = { $found } isn't an option. The options are { $known }.
+problem-name = Write a name of 1 to { $most } characters, with no space at either end.
+problem-tag = { $found } isn't a tag. Write two to four capital letters or digits, such as JAC.
+problem-skill = A skill goes from { $least } to { $most }, and this is { $found }.
+problem-date = { $found } isn't a date. Write the year, month and day, such as 2006-03-14.
+problem-country = { $found } isn't a country code. Write two capital letters, such as BR.
+problem-language = { $found } isn't a language code. Write two or three lowercase letters, such as pt.
+problem-team-id = { $found } isn't a team's id. Write it like team:jacare.
+problem-role-id = { $found } isn't a role's id. Write it like role:mid.
+problem-package-id = { $found } isn't a package's id. Write it like package:base.
+problem-no-such-thing = Nothing in this world has the id { $id }.
+problem-no-weights = Give at least one skill a weight above 0.

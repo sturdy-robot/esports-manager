@@ -1,0 +1,125 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Turns what a file holds into what the game uses. Each conversion names every
+//! field, so one that is read and then forgotten doesn't compile (ADR 0003).
+
+use app::{PackageId, PackageInfo, Reason};
+use domain::{GeneralSkills, LanguageLevel, Person};
+
+use crate::checked::{Checked, UniqueMap};
+use crate::raw;
+
+/// The package's id, the ids of those it needs, and what people see of it.
+pub(crate) fn manifest(manifest: raw::Manifest) -> (PackageId, Vec<PackageId>, PackageInfo) {
+    let raw::Manifest {
+        format: _,
+        id: Checked(id),
+        title: Checked(title),
+        version: Checked(version),
+        authors,
+        licence: Checked(licence),
+        // A second genre must decide here what a world can mix.
+        genre: raw::Genre::Moba,
+        needs,
+    } = manifest;
+    let info = PackageInfo {
+        title,
+        version,
+        authors: authors.into_iter().map(|Checked(author)| author).collect(),
+        licence,
+    };
+    let needs = needs.into_iter().map(|Checked(needed)| needed).collect();
+    (id, needs, info)
+}
+
+pub(crate) fn team(team: raw::Team) -> domain::Team {
+    let raw::Team {
+        name: Checked(name),
+        tag: Checked(tag),
+    } = team;
+    domain::Team { name, tag }
+}
+
+pub(crate) fn role(role: raw::Role) -> Result<moba::Role, Reason> {
+    let raw::Role { place, weights } = role;
+    let weights = skills(weights, Option::unwrap_or_default);
+    Ok(moba::Role {
+        place,
+        weights: moba::Weights::new(weights).ok_or(Reason::NoWeights)?,
+    })
+}
+
+pub(crate) fn player(player: raw::Player) -> moba::Player {
+    let raw::Player {
+        nickname: Checked(nickname),
+        born: Checked(born),
+        country: Checked(country),
+        languages: UniqueMap(languages),
+        team,
+        role: Checked(role),
+        skills: written,
+    } = player;
+    let languages = languages
+        .into_iter()
+        .map(|(Checked(language), level)| (language, language_level(level)))
+        .collect();
+    moba::Player {
+        person: Person {
+            nickname,
+            born,
+            country,
+            languages,
+        },
+        team: team.map(|Checked(team)| team),
+        role,
+        skills: skills(written, |Checked(skill)| skill),
+    }
+}
+
+fn language_level(level: raw::LanguageLevel) -> LanguageLevel {
+    match level {
+        raw::LanguageLevel::Basic => LanguageLevel::Basic,
+        raw::LanguageLevel::Good => LanguageLevel::Good,
+        raw::LanguageLevel::Fluent => LanguageLevel::Fluent,
+        raw::LanguageLevel::Native => LanguageLevel::Native,
+    }
+}
+
+fn skills<T, U>(skills: raw::Skills<T>, convert: impl Fn(T) -> U) -> moba::Skills<U> {
+    let raw::Skills {
+        mentality,
+        focus,
+        tilt_resistance,
+        communication,
+        laning,
+        farming,
+        reflexes,
+        accuracy,
+        kiting,
+        positioning,
+        improvisation,
+        support,
+        objective_control,
+        game_sense,
+    } = skills;
+    moba::Skills {
+        general: GeneralSkills {
+            mentality: convert(mentality),
+            focus: convert(focus),
+            tilt_resistance: convert(tilt_resistance),
+            communication: convert(communication),
+        },
+        laning: convert(laning),
+        farming: convert(farming),
+        reflexes: convert(reflexes),
+        accuracy: convert(accuracy),
+        kiting: convert(kiting),
+        positioning: convert(positioning),
+        improvisation: convert(improvisation),
+        support: convert(support),
+        objective_control: convert(objective_control),
+        game_sense: convert(game_sense),
+    }
+}

@@ -1,0 +1,17 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    place: 5,
+    weights: (
+        mentality: 1,
+        communication: 3,
+        laning: 1,
+        accuracy: 2,
+        positioning: 2,
+        support: 4,
+        objective_control: 1,
+        game_sense: 3,
+    ),
+)

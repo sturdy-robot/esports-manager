@@ -55,3 +55,57 @@ number-wrong = Escreva um número inteiro de { $least } a { $most }.
 
 # Embaixo de uma busca que não achou nada
 search-none-help = Confira a escrita ou limpe a busca.
+
+# O que o `esm validate` diz.
+world-package = { $title } { $version }
+world-authors = Autoria: { $authors }
+world-licence = Licença: { $licence }
+world-size =
+    { $teams ->
+        [one] { $teams } time
+       *[other] { $teams } times
+    }, { $players ->
+        [one] { $players } jogador
+       *[other] { $players } jogadores
+    }
+world-good = Nenhum problema encontrado.
+world-problems =
+    { $count ->
+        [one] { $count } problema encontrado.
+       *[other] { $count } problemas encontrados.
+    }
+
+# O que há de errado em um arquivo de um pacote. O arquivo, a linha e o campo vêm antes.
+problem-unreadable = O jogo não consegue ler isto. Confira se existe e se é um arquivo de texto.
+problem-unknown-file = O jogo não conhece este nome. Um pacote pode ter { $known }.
+problem-not-ron = Só arquivos .ron ficam nesta pasta.
+problem-bad-file-name = O nome do arquivo é o id, então só pode ter letras minúsculas sem acento, números e _.
+problem-no-manifest = Esta pasta não tem manifest.ron, então não é um pacote.
+problem-unknown-format = Este pacote usa o formato { $found }, que esta versão do jogo não consegue ler.
+problem-repeated-package = { $id } aparece duas vezes neste mundo.
+problem-missing-package = Este pacote precisa que { $id } venha antes dele.
+problem-comma = Falta uma vírgula antes disto.
+problem-quote = Este texto não tem aspas no final.
+problem-extra-text = Há alguma coisa depois do final.
+problem-grammar = Isto não é RON válido.
+problem-number = Escreva um número inteiro aqui, sem aspas.
+problem-text = Escreva um texto aqui, entre aspas.
+problem-list = Escreva uma lista aqui, entre [ e ].
+problem-map = Escreva chaves e valores aqui, entre {"{"} e {"}"}.
+problem-fields = Escreva campos aqui, entre ( e ).
+problem-number-too-far = Este número é baixo ou alto demais para este campo.
+problem-unknown-field = Não existe um campo chamado { $found }. Os campos são { $known }.
+problem-missing-field = Falta o campo { $field }.
+problem-repeated = { $found } foi escrito duas vezes.
+problem-unknown-option = { $found } não é uma opção. As opções são { $known }.
+problem-name = Escreva um nome de 1 a { $most } caracteres, sem espaço no começo ou no fim.
+problem-tag = { $found } não é uma sigla. Escreva de duas a quatro letras maiúsculas ou números, como JAC.
+problem-skill = Uma habilidade vai de { $least } a { $most }, e esta é { $found }.
+problem-date = { $found } não é uma data. Escreva o ano, o mês e o dia, como 2006-03-14.
+problem-country = { $found } não é um código de país. Escreva duas letras maiúsculas, como BR.
+problem-language = { $found } não é um código de idioma. Escreva duas ou três letras minúsculas, como pt.
+problem-team-id = { $found } não é o id de um time. Escreva como team:jacare.
+problem-role-id = { $found } não é o id de uma função. Escreva como role:mid.
+problem-package-id = { $found } não é o id de um pacote. Escreva como package:base.
+problem-no-such-thing = Nada neste mundo tem o id { $id }.
+problem-no-weights = Dê um peso acima de 0 a pelo menos uma habilidade.

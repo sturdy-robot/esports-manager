@@ -5,3 +5,39 @@
 //! What every esport shares: people, calendar, teams and competitions.
 //!
 //! Pure Rust with no IO, and no word that belongs to one genre (ADR 0002).
+
+mod id;
+mod name;
+mod person;
+mod skill;
+mod team;
+
+pub use id::{Id, Kind, NotAnId};
+/// A day, with no time or time zone (ADR 0012).
+pub use jiff::civil::Date;
+pub use name::Name;
+pub use person::{Country, Language, LanguageLevel, Person};
+pub use skill::{GeneralSkills, Skill};
+pub use team::{Tag, Team};
+
+/// Marks the id of a team.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum TeamKind {}
+
+impl Kind for TeamKind {
+    const NAME: &'static str = "team";
+}
+
+/// Names a team, such as `team:jacare`.
+pub type TeamId = Id<TeamKind>;
+
+/// Marks the id of a player.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum PlayerKind {}
+
+impl Kind for PlayerKind {
+    const NAME: &'static str = "player";
+}
+
+/// Names a player, such as `player:pavio`.
+pub type PlayerId = Id<PlayerKind>;

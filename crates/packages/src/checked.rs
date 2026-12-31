@@ -1,0 +1,145 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Checks a value while RON still knows its line, with the rule that `domain`
+//! or a genre gives.
+//!
+//! Serde carries an error only as text, so the rule crosses it as a word and
+//! [`reason`] reads that word back.
+
+use std::collections::BTreeMap;
+use std::fmt;
+use std::marker::PhantomData;
+
+use app::{PackageId, Reason, Rule};
+use domain::{Country, Date, Language, Name, Skill, Tag, TeamId};
+use moba::RoleId;
+use serde::de::{Deserialize, Deserializer, Error, MapAccess, Unexpected, Visitor};
+
+const REPEATED: &str = "repeated";
+
+const RULES: [Rule; 9] = [
+    Rule::Name,
+    Rule::Tag,
+    Rule::Skill,
+    Rule::Date,
+    Rule::Country,
+    Rule::Language,
+    Rule::TeamId,
+    Rule::RoleId,
+    Rule::PackageId,
+];
+
+fn word(rule: Rule) -> String {
+    format!("{rule:?}")
+}
+
+/// Reads back why a value was refused.
+pub(crate) fn reason(expected: &str, found: String) -> Reason {
+    if expected == REPEATED {
+        return Reason::Repeated(found);
+    }
+    RULES
+        .into_iter()
+        .find(|rule| word(*rule) == expected)
+        .map_or(Reason::Grammar(app::Grammar::Other), |rule| {
+            Reason::NotAllowed { rule, found }
+        })
+}
+
+/// A type with a rule, and how a package writes it.
+pub(crate) trait Check: Sized {
+    type Written: for<'de> Deserialize<'de> + ToString;
+    const RULE: Rule;
+    fn check(written: &Self::Written) -> Option<Self>;
+}
+
+/// A value that follows its rule.
+#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(crate) struct Checked<T>(pub(crate) T);
+
+impl<'de, T: Check> Deserialize<'de> for Checked<T> {
+    fn deserialize<D: Deserializer<'de>>(reader: D) -> Result<Self, D::Error> {
+        let written = T::Written::deserialize(reader)?;
+        T::check(&written)
+            .map(Self)
+            .ok_or_else(|| refuse(&written.to_string(), &word(T::RULE)))
+    }
+}
+
+fn refuse<E: Error>(found: &str, rule: &str) -> E {
+    E::invalid_value(Unexpected::Other(found), &rule)
+}
+
+impl Check for Skill {
+    type Written = i64;
+    const RULE: Rule = Rule::Skill;
+    fn check(written: &i64) -> Option<Self> {
+        Self::new(*written)
+    }
+}
+
+/// Every other rule is about a text.
+macro_rules! check_text {
+    ($($type:ty, $rule:expr, $check:expr;)+) => {$(
+        impl Check for $type {
+            type Written = String;
+            const RULE: Rule = $rule;
+            fn check(written: &String) -> Option<Self> {
+                $check(written)
+            }
+        }
+    )+};
+}
+
+check_text! {
+    Name, Rule::Name, Name::new;
+    Tag, Rule::Tag, Tag::new;
+    Country, Rule::Country, Country::new;
+    Language, Rule::Language, Language::new;
+    Date, Rule::Date, |text: &str| text.parse().ok();
+    TeamId, Rule::TeamId, |text: &str| text.parse().ok();
+    RoleId, Rule::RoleId, |text: &str| text.parse().ok();
+    PackageId, Rule::PackageId, |text: &str| text.parse().ok();
+}
+
+/// A map that refuses a key it already has. RON keeps the last one and says nothing.
+#[derive(Debug)]
+pub(crate) struct UniqueMap<K, V>(pub(crate) BTreeMap<K, V>);
+
+impl<'de, K, V> Deserialize<'de> for UniqueMap<Checked<K>, V>
+where
+    K: Check + Ord,
+    V: Deserialize<'de>,
+{
+    fn deserialize<D: Deserializer<'de>>(reader: D) -> Result<Self, D::Error> {
+        reader.deserialize_map(UniqueVisitor(PhantomData))
+    }
+}
+
+struct UniqueVisitor<K, V>(PhantomData<(K, V)>);
+
+impl<'de, K, V> Visitor<'de> for UniqueVisitor<K, V>
+where
+    K: Check + Ord,
+    V: Deserialize<'de>,
+{
+    type Value = UniqueMap<Checked<K>, V>;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a map")
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut pairs: A) -> Result<Self::Value, A::Error> {
+        let mut map = BTreeMap::new();
+        while let Some(written) = pairs.next_key::<K::Written>()? {
+            let text = written.to_string();
+            let key = K::check(&written).ok_or_else(|| refuse(&text, &word(K::RULE)))?;
+            if map.insert(Checked(key), pairs.next_value()?).is_some() {
+                return Err(refuse(&text, REPEATED));
+            }
+        }
+        Ok(UniqueMap(map))
+    }
+}

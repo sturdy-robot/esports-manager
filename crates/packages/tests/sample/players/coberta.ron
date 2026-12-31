@@ -1,0 +1,32 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    nickname: "Coberta",
+    born: "2001-12-19",
+    country: "CL",
+    languages: {
+        "es": Native,
+        "pt": Fluent,
+        "en": Good,
+    },
+    team: "team:chaleira",
+    role: "role:support",
+    skills: (
+        mentality: 77,
+        focus: 75,
+        tilt_resistance: 76,
+        communication: 85,
+        laning: 85,
+        farming: 72,
+        reflexes: 64,
+        accuracy: 80,
+        kiting: 67,
+        positioning: 74,
+        improvisation: 75,
+        support: 89,
+        objective_control: 74,
+        game_sense: 75,
+    ),
+)
