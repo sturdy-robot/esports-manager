@@ -48,3 +48,26 @@ impl<T: Copy> Skills<T> {
         ])
     }
 }
+
+/// The same value for every skill, to change the ones a test is about.
+#[cfg(test)]
+pub(crate) fn all<T: Copy>(value: T) -> Skills<T> {
+    Skills {
+        general: GeneralSkills {
+            mentality: value,
+            focus: value,
+            tilt_resistance: value,
+            communication: value,
+        },
+        laning: value,
+        farming: value,
+        reflexes: value,
+        accuracy: value,
+        kiting: value,
+        positioning: value,
+        improvisation: value,
+        support: value,
+        objective_control: value,
+        game_sense: value,
+    }
+}
