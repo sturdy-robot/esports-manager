@@ -22,3 +22,19 @@ export function largePicture(): string {
   }
   return canvas.toDataURL();
 }
+
+/** Grey with a lighter circle in the middle, so a part of it is easy to tell. */
+export function photo(width: number, height: number): string {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (context) {
+    context.fillStyle = "#4a6572";
+    context.fillRect(0, 0, width, height);
+    context.fillStyle = "#e8c39e";
+    context.arc(width / 2, height / 2, Math.min(width, height) / 4, 0, 2 * Math.PI);
+    context.fill();
+  }
+  return canvas.toDataURL();
+}

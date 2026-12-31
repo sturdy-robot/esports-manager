@@ -27,6 +27,7 @@ import { Lists } from "./Lists";
 import { galleryMessagesFor } from "./messages";
 import { Ovrs } from "./Ovrs";
 import { People } from "./People";
+import { Photos } from "./Photos";
 
 /** Every shared component on one page, for the browser tests and for us. */
 export function Gallery() {
@@ -65,6 +66,7 @@ function Samples({ language, onLanguageChange }: SamplesProps) {
       </Group>
       <Group title={l10n.getString("gallery-choices")}>
         <Choices />
+        <Photos />
       </Group>
       <Group title={l10n.getString("gallery-lists")}>
         <Lists />

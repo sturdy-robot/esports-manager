@@ -97,7 +97,6 @@ pub(crate) struct CoachRow {
     name: String,
     pronouns: String,
     country: String,
-    picture: String,
     background: String,
 }
 
@@ -107,7 +106,6 @@ impl CoachRow {
             name,
             pronouns,
             country,
-            picture,
             background,
         } = coach;
         Self {
@@ -115,7 +113,6 @@ impl CoachRow {
             name: name.to_string(),
             pronouns: pronouns_text(*pronouns).to_owned(),
             country: country.as_str().to_owned(),
-            picture: picture.to_string(),
             background: background.to_string(),
         }
     }
@@ -127,7 +124,6 @@ impl CoachRow {
             name: name(&self.name, of)?,
             pronouns: read_pronouns(&self.pronouns, of)?,
             country: country.ok_or_else(|| bad(&self.country, "country", of))?,
-            picture: id(&self.picture, "picture", of)?,
             background: id(&self.background, "background", of)?,
         })
     }

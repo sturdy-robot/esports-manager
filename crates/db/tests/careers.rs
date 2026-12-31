@@ -12,7 +12,7 @@ use std::{fs, io};
 
 use app::{BrokenSave, Careers, NotSaved, Now, Save};
 use db::{Beginning, SaveFile, Saves, Stamp};
-use small::{coach, now, world};
+use small::{coach, drawn, now, world};
 
 #[expect(clippy::unnecessary_wraps, reason = "asking the system can fail")]
 const fn stamp(career: u64, made: i64) -> io::Result<Stamp> {
@@ -29,7 +29,7 @@ fn begin(saves: &Saves, team: &str) -> Result<(), NotSaved> {
         team: team.parse().unwrap(),
         ..now()
     };
-    saves.begin(&world(), &coach(), &now)
+    saves.begin(&world(), &coach(), &drawn(), &now)
 }
 
 fn team(saves: &Saves) -> Result<Option<String>, BrokenSave> {
@@ -58,8 +58,13 @@ fn the_game_resumes_the_save_that_was_made_last() {
         for (career, made) in (1..).zip(made) {
             let path = home.path().join(format!("{career}.sqlite"));
             let stamp = stamp(career, made).unwrap();
-            let (coach, now) = (&coach(), &now());
-            SaveFile::create(&path, &world(), Beginning { stamp, coach, now }).unwrap();
+            let beginning = Beginning {
+                stamp,
+                coach: &coach(),
+                picture: &drawn(),
+                now: &now(),
+            };
+            SaveFile::create(&path, &world(), beginning).unwrap();
         }
         let saves = Saves::resume(home.path().to_owned(), || stamp(9, 9));
         let career = saves.ask(|save| Ok(save.stamp()?.career));

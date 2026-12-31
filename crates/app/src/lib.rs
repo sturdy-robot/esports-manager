@@ -10,6 +10,7 @@ mod about;
 mod career;
 mod image;
 mod offer;
+mod photo;
 mod picture;
 mod problem;
 mod save;
@@ -28,6 +29,8 @@ pub use offer::{
     BackgroundOffer, Effect, EffectOffer, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer,
     RegionOffer, StarterOffer, TeamOffer, offer,
 };
+pub use photo::{BadPhoto, Measured, Part, Photo, cut_photo, measure, open_photo};
+pub use picture::{ChosenPicture, CoachPicture};
 pub use problem::{BadPicture, Grammar, Place, Problem, Reason, Rule, ValueType};
 pub use save::{BrokenSave, Now, Save};
 pub use settings::{

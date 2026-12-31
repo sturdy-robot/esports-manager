@@ -9,6 +9,7 @@ import { NumberField } from "../components/ui/NumberField";
 import { RadioGroup } from "../components/ui/RadioGroup";
 import { SegmentedChoice } from "../components/ui/SegmentedChoice";
 import { Setting } from "../components/ui/Setting";
+import { Slider } from "../components/ui/Slider";
 import { Switch } from "../components/ui/Switch";
 import { TextField } from "../components/ui/TextField";
 
@@ -124,6 +125,7 @@ function Settings() {
   const { l10n } = useLocalization();
   const [speed, setSpeed] = useState<"slow" | "normal" | "fast">("normal");
   const [roles, setRoles] = useState(true);
+  const [size, setSize] = useState(500);
   return (
     <div className="md:col-span-2">
       <Setting name={l10n.getString("gallery-speed")} help={l10n.getString("gallery-speed-help")}>
@@ -143,6 +145,15 @@ function Settings() {
       <Setting name={l10n.getString("gallery-role-words")}>
         {(words) => <Switch words={words} isOn={roles} onChange={setRoles} />}
       </Setting>
+      <p id="gallery-size">{l10n.getString("photo-size")}</p>
+      <Slider
+        labelledBy="gallery-size"
+        value={size}
+        least={128}
+        most={960}
+        valueText={l10n.getString("photo-pixels", { side: size })}
+        onChange={setSize}
+      />
     </div>
   );
 }

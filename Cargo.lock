@@ -100,6 +100,7 @@ version = "0.0.0"
 dependencies = [
  "base64 0.23.1",
  "domain",
+ "image",
  "moba",
  "serde",
  "specta",
@@ -914,6 +915,7 @@ version = "0.0.0"
 dependencies = [
  "anyhow",
  "app",
+ "base64 0.23.1",
  "clap",
  "data-folder",
  "db",

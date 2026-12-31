@@ -259,7 +259,45 @@ region-brazil = Brasil
 new-coach = Perfil
 new-coach-question = Quem é você?
 new-coach-picture = Foto
-new-coach-own-picture = Usar a minha
+# The user's own picture of their coach
+photo-own = Usar a minha
+photo-another = Usar outro arquivo
+photo-opening = Abrindo a sua foto
+photo-kinds = PNG, JPEG ou WebP, até { $most } MB.
+photo-yours = A sua foto
+photo-unknown = “{ $file }” não é uma foto PNG, JPEG ou WebP. Salve em um desses formatos e tente de novo.
+photo-damaged = O jogo não consegue abrir “{ $file }”. O arquivo pode estar corrompido. Escolha outro.
+photo-heavy = “{ $file }” tem mais de { $most } MB. Salve uma cópia menor e tente de novo.
+photo-large = “{ $file }” tem mais de { $most } megapixels. Salve uma cópia menor e tente de novo.
+photo-too-small = “{ $file }” é pequena demais. Cada lado precisa ter pelo menos { $least } pixels.
+photo-question = Qual parte da sua foto?
+photo-help = Arraste o quadrado, ou clique onde deve ficar o meio dele.
+photo-part = A parte que fica. As setas movem o quadrado.
+photo-size = Tamanho
+photo-smaller = Menor
+photo-larger = Maior
+photo-pixels = { $side } × { $side } pixels
+photo-move = Mover
+photo-left = Esquerda
+photo-right = Direita
+photo-up = Cima
+photo-down = Baixo
+# The names of the buttons above when they can't go further
+photo-smallest = { $name }. O quadrado não pode ser menor.
+photo-largest = { $name }. O quadrado não pode ser maior.
+photo-edge = { $name }. O quadrado está na borda.
+photo-in-game = No jogo
+photo-blurry = Esta foto só tem { $width } × { $height } pixels, então pode ficar borrada em tamanho grande.
+photo-copy = O jogo guarda uma cópia deste quadrado. O seu arquivo não muda.
+photo-cancel = Cancelar
+photo-use = Usar esta parte
+photo-cutting = Salvando a sua foto
+coach-job =
+    { $pronouns ->
+        [she] Técnica
+        [he] Técnico
+       *[they] Comando técnico
+    }
 new-coach-name = Nome
 new-coach-name-empty = Escreva seu nome.
 new-coach-name-long = Escreva no máximo { $most } caracteres.

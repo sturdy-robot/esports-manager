@@ -54,6 +54,11 @@
   --result-drawn: light-dark(#b9c0c8, #b9c0c8);
   --result-lost: light-dark(#ee6a62, #ee6a62);
   --on-result: light-dark(#14161a, #14161a);
+
+  /* Over a photo, which has the same colours in both themes. */
+  --photo-line: light-dark(#ffffff, #ffffff);
+  --photo-edge: light-dark(#0e1012, #0e1012);
+  --photo-focus: light-dark(#80e5ff, #80e5ff);
 }
 
 /* The user's choice wins over the system's. */

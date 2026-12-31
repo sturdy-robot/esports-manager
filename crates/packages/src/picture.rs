@@ -5,10 +5,8 @@
 //! The pictures of a package.
 
 use std::collections::BTreeMap;
-use std::io::Cursor;
 
-use app::{BadPicture, Image, ImageFormat, Reason, Svg};
-use image::ImageReader;
+use app::{BadPicture, Image, Measured, Reason, Svg, measure};
 use roxmltree::Document;
 
 /// Every picture by its path in the package. One with a problem has no value,
@@ -23,13 +21,6 @@ pub(crate) enum Picture {
 
 /// The file names of pictures made of pixels end in one of these.
 pub(crate) const PIXELS: [&str; 4] = ["png", "jpg", "jpeg", "webp"];
-
-/// The formats of pixels that every browser shows.
-const READABLE: [(image::ImageFormat, ImageFormat); 3] = [
-    (image::ImageFormat::Png, ImageFormat::Png),
-    (image::ImageFormat::Jpeg, ImageFormat::Jpeg),
-    (image::ImageFormat::WebP, ImageFormat::WebP),
-];
 
 /// The biggest picture, in bytes. Every save keeps a copy of all of them.
 const MOST_BYTES: u64 = 100 * 1024;
@@ -62,15 +53,11 @@ pub(crate) fn read_shapes(text: String) -> Result<Picture, Reason> {
 
 /// Reads what the file says about itself. Its name may be wrong.
 pub(crate) fn read_pixels(bytes: Vec<u8>) -> Result<Picture, Reason> {
-    let format = image::guess_format(&bytes).map_err(|_| Reason::Picture(BadPicture::Unknown))?;
-    let (_, kept) = READABLE
-        .into_iter()
-        .find(|(readable, _)| *readable == format)
-        .ok_or(Reason::Picture(BadPicture::Unknown))?;
-    // Only the start of the file, because a small one can have huge sides.
-    let (width, height) = ImageReader::with_format(Cursor::new(&bytes), format)
-        .into_dimensions()
-        .map_err(|_| Reason::Picture(BadPicture::Unknown))?;
+    let Measured {
+        format,
+        width,
+        height,
+    } = measure(&bytes).ok_or(Reason::Picture(BadPicture::Unknown))?;
     if width != height {
         return Err(Reason::Picture(BadPicture::NotSquare { width, height }));
     }
@@ -80,8 +67,5 @@ pub(crate) fn read_pixels(bytes: Vec<u8>) -> Result<Picture, Reason> {
             most: MOST_PIXELS,
         }));
     }
-    Ok(Picture::Pixels(Image {
-        format: kept,
-        bytes,
-    }))
+    Ok(Picture::Pixels(Image { format, bytes }))
 }

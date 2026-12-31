@@ -40,7 +40,7 @@ export function Choices() {
         options={PICTURES.map((id, place) => ({
           value: id,
           name: l10n.getString("picture-silhouette", { number: String(place + 1) }),
-          picture: <CoachPicture id={id} size="choice" />,
+          picture: <CoachPicture picture={{ drawn: id }} size="choice" />,
         }))}
       />
       <ChoiceCards

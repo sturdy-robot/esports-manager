@@ -83,6 +83,23 @@ async function chooseCountry(app: WebdriverIO.Browser, name: string): Promise<vo
   }
 }
 
+/** spec: GAME-012 */
+async function chooseOwnPicture(app: WebdriverIO.Browser): Promise<void> {
+  const file = join(import.meta.dirname, "../src/assets/coaches/coach_7.webp");
+  await app.$("input[type=file]").addValue(file);
+  await app.$("h2=Which part of your picture?").waitForDisplayed({ timeout: 20_000 });
+  await app.$('button[aria-label="Smaller"]').click();
+  await app.$("button*=Use this part").click();
+  // Only the real app has a picture that Rust cut.
+  await app.waitUntil(() =>
+    app.execute(() => {
+      const own = document.querySelector('[aria-label="Your own picture"][aria-checked=true] img');
+      return own instanceof HTMLImageElement && own.naturalWidth > 0;
+    }),
+  );
+  console.log("the coach has a part of a file as their picture");
+}
+
 /** The choices come from the files of the world that comes with the game. */
 async function startCareer(app: WebdriverIO.Browser): Promise<string> {
   const next = app.$("footer").$("button*=Next");
@@ -92,6 +109,7 @@ async function startCareer(app: WebdriverIO.Browser): Promise<string> {
   await app.$("h1=Who are you?").waitForDisplayed();
   await app.$('input[type="text"]:not([role])').setValue("Rafa Moraes");
   await app.$("label=She").click();
+  await chooseOwnPicture(app);
   await checkCountries(app);
   await chooseCountry(app, "Brazil");
   await next.click();

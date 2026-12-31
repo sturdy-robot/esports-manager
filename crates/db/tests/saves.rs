@@ -9,26 +9,26 @@ mod small;
 
 use std::fs;
 
-use app::{GenreContent, ImageFormat, Now, Save};
+use app::{CoachPicture, GenreContent, Image, ImageFormat, Now, Save};
 use db::{SaveError, SaveFile};
 use diesel::dsl::{select, sql};
 use diesel::sql_types::Text;
 use diesel::{Connection, RunQueryDsl, SqliteConnection};
 use domain::Effect;
-use helper::{STAMP, create, new_save, tamper};
-use small::{coach, now, world};
+use helper::{STAMP, create, create_with, new_save, tamper};
+use small::{coach, drawn, now, world};
 
 #[cfg(test)]
 mod helper {
     use std::path::{Path, PathBuf};
 
-    use app::Now;
+    use app::{CoachPicture, Now};
     use db::{Beginning, SaveError, SaveFile, Stamp};
     use diesel::connection::SimpleConnection;
     use diesel::{Connection, SqliteConnection};
     use tempfile::TempDir;
 
-    use crate::small::{coach, now, world};
+    use crate::small::{coach, drawn, now, world};
 
     /// Both numbers are too large for a signed one.
     pub(crate) const STAMP: Stamp = Stamp {
@@ -38,9 +38,18 @@ mod helper {
     };
 
     pub(crate) fn create(file: &Path, now: &Now) -> Result<SaveFile, SaveError> {
+        create_with(file, &drawn(), now)
+    }
+
+    pub(crate) fn create_with(
+        file: &Path,
+        picture: &CoachPicture,
+        now: &Now,
+    ) -> Result<SaveFile, SaveError> {
         let beginning = Beginning {
             stamp: STAMP,
             coach: &coach(),
+            picture,
             now,
         };
         SaveFile::create(file, &world(), beginning)
@@ -97,6 +106,24 @@ fn a_save_gives_back_its_coach_and_its_stamp() {
     assert_eq!(kept, coach());
     let expected = world().backgrounds.remove(&kept.background);
     assert_eq!(Some(background), expected);
+}
+
+// spec: GAME-012
+#[test]
+fn a_save_gives_back_the_picture_of_its_coach() {
+    let own = |format| {
+        CoachPicture::Own(Image {
+            format,
+            bytes: vec![0, 255, 7],
+        })
+    };
+    for picture in [drawn(), own(ImageFormat::Jpeg), own(ImageFormat::Png)] {
+        let home = tempfile::tempdir().unwrap();
+        let file = home.path().join("a save.sqlite");
+        create_with(&file, &picture, &now()).unwrap();
+        let kept = SaveFile::open(&file).unwrap().coach_picture().unwrap();
+        assert_eq!(kept, picture);
+    }
 }
 
 /// If this fails, careers that players already have can't be opened.
@@ -241,8 +268,16 @@ const WRONG: &[(&str, &str)] = &[
         "`Brazil` can't be the country of the coach",
     ),
     (
-        "UPDATE coach SET picture = 'me.png'",
+        "UPDATE coach_picture SET drawn = 'me.png'",
         "`me.png` can't be the picture of the coach",
+    ),
+    (
+        "UPDATE coach_picture SET drawn = NULL, format = 'gif', bytes = x'00'",
+        "`gif` can't be the picture format of the coach",
+    ),
+    (
+        "PRAGMA ignore_check_constraints = ON; UPDATE coach_picture SET drawn = NULL",
+        "`half a picture` can't be the picture of the coach",
     ),
     (
         "DELETE FROM background_effects; UPDATE backgrounds SET id = 'king' WHERE id = 'background:streamer'; UPDATE coach SET background = 'king'",
@@ -349,7 +384,8 @@ fn a_value_that_the_game_never_writes_is_named() {
             .and_then(|()| save.team(&team).map(drop))
             .and_then(|()| save.players_of(&team).map(drop))
             .and_then(|()| save.pictures_of(&team).map(drop))
-            .and_then(|()| Ok(save.coach().map(drop)?));
+            .and_then(|()| Ok(save.coach().map(drop)?))
+            .and_then(|()| Ok(save.coach_picture().map(drop)?));
         let problem = problem.unwrap_err();
         assert!(problem.detail.contains(detail), "{}", problem.detail);
     }

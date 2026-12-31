@@ -63,9 +63,12 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 - These pictures belong to the game, not to a package. A career keeps working when its packages are gone.
 - Each picture has words that say what it shows, for people who can't see it.
 - **Their own can be a PNG, JPEG or WebP file,** up to 20 MB and 50 megapixels. The game looks at what is in the file, not at its name. It refuses a picture with a side under 128 pixels, because it would look blurry.
-- **The game shrinks it.** The user chooses the square part to keep, and the game saves that as a JPEG of at most 512 × 512 pixels. It never enlarges a picture.
+- "Use my own" is above the pictures of the game, so it is easy to find on a phone.
+- **The user chooses the square part to keep,** and sees it at two sizes while they do. It starts as the largest square in the middle, and has at least 128 pixels on each side. A photo from a phone stands the right way up.
+- **The game shrinks it** to a JPEG of at most 512 × 512 pixels. It never enlarges a picture. If a side of the picture has fewer than 256 pixels, the dialog says that it can look blurry.
+- Behind a transparent picture is the dark grey of the drawn coaches.
+- After that, the user's picture is the first in the list. It stays there when they pick another one.
 - The saved picture has no hidden data, such as where a photo was taken. The user's file doesn't change.
-- "Use my own" says "coming soon" until it is built.
 
 ### Saving
 

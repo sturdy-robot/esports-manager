@@ -68,6 +68,9 @@
   --color-result-drawn: var(--result-drawn);
   --color-result-lost: var(--result-lost);
   --color-on-result: var(--on-result);
+  --color-photo-line: var(--photo-line);
+  --color-photo-edge: var(--photo-edge);
+  --color-photo-focus: var(--photo-focus);
 }
 
 body {

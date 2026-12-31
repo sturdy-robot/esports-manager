@@ -8,7 +8,7 @@ use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
-use app::{BrokenSave, Careers, NotSaved, Now, World};
+use app::{BrokenSave, Careers, CoachPicture, NotSaved, Now, World};
 use domain::Coach;
 
 use crate::{Beginning, SaveError, SaveFile, Stamp};
@@ -53,7 +53,13 @@ impl Saves {
         }
     }
 
-    fn create(&self, world: &World, coach: &Coach, now: &Now) -> Result<SaveFile, SaveError> {
+    fn create(
+        &self,
+        world: &World,
+        coach: &Coach,
+        picture: &CoachPicture,
+        now: &Now,
+    ) -> Result<SaveFile, SaveError> {
         let not_created = |source| SaveError::NotCreated {
             file: self.folder.clone(),
             source,
@@ -61,14 +67,25 @@ impl Saves {
         fs::create_dir_all(&self.folder).map_err(not_created)?;
         let stamp = (self.stamp)().map_err(not_created)?;
         let name = format!("{:016x}-{}.{END}", stamp.career, stamp.made);
-        let beginning = Beginning { stamp, coach, now };
+        let beginning = Beginning {
+            stamp,
+            coach,
+            picture,
+            now,
+        };
         SaveFile::create(&self.folder.join(name), world, beginning)
     }
 }
 
 impl Careers for Saves {
-    fn begin(&self, world: &World, coach: &Coach, now: &Now) -> Result<(), NotSaved> {
-        let save = self.create(world, coach, now);
+    fn begin(
+        &self,
+        world: &World,
+        coach: &Coach,
+        picture: &CoachPicture,
+        now: &Now,
+    ) -> Result<(), NotSaved> {
+        let save = self.create(world, coach, picture, now);
         let save = save.map_err(|error| NotSaved::from(&error))?;
         *self.open.lock().unwrap_or_else(PoisonError::into_inner) = Ok(Some(save));
         Ok(())

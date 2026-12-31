@@ -5,7 +5,7 @@
 use std::fs;
 use std::path::Path;
 
-use app::{Now, World};
+use app::{CoachPicture, Now, World};
 use diesel::connection::SimpleConnection;
 use diesel::migration::{Migration, MigrationSource};
 use diesel::sql_types::Integer;
@@ -44,6 +44,8 @@ pub struct Beginning<'a> {
     pub stamp: Stamp,
     /// The person that the user plays.
     pub coach: &'a Coach,
+    /// That person's face.
+    pub picture: &'a CoachPicture,
     /// The day and the team.
     pub now: &'a Now,
 }

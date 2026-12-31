@@ -13,6 +13,8 @@ interface CommonProps {
    */
   readonly label: string;
   readonly icon: IconName;
+  /** Has a line around it, for a step that people press many times. */
+  readonly isFramed?: boolean;
 }
 
 type IconButtonProps = CommonProps &
@@ -22,7 +24,14 @@ type IconButtonProps = CommonProps &
   );
 
 /** A well-known action where a word doesn't fit. */
-export function IconButton({ label, icon, onPress, isUnavailable = false }: IconButtonProps) {
+export function IconButton({
+  label,
+  icon,
+  onPress,
+  isFramed = false,
+  isUnavailable = false,
+}: IconButtonProps) {
+  const frame = isFramed ? "border border-control" : "";
   const look = isUnavailable
     ? "border border-control border-dashed"
     : "hover:bg-active hover:text-primary active:bg-sunken";
@@ -32,7 +41,7 @@ export function IconButton({ label, icon, onPress, isUnavailable = false }: Icon
         type="button"
         aria-label={label}
         aria-disabled={isUnavailable}
-        className={`inline-grid size-11 shrink-0 select-none place-items-center text-muted aria-disabled:cursor-default ${look}`}
+        className={`inline-grid size-11 shrink-0 select-none place-items-center text-muted aria-disabled:cursor-default ${frame} ${look}`}
       >
         <Icon name={icon} />
       </button>

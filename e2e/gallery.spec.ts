@@ -29,6 +29,18 @@ for (const colorScheme of ["dark", "light"] as const) {
   });
 }
 
+test("a dialog closes with Escape, and not with a press outside", async ({ page }) => {
+  const name = "Which part of your picture?";
+  const dialog = page.getByRole("dialog", { name });
+  await page.getByRole("button", { name }).click();
+  await expect(dialog).toBeVisible();
+  await page.mouse.click(2, 2);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name })).toBeFocused();
+});
+
 test("every text is translated and longer text fits", async ({ page }) => {
   await page.getByRole("combobox", { name: "Language" }).click();
   await page.getByRole("option", { name: "Pseudo" }).click();

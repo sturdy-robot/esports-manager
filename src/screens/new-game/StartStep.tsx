@@ -84,7 +84,7 @@ function Summary({ offer, draft, onReturn }: Omit<StartStepProps, "onChange">) {
         )}
         {background && (
           <Row
-            picture={<CoachPicture id={draft.picture} size="list" />}
+            picture={<CoachPicture picture={draft.picture} size="list" />}
             name={l10n.getString("new-coach")}
             value={l10n.getString("new-summary-coach", {
               name: draft.name.trim(),

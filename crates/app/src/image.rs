@@ -46,6 +46,26 @@ impl ImageFormat {
     }
 }
 
+impl Image {
+    /// An address that has the whole picture in it. As an image, a mod's
+    /// picture can't run scripts or load anything.
+    pub(crate) fn address(&self) -> String {
+        let bytes = STANDARD.encode(&self.bytes);
+        format!("{}{bytes}", start_of_address(self.format))
+    }
+
+    /// Reads an address back, or returns nothing if it has another format.
+    pub(crate) fn from_address(address: &str, format: ImageFormat) -> Option<Self> {
+        let bytes = address.strip_prefix(&start_of_address(format))?;
+        let bytes = STANDARD.decode(bytes).ok()?;
+        Some(Self { format, bytes })
+    }
+}
+
+fn start_of_address(format: ImageFormat) -> String {
+    format!("data:{};base64,", format.media_type())
+}
+
 /// The address of each player's picture, by the player's id. A player without a
 /// picture isn't there.
 pub type Pictures = BTreeMap<String, String>;
@@ -73,16 +93,10 @@ pub fn offered_pictures(world: &World, team: &str) -> Pictures {
     addresses(theirs)
 }
 
-/// An address that has the whole picture in it. As an image, a mod's picture
-/// can't run scripts or load anything.
 fn addresses<'a>(images: impl IntoIterator<Item = (&'a PlayerId, &'a Image)>) -> Pictures {
-    let address = |image: &Image| {
-        let bytes = STANDARD.encode(&image.bytes);
-        format!("data:{};base64,{bytes}", image.format.media_type())
-    };
     images
         .into_iter()
-        .map(|(id, image)| (id.to_string(), address(image)))
+        .map(|(id, image)| (id.to_string(), image.address()))
         .collect()
 }
 

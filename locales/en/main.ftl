@@ -259,7 +259,43 @@ region-brazil = Brazil
 new-coach = Coach
 new-coach-question = Who are you?
 new-coach-picture = Picture
-new-coach-own-picture = Use my own
+# The user's own picture of their coach
+photo-own = Use my own
+photo-another = Use another file
+photo-opening = Opening your picture
+photo-kinds = PNG, JPEG or WebP, up to { $most } MB.
+photo-yours = Your own picture
+photo-unknown = “{ $file }” isn't a PNG, JPEG or WebP picture. Save it as one of these and try again.
+photo-damaged = The game can't open “{ $file }”. The file may be damaged. Choose another one.
+photo-heavy = “{ $file }” is larger than { $most } MB. Save a smaller copy and try again.
+photo-large = “{ $file }” has more than { $most } megapixels. Save a smaller copy and try again.
+photo-too-small = “{ $file }” is too small. Each side needs at least { $least } pixels.
+photo-question = Which part of your picture?
+photo-help = Drag the square, or press where its middle should be.
+photo-part = The part to keep. Arrow keys move it.
+photo-size = Size
+photo-smaller = Smaller
+photo-larger = Larger
+photo-pixels = { $side } × { $side } pixels
+photo-move = Move
+photo-left = Left
+photo-right = Right
+photo-up = Up
+photo-down = Down
+# The names of the buttons above when they can't go further
+photo-smallest = { $name }. The square can't be smaller.
+photo-largest = { $name }. The square can't be larger.
+photo-edge = { $name }. The square is at the edge.
+photo-in-game = In the game
+photo-blurry = This picture is only { $width } × { $height } pixels, so it can look blurry when it's large.
+photo-copy = The game keeps a copy of this square. Your file doesn't change.
+photo-cancel = Cancel
+photo-use = Use this part
+photo-cutting = Saving your picture
+coach-job =
+    { $pronouns ->
+       *[they] Head coach
+    }
 new-coach-name = Name
 new-coach-name-empty = Write your name.
 new-coach-name-long = Write at most { $most } characters.

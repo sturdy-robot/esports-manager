@@ -19,7 +19,9 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `DelegateButton` | Leaving a task to the assistant | Sits beside the task's own button and has the assistant's name | `Button` |
 | `SegmentedChoice` | Two to four short options that apply at once | More options become a `Select` | Radix Radio Group |
 | `ChoiceCards` | One of a few big choices that need explaining, such as a team | Picture, title, a line or two and at most one number. The selected card has a tick and a line. A card that can't be picked says why | Radix Radio Group |
-| `PicturePicker` | One of a set of pictures | Each picture has words for screen readers. The selected one has a frame and a line | Radix Radio Group |
+| `PicturePicker` | One of a set of pictures | Each picture has words for screen readers. The selected one has a frame and a line. A button that adds a picture goes above the others | Radix Radio Group |
+| `PhotoSquare` | The square part of a photo to keep | Dragging, pulling a corner, pressing where the middle should be, or arrow keys. Buttons beside it do the same. Its lines have the same colours over every photo | Ours |
+| `PartPicture` | That part as the game will show it | At a large size and at the size of a list | Ours |
 | `AnswerGroup` | Answers with no right order, as in a talk | Two per row, or all four in one row when they fit | `Button` |
 
 ## Fields
@@ -35,6 +37,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Checkbox` | Choices that wait for Save | Has a "some" state | Radix Checkbox |
 | `RadioGroup` | One of a few, in a form | | Radix Radio Group |
 | `Switch` | A setting that applies at once | Says On or Off | Radix Switch |
+| `Slider` | An amount that the user finds by looking at what it does | A button at each end changes it in steps. For an exact number, use `NumberField` | Radix Slider |
 | `Setting` | One row in the settings | A name, a line of help and one control that applies at once | Any control above |
 | `Calendar` | Picking a day | A dot is a match day. Today is underlined | Ours |
 
@@ -105,7 +108,7 @@ In tables, lists and cards, `Morale`, `Form` and `Performance` show the icon alo
 | `Steps` | A task with a fixed order | Finished steps have a tick and go back. Later ones wait. In compact only the current one shows its name | Native ordered list |
 | `BackLink` | Leaving a detail page | Says where it goes | Native link |
 | `Menu` | Actions that don't fit | Never the only way to something important | Radix Dropdown Menu |
-| `Dialog` | A decision that must be finished | Escape closes it | Radix Dialog |
+| `Dialog` | A decision that must be finished | Escape closes it, and a press outside doesn't. It fills a small window, with a cross in place of Cancel | Radix Dialog |
 | `DangerDialog` | Something that can't be undone | Names what is lost. The safe button has the focus | Radix Alert Dialog |
 | `Sheet` | Filters and menus in compact | Rises from the bottom | Radix Dialog |
 | `Explanation` | A game term | A dotted line under the word. Works by click, touch and keyboard | Radix Popover |

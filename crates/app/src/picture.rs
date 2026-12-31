@@ -2,6 +2,45 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use domain::PictureId;
+use serde::Deserialize;
+use specta::Type;
+
+use crate::Image;
+use crate::photo::read_cut;
+
+/// The face of the user's coach.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CoachPicture {
+    /// It comes with the game, so a save only needs its id.
+    Drawn(PictureId),
+    /// It comes from the user, so a save needs all of it.
+    Own(Image),
+}
+
+/// The picture that the user chose in New Game.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ChosenPicture {
+    /// The id of one that comes with the game.
+    Drawn(String),
+    /// The address from [`crate::cut_photo`].
+    Own(String),
+}
+
+impl ChosenPicture {
+    /// Returns nothing if the game never offered it.
+    pub(crate) fn read(&self) -> Option<CoachPicture> {
+        match self {
+            Self::Drawn(id) if PICTURES.contains(&id.as_str()) => {
+                id.parse().ok().map(CoachPicture::Drawn)
+            }
+            Self::Drawn(_) => None,
+            Self::Own(address) => read_cut(address).map(CoachPicture::Own),
+        }
+    }
+}
+
 /// The pictures of a coach that come with the game. React has a drawing for each.
 const PICTURES: [&str; 20 + 5] = [
     "picture:coach_1",
@@ -33,8 +72,4 @@ const PICTURES: [&str; 20 + 5] = [
 
 pub(crate) fn pictures() -> Vec<String> {
     PICTURES.map(str::to_owned).into()
-}
-
-pub(crate) fn is_picture(id: &str) -> bool {
-    PICTURES.contains(&id)
 }

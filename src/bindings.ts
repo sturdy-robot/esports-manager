@@ -13,6 +13,8 @@ export const commands = {
 	openPage: (page: Page, options?: InvokeOptions) => __TAURI_INVOKE<null>("open_page", { page }, options),
 	/** Whether the game can close itself. On a phone, the system does that. */
 	canQuit: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("can_quit", undefined, options),
+	/** Cuts a part out of the same file, and returns the address of a new picture. */
+	cutPhoto: (file: string, part: Part, options?: InvokeOptions) => __TAURI_INVOKE<string>("cut_photo", { file, part }, options),
 	getAbout: (options?: InvokeOptions) => __TAURI_INVOKE<About>("get_about", undefined, options),
 	/** The career in progress, or nothing outside one. */
 	getCareer: (options?: InvokeOptions) => __TAURI_INVOKE<Career | null>("get_career", undefined, options),
@@ -29,6 +31,11 @@ export const commands = {
 	getSquad: (options?: InvokeOptions) => __TAURI_INVOKE<Squad | null>("get_squad", undefined, options),
 	/** The pictures of the user's own players, or nothing outside a career. */
 	getSquadPictures: (options?: InvokeOptions) => __TAURI_INVOKE<{ [key in string]: string } | null>("get_squad_pictures", undefined, options),
+	/**
+	 * Opens a picture of the user's own, in base64. The page reads the file, so
+	 * the game never needs to know where it is.
+	 */
+	openPhoto: (file: string, options?: InvokeOptions) => __TAURI_INVOKE<Photo>("open_photo", { file }, options),
 	/** Keeps the user's settings. */
 	saveSettings: (settings: Settings, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_settings", { settings }, options),
 	/** Starts a career and makes it the one in progress. */
@@ -90,6 +97,33 @@ export type BackgroundOffer = {
 	effects: EffectOffer[],
 };
 
+/**  Why a picture can't be used. */
+export type BadPhoto = 
+/**  It isn't a PNG, JPEG or WebP file. */
+"unknown" | 
+/**  It is one, but its pixels can't be read. */
+"damaged" | 
+/**  The file is too big. */
+({ heavy: {
+	/**  The most megabytes. */
+	most: number,
+} }) & { large?: never; small?: never } | 
+/**  It has too many pixels. */
+({ large: {
+	/**  The most megapixels. */
+	most: number,
+} }) & { heavy?: never; small?: never } | 
+/**  A side is too short. */
+({ small: {
+	/**  The fewest pixels. */
+	least: number,
+} }) & { heavy?: never; large?: never } | 
+/**
+ *  The part isn't inside the picture, or is too small. The page never asks
+ *  for one.
+ */
+"no_such_part";
+
 /**  The save can't be read. Trying again won't help. */
 export type BrokenSave = {
 	/**  What is wrong, in English, for a bug report. */
@@ -118,8 +152,8 @@ export type Choices = {
 	pronouns: Pronouns,
 	/**  The coach's country, such as `BR`. */
 	country: string,
-	/**  The id of the coach's picture. */
-	picture: string,
+	/**  The coach's picture. */
+	picture: ChosenPicture,
 	/**  The id of the coach's background. */
 	background: string,
 	/**  The id of the team. */
@@ -127,6 +161,13 @@ export type Choices = {
 	/**  When the career begins. */
 	start: Start,
 };
+
+/**  The picture that the user chose in New Game. */
+export type ChosenPicture = 
+/**  The id of one that comes with the game. */
+({ drawn: string }) & { own?: never } | 
+/**  The address from [`crate::cut_photo`]. */
+({ own: string }) & { drawn?: never };
 
 /**  Something small that a background changes. */
 export type Effect = 
@@ -218,6 +259,8 @@ export type Offer = {
 	longest_name: number,
 	/**  The ids of the pictures that come with the game. */
 	pictures: string[],
+	/**  The largest file that a picture of the user can be, in megabytes. */
+	largest_photo: number,
 	/**  The code of every country, such as `BR`. */
 	countries: string[],
 	/**  What a coach can have done before. */
@@ -255,6 +298,30 @@ export type PackageOffer = {
 export type Page = 
 /**  The source code. */
 "github";
+
+/**  The square part of a photo that the user keeps, in its real pixels. */
+export type Part = {
+	/**  How far it is from the left. */
+	left: number,
+	/**  How far it is from the top. */
+	top: number,
+	/**  Its width and its height. */
+	side: number,
+};
+
+/**  A picture that the user chose, before they cut it. */
+export type Photo = {
+	/**  The address of a copy that fits on the screen. */
+	preview: string,
+	/**  The sides of the real picture, in pixels. */
+	width: number,
+	/**  See `width`. */
+	height: number,
+	/**  The shortest side of a part, in pixels. */
+	least: number,
+	/**  Whether all of it can still look blurry. */
+	is_small: boolean,
+};
 
 /**  How people refer to the coach. */
 export type Pronouns = 

@@ -10,7 +10,7 @@ import { Button } from "../../components/ui/Button";
 import { Steps } from "../../components/ui/Steps";
 import { useStartCareer } from "../../hooks/useStartCareer";
 import { CoachStep } from "./CoachStep";
-import { type Draft, firstDraft, nameProblem } from "./choices";
+import { choicesOf, type Draft, firstDraft, nameProblem } from "./choices";
 import { StartStep } from "./StartStep";
 import { TeamStep } from "./TeamStep";
 import { WizardFrame, type WizardFrameProps } from "./WizardFrame";
@@ -49,9 +49,9 @@ export function Wizard({ offer, onStarted, onLeave, ...look }: WizardProps) {
     }
   }
   function start(): void {
-    const { country, pronouns } = draft;
-    if (country !== undefined && pronouns !== undefined) {
-      career.mutate({ ...draft, country, pronouns });
+    const choices = choicesOf(draft);
+    if (choices) {
+      career.mutate(choices);
     }
   }
 

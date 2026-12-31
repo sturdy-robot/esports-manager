@@ -72,3 +72,11 @@ unwrap_used = "deny"
 wildcard_enum_match_arm = "deny"
 # `app::About` reads better than a renamed type.
 module_name_repetitions = "allow"
+
+# Without this, opening a photo takes ten times as long in development.
+[profile.dev.package]
+image = { opt-level = 3 }
+png = { opt-level = 3 }
+fdeflate = { opt-level = 3 }
+zune-core = { opt-level = 3 }
+zune-jpeg = { opt-level = 3 }

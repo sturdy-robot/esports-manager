@@ -124,8 +124,6 @@ pub struct Coach {
     pub pronouns: Pronouns,
     /// The country they are from.
     pub country: Country,
-    /// Their face.
-    pub picture: PictureId,
     /// What they did before.
     pub background: BackgroundId,
 }

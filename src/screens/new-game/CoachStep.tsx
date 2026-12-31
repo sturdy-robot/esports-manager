@@ -5,20 +5,17 @@
 import { type ReactLocalization, useLocalization } from "@fluent/react";
 import { useMemo } from "react";
 import type { Offer } from "../../bindings";
-import { coachPictureName } from "../../components/coachPictureName";
 import { countriesByName } from "../../components/countries";
-import { Button } from "../../components/ui/Button";
 import { ChoiceCards } from "../../components/ui/ChoiceCards";
-import { CoachPicture } from "../../components/ui/CoachPicture";
 import { Combobox } from "../../components/ui/Combobox";
 import { Flag } from "../../components/ui/Flag";
 import { Icon } from "../../components/ui/Icon";
-import { PicturePicker } from "../../components/ui/PicturePicker";
 import { RadioGroup } from "../../components/ui/RadioGroup";
 import { TextField } from "../../components/ui/TextField";
 import { backgroundWords } from "../../components/worldWords";
 import { type Draft, nameProblem } from "./choices";
 import { EffectLine } from "./EffectLine";
+import { PictureChoice } from "./PictureChoice";
 
 export interface StepProps {
   readonly offer: Offer;
@@ -36,22 +33,7 @@ export function CoachStep({ offer, draft, onChange, isChecked }: CoachStepProps)
   return (
     <div className="grid items-start gap-6 md:grid-cols-2">
       <div className="flex min-w-0 flex-col gap-4 bg-raised p-4">
-        <PicturePicker
-          label={l10n.getString("new-coach-picture")}
-          value={draft.picture}
-          onChange={(picture) => onChange({ picture })}
-          options={offer.pictures.map((id) => ({
-            value: id,
-            name: coachPictureName(l10n, id),
-            picture: <CoachPicture id={id} size="choice" />,
-          }))}
-        />
-        <Button
-          kind="quiet"
-          icon="install"
-          label={l10n.getString("new-coach-own-picture")}
-          state={{ status: "unavailable", reason: l10n.getString("menu-soon") }}
-        />
+        <PictureChoice offer={offer} draft={draft} onChange={onChange} />
         <TextField
           label={l10n.getString("new-coach-name")}
           error={isChecked ? nameError(l10n, draft.name, offer.longest_name) : undefined}

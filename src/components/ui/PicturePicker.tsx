@@ -7,6 +7,8 @@ import { type ReactNode, useId } from "react";
 
 interface PicturePickerProps {
   readonly label: string;
+  /** Adds a picture. It comes before the others, so nobody has to look for it. */
+  readonly children?: ReactNode;
   readonly value: string;
   readonly options: readonly {
     readonly value: string;
@@ -18,13 +20,14 @@ interface PicturePickerProps {
 }
 
 /** One of a set of pictures. */
-export function PicturePicker({ label, value, options, onChange }: PicturePickerProps) {
+export function PicturePicker({ label, value, options, onChange, children }: PicturePickerProps) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <p id={id} className="font-semibold">
         {label}
       </p>
+      {children}
       <Radix.Root
         aria-labelledby={id}
         value={value}
