@@ -14,6 +14,7 @@ use db::{SaveError, SaveFile};
 use diesel::dsl::{select, sql};
 use diesel::sql_types::Text;
 use diesel::{Connection, RunQueryDsl, SqliteConnection};
+use domain::Effect;
 use helper::{STAMP, create, new_save, tamper};
 use small::{coach, now, world};
 
@@ -92,6 +93,18 @@ fn a_save_gives_back_its_coach_and_its_stamp() {
     assert_eq!(kept, coach());
     let expected = world().backgrounds.remove(&kept.background);
     assert_eq!(Some(background), expected);
+}
+
+/// If this fails, careers that players already have can't be opened.
+#[test]
+fn the_word_for_an_effect_never_changes() {
+    let (_home, file) = new_save();
+    tamper(
+        &file,
+        "UPDATE background_effects SET effect = 'close_rival_ranges'",
+    );
+    let (_, background) = SaveFile::open(&file).unwrap().coach().unwrap();
+    assert_eq!(background.effects, [Effect::CloseRivalRanges].into());
 }
 
 #[test]
@@ -189,7 +202,7 @@ const WRONG: &[(&str, &str)] = &[
         "`me.png` can't be the picture of the coach",
     ),
     (
-        "UPDATE backgrounds SET id = 'king' WHERE id = 'background:streamer'; UPDATE coach SET background = 'king'",
+        "DELETE FROM background_effects; UPDATE backgrounds SET id = 'king' WHERE id = 'background:streamer'; UPDATE coach SET background = 'king'",
         "`king` can't be the background of the coach",
     ),
     (
@@ -199,6 +212,10 @@ const WRONG: &[(&str, &str)] = &[
     (
         "UPDATE backgrounds SET about = ''",
         "`` can't be the text of background:streamer",
+    ),
+    (
+        "UPDATE background_effects SET effect = 'magic'",
+        "`magic` can't be the effect of background:streamer",
     ),
     (
         "UPDATE career SET today = 'soon'",

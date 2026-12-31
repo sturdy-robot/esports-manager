@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::collections::BTreeSet;
+
 use crate::{About, Country, Id, Kind, Name, Pronouns};
 
 /// Marks the id of a coach's background.
@@ -22,6 +24,15 @@ pub struct Background {
     pub name: Name,
     /// What it means for a new coach.
     pub about: About,
+    /// What it changes in a career.
+    pub effects: BTreeSet<Effect>,
+}
+
+/// Something small that a background changes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Effect {
+    /// The OVR ranges of other teams are narrow, as in [`crate::Estimate::close`].
+    CloseRivalRanges,
 }
 
 /// Marks the id of a picture that comes with the game.

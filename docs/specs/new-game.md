@@ -33,6 +33,25 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
    - **Build the roster** begins when the transfer window opens.
    - The world sets both days, so an older season starts in its own year. In the base world they are 4 January 2027 and 16 November 2026.
 
+### Backgrounds
+
+- A background has one small plus and one small minus. The card shows both, so the user knows what they choose.
+- The effects fade during the first season. They never change a match directly, and the [board's rules](board.md) for firing a coach stay the same.
+- Players and the news sometimes mention the coach's background.
+
+| Background | Plus | Minus |
+|---|---|---|
+| Analyst | Rival players' OVR ranges are 3 points wide, not 5 | Their players trust them a little less at first |
+| Former assistant coach | Their first 1on1s go a little better | Fewer job offers at first |
+| Caster | Team talks work a little better | Bad results get harsher news |
+| Former pro | Their players trust them a little more at first | The board's mood drops faster after losses |
+| New face | The board's mood drops more slowly after losses | Fewer job offers, and a little less trust at first |
+| Solo queue legend | Solo queue players' OVR ranges are 3 points wide, not 5 | Players over 25 trust them a little less at first |
+| Streamer | The team gains some fans when they join | Losing streaks cost more fans |
+
+- **A card shows a plus or a minus once it works.** The first is the Analyst's. The others wait for scouting, trust, talks, job offers, fans and the board.
+- **A narrow range is always inside the wide one,** at a place that says nothing about the number.
+
 ### How people refer to the coach
 
 - The user chooses She, He or They. Nothing is chosen at first, and the picture doesn't change it.
@@ -172,6 +191,12 @@ The [design language](../design/README.md#main-menu) has the pictures. In compac
 - **Given** a coach whose user chose "She", with the game in Brazilian Portuguese
 - **When** the news writes about the coach
 - **Then** it says "a técnica", and never "o técnico"
+
+### GAME-017: An analyst knows more about other teams
+
+- **Given** a new coach who chose Analyst
+- **When** the user looks at the teams to choose from
+- **Then** each OVR is a range of three numbers, inside the range of five that another coach sees
 
 ## Open questions
 

@@ -30,6 +30,13 @@ CREATE TABLE backgrounds (
     about TEXT NOT NULL
 ) STRICT;
 
+-- What a background changes. Each effect has its own row.
+CREATE TABLE background_effects (
+    background TEXT NOT NULL REFERENCES backgrounds (id),
+    effect TEXT NOT NULL,
+    PRIMARY KEY (background, effect)
+) STRICT;
+
 -- The person that the user plays. It has one row.
 CREATE TABLE coach (
     id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),

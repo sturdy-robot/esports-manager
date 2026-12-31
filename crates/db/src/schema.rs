@@ -39,6 +39,13 @@ diesel::table! {
 }
 
 diesel::table! {
+    background_effects (background, effect) {
+        background -> Text,
+        effect -> Text,
+    }
+}
+
+diesel::table! {
     coach (id) {
         id -> Integer,
         name -> Text,

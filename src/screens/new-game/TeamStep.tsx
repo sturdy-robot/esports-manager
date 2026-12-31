@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { type ReactLocalization, useLocalization } from "@fluent/react";
-import type { OvrRange, TeamOffer } from "../../bindings";
+import { useLocalization } from "@fluent/react";
+import type { HiddenOvr, TeamOffer } from "../../bindings";
 import { mobaRole } from "../../components/mobaRole";
 import { playerColumns } from "../../components/playerColumns";
 import { ChoiceCards } from "../../components/ui/ChoiceCards";
@@ -31,6 +31,12 @@ export function TeamStep({ offer, draft, onChange }: StepProps) {
     );
   }
   const { region, team } = chosen;
+  const effects = offer.backgrounds.find(({ id }) => id === draft.background)?.effects ?? [];
+  const isClose = effects.includes("close_rival_ranges");
+  const ovrText = ({ usual, close }: HiddenOvr) => {
+    const { least, most } = isClose ? close : usual;
+    return l10n.getString("ovr-range", { least, most });
+  };
   return (
     <>
       {offer.regions.length > 1 && (
@@ -57,7 +63,7 @@ export function TeamStep({ offer, draft, onChange }: StepProps) {
               picture: <Crest logo={one.team.logo} size="small" />,
               title: one.team.name,
               fact: one.ovr
-                ? { name: l10n.getString("player-ovr"), value: rangeText(l10n, one.ovr) }
+                ? { name: l10n.getString("player-ovr"), value: ovrText(one.ovr) }
                 : undefined,
             })),
             {
@@ -74,22 +80,20 @@ export function TeamStep({ offer, draft, onChange }: StepProps) {
           ]}
         />
         <div className="hidden md:block">
-          <TeamPanel offer={team} region={regionName(l10n, region)} />
+          <TeamPanel offer={team} region={regionName(l10n, region)} ovrText={ovrText} />
         </div>
       </div>
     </>
   );
 }
 
-const rangeText = (l10n: ReactLocalization, { least, most }: OvrRange) =>
-  l10n.getString("ovr-range", { least, most });
-
 interface TeamPanelProps {
   readonly offer: TeamOffer;
   readonly region: string;
+  readonly ovrText: (ovr: HiddenOvr) => string;
 }
 
-function TeamPanel({ offer: { team, starters }, region }: TeamPanelProps) {
+function TeamPanel({ offer: { team, starters }, region, ovrText }: TeamPanelProps) {
   const { l10n } = useLocalization();
   const title = l10n.getString("new-team-starters");
   return (
@@ -118,15 +122,11 @@ function TeamPanel({ offer: { team, starters }, region }: TeamPanelProps) {
             {
               name: l10n.getString("player-ovr"),
               isNumber: true,
-              cell: (player) => rangeText(l10n, player.ovr),
+              cell: (player) => ovrText(player.ovr),
             },
           ]}
           compact={(player) => (
-            <PlayerRow
-              {...player}
-              role={mobaRole(l10n, player.role)}
-              ovr={rangeText(l10n, player.ovr)}
-            />
+            <PlayerRow {...player} role={mobaRole(l10n, player.role)} ovr={ovrText(player.ovr)} />
           )}
         />
       </div>

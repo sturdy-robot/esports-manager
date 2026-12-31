@@ -297,6 +297,8 @@ background-solo-queue-legend = Lenda da solo queue
 background-solo-queue-legend-about = Você pegou top 1 tantas vezes que os pros reclamavam de cair contra você. No palco, você nunca pisou.
 background-streamer = Streamer
 background-streamer-about = Você tem mais seguidores do que alguns times. Ninguém sabe se você entende de treino, mas todo mundo vai assistir.
+# O que uma história muda, depois de um ícone que diz se é bom ou ruim
+effect-close-rival-ranges = As faixas de OVR dos rivais têm 3 pontos, em vez de 5
 # What each picture of a coach shows, for people who can't see it
 picture-coach-1 = Cabelo preto repartido ao meio, moletom preto
 picture-coach-2 = Cabelo preto curto com franja, jaqueta azul-marinho

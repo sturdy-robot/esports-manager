@@ -9,11 +9,12 @@ use diesel::prelude::*;
 use domain::{Background, Coach, Language, LanguageLevel, PlayerId, Team, TeamId};
 use moba::{Player, Role, RoleId};
 
-use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, StampRow};
+use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
 use crate::moba_rows::{MobaPlayerRow, RoleRow};
 use crate::rows::{LanguageRow, PlayerRow, TeamRow};
 use crate::schema::{
-    backgrounds, career, coach, moba_players, moba_roles, player_languages, players, stamp, teams,
+    background_effects, backgrounds, career, coach, moba_players, moba_roles, player_languages,
+    players, stamp, teams,
 };
 use crate::{SaveError, SaveFile, Stamp};
 
@@ -57,7 +58,16 @@ impl SaveFile {
             .inner_join(backgrounds::table)
             .select((CoachRow::as_select(), BackgroundRow::as_select()))
             .first(&mut self.connection)?;
-        Ok((coach.read()?, background.read()?))
+        let coach = coach.read()?;
+        let effects = background_effects::table
+            .filter(background_effects::background.eq(coach.background.to_string()))
+            .select(EffectRow::as_select())
+            .load(&mut self.connection)?;
+        let effects = effects
+            .iter()
+            .map(EffectRow::read)
+            .collect::<Result<_, _>>()?;
+        Ok((coach, background.read(effects)?))
     }
 }
 

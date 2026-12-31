@@ -79,7 +79,7 @@ This version reads regions, teams, players, roles and backgrounds. Champions, ma
 - **Team:** name, a tag of two to four capital letters or digits, its region, and a logo if it has one. A square logo looks best. It must read well at 24 pixels, on dark and on light.
 - **Player:** nickname, birth date (`"2006-03-14"`), how people refer to them (`She`, `He` or `They`), country (`"BR"`, or `"GB-ENG"` for England), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. A player whose file has no `pronouns` gets They. The game generates the personality, so a package can't set it.
 - **Role:** its name, its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
-- **Background:** its name, and what it means for a new coach in one line of up to 160 characters. It has no effects until reputation and trust exist.
+- **Background:** its name, and what it means for a new coach in one line of up to 160 characters. `effects` lists what it changes, from the ones that the game knows. For now that is `CloseRivalRanges`, which makes the OVR ranges of other teams three points wide. A mod can't set how strong an effect is.
 - The game has its own icon and translated name for top, jungle, mid, bot and support, and shows those even when a mod changes one of these roles. Any other role shows the name from its package, with a general icon. Package translations will change this.
 - The same goes for the regions Brazil, China, Europe, Korea and North America, and for the seven backgrounds of the base world.
 

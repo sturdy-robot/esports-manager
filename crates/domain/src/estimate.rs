@@ -11,7 +11,10 @@ pub struct Estimate {
 }
 
 /// How many numbers an estimate has before any scouting.
-const WIDTH: u32 = 5;
+const WIDE: u32 = 5;
+
+/// How many it has for someone who studies the other teams.
+const NARROW: u32 = 3;
 
 impl Estimate {
     /// Hides a number in five. `whose` says what the number is, such as
@@ -20,12 +23,27 @@ impl Estimate {
     /// nothing.
     #[must_use]
     pub fn first(number: u32, whose: &str) -> Self {
-        let below = u32::try_from(hash(whose) % u64::from(WIDTH)).unwrap_or(0);
         // At either end it moves inwards, because a shorter one would say more.
-        let least = number.saturating_sub(below).clamp(1, 100 - WIDTH);
+        let possible = Self { least: 1, most: 99 };
+        possible.around(number, WIDE, whose)
+    }
+
+    /// Hides a number in three of the five numbers of [`Self::first`]. The number
+    /// is as often the first of the three as the second or the third.
+    #[must_use]
+    pub fn close(number: u32, whose: &str) -> Self {
+        Self::first(number, whose).around(number, NARROW, whose)
+    }
+
+    /// A part of this one that has the number.
+    fn around(self, number: u32, width: u32, whose: &str) -> Self {
+        let below = u32::try_from(hash(whose) % u64::from(width)).unwrap_or(0);
+        let least = number
+            .saturating_sub(below)
+            .clamp(self.least, self.most + 1 - width);
         Self {
             least,
-            most: least + WIDTH - 1,
+            most: least + width - 1,
         }
     }
 
@@ -81,6 +99,29 @@ mod tests {
                 assert_eq!(estimate.most() - estimate.least(), 4);
                 assert!(estimate.least() >= 1 && estimate.most() <= 99);
             }
+        }
+    }
+
+    // spec: GAME-017
+    #[test]
+    fn a_close_estimate_is_inside_the_first_and_says_nothing_more() {
+        let mut places = [0; 3];
+        for person in 0..3000 {
+            let whose = format!("ovr player:p{person}");
+            for number in [1, 50, 81, 99] {
+                let (first, close) = (
+                    Estimate::first(number, &whose),
+                    Estimate::close(number, &whose),
+                );
+                assert_eq!(close.most() - close.least(), 2);
+                assert!((close.least()..=close.most()).contains(&number));
+                assert!(first.least() <= close.least() && close.most() <= first.most());
+            }
+            let place = 81 - Estimate::close(81, &whose).least();
+            places[usize::try_from(place).unwrap()] += 1;
+        }
+        for times in places {
+            assert!((900..1100).contains(&times), "{places:?}");
         }
     }
 
