@@ -200,8 +200,13 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 
 ### Help
 
-![Help, dark](mockups/help-dark.webp)
-![Help, light](mockups/help-light.webp)
+![Help, basics, dark](mockups/help-dark.webp)
+![Help, basics, light](mockups/help-light.webp)
+![Help, players](mockups/help-players-dark.webp)
+![Help, matches](mockups/help-matches-dark.webp)
+![Help, club](mockups/help-club-dark.webp)
+![Help, icons, dark](mockups/help-icons-dark.webp)
+![Help, icons, light](mockups/help-icons-light.webp)
 ![Help on a phone](mockups/help-compact-dark.webp)
 
 ### Squad

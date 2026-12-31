@@ -62,6 +62,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Meter` | Stamina, skills, synergy | Never without its number or word | Ours |
 | `EntityRow` | A person, team or champion in a list | Icon, name, one line of detail, rating | Ours |
 | `ChampionLink` | Every mention of a champion | Its picture, or its first two letters, then the name | Native link |
+| `HelpTopic` | One mechanic on the Help page | A title, two or three sentences, and a link with the icon of its screen | `Card` |
 | `HelpLink` | Beside the title of a card with an icon scale | A question mark that opens Help at that scale | Native link |
 | `ChampionTier` | How strong a champion is on this patch | A letter in a square, S filled. No colour scale | Ours |
 | `PatchChange` | How a patch changed a number | An arrow and a word, never a colour | Ours |
