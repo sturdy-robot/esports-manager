@@ -15,6 +15,12 @@ What a player is good at, who they are, how they feel today, and how that change
 
 ## Rules
 
+### Who they are
+
+- A player has a nickname, an age, a nationality and the languages they speak, each with a level.
+- A package can give a player a picture. Without one, the game shows a silhouette.
+- **Value** is what other teams would probably pay. It is an estimate, like potential, and follows OVR, potential, age, contract length and fans.
+
 ### Skills
 
 - Skills go from 1 to 99. There are two groups: general skills, which every genre uses, and genre skills.
@@ -56,6 +62,13 @@ What a player is good at, who they are, how they feel today, and how that change
 - **Morale** is how the player feels about the team and their situation.
 - **Burnout** builds over weeks of low stamina. It takes far longer to recover from, and can force a break.
 - **Form** rises with good recent matches. It drops when the player sits out or performs badly, for example after a bad matchup or in a team with bad synergy.
+
+### Performance
+
+- After each match, each player who took part gets one of six marks: terrible, bad, good, awesome, excellent or perfect.
+- The mark compares what the player did with what their role is expected to do. A player can do well in a lost match.
+- "Perfect" is rare. The limits between marks are package data, tuned with the measuring tool.
+- Form follows the marks of recent matches.
 
 ### Champions and roles
 
@@ -100,13 +113,13 @@ What a player is good at, who they are, how they feel today, and how that change
 ## Moddable data
 
 - Packages define the champion tiers, with their names, limits and boosts.
-- Packages define players, their starting traits and champion pools, and the weight of each skill in each role's OVR.
+- Packages define players, their nationality, languages and optional picture, their starting traits and champion pools, and the weight of each skill in each role's OVR.
 - Packages can add traits, built from a fixed list of effects.
 - The base package's players are inspired by real ones, enough for a fan to recognise them. Skills follow how the real player plays. Personality is generated, so the game makes no claim about a real person.
 
 ## Screens
 
-None yet. Mockups follow once the design sessions end.
+The [design language](../design/README.md#pictures) has the pictures of the Squad screen and the player page.
 
 ## Scenarios
 
@@ -151,6 +164,18 @@ None yet. Mockups follow once the design sessions end.
 - **Given** two players with the same combined OVR and the same other skills, one with higher laning
 - **When** the game calculates a lane fight for each
 - **Then** the player with higher laning has the higher value
+
+### PLYR-008: A good match in a defeat
+
+- **Given** a team that lost a match, and one of its players who did far more than their role is expected to
+- **When** the user opens that player's matches
+- **Then** the match shows as lost, and the player's mark is at least "awesome"
+
+### PLYR-009: A player without a picture
+
+- **Given** a package whose player has no picture
+- **When** the user opens the squad
+- **Then** the player has a silhouette, and the package loads without a warning
 
 ## Open questions
 
