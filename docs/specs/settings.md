@@ -17,6 +17,10 @@ How the user fits the game to themselves. The main menu and the sidebar open the
 
 - A setting applies at once. There is no button to save settings.
 - Settings belong to the user, not to a career. They are in the `data` folder of [ADR 0009](../adr/0009-portable-data-folder.md), so they move with the game.
+- The file is `settings.ron`, which people can read and edit. A missing setting has its default, and one the game doesn't know is ignored.
+- A file with a value the game doesn't know, such as `theme: purple`, counts as broken (SETT-005). So does one from a newer version with a new choice. The user then chooses again, or repairs the file that the game kept.
+- The game never writes down what the system answered. A user who chose no language gets the language of each computer they play on.
+- If a choice can't be saved, it still counts until the game closes. The game says why and offers to try again.
 - A setting never changes a result. Two users with the same save and the same choices get the same season.
 
 | Tab | Setting | Choices | Default |

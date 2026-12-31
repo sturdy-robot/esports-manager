@@ -13,7 +13,7 @@ mod preview;
 mod window;
 
 use data_folder::DataFolder;
-use tauri::App;
+use tauri::{App, Manager};
 
 /// The commands React can call. The TypeScript bindings come from this list.
 fn commands() -> tauri_specta::Builder<tauri::Wry> {
@@ -23,7 +23,9 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
         .commands(tauri_specta::collect_commands![
             commands::get_about,
             commands::get_career,
-            commands::get_squad
+            commands::get_settings,
+            commands::get_squad,
+            commands::save_settings
         ])
 }
 
@@ -44,7 +46,12 @@ pub fn run() -> anyhow::Result<()> {
     tauri::Builder::default()
         .manage(preview::Preview::load()?)
         .invoke_handler(commands().invoke_handler())
-        .setup(move |app| Ok(window::open(app, &data(app)?)?))
+        .setup(move |app| {
+            // The page asks for the settings as soon as it opens.
+            app.manage(data(app)?);
+            window::open(app, &app.state::<DataFolder>())?;
+            Ok(())
+        })
         .run(tauri::generate_context!())?;
     Ok(())
 }
@@ -64,8 +71,6 @@ fn find_data_folder() -> anyhow::Result<impl FnOnce(&App) -> anyhow::Result<Data
     reason = "ADR 0009: a phone gives the app one folder"
 )]
 fn find_data_folder() -> anyhow::Result<impl FnOnce(&App) -> anyhow::Result<DataFolder>> {
-    use tauri::Manager;
-
     Ok(|app: &App| Ok(DataFolder::at(&app.path().app_data_dir()?)?))
 }
 

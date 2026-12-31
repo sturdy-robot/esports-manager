@@ -4,6 +4,7 @@
 
 import { useLocalization } from "@fluent/react";
 import { useState } from "react";
+import { Banner } from "../components/ui/Banner";
 import { Button } from "../components/ui/Button";
 import { IconButton } from "../components/ui/IconButton";
 
@@ -46,6 +47,20 @@ export function Buttons() {
         onPress={press}
       />
       <IconButton icon="more" label={l10n.getString("gallery-more")} onPress={press} />
+      <div className="flex min-w-0 basis-full flex-col gap-3">
+        <Banner
+          kind="warning"
+          title={l10n.getString("gallery-short")}
+          help={l10n.getString("gallery-short-help")}
+          action={{ label: l10n.getString("gallery-change"), icon: "edit", onPress: press }}
+        />
+        <Banner
+          kind="error"
+          title={l10n.getString("gallery-save-failed")}
+          help={l10n.getString("gallery-save-help")}
+          action={{ label: l10n.getString("state-retry"), icon: "retry", onPress: press }}
+        />
+      </div>
       <p role="status" className="basis-full">
         {l10n.getString("gallery-pressed", { count })}
       </p>

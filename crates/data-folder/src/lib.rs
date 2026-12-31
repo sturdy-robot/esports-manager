@@ -2,18 +2,21 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Finds the one folder that holds everything the game writes (ADR 0009). The
-//! desktop app and the CLI use it, so they always agree.
+//! Finds the one folder that holds everything the game writes (ADR 0009), and
+//! keeps the settings in it. The desktop app and the CLI use it, so they always agree.
 
 mod error;
 mod place;
 mod program;
+mod settings;
 
 use std::env;
 use std::fs;
 use std::path::{self, Path, PathBuf};
 
 pub use error::FolderError;
+use ron::Options;
+use ron::extensions::Extensions;
 
 /// The `data` folder. The game can write in it.
 #[derive(Debug)]
@@ -58,4 +61,9 @@ impl DataFolder {
     pub fn web_view(&self) -> PathBuf {
         self.0.join("webview")
     }
+}
+
+/// `language: "en"` and not `language: Some("en")`, as in packages (ADR 0003).
+fn ron_options() -> Options {
+    Options::default().with_default_extension(Extensions::IMPLICIT_SOME)
 }

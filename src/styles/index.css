@@ -42,6 +42,7 @@
   --color-primary: var(--text-primary);
   --color-muted: var(--text-muted);
   --color-link: var(--text-link);
+  --color-warning: var(--text-warning);
   --color-danger: var(--text-danger);
   --color-ovr-90: var(--text-ovr-90);
   --color-ovr-80: var(--text-ovr-80);

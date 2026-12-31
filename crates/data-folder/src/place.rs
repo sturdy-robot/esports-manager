@@ -9,11 +9,9 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use ron::Options;
-use ron::extensions::Extensions;
 use serde::Deserialize;
 
-use crate::FolderError;
+use crate::{FolderError, ron_options};
 
 const VARIABLE: &str = "ESM_DATA_DIR";
 const FILE: &str = "esm.ron";
@@ -49,9 +47,7 @@ fn read(file: PathBuf) -> Result<ProgramFile, FolderError> {
         Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(ProgramFile::default()),
         Err(source) => return Err(FolderError::UnreadableFile { file, source }),
     };
-    // `data_dir: "x"` and not `data_dir: Some("x")`, as in packages (ADR 0003).
-    Options::default()
-        .with_default_extension(Extensions::IMPLICIT_SOME)
+    ron_options()
         .from_str(&text)
         .map_err(|mistake| FolderError::BadFile {
             file,

@@ -182,6 +182,13 @@ place-waiting = { $count } need you
 
 settings-display = Display
 settings-leave = Main menu
+settings-not-saved = The game couldn't save your settings.
+settings-disk-full = The disk is full. Free some space, then try again.
+settings-refused = Check that the game can write in its data folder, then try again.
+settings-broken = The game couldn't read your settings.
+# $file is the name of a file
+settings-broken-help = It uses the defaults now. Your old file is still in the data folder, as { $file }.
+settings-broken-read = Got it
 home-resume = Resume
 
 # The day it is in the game

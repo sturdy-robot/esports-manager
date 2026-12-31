@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useLocalization } from "@fluent/react";
-import type { ThemeChoice } from "../lib/theme";
+import type { ThemeChoice } from "../bindings";
 import { SegmentedChoice } from "./ui/SegmentedChoice";
 import { Setting } from "./ui/Setting";
 

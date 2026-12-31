@@ -3,9 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { createContext, use } from "react";
+import type { OvrLook } from "../../bindings";
 import { type OvrStep, ovrStep } from "../../lib/ovr";
-
-export type OvrLook = "numbers" | "tiles";
 
 /** The user's choice in the settings (docs/specs/settings.md). */
 export const OvrLookContext = createContext<OvrLook>("numbers");

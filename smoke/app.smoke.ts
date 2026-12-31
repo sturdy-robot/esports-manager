@@ -5,7 +5,7 @@
 /** Starts the real desktop app and checks that React and Rust can talk. */
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -27,7 +27,8 @@ async function waitForDriver(): Promise<void> {
   throw new Error("tauri-driver did not start");
 }
 
-async function checkHome(): Promise<void> {
+/** Runs `check` in a new session of the game, and then closes the game. */
+async function withGame(check: (app: WebdriverIO.Browser) => Promise<void>): Promise<void> {
   const app = await remote({
     hostname: "127.0.0.1",
     port: PORT,
@@ -39,14 +40,40 @@ async function checkHome(): Promise<void> {
     const version = app.$("p*=0.0.0");
     await version.waitForDisplayed({ timeout: 20_000 });
     console.log(`the desktop app shows "${await version.getText()}"`);
-    // These come from the files of the sample package.
-    await app.$("button*=Resume").click();
-    const player = app.$("span=Pavio");
-    await player.waitForDisplayed({ timeout: 20_000 });
-    console.log(`the squad has "${await player.getText()}"`);
+    await check(app);
   } finally {
     await app.deleteSession();
   }
+}
+
+/** These come from the files of the sample package. */
+async function checkSquad(app: WebdriverIO.Browser): Promise<void> {
+  await app.$("button*=Resume").click();
+  const player = app.$("span=Pavio");
+  await player.waitForDisplayed({ timeout: 20_000 });
+  console.log(`the squad has "${await player.getText()}"`);
+}
+
+const theme = (app: WebdriverIO.Browser) => app.$("html").getAttribute("data-theme");
+
+/** Chooses the theme that the system doesn't have, and returns it. */
+async function chooseOtherTheme(app: WebdriverIO.Browser): Promise<string> {
+  const other = (await theme(app)) === "dark" ? "light" : "dark";
+  await app.$(`button[aria-label="Use ${other} colours"]`).click();
+  await app.waitUntil(async () => (await theme(app)) === other);
+  const file = join(data, "settings.ron");
+  await app.waitUntil(() => existsSync(file) && readFileSync(file, "utf8").includes(other));
+  return other;
+}
+
+/** spec: SETT-001 */
+async function checkRestart(chosen: string): Promise<void> {
+  await withGame(async (app) => {
+    if ((await theme(app)) !== chosen) {
+      throw new Error(`the game forgot the ${chosen} theme`);
+    }
+    console.log(`the game remembers the ${chosen} theme after a restart`);
+  });
 }
 
 /** Linux libraries share these between programs, and only they write there. */
@@ -82,7 +109,12 @@ const driver = spawn("tauri-driver", ["--port", String(PORT)], {
 });
 try {
   await waitForDriver();
-  await checkHome();
+  let chosen = "";
+  await withGame(async (app) => {
+    await checkSquad(app);
+    chosen = await chooseOtherTheme(app);
+  });
+  await checkRestart(chosen);
   checkFolders();
 } finally {
   const stopped = once(driver, "exit");

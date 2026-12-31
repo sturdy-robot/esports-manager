@@ -3,7 +3,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { mockIPC } from "@tauri-apps/api/mocks";
-import type { About, Career, RoleSummary, Squad, SquadPlayer } from "../bindings";
+import type {
+  About,
+  Career,
+  NotSaved,
+  RoleSummary,
+  SettingsAtStart,
+  Squad,
+  SquadPlayer,
+} from "../bindings";
 
 const about: About = { version: "1.2.3" };
 
@@ -44,6 +52,23 @@ function answerSquad(): Squad | null {
   }
 }
 
+function answerSettings(): SettingsAtStart {
+  const broken = wanted("settings") === "broken" ? { kept_as: "settings.broken.ron" } : null;
+  return { settings: { language: null, theme: "system", ovr_look: "numbers" }, broken };
+}
+
+/** With `/?settings=full`, the disk has no space until the second try. */
+let isFull = wanted("settings") === "full";
+
+function answerSave(): null {
+  if (isFull) {
+    isFull = false;
+    const reason: NotSaved = "full";
+    throw reason;
+  }
+  return null;
+}
+
 /** Stands in for the Rust side in browser tests. */
 export function answerCommands(): void {
   mockIPC((command) => {
@@ -52,6 +77,10 @@ export function answerCommands(): void {
         return about;
       case "get_career":
         return wanted("career") === "none" ? null : career;
+      case "get_settings":
+        return answerSettings();
+      case "save_settings":
+        return answerSave();
       case "get_squad":
         return answerSquad();
       default:

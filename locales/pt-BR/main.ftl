@@ -182,6 +182,13 @@ place-waiting = { $count } precisam de você
 
 settings-display = Tela
 settings-leave = Menu inicial
+settings-not-saved = O jogo não conseguiu salvar suas configurações.
+settings-disk-full = O disco está cheio. Libere espaço e tente de novo.
+settings-refused = Confira se o jogo pode gravar na pasta de dados e tente de novo.
+settings-broken = O jogo não conseguiu ler suas configurações.
+# $file is the name of a file
+settings-broken-help = Agora ele usa as opções padrão. Seu arquivo antigo continua na pasta de dados, como { $file }.
+settings-broken-read = Entendi
 home-resume = Retomar
 
 # The day it is in the game

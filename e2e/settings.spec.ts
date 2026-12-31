@@ -101,3 +101,52 @@ test("the colours of the OVR follow the user's choice", async ({ page }) => {
     "rgb(242, 207, 74)",
   );
 });
+
+test.describe("a settings file that can't be read", () => {
+  // spec: SETT-005
+  for (const address of ["/?settings=broken", "/?settings=broken#/settings"]) {
+    test(`is reported once at ${address}`, async ({ page }) => {
+      await page.goto(address);
+      const banner = page.getByText(/settings\.broken\.ron/);
+      await expect(banner).toBeVisible();
+      await expectAccessible(page);
+      await expectTouchSized(page);
+      await expectNothingClipped(page);
+      await page.getByRole("button", { name: "Got it" }).press("Enter");
+      await expect(banner).toBeHidden();
+      await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    });
+  }
+
+  test("is reported in the user's language, and fits at 200%", async ({ page }) => {
+    await page.goto("/?settings=broken#/settings");
+    await pickLanguage(page, "Pseudo");
+    await expectAllTranslated(page, [...DATA, "settings.broken.ron"]);
+    await page.addStyleTag({ content: "html { font-size: 200%; }" });
+    await expectNothingClipped(page);
+  });
+});
+
+test("a choice that isn't saved still counts, and can be saved again", async ({ page }) => {
+  await page.goto("/?settings=full#/settings");
+  await page.getByRole("radio", { name: "Dark" }).click();
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText("The disk is full.");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Try again" }).press("Enter");
+  await expect(alert).toBeHidden();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+});
+
+test("the game works without the internet", async ({ page, context }) => {
+  await page.goto("/?settings=full#/settings");
+  await expect(page.getByRole("heading", { level: 1, name: "Settings" })).toBeVisible();
+  await context.setOffline(true);
+  // Both ask Rust for something for the first time.
+  await page.getByRole("radio", { name: "Dark" }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.getByRole("link", { name: "Squad" }).click();
+  await expect(page.getByText("Pavio").filter({ visible: true }).first()).toBeVisible();
+});

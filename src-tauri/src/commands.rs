@@ -4,7 +4,8 @@
 
 //! Each command calls one use case. No game rules live here (ADR 0001).
 
-use app::{About, Career, Squad};
+use app::{About, Career, NotSaved, Settings, SettingsAtStart, SettingsStore, Squad};
+use data_folder::DataFolder;
 use tauri::State;
 
 use crate::preview::Preview;
@@ -34,8 +35,33 @@ pub(crate) fn get_squad(preview: State<'_, Preview>) -> Option<Squad> {
     preview.squad()
 }
 
+/// The user's settings, and whether their file was broken.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn get_settings(data: State<'_, DataFolder>) -> SettingsAtStart {
+    app::settings_at_start(data.inner())
+}
+
+/// Keeps the user's settings.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn save_settings(
+    data: State<'_, DataFolder>,
+    settings: Settings,
+) -> Result<(), NotSaved> {
+    data.save(settings)
+}
+
 #[cfg(test)]
 mod tests {
+    use app::ThemeChoice;
+    use data_folder::DataFolder;
     use tauri::Manager;
 
     use crate::preview::Preview;
@@ -48,6 +74,19 @@ mod tests {
         assert_eq!(career.unwrap().team.id, "team:jacare");
         let squad = super::get_squad(app.state());
         assert_eq!(squad.unwrap().starters.len(), 5);
+    }
+
+    #[test]
+    fn the_settings_commands_use_the_data_folder() {
+        let home = tempfile::tempdir().unwrap();
+        let app = tauri::test::mock_app();
+        app.manage(DataFolder::at(home.path()).unwrap());
+        let mut settings = super::get_settings(app.state()).settings;
+        assert_eq!(settings.theme, ThemeChoice::System);
+        settings.theme = ThemeChoice::Dark;
+        super::save_settings(app.state(), settings).unwrap();
+        let settings = super::get_settings(app.state()).settings;
+        assert_eq!(settings.theme, ThemeChoice::Dark);
     }
 
     #[test]

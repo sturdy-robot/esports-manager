@@ -37,10 +37,10 @@ export function SegmentedChoice<Value extends string>({
         <Radix.Item
           key={option.value}
           value={option.value}
-          className="inline-flex min-h-11 grow items-center justify-center gap-2 border-transparent border-b-3 px-4 pt-0.75 hover:bg-active data-[state=checked]:border-link data-[state=checked]:bg-active data-[state=checked]:font-semibold"
+          className="inline-flex min-h-11 max-w-full grow items-center justify-center gap-2 border-transparent border-b-3 px-4 pt-0.75 hover:bg-active data-[state=checked]:border-link data-[state=checked]:bg-active data-[state=checked]:font-semibold"
         >
           {option.icon && <Icon name={option.icon} />}
-          {option.label}
+          <span className="min-w-0 break-words">{option.label}</span>
         </Radix.Item>
       ))}
     </Radix.Root>

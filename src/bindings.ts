@@ -13,8 +13,12 @@ export const commands = {
 	getAbout: (options?: InvokeOptions) => __TAURI_INVOKE<About>("get_about", undefined, options),
 	/** The career in progress, or nothing outside one. */
 	getCareer: (options?: InvokeOptions) => __TAURI_INVOKE<Career | null>("get_career", undefined, options),
+	/** The user's settings, and whether their file was broken. */
+	getSettings: (options?: InvokeOptions) => __TAURI_INVOKE<SettingsAtStart>("get_settings", undefined, options),
 	/** The user's own team, or nothing outside a career. */
 	getSquad: (options?: InvokeOptions) => __TAURI_INVOKE<Squad | null>("get_squad", undefined, options),
+	/** Keeps the user's settings. */
+	saveSettings: (settings: Settings, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_settings", { settings }, options),
 };
 
 /** Built-in Tauri events */
@@ -60,6 +64,12 @@ export type About = {
 	version: string,
 };
 
+/**  A settings file that the game couldn't read. */
+export type BrokenSettings = {
+	/**  What the file is called now, so the user can still repair it. */
+	kept_as: string,
+};
+
 /**  What every page of a career shows around it. */
 export type Career = {
 	/**  The user's team. */
@@ -68,12 +78,50 @@ export type Career = {
 	today: string,
 };
 
+/**  Why the settings are not in the file. */
+export type NotSaved = 
+/**  The disk has no space left. */
+"full" | 
+/**  Anything else, such as a folder that became protected. */
+"refused";
+
+/**  How every OVR shows its colour. */
+export type OvrLook = 
+/**  The number has the colour. */
+"numbers" | 
+/**  The number is on a tile of the colour. */
+"tiles";
+
 /**  What every mention of a role needs. */
 export type RoleSummary = {
 	/**  Its id, such as `role:mid`. */
 	id: string,
 	/**  The name its package gives it. */
 	name: string,
+};
+
+/**
+ *  How the user fits the game to themselves (docs/specs/settings.md). The
+ *  defaults are the ones of the spec.
+ */
+export type Settings = {
+	/**
+	 *  The tag of the language, such as `pt-BR`. Nothing follows the system,
+	 *  also after the data folder moves to a computer in another language.
+	 */
+	language?: string | null,
+	/**  The colours of the whole game. */
+	theme: ThemeChoice,
+	/**  How every OVR shows its colour. */
+	ovr_look: OvrLook,
+};
+
+/**  The settings when the game starts. */
+export type SettingsAtStart = {
+	/**  The settings to use. */
+	settings: Settings,
+	/**  Set when the file was broken, and the settings are the defaults. */
+	broken?: BrokenSettings | null,
 };
 
 /**  The user's own team, as the Squad screen shows it. */
@@ -107,6 +155,15 @@ export type TeamSummary = {
 	/**  Its full name. */
 	name: string,
 };
+
+/**  The colours of the whole game. */
+export type ThemeChoice = 
+/**  Light or dark, as the system says. */
+"system" | 
+/**  Always light. */
+"light" | 
+/**  Always dark. */
+"dark";
 
 /* Tauri Specta runtime */
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;

@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useLocalization } from "@fluent/react";
+import type { ReactNode } from "react";
+import type { Settings as UserSettings } from "../bindings";
 import { CareerShell } from "../components/CareerShell";
 import { Button } from "../components/ui/Button";
 import { useAddress } from "../hooks/useAddress";
@@ -15,8 +17,11 @@ import { Squad } from "./Squad";
 
 interface PagesProps {
   readonly settings: SettingsInUse;
+  readonly onSettingsChange: (change: Partial<UserSettings>) => void;
   readonly theme: Theme;
   readonly onThemeSwitch: () => void;
+  /** Something that the user must know, at the top of any page. */
+  readonly notice: ReactNode;
 }
 
 function open(address: string): void {
@@ -24,7 +29,7 @@ function open(address: string): void {
 }
 
 /** The page that the address names. An unknown one is Home. */
-export function Pages({ settings, theme, onThemeSwitch }: PagesProps) {
+export function Pages({ settings, onSettingsChange, theme, onThemeSwitch, notice }: PagesProps) {
   const { l10n } = useLocalization();
   const address = useAddress();
   const career = useCareer();
@@ -38,6 +43,7 @@ export function Pages({ settings, theme, onThemeSwitch }: PagesProps) {
   if (!isSettings && !(address === "#/squad" && career.data)) {
     return (
       <Home
+        notice={notice}
         hasCareer={Boolean(career.data)}
         onResume={() => open("/squad")}
         onOpenSettings={() => open("/settings")}
@@ -47,7 +53,16 @@ export function Pages({ settings, theme, onThemeSwitch }: PagesProps) {
   const leave = (
     <Button label={l10n.getString("settings-leave")} icon="quit" onPress={() => open("")} />
   );
-  const page = isSettings ? <Settings settings={settings} leave={leave} /> : <Squad />;
+  const page = (
+    <>
+      {notice}
+      {isSettings ? (
+        <Settings settings={settings} onChange={onSettingsChange} leave={leave} />
+      ) : (
+        <Squad />
+      )}
+    </>
+  );
   if (!career.data) {
     return <main className="mx-auto flex max-w-3xl flex-col gap-4 p-6">{page}</main>;
   }

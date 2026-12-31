@@ -23,6 +23,16 @@ export function availableLanguages(isRelease: boolean): readonly Language[] {
   return isRelease ? [ENGLISH, PORTUGUESE] : [ENGLISH, PORTUGUESE, PSEUDO];
 }
 
+/** The user's choice, or the system's when this build doesn't have it. */
+export function languageToUse(
+  chosen: string | null | undefined,
+  requested: readonly string[],
+  isRelease: boolean,
+): string {
+  const language = availableLanguages(isRelease).find(({ tag }) => tag === chosen);
+  return language?.tag ?? pickLanguage(requested);
+}
+
 /** Picks the shipped language closest to what the system asks for. */
 export function pickLanguage(requested: readonly string[]): string {
   const shipped = [ENGLISH.tag, PORTUGUESE.tag];

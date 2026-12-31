@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import type { OvrLook } from "../bindings";
 import { OvrLookSetting } from "../components/OvrLookSetting";
-import type { OvrLook } from "../components/ui/Ovr";
 import { Ovr } from "../components/ui/Ovr";
 
 interface OvrsProps {

@@ -4,6 +4,7 @@
 
 import { LocalizationProvider, useLocalization } from "@fluent/react";
 import { type ReactNode, useState } from "react";
+import type { OvrLook, ThemeChoice } from "../bindings";
 import { LanguageSetting } from "../components/LanguageSetting";
 import { ThemeSwitch } from "../components/ThemeSwitch";
 import { Card } from "../components/ui/Card";
@@ -12,12 +13,13 @@ import { Icon } from "../components/ui/Icon";
 import { ICONS, type IconName } from "../components/ui/icons";
 import { MORALE_LEVELS, Morale } from "../components/ui/Morale";
 import { NameTips } from "../components/ui/NameTip";
-import { type OvrLook, OvrLookContext } from "../components/ui/Ovr";
+import { OvrLookContext } from "../components/ui/Ovr";
 import { PageHeader } from "../components/ui/PageHeader";
 import { PERFORMANCE_MARKS, Performance } from "../components/ui/Performance";
 import { LastFive, RESULTS, Result } from "../components/ui/Result";
 import { useLanguage } from "../hooks/useLanguage";
 import { useTheme } from "../hooks/useTheme";
+import { otherTheme } from "../lib/theme";
 import { Buttons } from "./Buttons";
 import { Fields } from "./Fields";
 import { Lists } from "./Lists";
@@ -27,7 +29,8 @@ import { People } from "./People";
 
 /** Every shared component on one page, for the browser tests and for us. */
 export function Gallery() {
-  const { language, setLanguage, l10n } = useLanguage(() => "en", galleryMessagesFor);
+  const [language, setLanguage] = useState("en");
+  const l10n = useLanguage(language, galleryMessagesFor);
   return (
     <LocalizationProvider l10n={l10n}>
       <NameTips>
@@ -44,12 +47,13 @@ interface SamplesProps {
 
 function Samples({ language, onLanguageChange }: SamplesProps) {
   const { l10n } = useLocalization();
-  const { theme, switchTheme } = useTheme();
+  const [choice, setChoice] = useState<ThemeChoice>("system");
+  const theme = useTheme(choice);
   const [ovrLook, setOvrLook] = useState<OvrLook>("numbers");
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-8 p-6">
       <PageHeader title={l10n.getString("gallery-title")}>
-        <ThemeSwitch theme={theme} onSwitch={switchTheme} />
+        <ThemeSwitch theme={theme} onSwitch={() => setChoice(otherTheme(theme))} />
       </PageHeader>
       <LanguageSetting language={language} onChange={onLanguageChange} />
       <Group title={l10n.getString("gallery-buttons")}>
