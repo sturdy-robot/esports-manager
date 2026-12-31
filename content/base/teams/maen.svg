@@ -5,17 +5,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
   <title>mãeN Gaming</title>
-  <g transform="translate(0 1)">
-    <g fill="#11131d" stroke="#11131d" stroke-width="6" stroke-linejoin="round">
-      <path d="M32 26 36 13C52 -1 62 25 82 10L78 23C62 37 52 11 32 26Z"/>
-      <path transform="matrix(1 0 -.31 1 11.47 0)" d="M7 37H50V42L56 37H62Q68 37 71 42L77 37H81Q93 37 93 49V85H80V55L77 52H72V85H59V55L56 52H50V85H37V59H22L13 51H37V47H18Z"/>
-      <path stroke="none" d="M12 57H41L31 80 22 81 11 71Z"/>
-      <path d="M13 85C10 80 6 75 6 69C6 63 11 61 14 66L15 68 17 65C21 60 27 64 25 71 23 77 17 82 13 85Z"/>
-    </g>
+  <g transform="translate(1.44 .48) scale(.97 .99)">
+    <path fill="#0e1116" d="M4.14 5H74Q96 5 92.2 27H87Q96.63 30.5 92.96 43.5L80 91H16.08L21.15 72.2L2.6 53.9L9 45H17.13L3.44 26H19.26Z"/>
     <g fill="#fff">
-      <path d="M32 26 36 13C52 -1 62 25 82 10L78 23C62 37 52 11 32 26Z"/>
-      <path transform="matrix(1 0 -.31 1 11.47 0)" d="M7 37H50V42L56 37H62Q68 37 71 42L77 37H81Q93 37 93 49V85H80V55L77 52H72V85H59V55L56 52H50V85H37V59H22L13 51H37V47H18Z"/>
+      <path d="M10 8H74Q90.5 8 89.5 24H21.52Z"/>
+      <path d="M9.3 29H51.5L49.61 36L59.33 29H74L72.11 36L81.83 29Q93.63 29 89.85 43L77.7 88H62L73.07 47H71.22L67.34 49.8L57.03 88H41L52.07 47H50.22L46.34 49.8L36.03 88H20L32.15 43H19.38Z"/>
     </g>
-    <path fill="#ef2940" d="M13 85C10 80 6 75 6 69C6 63 11 61 14 66L15 68 17 65C21 60 27 64 25 71 23 77 17 82 13 85Z"/>
+    <path fill="#ef2940" d="M6.4 53.8L10.58 48H14L17.24 52.5L21.3 48H24.2L26.36 51L21.5 69Z"/>
   </g>
 </svg>
