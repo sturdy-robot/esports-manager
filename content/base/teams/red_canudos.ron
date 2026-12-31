@@ -4,9 +4,9 @@
 
 (
     teams: {
-        "team:chaleira": (
-            name: "Chaleira Gaming",
-            tag: "CHA",
+        "team:red_canudos": (
+            name: "RED Canudos",
+            tag: "RCD",
             region: "region:brazil",
         ),
     },
@@ -18,7 +18,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:chaleira",
+            team: "team:red_canudos",
             role: "role:top",
             skills: (
                 mentality: 67,
@@ -45,7 +45,7 @@
                 "es": Native,
                 "pt": Good,
             },
-            team: "team:chaleira",
+            team: "team:red_canudos",
             role: "role:jungle",
             skills: (
                 mentality: 70,
@@ -72,7 +72,7 @@
                 "pt": Native,
                 "en": Basic,
             },
-            team: "team:chaleira",
+            team: "team:red_canudos",
             role: "role:mid",
             skills: (
                 mentality: 73,
@@ -98,7 +98,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:chaleira",
+            team: "team:red_canudos",
             role: "role:bot",
             skills: (
                 mentality: 77,
@@ -126,7 +126,7 @@
                 "pt": Fluent,
                 "en": Good,
             },
-            team: "team:chaleira",
+            team: "team:red_canudos",
             role: "role:support",
             skills: (
                 mentality: 77,

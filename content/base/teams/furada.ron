@@ -4,9 +4,9 @@
 
 (
     teams: {
-        "team:trovao": (
-            name: "Trovão",
-            tag: "TRO",
+        "team:furada": (
+            name: "FURADA",
+            tag: "FRD",
             region: "region:brazil",
         ),
     },
@@ -19,7 +19,7 @@
                 "pt": Native,
                 "en": Basic,
             },
-            team: "team:trovao",
+            team: "team:furada",
             role: "role:top",
             skills: (
                 mentality: 86,
@@ -45,7 +45,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:trovao",
+            team: "team:furada",
             role: "role:jungle",
             skills: (
                 mentality: 67,
@@ -72,7 +72,7 @@
                 "pt": Native,
                 "en": Good,
             },
-            team: "team:trovao",
+            team: "team:furada",
             role: "role:mid",
             skills: (
                 mentality: 80,
@@ -98,7 +98,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:trovao",
+            team: "team:furada",
             role: "role:bot",
             skills: (
                 mentality: 79,
@@ -125,7 +125,7 @@
                 "pt": Native,
                 "en": Basic,
             },
-            team: "team:trovao",
+            team: "team:furada",
             role: "role:support",
             skills: (
                 mentality: 83,

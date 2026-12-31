@@ -4,9 +4,9 @@
 
 (
     teams: {
-        "team:garoa": (
-            name: "Garoa",
-            tag: "GAR",
+        "team:kade_stars": (
+            name: "Kadê Stars",
+            tag: "KDS",
             region: "region:brazil",
         ),
     },
@@ -19,7 +19,7 @@
                 "pt": Native,
                 "en": Basic,
             },
-            team: "team:garoa",
+            team: "team:kade_stars",
             role: "role:top",
             skills: (
                 mentality: 70,
@@ -45,7 +45,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:garoa",
+            team: "team:kade_stars",
             role: "role:jungle",
             skills: (
                 mentality: 64,
@@ -71,7 +71,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:garoa",
+            team: "team:kade_stars",
             role: "role:mid",
             skills: (
                 mentality: 81,
@@ -98,7 +98,7 @@
                 "pt": Native,
                 "en": Basic,
             },
-            team: "team:garoa",
+            team: "team:kade_stars",
             role: "role:bot",
             skills: (
                 mentality: 74,
@@ -124,7 +124,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:garoa",
+            team: "team:kade_stars",
             role: "role:support",
             skills: (
                 mentality: 74,

@@ -4,9 +4,9 @@
 
 (
     teams: {
-        "team:pindaiba": (
-            name: "Pindaíba",
-            tag: "PIN",
+        "team:refluxo": (
+            name: "Refluxo",
+            tag: "RFX",
             region: "region:brazil",
         ),
     },
@@ -18,7 +18,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:pindaiba",
+            team: "team:refluxo",
             role: "role:top",
             skills: (
                 mentality: 74,
@@ -45,7 +45,7 @@
                 "pt": Native,
                 "en": Basic,
             },
-            team: "team:pindaiba",
+            team: "team:refluxo",
             role: "role:jungle",
             skills: (
                 mentality: 73,
@@ -73,7 +73,7 @@
                 "pt": Good,
                 "en": Basic,
             },
-            team: "team:pindaiba",
+            team: "team:refluxo",
             role: "role:mid",
             skills: (
                 mentality: 78,
@@ -99,7 +99,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:pindaiba",
+            team: "team:refluxo",
             role: "role:bot",
             skills: (
                 mentality: 81,
@@ -125,7 +125,7 @@
             languages: {
                 "pt": Native,
             },
-            team: "team:pindaiba",
+            team: "team:refluxo",
             role: "role:support",
             skills: (
                 mentality: 72,
