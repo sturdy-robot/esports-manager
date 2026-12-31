@@ -16,7 +16,7 @@ Birth dates, contracts and the season calendar need days, weekdays and leap year
 ## Decision
 
 - `domain` uses `jiff::civil::Date` for every day in the game.
-- We turn off its time zone and system clock features.
+- We turn off its time zones. No other type of it is used.
 - Packages and saves write a date as `2006-03-14`.
 
 ## Alternatives
@@ -31,4 +31,5 @@ Birth dates, contracts and the season calendar need days, weekdays and leap year
 
 ## Enforcement
 
-- The features are set once, in the workspace's `Cargo.toml`. Without them, the code to read the clock isn't there.
+- The features are set once, in the workspace's `Cargo.toml`. Without them, jiff has no time zones.
+- A lint bans `jiff::Timestamp::now`, which would read the clock.

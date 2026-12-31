@@ -11,8 +11,6 @@ mod problem;
 mod world;
 
 pub use about::{About, about};
-/// Their limits are part of what a [`Problem`] says.
-pub use domain::{Name, Skill};
 pub use problem::{Grammar, Place, Problem, Reason, Rule, ValueType};
 pub use world::{
     GenreContent, PackageId, PackageInfo, PackageKind, World, WorldSource, WorldSummary, validate,

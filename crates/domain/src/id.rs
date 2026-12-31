@@ -22,15 +22,26 @@ pub struct Id<K> {
 
 impl<K> Id<K> {
     /// Makes an id from the part after the colon. It returns nothing if the
-    /// name has more than lowercase letters, digits and `_`.
+    /// name has more than lowercase letters, digits and `_`, or if Windows
+    /// can't have a file with it.
     #[must_use]
     pub fn new(name: &str) -> Option<Self> {
         let is_allowed = |byte: u8| matches!(byte, b'a'..=b'z' | b'0'..=b'9' | b'_');
-        (!name.is_empty() && name.bytes().all(is_allowed)).then(|| Self {
+        let is_name = !name.is_empty() && name.bytes().all(is_allowed) && !is_device(name);
+        is_name.then(|| Self {
             name: name.to_owned(),
             kind: PhantomData,
         })
     }
+}
+
+/// Windows keeps these names for devices, with any extension.
+fn is_device(name: &str) -> bool {
+    let is_port = |start| {
+        name.strip_prefix(start)
+            .is_some_and(|number| matches!(number.as_bytes(), [b'0'..=b'9']))
+    };
+    matches!(name, "con" | "prn" | "aux" | "nul") || is_port("com") || is_port("lpt")
 }
 
 impl<K: Kind> fmt::Display for Id<K> {
@@ -76,6 +87,12 @@ mod tests {
     fn a_name_works_on_every_system() {
         for name in ["", "Pavio", "cipó", "a b", "a-b", "../a", "a:b"] {
             assert_eq!(TeamId::new(name), None, "{name}");
+        }
+        for device in ["con", "prn", "aux", "nul", "com1", "lpt9"] {
+            assert_eq!(TeamId::new(device), None, "{device}");
+        }
+        for name in ["conga", "com", "com10", "comx", "lpt"] {
+            assert!(TeamId::new(name).is_some(), "{name}");
         }
     }
 }

@@ -112,15 +112,23 @@ pub enum ValueType {
     Fields,
 }
 
-/// A rule that a value must follow.
+/// A rule that a value must follow, with its limits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Rule {
     /// [`domain::Name`].
-    Name,
+    Name {
+        /// The longest one, in characters.
+        most: usize,
+    },
     /// [`domain::Tag`].
     Tag,
     /// [`domain::Skill`].
-    Skill,
+    Skill {
+        /// The lowest one.
+        least: u8,
+        /// The highest one.
+        most: u8,
+    },
     /// [`domain::Date`].
     Date,
     /// [`domain::Country`].

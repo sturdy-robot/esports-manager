@@ -19,10 +19,17 @@ use serde::de::{Deserialize, Deserializer, Error, MapAccess, Unexpected, Visitor
 
 const REPEATED: &str = "repeated";
 
+const NAME: Rule = Rule::Name { most: Name::MOST };
+
+const SKILL: Rule = Rule::Skill {
+    least: Skill::LEAST,
+    most: Skill::MOST,
+};
+
 const RULES: [Rule; 9] = [
-    Rule::Name,
+    NAME,
     Rule::Tag,
-    Rule::Skill,
+    SKILL,
     Rule::Date,
     Rule::Country,
     Rule::Language,
@@ -74,7 +81,7 @@ fn refuse<E: Error>(found: &str, rule: &str) -> E {
 
 impl Check for Skill {
     type Written = i64;
-    const RULE: Rule = Rule::Skill;
+    const RULE: Rule = SKILL;
     fn check(written: &i64) -> Option<Self> {
         Self::new(*written)
     }
@@ -94,14 +101,21 @@ macro_rules! check_text {
 }
 
 check_text! {
-    Name, Rule::Name, Name::new;
+    Name, NAME, Name::new;
     Tag, Rule::Tag, Tag::new;
     Country, Rule::Country, Country::new;
     Language, Rule::Language, Language::new;
-    Date, Rule::Date, |text: &str| text.parse().ok();
+    Date, Rule::Date, date;
     TeamId, Rule::TeamId, |text: &str| text.parse().ok();
     RoleId, Rule::RoleId, |text: &str| text.parse().ok();
     PackageId, Rule::PackageId, |text: &str| text.parse().ok();
+}
+
+/// jiff also reads dates with a time, and other ways to write one. Packages have
+/// only one.
+fn date(text: &str) -> Option<Date> {
+    let date: Date = text.parse().ok()?;
+    (date.to_string() == text).then_some(date)
 }
 
 /// A map that refuses a key it already has. RON keeps the last one and says nothing.
