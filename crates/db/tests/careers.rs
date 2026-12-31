@@ -11,7 +11,7 @@ use std::path::Path;
 use std::{fs, io};
 
 use app::{BrokenSave, Careers, NotSaved, Now, Save};
-use db::{SaveFile, Saves, Stamp};
+use db::{Beginning, SaveFile, Saves, Stamp};
 use small::{coach, now, world};
 
 #[expect(clippy::unnecessary_wraps, reason = "asking the system can fail")]
@@ -49,20 +49,35 @@ fn a_new_career_is_the_one_in_progress_and_stays_after_a_restart() {
     assert_eq!(team(&saves), Ok(Some("team:us".to_owned())));
 }
 
-/// The career that was made last has the first name in the folder.
+/// The numbers are when each career was made, in the order of the files' names.
 // spec: GAME-006
 #[test]
 fn the_game_resumes_the_save_that_was_made_last() {
-    let home = tempfile::tempdir().unwrap();
-    let folder = home.path().to_owned();
-    let make = |stamp: fn() -> io::Result<Stamp>, team| {
-        begin(&Saves::resume(folder.clone(), stamp), team).unwrap();
+    let resumed = |made: [i64; 3]| {
+        let home = tempfile::tempdir().unwrap();
+        for (career, made) in (1..).zip(made) {
+            let path = home.path().join(format!("{career}.sqlite"));
+            let stamp = stamp(career, made).unwrap();
+            let (coach, now) = (&coach(), &now());
+            SaveFile::create(&path, &world(), Beginning { stamp, coach, now }).unwrap();
+        }
+        let saves = Saves::resume(home.path().to_owned(), || stamp(9, 9));
+        let career = saves.ask(|save| Ok(save.stamp()?.career));
+        career.unwrap().unwrap()
     };
-    make(|| stamp(1, 300), "team:them");
-    make(|| stamp(2, 100), "team:us");
-    make(|| stamp(3, 200), "team:us");
-    let saves = Saves::resume(folder.clone(), || stamp(4, 400));
-    assert_eq!(team(&saves), Ok(Some("team:them".to_owned())));
+    assert_eq!(resumed([300, 100, 200]), 1);
+    assert_eq!(resumed([100, 300, 200]), 2);
+    assert_eq!(resumed([100, 200, 300]), 3);
+    // Two at the same time go by name, so the answer is the same on every system.
+    assert_eq!(resumed([100, 300, 300]), 2);
+}
+
+#[test]
+fn a_folder_that_can_not_be_read_is_not_an_empty_one() {
+    let home = tempfile::tempdir().unwrap();
+    let file = home.path().join("saves");
+    fs::write(&file, "").unwrap();
+    assert!(team(&Saves::resume(file, || stamp(1, 1))).is_err());
 }
 
 #[test]

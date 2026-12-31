@@ -6,12 +6,12 @@ import { useLocalization } from "@fluent/react";
 import type { ReactNode } from "react";
 import type { Start } from "../../bindings";
 import { Card } from "../../components/ui/Card";
+import { ChoiceCards } from "../../components/ui/ChoiceCards";
 import { CoachPicture } from "../../components/ui/CoachPicture";
 import { Crest } from "../../components/ui/Crest";
 import { Icon } from "../../components/ui/Icon";
 import { IconButton } from "../../components/ui/IconButton";
 import type { IconName } from "../../components/ui/icons";
-import { PickCards } from "../../components/ui/PickCards";
 import { backgroundWords, worldName } from "../../components/worldWords";
 import { gameDay } from "../../lib/dates";
 import type { StepProps } from "./CoachStep";
@@ -40,7 +40,7 @@ export function StartStep({ offer, draft, onChange, onReturn }: StartStepProps) 
   });
   return (
     <div className="grid items-start gap-6 md:grid-cols-2">
-      <PickCards
+      <ChoiceCards
         label={l10n.getString("new-when-question")}
         value={draft.start}
         onChange={(start) => onChange({ start })}

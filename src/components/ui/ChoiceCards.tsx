@@ -6,7 +6,7 @@ import { RadioGroup as Radix } from "radix-ui";
 import type { ReactNode } from "react";
 import { Icon } from "./Icon";
 
-interface PickOption<Value extends string> {
+interface Choice<Value extends string> {
   readonly value: Value;
   /** Starts the card, such as an icon or a crest. */
   readonly picture: ReactNode;
@@ -19,20 +19,20 @@ interface PickOption<Value extends string> {
   readonly isUnavailable?: boolean;
 }
 
-interface PickCardsProps<Value extends string> {
+interface ChoiceCardsProps<Value extends string> {
   readonly label: string;
   readonly value: Value;
-  readonly options: readonly PickOption<Value>[];
+  readonly options: readonly Choice<Value>[];
   readonly onChange: (value: Value) => void;
 }
 
 /** One of a few, where each needs more than a word to choose by. */
-export function PickCards<Value extends string>({
+export function ChoiceCards<Value extends string>({
   label,
   value,
   options,
   onChange,
-}: PickCardsProps<Value>) {
+}: ChoiceCardsProps<Value>) {
   function pick(picked: Value): void {
     if (options.some((option) => option.value === picked && !option.isUnavailable)) {
       onChange(picked);

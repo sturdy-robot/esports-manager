@@ -82,6 +82,7 @@ fn a_save_gives_back_the_world_it_was_made_from() {
 
 /// The streamer comes from a mod, which may be gone when the save opens.
 // spec: GAME-005
+// spec: GAME-015
 #[test]
 fn a_save_gives_back_its_coach_and_its_stamp() {
     let (_home, file) = new_save();

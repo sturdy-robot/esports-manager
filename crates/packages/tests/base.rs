@@ -15,7 +15,7 @@ const ROLES: [&str; 5] = ["top", "jungle", "mid", "bot", "support"];
 fn every_team_of_the_base_world_can_play_and_has_a_logo() {
     let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
     let world = Folders(vec![base]).load().unwrap();
-    assert_eq!((world.teams.len(), world.backgrounds.len()), (8, 3));
+    assert_eq!((world.teams.len(), world.backgrounds.len()), (8, 7));
     let GenreContent::Moba(content) = &world.genre;
     for team in world.teams.keys() {
         let starters = content.best_line_up(team).starters;

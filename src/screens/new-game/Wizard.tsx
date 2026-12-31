@@ -148,7 +148,8 @@ function whyNot(l10n: ReactLocalization, reason: NotStarted): string {
       return l10n.getString("settings-refused");
     case "no_world":
     case "not_offered":
-    case "bad_name":
       return l10n.getString("new-world-changed");
+    case "bad_name":
+      return l10n.getString("new-coach-name-refused");
   }
 }

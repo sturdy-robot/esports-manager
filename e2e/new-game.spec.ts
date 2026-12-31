@@ -54,7 +54,7 @@ test("a new coach goes from the main menu to their squad", async ({ page }) => {
   await expect(title(page, "Who are you?")).toBeFocused();
   await card(page, /^Black bob with a fringe/).click();
   await createCoach(page);
-  await card(page, /^Streamer/).click();
+  await card(page, /^Chess coach/).click();
   await expectGood(page);
   await button(page, "Next").click();
 
@@ -66,7 +66,7 @@ test("a new coach goes from the main menu to their squad", async ({ page }) => {
   await expect(title(page, "When do you start?")).toBeFocused();
   await expect(card(page, /Monday, 4 January 2027|Monday, January 4, 2027/)).toBeChecked();
   await card(page, /^Build the roster/).click();
-  await expect(page.getByText(/Rafa Moraes\W+Streamer/)).toBeVisible();
+  await expect(page.getByText(/Rafa Moraes\W+Chess coach/)).toBeVisible();
   await expectGood(page);
   await button(page, "Start").click();
 
@@ -77,7 +77,7 @@ test("a new coach goes from the main menu to their squad", async ({ page }) => {
     pronouns: "she",
     country: "BR",
     picture: "picture:coach_2",
-    background: "background:streamer",
+    background: "background:chess",
     team: "team:garoa",
     start: "roster",
   });
@@ -113,8 +113,8 @@ test("going back keeps what the user chose", async ({ page }) => {
 // spec: PKGE-021
 test("the game translates its own names and shows a mod's as they are", async ({ page }) => {
   await goTo(page, "coach");
-  await expect(card(page, /^Former pro/)).toContainText("Known in your region.");
-  await expect(card(page, /^Streamer/)).toContainText("Known by everyone with a phone.");
+  await expect(card(page, /^Former pro/)).toContainText("You played for years");
+  await expect(card(page, /^Chess coach/)).toContainText("You taught openings at a school.");
   await createCoach(page);
   await button(page, "Next").click();
   await card(page, /^Oceania/).click();
@@ -165,8 +165,8 @@ test("every text is translated and longer text fits", async ({ page }) => {
   const next = page.locator("footer button").last();
   const fromPackage = [
     "GPL-3.0-or-later",
-    "Streamer",
-    "Known by everyone with a phone.",
+    "Chess coach",
+    "You taught openings at a school.",
     "Oceania",
     "Jacaré Esports",
     "Garoa",

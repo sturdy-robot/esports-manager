@@ -6,9 +6,9 @@ import { useLocalization } from "@fluent/react";
 import type { Offer } from "../../bindings";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
+import { ChoiceCards } from "../../components/ui/ChoiceCards";
 import { DetailList } from "../../components/ui/DetailList";
 import { Icon } from "../../components/ui/Icon";
-import { PickCards } from "../../components/ui/PickCards";
 import { regionName, worldName } from "../../components/worldWords";
 import { gameDay } from "../../lib/dates";
 
@@ -25,7 +25,7 @@ export function WorldStep({ offer }: { readonly offer: Offer }) {
   return (
     <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col gap-4">
-        <PickCards
+        <ChoiceCards
           label={l10n.getString("new-world")}
           value={base.id}
           onChange={() => undefined}

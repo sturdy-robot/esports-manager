@@ -28,30 +28,49 @@ interface BackgroundWords {
   readonly about: string;
 }
 
+type Words = (l10n: ReactLocalization) => BackgroundWords;
+
+const BACKGROUNDS: Readonly<Record<string, Words>> = {
+  "background:analyst": (l10n) => ({
+    icon: "review",
+    name: l10n.getString("background-analyst"),
+    about: l10n.getString("background-analyst-about"),
+  }),
+  "background:assistant_coach": (l10n) => ({
+    icon: "strategy",
+    name: l10n.getString("background-assistant-coach"),
+    about: l10n.getString("background-assistant-coach-about"),
+  }),
+  "background:caster": (l10n) => ({
+    icon: "talk",
+    name: l10n.getString("background-caster"),
+    about: l10n.getString("background-caster-about"),
+  }),
+  "background:former_pro": (l10n) => ({
+    icon: "match",
+    name: l10n.getString("background-former-pro"),
+    about: l10n.getString("background-former-pro-about"),
+  }),
+  "background:new_face": (l10n) => ({
+    icon: "staff",
+    name: l10n.getString("background-new-face"),
+    about: l10n.getString("background-new-face-about"),
+  }),
+  "background:solo_queue_legend": (l10n) => ({
+    icon: "solo-queue",
+    name: l10n.getString("background-solo-queue-legend"),
+    about: l10n.getString("background-solo-queue-legend-about"),
+  }),
+  "background:streamer": (l10n) => ({
+    icon: "stream",
+    name: l10n.getString("background-streamer"),
+    about: l10n.getString("background-streamer-about"),
+  }),
+};
+
 export function backgroundWords(
   l10n: ReactLocalization,
   { id, name, about }: BackgroundOffer,
 ): BackgroundWords {
-  switch (id) {
-    case "background:former_pro":
-      return {
-        icon: "match",
-        name: l10n.getString("background-former-pro"),
-        about: l10n.getString("background-former-pro-about"),
-      };
-    case "background:analyst":
-      return {
-        icon: "review",
-        name: l10n.getString("background-analyst"),
-        about: l10n.getString("background-analyst-about"),
-      };
-    case "background:new_face":
-      return {
-        icon: "staff",
-        name: l10n.getString("background-new-face"),
-        about: l10n.getString("background-new-face-about"),
-      };
-    default:
-      return { icon: "staff", name, about };
-  }
+  return BACKGROUNDS[id]?.(l10n) ?? { icon: "staff", name, about };
 }

@@ -4,10 +4,10 @@
 
 import { useLocalization } from "@fluent/react";
 import { useState } from "react";
+import { ChoiceCards } from "../components/ui/ChoiceCards";
 import { CoachPicture } from "../components/ui/CoachPicture";
 import { Crest } from "../components/ui/Crest";
 import { DetailList } from "../components/ui/DetailList";
-import { PickCards } from "../components/ui/PickCards";
 import { PicturePicker } from "../components/ui/PicturePicker";
 import { Steps } from "../components/ui/Steps";
 import { TEAM } from "../test/team";
@@ -43,7 +43,7 @@ export function Choices() {
           picture: <CoachPicture id={id} size="choice" />,
         }))}
       />
-      <PickCards
+      <ChoiceCards
         label={l10n.getString("new-team")}
         value={team}
         onChange={setTeam}

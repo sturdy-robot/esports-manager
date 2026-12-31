@@ -26,8 +26,14 @@ export const OFFER: Offer = {
   longest_name: 40,
   pictures: [...numbered("picture:coach_", 20), ...numbered("picture:silhouette_", 5)],
   backgrounds: [
-    { id: "background:former_pro", name: "Former pro", about: "In English only." },
-    { id: "background:streamer", name: "Streamer", about: "Known by everyone with a phone." },
+    { id: "background:analyst", name: "In English only", about: "In English only." },
+    { id: "background:assistant_coach", name: "In English only", about: "In English only." },
+    { id: "background:caster", name: "In English only", about: "In English only." },
+    { id: "background:former_pro", name: "In English only", about: "In English only." },
+    { id: "background:new_face", name: "In English only", about: "In English only." },
+    { id: "background:solo_queue_legend", name: "In English only", about: "In English only." },
+    { id: "background:streamer", name: "In English only", about: "In English only." },
+    { id: "background:chess", name: "Chess coach", about: "You taught openings at a school." },
   ],
   regions: [
     {
