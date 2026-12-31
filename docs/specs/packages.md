@@ -59,7 +59,7 @@ How the files of a world are laid out, and what the game says when one of them i
 This version reads teams, players and roles. Champions, mastery tiers, translations and pictures come next, each with the screen that uses it.
 
 - **Team:** name, and a tag of two to four capital letters or digits.
-- **Player:** nickname, birth date (`"2006-03-14"`), country (`"BR"`), languages with a level (`"pt": Native`), team, role and skills. The levels are Basic, Good, Fluent and Native. A player with no team is a free agent. The game generates the personality, so a package can't set it.
+- **Player:** nickname, birth date (`"2006-03-14"`), country (`"BR"`), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. The game generates the personality, so a package can't set it.
 - **Role:** its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
 
 ## Screens

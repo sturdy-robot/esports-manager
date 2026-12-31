@@ -51,6 +51,8 @@ impl Language {
 /// How well someone speaks a language.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum LanguageLevel {
+    /// A few words.
+    VeryBasic,
     /// Enough for short calls.
     Basic,
     /// Enough for most conversations.
