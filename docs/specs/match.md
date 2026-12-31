@@ -19,6 +19,7 @@ How a MOBA game plays out once the draft is over. Every result has a cause that 
 
 - On the day of a match, **Continue** becomes **Play match** and opens the match.
 - Before the first game, the user chooses the strategy and the five who play, sees what the team knows about the opponent, and can leave the whole match to the assistant.
+- Until the user chooses who plays, the best player in each role starts, by OVR. If two have the same OVR, the game always picks the same one. A role that nobody in the team plays stays empty.
 - The user can go back to Home until the first game starts. From then on they stay in the match until it ends.
 - After each game, the screen gives the main reasons for the result. They come from what happened in the game.
 - Between games, the user can talk to the team, change the plan or the lineup, and then drafts again. The [talks spec](talks.md) has the team talks.
@@ -130,6 +131,18 @@ The [design language](../design/README.md#match-day) has the pictures. Every scr
 - **Given** a match whose first game has started
 - **When** the user looks for a way back to Home, in the game or between games
 - **Then** there is none until the match ends
+
+### MTCH-009: The best player in each role starts
+
+- **Given** a team with two players in one role, and a user who hasn't chosen who plays
+- **When** the user opens the squad
+- **Then** the one with the higher OVR is a starter, and the other is a substitute
+
+### MTCH-010: An equal or missing player
+
+- **Given** a team with two mid players of the same OVR, and no top player
+- **When** the user opens the squad twice
+- **Then** the same mid player starts both times, and nobody starts as top
 
 ## Open questions
 

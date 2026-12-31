@@ -28,17 +28,25 @@ fn a_squad_is_in_the_order_of_its_roles() {
     let squad = jacare().unwrap();
     assert_eq!(squad.team.name, "Jacaré Esports");
     let shown: Vec<(&str, &str, i16, u32)> = squad
-        .players
+        .starters
         .iter()
-        .map(|player| (&*player.nickname, &*player.role, player.age, player.ovr))
+        .map(|player| {
+            (
+                &*player.nickname,
+                &*player.role.name,
+                player.age,
+                player.ovr,
+            )
+        })
         .collect();
     let expected = [
-        ("Tijolo", "role:top", 24, 78),
-        ("Cipó", "role:jungle", 22, 81),
-        ("Pavio", "role:mid", 20, 86),
-        ("Gatilho", "role:bot", 23, 83),
-        ("Abraço", "role:support", 26, 76),
+        ("Tijolo", "Top", 24, 78),
+        ("Cipó", "Jungle", 22, 81),
+        ("Pavio", "Mid", 20, 86),
+        ("Gatilho", "Bot", 23, 83),
+        ("Abraço", "Support", 26, 76),
     ];
     assert_eq!(shown, expected);
+    assert_eq!(squad.substitutes, []);
     assert_eq!(squad.average_age, Some(23.0));
 }

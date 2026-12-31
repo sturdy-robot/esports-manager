@@ -482,12 +482,23 @@ fn a_file_that_is_not_text_is_named() {
 
 #[test]
 fn a_role_needs_a_weight() {
-    let role = one("role:mid", "(place: 3, weights: ())");
+    let role = one("role:mid", r#"(name: "Mid", place: 3, weights: ())"#);
     let problem = Disk::with_base()
         .write("base/roles/mid.ron", role)
         .problem();
     assert_eq!(problem.reason, Reason::NoWeights);
     assert_eq!(problem.place, Some(at(1, 22)));
+}
+
+// spec: PKGE-015
+#[test]
+fn a_role_needs_a_name() {
+    let role = one("role:roamer", "(place: 6, weights: (laning: 1))");
+    let problem = Disk::with_base()
+        .write("base/roles/roamer.ron", role)
+        .problem();
+    assert_eq!(problem.reason, Reason::MissingField("name".to_owned()));
+    assert_eq!(problem.file, "base/roles/roamer.ron");
 }
 
 #[test]
