@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # 0011. Start on NVIDIA cards under Linux
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-31
 
 ## Context
