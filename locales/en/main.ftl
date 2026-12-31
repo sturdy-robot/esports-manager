@@ -122,3 +122,29 @@ problem-package-id = { $found } isn't a package's id. Write it like package:base
 problem-version = { $found } isn't a version. Write three numbers, such as 1.2.0.
 problem-no-such-thing = Nothing in this world has the id { $id }.
 problem-no-weights = Give at least one skill a weight above 0.
+
+# The five roles of a MOBA. A mod can add others, with their own names.
+role-top = Top
+role-jungle = Jungle
+role-mid = Mid
+role-bot = Bot
+role-support = Support
+
+# The user's own team
+squad-title = Squad
+squad-back = Back
+squad-failed = The squad couldn't be read.
+squad-failed-help = Nothing was changed.
+squad-players = Players
+squad-average-age = Average age
+squad-starters = Starters
+squad-starters-none = No players yet
+squad-starters-none-help = This team has nobody to play for it.
+squad-substitutes = Substitutes
+squad-substitutes-none = No substitutes yet
+squad-substitutes-none-help = Everyone in this team is a starter.
+squad-player = Player
+squad-role = Role
+squad-age = Age
+squad-count = { NUMBER($count) }
+squad-average-age-value = { NUMBER($age, maximumFractionDigits: 1) }

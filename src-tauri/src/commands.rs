@@ -4,11 +4,24 @@
 
 //! Each command calls one use case. No game rules live here (ADR 0001).
 
-use app::About;
+use app::{About, Squad};
+use tauri::State;
+
+use crate::preview::Preview;
 
 #[tauri::command]
 pub(crate) const fn get_about() -> About {
     app::about()
+}
+
+/// The user's own team, or nothing outside a career.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn get_squad(preview: State<'_, Preview>) -> Option<Squad> {
+    preview.squad()
 }
 
 #[cfg(test)]

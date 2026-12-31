@@ -31,12 +31,15 @@ interface DataTableProps<Row> {
 const looks = <Row,>({ isNumber = false, shown = "always" }: Column<Row>) =>
   `border-divider px-2.5 ${isNumber ? "text-end" : "text-start"} ${SHOWN[shown]}`;
 
-/** Rows to compare. It measures its own space, and never scrolls sideways. */
+/**
+ * Rows to compare. It measures its own space, and never scrolls sideways. Its
+ * columns share the width, so two tables with the same columns line up.
+ */
 export function DataTable<Row>({ label, rows, keyOf, columns, compact }: DataTableProps<Row>) {
   const [first, ...others] = columns;
   return (
     <div className="@container">
-      <table aria-label={label} className="@xl:table hidden w-full border-collapse">
+      <table aria-label={label} className="@xl:table hidden w-full table-fixed border-collapse">
         <thead className="text-label text-muted">
           <tr className="border-divider border-b">
             {columns.map((column) => (

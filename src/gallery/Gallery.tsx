@@ -17,6 +17,7 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { PERFORMANCE_MARKS, Performance } from "../components/ui/Performance";
 import { LastFive, RESULTS, Result } from "../components/ui/Result";
 import { useLanguage } from "../hooks/useLanguage";
+import { useTheme } from "../hooks/useTheme";
 import { Buttons } from "./Buttons";
 import { Fields } from "./Fields";
 import { Lists } from "./Lists";
@@ -43,11 +44,12 @@ interface SamplesProps {
 
 function Samples({ language, onLanguageChange }: SamplesProps) {
   const { l10n } = useLocalization();
+  const { theme, switchTheme } = useTheme();
   const [ovrLook, setOvrLook] = useState<OvrLook>("numbers");
   return (
     <main className="mx-auto flex max-w-5xl flex-col gap-8 p-6">
       <PageHeader title={l10n.getString("gallery-title")}>
-        <ThemeSwitch />
+        <ThemeSwitch theme={theme} onSwitch={switchTheme} />
       </PageHeader>
       <LanguageSelect language={language} onChange={onLanguageChange} />
       <Group title={l10n.getString("gallery-buttons")}>

@@ -789,6 +789,7 @@ name = "esports-manager"
 version = "0.0.0"
 dependencies = [
  "app",
+ "packages",
  "specta",
  "specta-typescript",
  "tauri",

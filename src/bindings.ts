@@ -11,6 +11,8 @@ import * as __TAURI_EVENT from "@tauri-apps/api/event";
 /** Commands */
 export const commands = {
 	getAbout: (options?: InvokeOptions) => __TAURI_INVOKE<About>("get_about", undefined, options),
+	/** The user's own team, or nothing outside a career. */
+	getSquad: (options?: InvokeOptions) => __TAURI_INVOKE<Squad | null>("get_squad", undefined, options),
 };
 
 /** Built-in Tauri events */
@@ -54,6 +56,48 @@ export const tauriEvents = {
 export type About = {
 	/**  The version of this build, such as `0.1.0`. */
 	version: string,
+};
+
+/**  What every mention of a role needs. */
+export type RoleSummary = {
+	/**  Its id, such as `role:mid`. */
+	id: string,
+	/**  The name its package gives it. */
+	name: string,
+};
+
+/**  The user's own team, as the Squad screen shows it. */
+export type Squad = {
+	/**  The team. */
+	team: TeamSummary,
+	/**  One player for each role that has any, in the order of the roles. */
+	starters: SquadPlayer[],
+	/**  The other players, in the same order. */
+	substitutes: SquadPlayer[],
+	/**  Their mean age. A team without players has none. */
+	average_age?: number | null,
+};
+
+/**  One player of the squad. */
+export type SquadPlayer = {
+	/**  Their id, such as `player:pavio`. */
+	id: string,
+	/**  The name everyone knows them by. */
+	nickname: string,
+	/**  The role they play. */
+	role: RoleSummary,
+	/**  Their age today. */
+	age: number,
+	/**  How good they are at their role. It is exact, because they are the user's. */
+	ovr: number,
+};
+
+/**  What every mention of a team needs. */
+export type TeamSummary = {
+	/**  Its id, such as `team:jacare`. */
+	id: string,
+	/**  Its full name. */
+	name: string,
 };
 
 /* Tauri Specta runtime */

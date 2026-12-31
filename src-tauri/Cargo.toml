@@ -22,6 +22,7 @@ tauri-build.workspace = true
 
 [dependencies]
 app.workspace = true
+packages.workspace = true
 # `collect_commands!` refers to it by name.
 specta.workspace = true
 tauri.workspace = true

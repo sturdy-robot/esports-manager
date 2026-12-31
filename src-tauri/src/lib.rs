@@ -7,17 +7,25 @@
 mod commands;
 #[cfg(target_os = "linux")]
 mod linux_graphics;
+mod preview;
 
 /// The commands React can call. The TypeScript bindings come from this list.
 fn commands() -> tauri_specta::Builder<tauri::Wry> {
-    tauri_specta::Builder::new().commands(tauri_specta::collect_commands![commands::get_about])
+    tauri_specta::Builder::new()
+        // One TypeScript type for each Rust type.
+        .disable_serde_phases()
+        .commands(tauri_specta::collect_commands![
+            commands::get_about,
+            commands::get_squad
+        ])
 }
 
 /// Opens the game window.
 ///
 /// # Errors
 ///
-/// Returns an error if the window can't be created.
+/// Returns an error if the window can't be created, or if a development build
+/// can't read the sample world.
 // `generate_context!` builds Tauri's own table of files with a `HashMap`. It
 // holds no game state, so ADR 0005 doesn't apply.
 #[allow(clippy::disallowed_types)]
@@ -26,6 +34,7 @@ pub fn run() -> tauri::Result<()> {
     #[cfg(target_os = "linux")]
     linux_graphics::prepare()?;
     tauri::Builder::default()
+        .manage(preview::Preview::load()?)
         .invoke_handler(commands().invoke_handler())
         .run(tauri::generate_context!())
 }

@@ -29,6 +29,8 @@ export const ICONS = {
     "M12 21 V12 M12 16 C7 16 5 12 5 7 C9.5 7 12 10 12 14 M12 12.5 C12 8 15 5.5 19.5 5.5 C19.5 10 17 12.5 12 12.5",
   mid: "M4.5 19.5 L19.5 4.5 M5 11 V5 H11 M19 13 V19 H13",
   bot: "M4 19 H19 V4 M8.5 8.5 H13.5 V13.5 H8.5 Z",
+  // Any role that only a mod has
+  role: "M5 5 H19 V19 H5 Z M12 11.5 V12.5",
   support: "M12 3.5 L19 6 V12 C19 16.5 16 19 12 20.5 C8 19 5 16.5 5 12 V6 Z M12 9 V15 M9 12 H15",
   // Places
   home: "M4 11 L12 4 L20 11 V20 H14.5 V14 H9.5 V20 H4 Z",
