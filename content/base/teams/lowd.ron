@@ -15,6 +15,7 @@
         "player:viga": (
             nickname: "Viga",
             born: "2004-03-27",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -41,6 +42,7 @@
         "player:ruido": (
             nickname: "Ruído",
             born: "2005-08-14",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -68,6 +70,7 @@
         "player:eco": (
             nickname: "Eco",
             born: "2003-11-09",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -95,6 +98,7 @@
         "player:chiado": (
             nickname: "Chiado",
             born: "2005-05-30",
+            pronouns: He,
             country: "AR",
             languages: {
                 "es": Native,
@@ -122,6 +126,7 @@
         "player:grave": (
             nickname: "Grave",
             born: "2001-10-16",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,

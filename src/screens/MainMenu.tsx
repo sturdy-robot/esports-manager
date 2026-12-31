@@ -15,11 +15,18 @@ interface MainMenuProps {
   readonly notice: ReactNode;
   readonly hasCareer: boolean;
   readonly onResume: () => void;
+  readonly onNewGame: () => void;
   readonly onOpenSettings: () => void;
 }
 
 /** The first page of the game. */
-export function MainMenu({ notice, hasCareer, onResume, onOpenSettings }: MainMenuProps) {
+export function MainMenu({
+  notice,
+  hasCareer,
+  onResume,
+  onNewGame,
+  onOpenSettings,
+}: MainMenuProps) {
   const { l10n } = useLocalization();
   const canQuit = useCanQuit();
   const soon = { status: "unavailable", reason: l10n.getString("menu-soon") } as const;
@@ -44,7 +51,7 @@ export function MainMenu({ notice, hasCareer, onResume, onOpenSettings }: MainMe
               onPress={onResume}
             />
           )}
-          <Button isWide icon="add" label={l10n.getString("menu-new")} state={soon} />
+          <Button isWide icon="add" label={l10n.getString("menu-new")} onPress={onNewGame} />
           <Button isWide icon="saves" label={l10n.getString("menu-load")} state={noSaves} />
           <Button isWide icon="edit" label={l10n.getString("menu-editor")} state={soon} />
           <Button

@@ -4,7 +4,7 @@
 
 use std::cmp::Reverse;
 
-use domain::{Estimate, RegionId};
+use domain::{Estimate, Name, RegionId};
 use moba::Member;
 use serde::Serialize;
 use specta::Type;
@@ -21,6 +21,8 @@ pub struct Offer {
     pub season_start: String,
     /// The day of a start that builds the roster first.
     pub roster_start: String,
+    /// The most characters that a coach's name can have.
+    pub longest_name: u32,
     /// The ids of the pictures that come with the game.
     pub pictures: Vec<String>,
     /// What a coach can have done before.
@@ -32,6 +34,8 @@ pub struct Offer {
 /// A package of the world.
 #[derive(Debug, PartialEq, Eq, Serialize, Type)]
 pub struct PackageOffer {
+    /// Its id, such as `package:base`.
+    pub id: String,
     /// The name people see.
     pub title: String,
     /// What others may do with it.
@@ -126,12 +130,14 @@ pub fn offer(world: &World) -> Offer {
             .packages
             .iter()
             .map(|package| PackageOffer {
+                id: package.id.to_string(),
                 title: package.title.to_string(),
                 licence: package.licence.to_string(),
             })
             .collect(),
         season_start: world.start.season().to_string(),
         roster_start: world.start.roster().to_string(),
+        longest_name: u32::try_from(Name::MOST).unwrap_or(u32::MAX),
         pictures: pictures(),
         backgrounds: world
             .backgrounds
@@ -196,11 +202,13 @@ mod tests {
     fn an_offer_has_what_a_new_coach_chooses_from() {
         let offer = offer(&world());
         let package = PackageOffer {
+            id: "package:base".to_owned(),
             title: "A world".to_owned(),
             licence: "CC-BY-4.0".to_owned(),
         };
         assert_eq!(offer.packages, [package]);
-        assert_eq!(offer.pictures.first().unwrap(), "picture:silhouette_1");
+        assert_eq!(offer.longest_name, 40);
+        assert_eq!(offer.pictures.first().unwrap(), "picture:coach_1");
         assert_eq!(offer.season_start, "2027-01-04");
         assert_eq!(offer.roster_start, "2026-11-16");
         let analyst = BackgroundOffer {

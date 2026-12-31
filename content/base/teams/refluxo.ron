@@ -15,6 +15,7 @@
         "player:remendo": (
             nickname: "Remendo",
             born: "2006-06-07",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -41,6 +42,7 @@
         "player:paulista": (
             nickname: "Paulista",
             born: "1998-09-15",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -68,6 +70,7 @@
         "player:codigo": (
             nickname: "Código",
             born: "2003-12-20",
+            pronouns: He,
             country: "CL",
             languages: {
                 "es": Native,
@@ -96,6 +99,7 @@
         "player:bronze": (
             nickname: "Bronze",
             born: "2002-03-04",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -122,6 +126,7 @@
         "player:moldura": (
             nickname: "Moldura",
             born: "2006-10-28",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,

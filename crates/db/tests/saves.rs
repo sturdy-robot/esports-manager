@@ -176,6 +176,10 @@ const WRONG: &[(&str, &str)] = &[
         "`` can't be the name of the coach",
     ),
     (
+        "UPDATE coach SET pronouns = 'it'",
+        "`it` can't be the pronouns of the coach",
+    ),
+    (
         "UPDATE coach SET country = 'Brazil'",
         "`Brazil` can't be the country of the coach",
     ),
@@ -242,6 +246,10 @@ const WRONG: &[(&str, &str)] = &[
     (
         "UPDATE players SET born = '2006-02-30'",
         "`2006-02-30` can't be the birth date of player:",
+    ),
+    (
+        "UPDATE players SET pronouns = 'it'",
+        "`it` can't be the pronouns of player:",
     ),
     (
         "UPDATE players SET country = 'Brazil'",

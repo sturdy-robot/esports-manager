@@ -26,16 +26,23 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 ### Starting
 
 1. The user picks a world.
-2. They create their coach: a picture, a name, a nationality and a background. The base game's backgrounds are Former pro, Analyst and New face.
+2. They create their coach: a picture, a name, how people refer to them, a nationality and a background. The base game's backgrounds are Former pro, Analyst and New face.
 3. They choose a team, or start unemployed. OVRs are ranges here, because the user hasn't worked with anyone yet.
 4. They choose when to start:
    - **Start with the season** begins just before the first match, with the roster as it is. This is the default.
    - **Build the roster** begins when the transfer window opens.
    - The world sets both days, so an older season starts in its own year. In the base world they are 4 January 2027 and 16 November 2026.
 
+### How people refer to the coach
+
+- The user chooses She, He or They. Nothing is chosen at first, and the picture doesn't change it.
+- It only changes words, as [Players](players.md#who-they-are) says.
+
 ### The coach's picture
 
-- The user picks one that comes with the game, or uses their own.
+- The user picks one that comes with the game, or uses their own. The game comes with 20 drawn people, most of them in their twenties like most coaches, and 5 silhouettes.
+- These pictures belong to the game, not to a package. A career keeps working when its packages are gone.
+- Each picture has words that say what it shows, for people who can't see it.
 - **Their own can be a PNG, JPEG or WebP file,** up to 20 MB and 50 megapixels. The game looks at what is in the file, not at its name. It refuses a picture with a side under 128 pixels, because it would look blurry.
 - **The game shrinks it.** The user chooses the square part to keep, and the game saves that as a JPEG of at most 512 × 512 pixels. It never enlarges a picture.
 - The saved picture has no hidden data, such as where a photo was taken. The user's file doesn't change.
@@ -153,6 +160,12 @@ The [design language](../design/README.md#main-menu) has the pictures. In compac
 - **Given** a text file called `me.png`, a file over 20 MB, a picture over 50 megapixels and one of 100 × 100 pixels
 - **When** the user picks each of them
 - **Then** the game says what is wrong with it, and the coach keeps the picture they had
+
+### GAME-015: The game uses the coach's words
+
+- **Given** a coach whose user chose "She", with the game in Brazilian Portuguese
+- **When** the news writes about the coach
+- **Then** it says "a técnica", and never "o técnico"
 
 ## Open questions
 

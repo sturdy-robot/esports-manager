@@ -2,21 +2,27 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+const SIZES = { small: "size-8", normal: "size-10", large: "size-18" } as const;
+
 interface CrestProps {
+  readonly size?: keyof typeof SIZES;
   /** The text of an SVG picture. Without one, the team has an empty square. */
   readonly logo: string | null | undefined;
 }
 
 /** A team, always beside its name. */
-export function Crest({ logo }: CrestProps) {
+export function Crest({ logo, size = "normal" }: CrestProps) {
   // As an image, a mod's picture can't run scripts or load anything.
   return logo ? (
     <img
       alt=""
       src={`data:image/svg+xml,${encodeURIComponent(logo)}`}
-      className="size-10 shrink-0 object-contain"
+      className={`shrink-0 object-contain ${SIZES[size]}`}
     />
   ) : (
-    <span aria-hidden="true" className="size-10 shrink-0 border border-control bg-meter-track" />
+    <span
+      aria-hidden="true"
+      className={`shrink-0 border border-control bg-meter-track ${SIZES[size]}`}
+    />
   );
 }

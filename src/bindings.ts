@@ -105,6 +105,8 @@ export type Career = {
 export type Choices = {
 	/**  The coach's name, as the user typed it. */
 	name: string,
+	/**  How people refer to the coach. */
+	pronouns: Pronouns,
 	/**  The coach's country, such as `BR`. */
 	country: string,
 	/**  The id of the coach's picture. */
@@ -156,6 +158,8 @@ export type Offer = {
 	season_start: string,
 	/**  The day of a start that builds the roster first. */
 	roster_start: string,
+	/**  The most characters that a coach's name can have. */
+	longest_name: number,
 	/**  The ids of the pictures that come with the game. */
 	pictures: string[],
 	/**  What a coach can have done before. */
@@ -181,6 +185,8 @@ export type OvrRange = {
 
 /**  A package of the world. */
 export type PackageOffer = {
+	/**  Its id, such as `package:base`. */
+	id: string,
 	/**  The name people see. */
 	title: string,
 	/**  What others may do with it. */
@@ -191,6 +197,15 @@ export type PackageOffer = {
 export type Page = 
 /**  The source code. */
 "github";
+
+/**  How people refer to the coach. */
+export type Pronouns = 
+/**  "She" in English and "ela" in Portuguese. */
+"she" | 
+/**  "He" in English and "ele" in Portuguese. */
+"he" | 
+/**  "They" in English. Other languages avoid words with a gender where they can. */
+"they";
 
 /**  A region and its teams. */
 export type RegionOffer = {

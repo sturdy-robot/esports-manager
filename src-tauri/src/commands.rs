@@ -107,6 +107,7 @@ mod tests {
             start: Start::Roster,
             background: "background:analyst".to_owned(),
             picture: "picture:silhouette_1".to_owned(),
+            pronouns: app::Pronouns::She,
             country: "BR".to_owned(),
             name: "Rafa Moraes".to_owned(),
         }

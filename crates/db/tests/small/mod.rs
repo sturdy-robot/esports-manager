@@ -9,8 +9,8 @@ use std::collections::BTreeMap;
 
 use app::{GenreContent, Now, PackageInfo, Svg, World};
 use domain::{
-    About, Background, Coach, Country, GeneralSkills, Language, LanguageLevel, Name, Person, Skill,
-    StartDates, Tag, Team, TeamId,
+    About, Background, Coach, Country, GeneralSkills, Language, LanguageLevel, Name, Person,
+    Pronouns, Skill, StartDates, Tag, Team, TeamId,
 };
 use moba::{Player, Role, Skills, Weights};
 
@@ -29,6 +29,7 @@ fn background(text: &str) -> Background {
 pub(crate) fn coach() -> Coach {
     Coach {
         name: name("Rafa Moraes"),
+        pronouns: Pronouns::She,
         country: Country::new("BR").unwrap(),
         picture: "picture:silhouette_2".parse().unwrap(),
         background: "background:streamer".parse().unwrap(),
@@ -69,6 +70,11 @@ fn player(team: Option<TeamId>, first: u8, languages: &[(&str, LanguageLevel)]) 
         person: Person {
             nickname: name("Pavio"),
             born: "2006-03-14".parse().unwrap(),
+            // Each player of the world has other pronouns.
+            pronouns: match languages.len() {
+                0 => Pronouns::They,
+                _ => Pronouns::He,
+            },
             country: Country::new("BR").unwrap(),
             languages: languages
                 .iter()

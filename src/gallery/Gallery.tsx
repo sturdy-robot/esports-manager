@@ -21,6 +21,7 @@ import { useLanguage } from "../hooks/useLanguage";
 import { useTheme } from "../hooks/useTheme";
 import { otherTheme } from "../lib/theme";
 import { Buttons } from "./Buttons";
+import { Choices } from "./Choices";
 import { Fields } from "./Fields";
 import { Lists } from "./Lists";
 import { galleryMessagesFor } from "./messages";
@@ -61,6 +62,9 @@ function Samples({ language, onLanguageChange }: SamplesProps) {
       </Group>
       <Group title={l10n.getString("gallery-fields")}>
         <Fields />
+      </Group>
+      <Group title={l10n.getString("gallery-choices")}>
+        <Choices />
       </Group>
       <Group title={l10n.getString("gallery-lists")}>
         <Lists />

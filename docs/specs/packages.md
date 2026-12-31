@@ -77,7 +77,7 @@ This version reads regions, teams, players, roles and backgrounds. Champions, ma
 
 - **Region:** its name. New Game groups the teams by region.
 - **Team:** name, a tag of two to four capital letters or digits, its region, and a logo if it has one. A square logo looks best. It must read well at 24 pixels, on dark and on light.
-- **Player:** nickname, birth date (`"2006-03-14"`), country (`"BR"`), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. The game generates the personality, so a package can't set it.
+- **Player:** nickname, birth date (`"2006-03-14"`), how people refer to them (`She`, `He` or `They`), country (`"BR"`), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. A player whose file has no `pronouns` gets They. The game generates the personality, so a package can't set it.
 - **Role:** its name, its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
 - **Background:** its name, and what it means for a new coach in one line of up to 160 characters. It has no effects until reputation and trust exist.
 - The game has its own icon and translated name for top, jungle, mid, bot and support, and shows those even when a mod changes one of these roles. Any other role shows the name from its package, with a general icon. Package translations will change this.
@@ -238,6 +238,12 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a player whose picture is a PNG of 2000 × 2000 pixels
 - **When** the user validates the package
 - **Then** the problem is that file, and says its size and the largest one allowed
+
+### PKGE-026: A player without pronouns
+
+- **Given** a player whose file doesn't say how people refer to them
+- **When** the game loads the package
+- **Then** the player has They, and there is no warning
 
 ## Open questions
 

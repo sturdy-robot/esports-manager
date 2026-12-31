@@ -15,6 +15,7 @@
         "player:bule": (
             nickname: "Bule",
             born: "2005-01-12",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -41,6 +42,7 @@
         "player:neblina": (
             nickname: "Neblina",
             born: "2003-06-03",
+            pronouns: He,
             country: "AR",
             languages: {
                 "es": Native,
@@ -68,6 +70,7 @@
         "player:faisca": (
             nickname: "Faísca",
             born: "2007-04-25",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -95,6 +98,7 @@
         "player:estilingue": (
             nickname: "Estilingue",
             born: "2004-10-08",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -121,6 +125,7 @@
         "player:coberta": (
             nickname: "Coberta",
             born: "2001-12-19",
+            pronouns: He,
             country: "CL",
             languages: {
                 "es": Native,

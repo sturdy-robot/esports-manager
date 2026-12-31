@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 
 use app::{PackageId, PackageInfo, Reason, Svg, Version};
-use domain::{GeneralSkills, LanguageLevel, Person, StartDates};
+use domain::{GeneralSkills, LanguageLevel, Person, Pronouns, StartDates};
 
 use crate::checked::{Checked, UniqueMap};
 use crate::picture::Pictures;
@@ -108,6 +108,7 @@ pub(crate) fn player(player: raw::Player) -> moba::Player {
     let raw::Player {
         nickname: Checked(nickname),
         born: Checked(born),
+        pronouns: written_pronouns,
         country: Checked(country),
         languages: UniqueMap(languages),
         team,
@@ -122,12 +123,21 @@ pub(crate) fn player(player: raw::Player) -> moba::Player {
         person: Person {
             nickname,
             born,
+            pronouns: written_pronouns.map_or_default(pronouns),
             country,
             languages,
         },
         team: team.map(|Checked(team)| team),
         role,
         skills: skills(written, |Checked(skill)| skill),
+    }
+}
+
+fn pronouns(pronouns: raw::Pronouns) -> Pronouns {
+    match pronouns {
+        raw::Pronouns::She => Pronouns::She,
+        raw::Pronouns::He => Pronouns::He,
+        raw::Pronouns::They => Pronouns::They,
     }
 }
 

@@ -4,6 +4,7 @@
 
 import { FluentBundle, FluentResource } from "@fluent/bundle";
 import { negotiateLanguages } from "@fluent/langneg";
+import type { ReactLocalization } from "@fluent/react";
 import english from "../../locales/en/main.ftl?raw";
 import portuguese from "../../locales/pt-BR/main.ftl?raw";
 import { pseudolocalize } from "./pseudo";
@@ -52,4 +53,10 @@ export function messagesFor(tag: string): FluentBundle {
   );
   bundle.addResource(new FluentResource(tag === PORTUGUESE.tag ? portuguese : english));
   return bundle;
+}
+
+/** The language that the messages are in. */
+export function languageOf(l10n: ReactLocalization): string {
+  const [bundle] = l10n.bundles;
+  return bundle?.locales[0] ?? ENGLISH.tag;
 }

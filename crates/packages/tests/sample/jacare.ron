@@ -15,6 +15,7 @@
         "player:tijolo": (
             nickname: "Tijolo",
             born: "2002-05-09",
+            pronouns: She,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -42,6 +43,7 @@
         "player:cipo": (
             nickname: "Cipó",
             born: "2004-02-17",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -69,6 +71,7 @@
         "player:pavio": (
             nickname: "Pavio",
             born: "2006-03-14",
+            pronouns: They,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -96,6 +99,7 @@
         "player:gatilho": (
             nickname: "Gatilho",
             born: "2003-08-30",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,

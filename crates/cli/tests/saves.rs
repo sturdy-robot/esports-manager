@@ -23,6 +23,7 @@ mod helper {
         let offer = offer(&world);
         let choices = Choices {
             name: "Rafa Moraes".to_owned(),
+            pronouns: app::Pronouns::She,
             country: "BR".to_owned(),
             picture: offer.pictures.first().unwrap().clone(),
             background: offer.backgrounds.first().unwrap().id.clone(),

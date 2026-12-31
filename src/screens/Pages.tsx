@@ -13,6 +13,7 @@ import { useCareer } from "../hooks/useCareer";
 import { useTitleFocus } from "../hooks/useTitleFocus";
 import type { Theme } from "../lib/theme";
 import { MainMenu } from "./MainMenu";
+import { NewGame } from "./new-game/NewGame";
 import { Settings, type SettingsInUse } from "./Settings";
 import { Squad } from "./Squad";
 
@@ -40,6 +41,16 @@ export function Pages({ settings, onSettingsChange, theme, onThemeSwitch, notice
   if (career.isPending) {
     return null;
   }
+  if (address === "#/new") {
+    return (
+      <NewGame
+        theme={theme}
+        onThemeSwitch={onThemeSwitch}
+        onLeave={() => open("")}
+        onStarted={() => open("/squad")}
+      />
+    );
+  }
   const isSettings = address === "#/settings";
   if (!isSettings && !(address === "#/squad" && career.data)) {
     return (
@@ -58,6 +69,7 @@ export function Pages({ settings, onSettingsChange, theme, onThemeSwitch, notice
         }
         hasCareer={Boolean(career.data)}
         onResume={() => open("/squad")}
+        onNewGame={() => open("/new")}
         onOpenSettings={() => open("/settings")}
       />
     );

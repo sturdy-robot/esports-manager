@@ -6,7 +6,8 @@ import { RadioGroup as Radix } from "radix-ui";
 import { Field, type FieldWords } from "./Field";
 
 interface RadioGroupProps<Value extends string> extends FieldWords {
-  readonly value: Value;
+  /** Nothing is selected before the user has chosen. */
+  readonly value: Value | undefined;
   readonly options: readonly { readonly value: Value; readonly label: string }[];
   readonly onChange: (value: Value) => void;
 }
@@ -21,7 +22,7 @@ export function RadioGroup<Value extends string>({
   return (
     <Field {...field}>
       {(words) => (
-        <Radix.Root {...words} value={value} onValueChange={onChange}>
+        <Radix.Root {...words} value={value ?? null} onValueChange={onChange}>
           {options.map((option) => (
             <label
               key={option.value}

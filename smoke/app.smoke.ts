@@ -51,12 +51,29 @@ async function withGame(check: (app: WebdriverIO.Browser) => Promise<void>): Pro
   }
 }
 
-/** These come from the files of the sample package. */
-async function checkSquad(app: WebdriverIO.Browser): Promise<void> {
-  await app.$("button*=Resume").click();
-  const player = app.$("span=Pavio");
-  await player.waitForDisplayed({ timeout: 20_000 });
-  console.log(`the squad has "${await player.getText()}"`);
+/** The choices come from the files of the world that comes with the game. */
+async function startCareer(app: WebdriverIO.Browser): Promise<string> {
+  const next = app.$("footer").$("button*=Next");
+  await app.$("button*=New game").click();
+  await app.$("h1=Which world?").waitForDisplayed({ timeout: 20_000 });
+  await next.click();
+  await app.$('input[type="text"]:not([role])').setValue("Rafa Moraes");
+  await app.$("label=She").click();
+  await app.$('input[role="combobox"]').setValue("Brazil");
+  await app.$("[role=option]").click();
+  await next.click();
+  // The best team comes first.
+  const team = await app.$("h2").getText();
+  await next.click();
+  await app.$("footer").$("button*=Start").click();
+  await app.$("h1=Squad").waitForDisplayed({ timeout: 20_000 });
+  console.log(`a career starts with ${team}`);
+  await checkSquad(app, team);
+  return team;
+}
+
+async function checkSquad(app: WebdriverIO.Browser, team: string): Promise<void> {
+  await app.$("header").$(`p=${team}`).waitForDisplayed({ timeout: 20_000 });
   // Only the real app has the rules that say which pictures may load.
   await app.waitUntil(() =>
     app.execute(() => {
@@ -64,7 +81,7 @@ async function checkSquad(app: WebdriverIO.Browser): Promise<void> {
       return logo !== null && logo.naturalWidth > 0;
     }),
   );
-  console.log("the team has its logo");
+  console.log("the squad has its team and its logo");
 }
 
 const theme = (app: WebdriverIO.Browser) => app.$("html").getAttribute("data-theme");
@@ -79,13 +96,16 @@ async function chooseOtherTheme(app: WebdriverIO.Browser): Promise<string> {
   return other;
 }
 
-/** spec: SETT-001 */
-async function checkRestart(chosen: string): Promise<void> {
+/** spec: SETT-001 and spec: GAME-006 */
+async function checkRestart(chosen: string, team: string): Promise<void> {
   await withGame(async (app) => {
     if ((await theme(app)) !== chosen) {
       throw new Error(`the game forgot the ${chosen} theme`);
     }
     console.log(`the game remembers the ${chosen} theme after a restart`);
+    await app.$("button*=Resume").click();
+    await checkSquad(app, team);
+    console.log("the career goes on after a restart");
   });
 }
 
@@ -159,14 +179,17 @@ const driver = spawn("tauri-driver", ["--port", String(PORT)], {
     XDG_CONFIG_HOME: system,
   },
 });
+// A failure that nothing waits for ends Node before `finally` runs.
+process.once("exit", () => driver.kill());
 try {
   await waitForDriver();
   let chosen = "";
+  let team = "";
   await withGame(async (app) => {
-    await checkSquad(app);
+    team = await startCareer(app);
     chosen = await chooseOtherTheme(app);
   });
-  await checkRestart(chosen);
+  await checkRestart(chosen, team);
   await checkQuit();
   checkFolders();
 } finally {

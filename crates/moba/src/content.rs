@@ -93,7 +93,7 @@ impl LineUp<'_> {
 mod tests {
     use std::collections::BTreeMap;
 
-    use domain::{Country, Name, Person, Skill};
+    use domain::{Country, Name, Person, Pronouns, Skill};
 
     use super::{Content, Member};
     use crate::{Player, Role, Skills, Weights};
@@ -103,6 +103,7 @@ mod tests {
             person: Person {
                 nickname: Name::new("Someone").unwrap(),
                 born: "2006-03-14".parse().unwrap(),
+                pronouns: Pronouns::They,
                 country: Country::new("BR").unwrap(),
                 languages: BTreeMap::new(),
             },

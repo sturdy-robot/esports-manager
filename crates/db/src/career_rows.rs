@@ -9,7 +9,7 @@ use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 use domain::{About, Background, BackgroundId, Coach, Country};
 
-use crate::rows::{bad, id, name};
+use crate::rows::{bad, id, name, pronouns_text, read_pronouns};
 use crate::schema::{backgrounds, career, coach, stamp};
 use crate::{SaveError, Stamp};
 
@@ -46,6 +46,7 @@ impl BackgroundRow {
 pub(crate) struct CoachRow {
     id: i32,
     name: String,
+    pronouns: String,
     country: String,
     picture: String,
     background: String,
@@ -55,6 +56,7 @@ impl CoachRow {
     pub(crate) fn new(coach: &Coach) -> Self {
         let Coach {
             name,
+            pronouns,
             country,
             picture,
             background,
@@ -62,6 +64,7 @@ impl CoachRow {
         Self {
             id: 1,
             name: name.to_string(),
+            pronouns: pronouns_text(*pronouns).to_owned(),
             country: country.as_str().to_owned(),
             picture: picture.to_string(),
             background: background.to_string(),
@@ -73,6 +76,7 @@ impl CoachRow {
         let country = Country::new(&self.country);
         Ok(Coach {
             name: name(&self.name, of)?,
+            pronouns: read_pronouns(&self.pronouns, of)?,
             country: country.ok_or_else(|| bad(&self.country, "country", of))?,
             picture: id(&self.picture, "picture", of)?,
             background: id(&self.background, "background", of)?,

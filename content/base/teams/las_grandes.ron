@@ -15,6 +15,7 @@
         "player:uivo": (
             nickname: "Uivo",
             born: "2004-04-06",
+            pronouns: He,
             country: "KR",
             languages: {
                 "ko": Native,
@@ -43,6 +44,7 @@
         "player:praga": (
             nickname: "Praga",
             born: "2005-09-02",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -70,6 +72,7 @@
         "player:folia": (
             nickname: "Folia",
             born: "2003-05-25",
+            pronouns: He,
             country: "KR",
             languages: {
                 "ko": Native,
@@ -98,6 +101,7 @@
         "player:soneca": (
             nickname: "Soneca",
             born: "2006-12-11",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -124,6 +128,7 @@
         "player:ioio": (
             nickname: "Ioiô",
             born: "2004-10-19",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,

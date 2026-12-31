@@ -18,7 +18,8 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `IconButton` | A well-known action with no room for a word | Always named. When it is unavailable, its name also says why | Native button, Radix Tooltip |
 | `DelegateButton` | Leaving a task to the assistant | Sits beside the task's own button and has the assistant's name | `Button` |
 | `SegmentedChoice` | Two to four short options that apply at once | More options become a `Select` | Radix Radio Group |
-| `ChoiceCards` | A few big choices that need explaining | The selected card has a tick and a line | Radix Radio Group |
+| `PickCards` | One of a few big choices that need explaining, such as a team | Picture, title, a line or two and at most one number. The selected card has a tick and a line. A card that can't be picked says why | Radix Radio Group |
+| `PicturePicker` | One of a set of pictures | Each picture has words for screen readers. The selected one has a frame and a line | Radix Radio Group |
 | `AnswerGroup` | Answers with no right order, as in a talk | Two per row, or all four in one row when they fit | `Button` |
 
 ## Fields
@@ -49,10 +50,12 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Count` | How many things wait | Announced with what it counts | Ours |
 | `Crest` | A team | Beside the team's name | Ours |
 | `PlayerPicture` | A player | Beside the player's name. A silhouette when the package has no picture | Ours |
+| `CoachPicture` | The user's coach | Beside words. It comes with the game, not with a package | Ours |
 | `TeamLink`, `PlayerLink` | Every mention of a team or a player | Crest or picture, then the name, as one link. A smaller version fits in a sentence | Native link |
 | `PlayerCard` | A player in the cards view | Picture, OVR, potential, name, role, stamina, morale, form, last match and best champion. The name opens the page | `Card`, `PlayerLink` |
 | `PlayerDeck` | The cards of the cards view | As many side by side as fit | Native list |
 | `PlayerName` | A table's first cell, for a player | Picture, then the name | `PlayerPicture` |
+| `DetailList` | A few names with one value each | The value is at the end of the line and goes under the name when both don't fit | Native description list |
 | `PlayerRow` | A player where a table has no room for columns | Picture, name, role and OVR. Wraps with large text | `PlayerPicture`, `RoleIcon` |
 | `ViewSwitch` | Showing people as a list or as cards | Beside the page title. Icon and word | Radix Radio Group |
 | `RoleIcon`, `ClassIcon`, `ActivityIcon` | A role, a champion class or an activity | With its word where there is room | Ours |

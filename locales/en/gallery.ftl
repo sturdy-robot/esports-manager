@@ -47,6 +47,7 @@ gallery-length-value = { $count ->
     [one] { $count } season
    *[other] { $count } seasons
 }
+gallery-choices = Choices
 gallery-lists = Searchable lists
 gallery-champion = Champion to practise
 gallery-champion-example = Type or choose

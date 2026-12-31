@@ -33,7 +33,7 @@ pub use settings::{
     Unreadable, settings_at_start,
 };
 pub use squad::{RoleSummary, Squad, SquadPlayer, squad};
-pub use start::{Careers, Choices, NotStarted, Start, start};
+pub use start::{Careers, Choices, NotStarted, Pronouns, Start, start};
 pub use version::{NotAVersion, Version};
 pub use world::{
     GenreContent, PackageId, PackageInfo, PackageKind, Svg, World, WorldSource, WorldSummary,

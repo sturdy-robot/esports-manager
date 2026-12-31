@@ -21,7 +21,7 @@ pub use id::{Id, Kind, NotAnId};
 /// A day, with no time or time zone (ADR 0012).
 pub use jiff::civil::Date;
 pub use line::{About, Line, Name};
-pub use person::{Country, Language, LanguageLevel, Person};
+pub use person::{Country, Language, LanguageLevel, Person, Pronouns};
 pub use skill::{GeneralSkills, Skill};
 pub use start::StartDates;
 pub use team::{Region, RegionId, RegionKind, Tag, Team};

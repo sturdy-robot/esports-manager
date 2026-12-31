@@ -34,6 +34,7 @@ CREATE TABLE backgrounds (
 CREATE TABLE coach (
     id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
     name TEXT NOT NULL,
+    pronouns TEXT NOT NULL,
     country TEXT NOT NULL,
     picture TEXT NOT NULL,
     background TEXT NOT NULL REFERENCES backgrounds (id)
@@ -61,6 +62,7 @@ CREATE TABLE players (
     id TEXT NOT NULL PRIMARY KEY,
     nickname TEXT NOT NULL,
     born TEXT NOT NULL,
+    pronouns TEXT NOT NULL,
     country TEXT NOT NULL,
     team TEXT REFERENCES teams (id)
 ) STRICT;

@@ -15,6 +15,7 @@
         "player:sigla": (
             nickname: "Sigla",
             born: "2000-07-11",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -42,6 +43,7 @@
         "player:tamandua": (
             nickname: "Tamanduá",
             born: "2004-09-23",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -68,6 +70,7 @@
         "player:relampago": (
             nickname: "Relâmpago",
             born: "2003-02-05",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -95,6 +98,7 @@
         "player:lambari": (
             nickname: "Lambari",
             born: "2004-12-02",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
@@ -121,6 +125,7 @@
         "player:geladinho": (
             nickname: "Geladinho",
             born: "2002-06-18",
+            pronouns: He,
             country: "BR",
             languages: {
                 "pt": Native,
