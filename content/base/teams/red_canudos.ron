@@ -12,8 +12,9 @@
         ),
     },
     players: {
-        "player:bule": (
-            nickname: "Bule",
+        "player:zynto": (
+            nickname: "zynto",
+            picture: "players/zynto.webp",
             born: "2005-01-12",
             pronouns: He,
             country: "BR",
@@ -39,14 +40,15 @@
                 game_sense: 72,
             ),
         ),
-        "player:neblina": (
-            nickname: "Neblina",
+        "player:regis": (
+            nickname: "Régis",
+            picture: "players/regis.webp",
             born: "2003-06-03",
             pronouns: He,
-            country: "AR",
+            country: "BR",
             languages: {
-                "es": Native,
-                "pt": Good,
+                "pt": Native,
+                "en": Basic,
             },
             team: "team:red_canudos",
             role: "role:jungle",
@@ -67,14 +69,16 @@
                 game_sense: 76,
             ),
         ),
-        "player:faisca": (
-            nickname: "Faísca",
+        "player:mirou": (
+            nickname: "Mirou",
+            picture: "players/mirou.webp",
             born: "2007-04-25",
             pronouns: He,
-            country: "BR",
+            country: "KR",
             languages: {
-                "pt": Native,
+                "ko": Native,
                 "en": Basic,
+                "pt": Basic,
             },
             team: "team:red_canudos",
             role: "role:mid",
@@ -95,13 +99,16 @@
                 game_sense: 87,
             ),
         ),
-        "player:estilingue": (
-            nickname: "Estilingue",
+        "player:waygner": (
+            nickname: "Waygner",
+            picture: "players/waygner.webp",
             born: "2004-10-08",
             pronouns: He,
-            country: "BR",
+            country: "KR",
             languages: {
-                "pt": Native,
+                "ko": Native,
+                "en": Basic,
+                "pt": VeryBasic,
             },
             team: "team:red_canudos",
             role: "role:bot",
@@ -122,15 +129,15 @@
                 game_sense: 74,
             ),
         ),
-        "player:coberta": (
-            nickname: "Coberta",
+        "player:manual": (
+            nickname: "Manual",
+            picture: "players/manual.webp",
             born: "2001-12-19",
             pronouns: He,
-            country: "CL",
+            country: "BR",
             languages: {
-                "es": Native,
-                "pt": Fluent,
-                "en": Good,
+                "pt": Native,
+                "en": Basic,
             },
             team: "team:red_canudos",
             role: "role:support",

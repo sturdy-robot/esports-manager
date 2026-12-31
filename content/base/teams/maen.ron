@@ -12,8 +12,9 @@
         ),
     },
     players: {
-        "player:tijolo": (
-            nickname: "Tijolo",
+        "player:boato": (
+            nickname: "Boato",
+            picture: "players/boato.webp",
             born: "2002-05-09",
             pronouns: He,
             country: "BR",
@@ -40,14 +41,15 @@
                 game_sense: 76,
             ),
         ),
-        "player:cipo": (
-            nickname: "Cipó",
+        "player:stopz": (
+            nickname: "STOPZ",
+            picture: "players/stopz.webp",
             born: "2004-02-17",
             pronouns: He,
-            country: "BR",
+            country: "VE",
             languages: {
-                "pt": Native,
-                "en": Good,
+                "es": Native,
+                "pt": Good,
             },
             team: "team:maen",
             role: "role:jungle",
@@ -68,8 +70,9 @@
                 game_sense: 86,
             ),
         ),
-        "player:pavio": (
-            nickname: "Pavio",
+        "player:namoro": (
+            nickname: "Namoro",
+            picture: "players/namoro.webp",
             born: "2006-03-14",
             pronouns: He,
             country: "BR",
@@ -96,8 +99,9 @@
                 game_sense: 86,
             ),
         ),
-        "player:gatilho": (
-            nickname: "Gatilho",
+        "player:kabelo": (
+            nickname: "Kabelo",
+            picture: "players/kabelo.webp",
             born: "2003-08-30",
             pronouns: He,
             country: "BR",
@@ -123,14 +127,16 @@
                 game_sense: 62,
             ),
         ),
-        "player:abraco": (
-            nickname: "Abraço",
+        "player:carymbo": (
+            nickname: "Carymbo",
+            picture: "players/carymbo.webp",
             born: "2000-11-21",
             pronouns: He,
-            country: "PT",
+            country: "PL",
             languages: {
-                "pt": Native,
+                "pl": Native,
                 "en": Fluent,
+                "pt": VeryBasic,
             },
             team: "team:maen",
             role: "role:support",

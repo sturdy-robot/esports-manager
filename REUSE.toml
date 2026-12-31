@@ -16,6 +16,7 @@ path = [
     "src-tauri/icons/*",
     "docs/design/mockups/*.webp",
     "src/assets/coaches/*.webp",
+    "content/base/players/*.webp",
 ]
 SPDX-FileCopyrightText = "2026 Sturdy Robot <admin@esportsmanager.net>"
 SPDX-License-Identifier = "GPL-3.0-or-later"

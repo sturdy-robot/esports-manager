@@ -119,13 +119,11 @@ pub(crate) fn save_settings(
 #[cfg(test)]
 mod tests {
     use std::fs;
-    use std::path::Path;
 
     use app::{Choices, NotStarted, Start, ThemeChoice};
     use data_folder::DataFolder;
     use db::Saves;
     use tauri::Manager;
-    use tempfile::TempDir;
 
     use crate::new_game::{BaseWorld, stamp};
 
@@ -167,36 +165,16 @@ mod tests {
         }
     }
 
-    /// Copies the base world, and gives one player of FURADA a picture.
-    fn world_with_a_picture() -> TempDir {
-        let world = tempfile::tempdir().unwrap();
-        let base = Path::new("../content/base");
-        fs::create_dir(world.path().join("teams")).unwrap();
-        for folder in ["", "teams"] {
-            let files = fs::read_dir(base.join(folder)).unwrap();
-            let paths = files.map(|file| file.unwrap().path());
-            for from in paths.filter(|path| path.is_file()) {
-                let name = from.file_name().unwrap();
-                fs::copy(&from, world.path().join(folder).join(name)).unwrap();
-            }
-        }
-        let furada = world.path().join("teams/furada.ron");
-        let text = fs::read_to_string(&furada).unwrap();
-        let picture = "picture: \"teams/furada.svg\", nickname:";
-        fs::write(furada, text.replacen("nickname:", picture, 1)).unwrap();
-        world
-    }
-
     /// spec: PLYR-013
     #[test]
     fn a_player_keeps_their_picture_in_a_career() {
         let home = tempfile::tempdir().unwrap();
-        let world = world_with_a_picture();
         let app = tauri::test::mock_app();
-        app.manage(BaseWorld::at(world.path().to_str().unwrap()));
+        app.manage(BaseWorld::at("../content/base"));
         app.manage(Saves::resume(home.path().to_owned(), stamp));
         let offered = super::get_offered_pictures(app.state(), "team:furada".to_owned()).unwrap();
-        assert_eq!(offered.len(), 1);
+        // Every player of the base world has a picture.
+        assert_eq!(offered.len(), 5);
         super::start_career(app.state(), app.state(), choices("team:furada")).unwrap();
         let kept = super::get_squad_pictures(app.state()).unwrap();
         assert_eq!(kept, Some(offered));

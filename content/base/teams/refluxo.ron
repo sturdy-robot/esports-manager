@@ -12,8 +12,9 @@
         ),
     },
     players: {
-        "player:remendo": (
-            nickname: "Remendo",
+        "player:fakes": (
+            nickname: "Fakes",
+            picture: "players/fakes.webp",
             born: "2006-06-07",
             pronouns: He,
             country: "BR",
@@ -39,8 +40,9 @@
                 game_sense: 66,
             ),
         ),
-        "player:paulista": (
-            nickname: "Paulista",
+        "player:paulistk": (
+            nickname: "PaulistK",
+            picture: "players/paulistk.webp",
             born: "1998-09-15",
             pronouns: He,
             country: "BR",
@@ -67,8 +69,9 @@
                 game_sense: 80,
             ),
         ),
-        "player:codigo": (
-            nickname: "Código",
+        "player:codorna": (
+            nickname: "codorna",
+            picture: "players/codorna.webp",
             born: "2003-12-20",
             pronouns: He,
             country: "CL",
@@ -96,8 +99,9 @@
                 game_sense: 79,
             ),
         ),
-        "player:bronze": (
-            nickname: "Bronze",
+        "player:brunch": (
+            nickname: "Brunch",
+            picture: "players/brunch.webp",
             born: "2002-03-04",
             pronouns: He,
             country: "BR",
@@ -123,8 +127,9 @@
                 game_sense: 66,
             ),
         ),
-        "player:moldura": (
-            nickname: "Moldura",
+        "player:telhas": (
+            nickname: "Telhas",
+            picture: "players/telhas.webp",
             born: "2006-10-28",
             pronouns: He,
             country: "BR",

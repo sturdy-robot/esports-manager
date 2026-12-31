@@ -12,8 +12,9 @@
         ),
     },
     players: {
-        "player:viga": (
-            nickname: "Viga",
+        "player:xynelo": (
+            nickname: "xynelo",
+            picture: "players/xynelo.webp",
             born: "2004-03-27",
             pronouns: He,
             country: "BR",
@@ -39,8 +40,9 @@
                 game_sense: 80,
             ),
         ),
-        "player:ruido": (
-            nickname: "Ruído",
+        "player:sinatrava": (
+            nickname: "Sinatrava",
+            picture: "players/sinatrava.webp",
             born: "2005-08-14",
             pronouns: He,
             country: "BR",
@@ -67,8 +69,9 @@
                 game_sense: 85,
             ),
         ),
-        "player:eco": (
-            nickname: "Eco",
+        "player:kuaze": (
+            nickname: "Kuaze",
+            picture: "players/kuaze.webp",
             born: "2003-11-09",
             pronouns: He,
             country: "BR",
@@ -95,8 +98,9 @@
                 game_sense: 85,
             ),
         ),
-        "player:chiado": (
-            nickname: "Chiado",
+        "player:cfo": (
+            nickname: "cfo",
+            picture: "players/cfo.webp",
             born: "2005-05-30",
             pronouns: He,
             country: "AR",
@@ -123,8 +127,9 @@
                 game_sense: 72,
             ),
         ),
-        "player:grave": (
-            nickname: "Grave",
+        "player:auzent": (
+            nickname: "auZent",
+            picture: "players/auzent.webp",
             born: "2001-10-16",
             pronouns: He,
             country: "BR",

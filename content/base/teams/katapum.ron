@@ -12,8 +12,9 @@
         ),
     },
     players: {
-        "player:carne": (
-            nickname: "Carnê",
+        "player:curtyu": (
+            nickname: "curtyu",
+            picture: "players/curtyu.webp",
             born: "2005-02-08",
             pronouns: He,
             country: "BR",
@@ -39,8 +40,9 @@
                 game_sense: 76,
             ),
         ),
-        "player:assombracao": (
-            nickname: "Assombração",
+        "player:sorry": (
+            nickname: "SORRY",
+            picture: "players/sorry.webp",
             born: "2003-07-21",
             pronouns: He,
             country: "BR",
@@ -67,8 +69,9 @@
                 game_sense: 80,
             ),
         ),
-        "player:carimbo": (
-            nickname: "Carimbo",
+        "player:grevysta": (
+            nickname: "Grevysta",
+            picture: "players/grevysta.webp",
             born: "2000-04-12",
             pronouns: He,
             country: "BR",
@@ -95,8 +98,9 @@
                 game_sense: 73,
             ),
         ),
-        "player:enredo": (
-            nickname: "Enredo",
+        "player:koxinha": (
+            nickname: "Koxinha",
+            picture: "players/koxinha.webp",
             born: "2004-01-26",
             pronouns: He,
             country: "BR",
@@ -122,8 +126,9 @@
                 game_sense: 56,
             ),
         ),
-        "player:guincho": (
-            nickname: "Guincho",
+        "player:bugs": (
+            nickname: "Bugs",
+            picture: "players/bugs.webp",
             born: "2002-08-03",
             pronouns: He,
             country: "BR",
@@ -152,6 +157,7 @@
         ),
         "player:parafuso": (
             nickname: "Parafuso",
+            picture: "players/parafuso.webp",
             born: "2001-05-19",
             pronouns: He,
             country: "BR",
