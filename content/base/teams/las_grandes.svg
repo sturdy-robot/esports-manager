@@ -4,5 +4,6 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <title>LAS Grandes</title>
   <path fill="#f45a30" fill-rule="evenodd" d="M9.68 68.7 26.05 31.5Q28.03 27 26.905 22.5L23.785 10.02Q22.505 4.9 27.225 7.26L37.705 12.5 45.8 5.05Q48 3 50.2 5.05L58.295 12.5 68.775 7.26Q73.495 4.9 72.215 10.02L69.095 22.5Q67.97 27 69.95 31.5L75.1 43.2Z M38.5 49.15 55 42.715 49.25 28.34Q48 25.215 46.75 28.34Z M4.93 79.5 78.45 50.83 90.85 79Q96.57 92 81 92H67L61 77H35L29 92H15Q-.57 92 4.93 79.5Z"/>
 </svg>

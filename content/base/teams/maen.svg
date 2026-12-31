@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <title>mãeN Gaming</title>
   <g transform="translate(0 1)">
     <g fill="#11131d" stroke="#11131d" stroke-width="6" stroke-linejoin="round">
       <path d="M32 26 36 13C52 -1 62 25 82 10L78 23C62 37 52 11 32 26Z"/>
