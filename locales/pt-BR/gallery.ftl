@@ -38,3 +38,12 @@ gallery-speed-slow = Lenta
 gallery-speed-normal = Normal
 gallery-speed-fast = Rápida
 gallery-role-words = Palavras ao lado dos ícones de rota
+gallery-salary = Salário por mês
+gallery-salary-help = Seu orçamento permite até US$ { $most }.
+gallery-salary-value = US$ { $amount }
+gallery-length = Duração do contrato
+gallery-length-help = De uma a três temporadas.
+gallery-length-value = { $count ->
+    [one] { $count } temporada
+   *[other] { $count } temporadas
+}

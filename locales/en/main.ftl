@@ -47,3 +47,8 @@ last-matches = Last matches, newest at the end: { $results }
 # Beside a switch
 switch-on = On
 switch-off = Off
+
+# A number with a button on each side
+number-less = Decrease { $label }
+number-more = Increase { $label }
+number-wrong = Write a whole number from { $least } to { $most }.
