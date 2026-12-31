@@ -274,10 +274,24 @@ fn each_mistake_in_the_text_has_its_own_reason() {
 }
 
 #[test]
+fn a_mistake_outside_any_field_names_none() {
+    let comma = player_with("\"Pavio\",", "\"Pavio\"");
+    assert_eq!(comma.field, None);
+    let whole = Disk::with_base().write("base/teams/jacare.ron", "[]");
+    assert_eq!(whole.problem().field, None);
+}
+
+#[test]
 fn a_file_that_is_not_text_is_named() {
     let disk = Disk::with_base().write("base/teams/jacare.ron", [0xff, 0xfe]);
     assert_eq!(disk.problem().reason, Reason::Unreadable);
-    assert_eq!(disk.problems(&["nowhere"])[0].reason, Reason::Unreadable);
+    let nowhere = Problem {
+        file: "nowhere".to_owned(),
+        place: None,
+        field: None,
+        reason: Reason::Unreadable,
+    };
+    assert_eq!(disk.problems(&["nowhere"]), [nowhere]);
 }
 
 #[test]
