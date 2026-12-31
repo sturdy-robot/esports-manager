@@ -78,6 +78,17 @@ impl Content {
     }
 }
 
+impl LineUp<'_> {
+    /// How good the team is: the average of its starters, where half a point
+    /// rounds up. A team without players has none.
+    #[must_use]
+    pub fn ovr(&self) -> Option<u32> {
+        let sum: u32 = self.starters.iter().map(|member| member.ovr).sum();
+        let count = u32::try_from(self.starters.len()).ok()?;
+        (sum + count / 2).checked_div(count)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeMap;
@@ -137,6 +148,30 @@ mod tests {
         assert_eq!(ids(&line_up.starters), ["player:c", "player:b"]);
         assert_eq!(ids(&line_up.substitutes), ["player:f", "player:a"]);
         assert_eq!(line_up.starters.first().unwrap().ovr, 50);
+    }
+
+    #[test]
+    fn a_team_is_as_good_as_its_starters() {
+        let ovr = |players: &[(&str, Player)]| {
+            let content = content(players);
+            content.best_line_up(&"team:us".parse().unwrap()).ovr()
+        };
+        let us = |role, skill| player(Some("team:us"), role, skill);
+        let (top, mid) = (us("role:top", 80), us("role:mid", 75));
+        let waiting = us("role:mid", 1);
+        assert_eq!(
+            ovr(&[("player:a", top.clone()), ("player:b", mid)]),
+            Some(78)
+        );
+        assert_eq!(
+            ovr(&[
+                ("player:a", top),
+                ("player:b", us("role:mid", 74)),
+                ("player:c", waiting)
+            ]),
+            Some(77)
+        );
+        assert_eq!(ovr(&[]), None);
     }
 
     // spec: MTCH-010
