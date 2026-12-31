@@ -22,9 +22,9 @@ The design sessions write these, one topic at a time.
 | `STAF` | [Staff](staff.md) | Accepted |
 | `TLNT` | [Talent and academy](talent.md) | Accepted |
 | `TRAN` | [Transfers](transfers.md) | Accepted |
-| `COMP` | [Competitions and calendar](competitions.md) | Draft |
-| `PTCH` | [Patches](patches.md) | Draft |
-| `BORD` | [Board](board.md) | Draft |
-| `GAME` | [New game and saving](new-game.md) | Draft |
-| `EDIT` | [World Editor](world-editor.md) | Draft |
+| `COMP` | [Competitions and calendar](competitions.md) | Accepted |
+| `PTCH` | [Patches](patches.md) | Accepted |
+| `BORD` | [Board](board.md) | Accepted |
+| `GAME` | [New game and saving](new-game.md) | Accepted |
+| `EDIT` | [World Editor](world-editor.md) | Accepted |
 | `NEWS` | [Inbox and news](news.md) | Accepted |

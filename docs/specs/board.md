@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Board
 
 - **Prefix:** `BORD`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 

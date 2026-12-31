@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Patches
 
 - **Prefix:** `PTCH`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 

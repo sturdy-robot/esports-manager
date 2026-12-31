@@ -6,11 +6,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Design language
 
-- **Status:** Draft. Only the maintainer accepts it.
-- **Mockups:** on a private canvas for now. Pictures of the approved ones get added to this folder.
+- **Status:** Accepted on 2026-12-30.
+- **Mockups:** the pictures here are the approved ones.
 - **Components:** [components.md](components.md).
-
-`src/styles/tokens.css` still holds placeholder colours. It takes the values below once this is accepted.
 
 ## Principles
 
@@ -112,3 +110,17 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 
 - Buttons are verbs: "Prepare", "Release Pavio". The button that ends the turn is always "Continue".
 - Labels must still fit when Portuguese makes them longer. They wrap and never shrink.
+
+## Pictures
+
+### Foundations
+
+![Colours, type, spacing and icons, dark](mockups/foundations-dark.webp)
+![Colours, type, spacing and icons, light](mockups/foundations-light.webp)
+
+### Home
+
+![The Home screen, dark](mockups/home-dark.webp)
+![The Home screen, light](mockups/home-light.webp)
+![The Home screen on a phone, dark](mockups/home-compact-dark.webp)
+![The Home screen on a phone, light](mockups/home-compact-light.webp)
