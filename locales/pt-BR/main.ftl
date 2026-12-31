@@ -77,13 +77,13 @@ world-problems =
 
 # O que há de errado em um arquivo de um pacote. O arquivo, a linha e o campo vêm antes.
 problem-unreadable = O jogo não consegue ler isto. Confira se existe e se é um arquivo de texto.
-problem-unknown-file = O jogo não conhece este nome. Um pacote pode ter { $known }.
-problem-not-ron = Só arquivos .ron ficam nesta pasta.
-problem-bad-file-name = O nome do arquivo é o id, então só pode ter letras minúsculas sem acento, números e _. O Windows também recusa alguns nomes, como con.
+problem-not-ron = O jogo não lê arquivos como este. Um pacote tem arquivos .ron, e pode ter um README.md e um LICENSE.
 problem-no-manifest = Esta pasta não tem manifest.ron, então não é um pacote.
 problem-unknown-format = Este pacote usa o formato { $found }, que esta versão do jogo não consegue ler.
 problem-repeated-package = { $id } aparece duas vezes neste mundo.
 problem-missing-package = Este pacote precisa que { $id } venha antes dele.
+problem-old-package = Este pacote precisa de { $id } { $needed } ou mais novo, e este mundo tem { $found }.
+problem-same-id = { $id } já está em { $first }. Um id só pode aparecer uma vez em um pacote.
 problem-comma = Falta uma vírgula antes disto.
 problem-quote = Este texto não tem aspas no final.
 problem-extra-text = Há alguma coisa depois do final.
@@ -106,6 +106,8 @@ problem-country = { $found } não é um código de país. Escreva duas letras ma
 problem-language = { $found } não é um código de idioma. Escreva duas ou três letras minúsculas, como pt.
 problem-team-id = { $found } não é o id de um time. Escreva como team:jacare.
 problem-role-id = { $found } não é o id de uma função. Escreva como role:mid.
+problem-player-id = { $found } não é o id de um jogador. Escreva assim: player:pavio.
 problem-package-id = { $found } não é o id de um pacote. Escreva como package:base.
+problem-version = { $found } não é uma versão. Escreva três números, como 1.2.0.
 problem-no-such-thing = Nada neste mundo tem o id { $id }.
 problem-no-weights = Dê um peso acima de 0 a pelo menos uma habilidade.

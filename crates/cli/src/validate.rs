@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -78,11 +78,7 @@ fn reason(texts: &Texts, reason: &Reason) -> Result<String, TextError> {
     let list = |known: &[String]| known.join(", ").into();
     match reason {
         Reason::Unreadable => texts.text("problem-unreadable", &[]),
-        Reason::UnknownFile { known } => {
-            texts.text("problem-unknown-file", &[("known", list(known))])
-        }
         Reason::NotRon => texts.text("problem-not-ron", &[]),
-        Reason::BadFileName => texts.text("problem-bad-file-name", &[]),
         Reason::NoManifest => texts.text("problem-no-manifest", &[]),
         Reason::UnknownFormat(found) => {
             texts.text("problem-unknown-format", &[("found", (*found).into())])
@@ -93,6 +89,18 @@ fn reason(texts: &Texts, reason: &Reason) -> Result<String, TextError> {
         Reason::MissingPackage(id) => {
             texts.text("problem-missing-package", &[("id", id.as_str().into())])
         }
+        Reason::OldPackage { id, needed, found } => texts.text(
+            "problem-old-package",
+            &[
+                ("id", id.as_str().into()),
+                ("needed", needed.to_string().into()),
+                ("found", found.to_string().into()),
+            ],
+        ),
+        Reason::SameId { id, first } => texts.text(
+            "problem-same-id",
+            &[("id", id.as_str().into()), ("first", first.as_str().into())],
+        ),
         Reason::Grammar(mistake) => grammar(texts, *mistake),
         Reason::WrongType(expected) => value_type(texts, *expected),
         Reason::NumberTooFar => texts.text("problem-number-too-far", &[]),
@@ -152,6 +160,8 @@ fn not_allowed(texts: &Texts, rule: Rule, found: &str) -> Result<String, TextErr
         Rule::TeamId => texts.text("problem-team-id", &[value]),
         Rule::RoleId => texts.text("problem-role-id", &[value]),
         Rule::PackageId => texts.text("problem-package-id", &[value]),
+        Rule::PlayerId => texts.text("problem-player-id", &[value]),
+        Rule::Version => texts.text("problem-version", &[value]),
     }
 }
 
@@ -161,6 +171,20 @@ mod tests {
 
     use super::{bad, reason};
     use crate::{Language, Texts};
+
+    const RULES: [Rule; 11] = [
+        Rule::Name { most: 40 },
+        Rule::Tag,
+        Rule::Skill { least: 1, most: 99 },
+        Rule::Date,
+        Rule::Country,
+        Rule::Language,
+        Rule::TeamId,
+        Rule::RoleId,
+        Rule::PackageId,
+        Rule::PlayerId,
+        Rule::Version,
+    ];
 
     /// Every reason. A new one belongs here too, so that both languages show it.
     fn reasons() -> Vec<Reason> {
@@ -178,32 +202,26 @@ mod tests {
             ValueType::Map,
             ValueType::Fields,
         ];
-        let rules = [
-            Rule::Name { most: 40 },
-            Rule::Tag,
-            Rule::Skill { least: 1, most: 99 },
-            Rule::Date,
-            Rule::Country,
-            Rule::Language,
-            Rule::TeamId,
-            Rule::RoleId,
-            Rule::PackageId,
-        ];
         let not_allowed = |rule| Reason::NotAllowed {
             rule,
             found: text(),
         };
         let mut all = vec![
             Reason::Unreadable,
-            Reason::UnknownFile {
-                known: vec![text()],
-            },
             Reason::NotRon,
-            Reason::BadFileName,
             Reason::NoManifest,
             Reason::UnknownFormat(2),
             Reason::RepeatedPackage(text()),
             Reason::MissingPackage(text()),
+            Reason::OldPackage {
+                id: text(),
+                needed: "1.2.0".parse().unwrap(),
+                found: "1.0.0".parse().unwrap(),
+            },
+            Reason::SameId {
+                id: text(),
+                first: text(),
+            },
             Reason::NumberTooFar,
             Reason::UnknownField {
                 found: text(),
@@ -220,7 +238,7 @@ mod tests {
         ];
         all.extend(grammar.map(Reason::Grammar));
         all.extend(types.map(Reason::WrongType));
-        all.extend(rules.map(not_allowed));
+        all.extend(RULES.map(not_allowed));
         all
     }
 
@@ -249,7 +267,7 @@ mod tests {
             reason: Reason::NotRon,
         };
         let one = bad(&texts, std::slice::from_ref(&problem)).unwrap();
-        assert!(one.starts_with("a: Only"), "{one}");
+        assert!(one.starts_with("a: The game"), "{one}");
         assert!(one.ends_with("1 problem found."), "{one}");
         let two = bad(&texts, &[problem.clone(), problem]).unwrap();
         assert!(two.ends_with("2 problems found."), "{two}");

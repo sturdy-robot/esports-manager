@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -15,7 +15,7 @@ pub(crate) const MANIFEST: &str = r#"(
   format: 1,
   id: "package:base",
   title: "Base",
-  version: "1.0",
+  version: "1.0.0",
   authors: ["Someone"],
   licence: "CC0-1.0",
   genre: Moba,
@@ -42,6 +42,20 @@ pub(crate) const PLAYER: &str = r#"(
   ),
 )"#;
 
+/// A file with one thing.
+pub(crate) fn one(id: &str, text: &str) -> String {
+    let (kind, _) = id.split_once(':').unwrap();
+    format!("({kind}s: {{\"{id}\": {text}}})")
+}
+
+/// A mod that needs a version of the base package.
+pub(crate) fn needs_base(version: &str) -> String {
+    MANIFEST.replace("package:base", "package:mod").replace(
+        "genre: Moba,",
+        &format!("genre: Moba,\n  needs: {{\"package:base\": \"{version}\"}},"),
+    )
+}
+
 /// Folders that the test writes and that go away with it.
 pub(crate) struct Disk(TempDir);
 
@@ -54,9 +68,9 @@ impl Disk {
     pub(crate) fn with_base() -> Self {
         Self::new()
             .write("base/manifest.ron", MANIFEST)
-            .write("base/teams/jacare.ron", TEAM)
-            .write("base/roles/mid.ron", ROLE)
-            .write("base/players/pavio.ron", PLAYER)
+            .write("base/teams/jacare.ron", one("team:jacare", TEAM))
+            .write("base/roles/mid.ron", one("role:mid", ROLE))
+            .write("base/players/pavio.ron", one("player:pavio", PLAYER))
     }
 
     pub(crate) fn write(self, path: &str, text: impl AsRef<[u8]>) -> Self {
@@ -101,6 +115,9 @@ impl Disk {
 pub(crate) fn player_with(good: &str, bad: &str) -> Problem {
     assert_eq!(PLAYER.matches(good).count(), 1, "{good}");
     Disk::with_base()
-        .write("base/players/pavio.ron", PLAYER.replace(good, bad))
+        .write(
+            "base/players/pavio.ron",
+            one("player:pavio", &PLAYER.replace(good, bad)),
+        )
         .problem()
 }

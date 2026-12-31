@@ -1,0 +1,76 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    roles: {
+        "role:top": (
+            place: 1,
+            weights: (
+                mentality: 1,
+                focus: 1,
+                tilt_resistance: 1,
+                laning: 4,
+                farming: 3,
+                reflexes: 2,
+                positioning: 2,
+                improvisation: 2,
+                game_sense: 2,
+            ),
+        ),
+        "role:jungle": (
+            place: 2,
+            weights: (
+                focus: 1,
+                communication: 2,
+                farming: 1,
+                reflexes: 1,
+                positioning: 2,
+                improvisation: 2,
+                support: 1,
+                objective_control: 4,
+                game_sense: 4,
+            ),
+        ),
+        "role:mid": (
+            place: 3,
+            weights: (
+                mentality: 1,
+                focus: 1,
+                laning: 3,
+                farming: 2,
+                reflexes: 3,
+                accuracy: 3,
+                positioning: 2,
+                improvisation: 2,
+                game_sense: 2,
+            ),
+        ),
+        "role:bot": (
+            place: 4,
+            weights: (
+                mentality: 1,
+                focus: 1,
+                laning: 2,
+                farming: 3,
+                reflexes: 2,
+                accuracy: 3,
+                kiting: 4,
+                positioning: 3,
+            ),
+        ),
+        "role:support": (
+            place: 5,
+            weights: (
+                mentality: 1,
+                communication: 3,
+                laning: 1,
+                accuracy: 2,
+                positioning: 2,
+                support: 4,
+                objective_control: 1,
+                game_sense: 3,
+            ),
+        ),
+    },
+)

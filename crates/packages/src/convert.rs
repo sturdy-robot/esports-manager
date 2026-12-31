@@ -1,18 +1,23 @@
-// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 //! Turns what a file holds into what the game uses. Each conversion names every
 //! field, so one that is read and then forgotten doesn't compile (ADR 0003).
 
-use app::{PackageId, PackageInfo, Reason};
+use std::collections::BTreeMap;
+
+use app::{PackageId, PackageInfo, Reason, Version};
 use domain::{GeneralSkills, LanguageLevel, Person};
 
 use crate::checked::{Checked, UniqueMap};
 use crate::raw;
 
-/// The package's id, the ids of those it needs, and what people see of it.
-pub(crate) fn manifest(manifest: raw::Manifest) -> (PackageId, Vec<PackageId>, PackageInfo) {
+/// The package's id, the oldest version of each one it needs, and what people
+/// see of it.
+pub(crate) fn manifest(
+    manifest: raw::Manifest,
+) -> (PackageId, BTreeMap<PackageId, Version>, PackageInfo) {
     let raw::Manifest {
         format: _,
         id: Checked(id),
@@ -30,7 +35,11 @@ pub(crate) fn manifest(manifest: raw::Manifest) -> (PackageId, Vec<PackageId>, P
         authors: authors.into_iter().map(|Checked(author)| author).collect(),
         licence,
     };
-    let needs = needs.into_iter().map(|Checked(needed)| needed).collect();
+    let needs = needs
+        .into_iter()
+        .flat_map(|UniqueMap(needs)| needs)
+        .map(|(Checked(id), Checked(oldest))| (id, oldest))
+        .collect();
     (id, needs, info)
 }
 

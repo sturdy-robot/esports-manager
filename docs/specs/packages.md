@@ -1,5 +1,5 @@
 <!--
-SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Packages
 
 - **Prefix:** `PKGE`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 
@@ -17,37 +17,47 @@ How the files of a world are laid out, and what the game says when one of them i
 
 ### Files
 
-- A package is a folder:
+- A package is a folder with a `manifest.ron`. Every other `.ron` file in it, at any depth, holds things:
 
-  ```text
-  my_world/
-    manifest.ron
-    teams/jacare.ron
-    players/pavio.ron
-    roles/mid.ron
+  ```ron
+  // jacare.ron
+  (
+    teams: {
+      "team:jacare": (name: "Jacaré Esports", tag: "JAC"),
+    },
+    players: {
+      "player:pavio": (nickname: "Pavio", team: "team:jacare", ...),
+      "player:cipo": (nickname: "Cipó", team: "team:jacare", ...),
+    },
+  )
   ```
 
-- **One file holds one thing, and the file's name is its id.** `players/pavio.ron` is `player:pavio`. The id isn't repeated inside the file, so the two can't disagree.
-- A file name has only lowercase letters without accents, digits and `_`, so it works on every system. Names that Windows refuses, such as `con`, are a problem on every system.
-- One thing points at another with its kind and id, such as `team: "team:jacare"`.
-- A file or folder that the game doesn't know is a problem. If it were ignored, a folder called `player` instead of `players` would lose every player without a word. `README.md`, files that start with `LICENSE`, and names that start with a dot are allowed.
+- **A file says what it holds, so its name and folder don't matter.** One file can have a single player, a team with its players, or a whole world. Each kind of thing has its own list, and a file only has the lists it uses.
+- **An id is written the same way everywhere:** its kind, a colon and a name, such as `team:jacare`. The name has only lowercase letters without accents, digits and `_`.
+- An id is in a package only once. The game reports the second one and names the file that has the first.
+- A misspelled list, such as `player` instead of `players`, is a problem. If the game ignored it, those players would vanish without a word.
+- For the same reason, a file that isn't `.ron` is a problem. `README.md`, names that start with `LICENSE` and names that start with a dot are allowed, and the game doesn't look inside those folders.
+- The World Editor puts new things in a folder for each kind, such as `teams` and `players`. It keeps the others in the file where it found them.
 
 ### Manifest
 
-- It has the package's id, title, version, authors, licence and genre, the version of the format, and the ids of the packages it needs.
-- The format is version 1. The game refuses a version it doesn't know, and doesn't report the files inside that package.
-- A package comes after every package it needs. The game refuses the world if one is missing or comes later.
+- It has the package's id, title, version, authors, licence and genre, the version of the format, and the packages it needs.
+- **A version is three numbers,** such as `1.2.0`, so the game can tell which of two is newer.
+- **A package says the oldest version it accepts of each package it needs,** as in `needs: {"package:base": "1.2.0"}`. The game refuses the world if a needed package is missing, older, or comes later.
+- The format is version 1. The game refuses a version it doesn't know, and doesn't report anything else about that package.
 
 ### Several packages
 
 - A world is one or more packages, in order.
-- A thing with a new id is added. A thing with the id of an earlier one replaces all of it.
+- A thing with a new id is added. **A thing with the id of an earlier package replaces all of it.** A mod that moves a player to another team has the whole player, and the World Editor can copy it.
+- The cost is that a mod keeps its old copy when the base game later improves the same player. Changing only one field can come later, and packages written before that will still work.
 
 ### Problems
 
 - The game checks every file and lists all the files with problems, not only the first.
 - A problem has the file, the line and column, the field, and what to write instead, in the user's language.
-- RON stops at the first mistake in a file, so a file can show one mistake at a time. Things that point at nothing are all listed.
+- Each thing shows its first mistake, even when the same file has others with mistakes.
+- A mistake in the punctuation, such as a missing comma, hides the rest of that file. The game then doesn't report ids that nothing has, because they may be in the hidden part.
 - A world with a problem can't be played.
 
 ### Ownership
@@ -94,21 +104,21 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 
 ### PKGE-005: Every broken file is listed
 
-- **Given** two files with a mistake each
+- **Given** two files with a mistake each, one of them in the punctuation
 - **When** the user validates the package
-- **Then** both are listed
+- **Then** both are listed, and nothing else
 
 ### PKGE-006: A later package replaces
 
-- **Given** a base package with `team:jacare`, and a mod after it with its own `teams/jacare.ron`
+- **Given** a base package with `team:jacare`, and a mod after it with its own `team:jacare`
 - **When** the game loads both
 - **Then** the world has one `team:jacare`, and it is the mod's
 
-### PKGE-007: A file in the wrong place
+### PKGE-007: A misspelled list
 
-- **Given** a package with a folder called `player`
-- **When** the user validates it
-- **Then** the game says that it doesn't know that folder
+- **Given** a file with a list called `player`
+- **When** the user validates the package
+- **Then** the problem is on that line, and lists the names it can have
 
 ### PKGE-008: A package without what it needs
 
@@ -128,6 +138,30 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **When** the user validates both
 - **Then** the only problem is that this game can't read format 2
 
+### PKGE-011: Files are for people
+
+- **Given** the same team, role and player in one file, and in three files in folders with other names
+- **When** the game loads each package
+- **Then** both give the same world
+
+### PKGE-012: The same id twice in a package
+
+- **Given** two files of a package that both have `player:pavio`
+- **When** the user validates it
+- **Then** the problem is on the second one, and names the file with the first
+
+### PKGE-013: Several mistakes in one file
+
+- **Given** a file with two players, each with a mistake
+- **When** the user validates the package
+- **Then** both are listed, each with its own line
+
+### PKGE-014: A package that is too old
+
+- **Given** a mod that needs `base` 1.2.0, and `base` 1.1.9
+- **When** the user validates both
+- **Then** the problem names `base` and both versions
+
 ## Open questions
 
-1. **Should a mod be able to change one field and keep the rest?** Recommended: not yet. A whole file is easier to understand, and the World Editor can write it for people. Its cost is that a mod keeps an old copy when the base game later changes the same player.
+None.

@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -20,8 +20,8 @@ fn validate(language: &str, folder: &str) -> io::Result<Output> {
 fn a_good_world_shows_what_it_has() {
     let output = validate("en", SAMPLE).unwrap();
     assert!(output.status.success());
-    let expected = "Sample 1.0
-Authors: Pedrenrique G. Guimarães
+    let expected = "Sample 1.0.0
+Authors: Sturdy Robot
 Licence: GPL-3.0-or-later
 
 2 teams, 11 players
