@@ -96,19 +96,19 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 |---|---|
 | Activities | Scrim, strategy, review, practice, solo queue, stream, rest, match |
 | MOBA roles | Top, jungle, mid, bot, support |
-| Places | Home, inbox, news, squad, practice plan, staff, talent, transfers, leagues, finances, meta, settings |
-| Game | Resume, load, save, automatic save, world, import, export, delete, no team, leave |
+| Places | Home, inbox, news, squad, practice plan, staff, talent, transfers, leagues, finances, meta, champions, settings |
+| Game | Resume, load, save, automatic save, world, import, export, delete, no team, leave, report a bug |
 | Answers | Listen, encourage, be direct, demand more |
 | Actions | Continue, talk, contract, edit, skip, release, compare, filter, add, done, close, retry, more |
 | Performance | Terrible, bad, good, awesome, excellent, perfect |
-| Views | List, cards |
+| Views | List, cards, tiers |
 | Signals | Warning, help, locked |
 
 ## Layout
 
 - **Wide:** a sidebar that collapses to icons, a top bar with the team, search, theme and **Continue**, then the page. **Settings** is at the bottom of the sidebar. When the window is short, the places above it scroll and it stays.
 - **Compact:** a bottom bar with five places, and **Continue** above it. The fifth place, "More", lists everything else, Meta and Settings included.
-- **Outside a career**, on the start page and in new game and load game, there is no sidebar. A task with steps has Back and Next at the bottom, in the same place on every step.
+- **Outside a career**, on the main menu and in new game and load game, there is no sidebar. The main menu is only the full logo and buttons in the centre, with the links at the bottom left and the version at the bottom right. A task with steps has Back and Next at the bottom, in the same place on every step.
 - A component measures its own container, in rem. Larger text therefore switches to the smaller layout sooner, and nothing gets cut.
 - With very large text, the bottom bar shows the word only for the current place.
 
@@ -137,12 +137,19 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ![The Home screen on a phone, dark](mockups/home-compact-dark.webp)
 ![The Home screen on a phone, light](mockups/home-compact-light.webp)
 
-### Start page
+### Main menu
 
-![The start page, dark](mockups/start-dark.webp)
-![The start page, light](mockups/start-light.webp)
-![The start page before the first career](mockups/start-first-dark.webp)
-![The start page on a phone](mockups/start-compact-dark.webp)
+![The main menu, dark](mockups/start-dark.webp)
+![The main menu, light](mockups/start-light.webp)
+![The main menu before the first career](mockups/start-first-dark.webp)
+![The main menu on a phone](mockups/start-compact-dark.webp)
+
+### Bug report
+
+![Describing the bug](mockups/report-describe-dark.webp)
+![Checking the report](mockups/report-check-dark.webp)
+![Sending the report](mockups/report-send-dark.webp)
+![Checking the report on a phone](mockups/report-compact-dark.webp)
 
 ### New game
 
@@ -169,9 +176,16 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 
 ![Meta, overview, dark](mockups/meta-dark.webp)
 ![Meta, overview, light](mockups/meta-light.webp)
-![Meta, champions](mockups/meta-champions-dark.webp)
 ![Meta, patch notes](mockups/meta-notes-dark.webp)
 ![Meta on a phone](mockups/meta-compact-dark.webp)
+
+### Champions
+
+![The champion list, dark](mockups/champions-dark.webp)
+![The champion list, light](mockups/champions-light.webp)
+![Champions by tier, dark](mockups/champions-tiers-dark.webp)
+![Champions by tier, light](mockups/champions-tiers-light.webp)
+![Champions by tier on a phone](mockups/champions-tiers-compact-dark.webp)
 
 ### Squad
 

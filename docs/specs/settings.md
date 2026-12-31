@@ -11,7 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Summary
 
-How the user fits the game to themselves. The start page and the sidebar open the same settings.
+How the user fits the game to themselves. The main menu and the sidebar open the same settings.
 
 ## Rules
 
@@ -33,7 +33,7 @@ How the user fits the game to themselves. The start page and the sidebar open th
 
 - "Words on icons" shows the word beside morale, form and performance in tables.
 - The theme button in the top bar changes the same setting as the Theme row.
-- The **Files** tab shows the data folder, the saves, the installed worlds, the version and the licences. It can open or move the folder, import a save, and install or remove a world.
+- The **Files** tab shows the data folder, the saves, the installed worlds, the version, the licences and the [bug report](bug-report.md). It can open or move the folder, import a save, and install or remove a world.
 - A world that a career uses can't be removed until the user deletes that career.
 - Moving the data folder copies everything, checks the copy, and only then uses the new place. If it fails, the old folder stays in use.
 - On Android and iOS the folder can't be moved, so the tab offers import and export only.

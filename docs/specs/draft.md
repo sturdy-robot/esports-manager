@@ -22,6 +22,22 @@ What a champion is, and how two teams choose them. The draft is the last thing t
 - Patches tune the game between splits and shift which champions are strong. A patch can change champion OVRs and how much each side of the map helps, which the [match spec](match.md) uses.
 - The base package has about 100 invented champions. Some refer to real ones in a satirical way.
 
+### Champions page
+
+- It lists every champion, as a table or grouped by tier. Both use the same filters: role, class, strongest part of the game, tier, and who on the user's team plays it.
+- The table has each champion's tier, OVR, change in the current patch, how often it is picked or banned, and the player on the user's team who knows it best.
+- A champion's **tier** says how strong it is on the current patch. It comes from its OVR alone:
+
+  | Tier | OVR |
+  |---|---|
+  | S | 88 or more |
+  | A | 84 to 87 |
+  | B | 80 to 83 |
+  | C | 75 to 79 |
+  | D | 74 or less |
+
+- This tier belongs to the champion. The tiers in the [players spec](players.md) say how well a player knows it.
+
 ### Format
 
 - The default rules are those of 2026:
@@ -50,11 +66,11 @@ What a champion is, and how two teams choose them. The draft is the last thing t
 
 ## Moddable data
 
-Packages define champions, classes, patches and the draft rules of each competition. The game refuses a competition whose series could run out of champions, and says how many are missing.
+Packages define champions, classes, tier limits, patches and the draft rules of each competition. The game refuses a competition whose series could run out of champions, and says how many are missing.
 
 ## Screens
 
-None yet. Mockups follow once the design sessions end.
+The [design language](../design/README.md#champions) has the pictures of the champions page. In compact, it is under "More". The draft's own mockups come later.
 
 ## Scenarios
 
@@ -87,6 +103,12 @@ None yet. Mockups follow once the design sessions end.
 - **Given** two equal teams, one with a great draft and one with an average draft
 - **When** they play 10,000 games
 - **Then** the team with the great draft wins between 57% and 63% of them
+
+### DRFT-006: A patch moves a champion's tier
+
+- **Given** a champion with 87 OVR, in tier A
+- **When** a patch raises it to 88
+- **Then** the champions page shows it in tier S
 
 ## Open questions
 
