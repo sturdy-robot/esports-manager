@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use clap::ValueEnum;
-use fluent_bundle::{FluentArgs, FluentBundle, FluentResource};
+use fluent_bundle::{FluentArgs, FluentBundle, FluentResource, FluentValue};
 use thiserror::Error;
 use unic_langid::{LanguageIdentifier, LanguageIdentifierError};
 
@@ -64,14 +64,18 @@ impl Texts {
         Ok(Self(bundle))
     }
 
-    pub(crate) fn text(&self, id: &str, values: &[(&str, &str)]) -> Result<String, TextError> {
+    pub(crate) fn text(
+        &self,
+        id: &str,
+        values: &[(&str, FluentValue<'_>)],
+    ) -> Result<String, TextError> {
         let missing = || TextError::Message(id.to_owned());
         let pattern = self
             .0
             .get_message(id)
             .and_then(|message| message.value())
             .ok_or_else(missing)?;
-        let arguments: FluentArgs = values.iter().copied().collect();
+        let arguments: FluentArgs = values.iter().cloned().collect();
         let mut errors = Vec::new();
         let text = self
             .0

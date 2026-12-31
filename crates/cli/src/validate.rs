@@ -1,0 +1,258 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+use std::path::PathBuf;
+
+use app::{Grammar, Name, Problem, Reason, Rule, Skill, ValueType, WorldSummary};
+use packages::Folders;
+
+use crate::Output;
+use crate::texts::{TextError, Texts};
+
+pub(crate) fn validate(texts: &Texts, folders: Vec<PathBuf>) -> Result<Output, TextError> {
+    match app::validate(&Folders(folders)) {
+        Ok(summary) => Ok(Output {
+            text: good(texts, &summary)?,
+            succeeded: true,
+        }),
+        Err(problems) => Ok(Output {
+            text: bad(texts, &problems)?,
+            succeeded: false,
+        }),
+    }
+}
+
+fn good(texts: &Texts, summary: &WorldSummary) -> Result<String, TextError> {
+    let mut lines = Vec::new();
+    for package in &summary.packages {
+        let title = package.title.to_string();
+        let version = package.version.to_string();
+        let authors: Vec<String> = package.authors.iter().map(ToString::to_string).collect();
+        let licence = package.licence.to_string();
+        lines.extend([
+            texts.text(
+                "world-package",
+                &[("title", title.into()), ("version", version.into())],
+            )?,
+            texts.text("world-authors", &[("authors", authors.join(", ").into())])?,
+            texts.text("world-licence", &[("licence", licence.into())])?,
+            String::new(),
+        ]);
+    }
+    let size = [
+        ("teams", summary.teams.into()),
+        ("players", summary.players.into()),
+    ];
+    lines.push(texts.text("world-size", &size)?);
+    lines.push(texts.text("world-good", &[])?);
+    Ok(lines.join("\n"))
+}
+
+fn bad(texts: &Texts, problems: &[Problem]) -> Result<String, TextError> {
+    let mut lines = problems
+        .iter()
+        .map(|problem| line(texts, problem))
+        .collect::<Result<Vec<_>, _>>()?;
+    let count = [("count", problems.len().into())];
+    lines.extend([String::new(), texts.text("world-problems", &count)?]);
+    Ok(lines.join("\n"))
+}
+
+/// Starts with `file:line:column`, which many terminals and editors can open.
+fn line(texts: &Texts, problem: &Problem) -> Result<String, TextError> {
+    let place = problem
+        .place
+        .map(|place| format!(":{}:{}", place.line, place.column));
+    let field = problem.field.as_ref().map(|field| format!(" {field}:"));
+    Ok(format!(
+        "{}{}:{} {}",
+        problem.file,
+        place.unwrap_or_default(),
+        field.unwrap_or_default(),
+        reason(texts, &problem.reason)?
+    ))
+}
+
+fn reason(texts: &Texts, reason: &Reason) -> Result<String, TextError> {
+    let list = |known: &[String]| known.join(", ").into();
+    match reason {
+        Reason::Unreadable => texts.text("problem-unreadable", &[]),
+        Reason::UnknownFile { known } => {
+            texts.text("problem-unknown-file", &[("known", list(known))])
+        }
+        Reason::NotRon => texts.text("problem-not-ron", &[]),
+        Reason::BadFileName => texts.text("problem-bad-file-name", &[]),
+        Reason::NoManifest => texts.text("problem-no-manifest", &[]),
+        Reason::UnknownFormat(found) => {
+            texts.text("problem-unknown-format", &[("found", (*found).into())])
+        }
+        Reason::RepeatedPackage(id) => {
+            texts.text("problem-repeated-package", &[("id", id.as_str().into())])
+        }
+        Reason::MissingPackage(id) => {
+            texts.text("problem-missing-package", &[("id", id.as_str().into())])
+        }
+        Reason::Grammar(mistake) => grammar(texts, *mistake),
+        Reason::WrongType(expected) => value_type(texts, *expected),
+        Reason::NumberTooFar => texts.text("problem-number-too-far", &[]),
+        Reason::UnknownField { found, known } => texts.text(
+            "problem-unknown-field",
+            &[("found", found.as_str().into()), ("known", list(known))],
+        ),
+        Reason::MissingField(field) => {
+            texts.text("problem-missing-field", &[("field", field.as_str().into())])
+        }
+        Reason::Repeated(found) => {
+            texts.text("problem-repeated", &[("found", found.as_str().into())])
+        }
+        Reason::UnknownOption { found, known } => texts.text(
+            "problem-unknown-option",
+            &[("found", found.as_str().into()), ("known", list(known))],
+        ),
+        Reason::NotAllowed { rule, found } => not_allowed(texts, *rule, found),
+        Reason::NoSuchThing(id) => {
+            texts.text("problem-no-such-thing", &[("id", id.as_str().into())])
+        }
+        Reason::NoWeights => texts.text("problem-no-weights", &[]),
+    }
+}
+
+fn grammar(texts: &Texts, mistake: Grammar) -> Result<String, TextError> {
+    match mistake {
+        Grammar::Comma => texts.text("problem-comma", &[]),
+        Grammar::Quote => texts.text("problem-quote", &[]),
+        Grammar::ExtraText => texts.text("problem-extra-text", &[]),
+        Grammar::Other => texts.text("problem-grammar", &[]),
+    }
+}
+
+fn value_type(texts: &Texts, expected: ValueType) -> Result<String, TextError> {
+    match expected {
+        ValueType::Number => texts.text("problem-number", &[]),
+        ValueType::Text => texts.text("problem-text", &[]),
+        ValueType::List => texts.text("problem-list", &[]),
+        ValueType::Map => texts.text("problem-map", &[]),
+        ValueType::Fields => texts.text("problem-fields", &[]),
+    }
+}
+
+fn not_allowed(texts: &Texts, rule: Rule, found: &str) -> Result<String, TextError> {
+    let value = ("found", found.into());
+    match rule {
+        Rule::Name => texts.text("problem-name", &[("most", Name::MOST.into())]),
+        Rule::Tag => texts.text("problem-tag", &[value]),
+        Rule::Skill => {
+            let limits = [("least", Skill::LEAST.into()), ("most", Skill::MOST.into())];
+            let [least, most] = limits;
+            texts.text("problem-skill", &[value, least, most])
+        }
+        Rule::Date => texts.text("problem-date", &[value]),
+        Rule::Country => texts.text("problem-country", &[value]),
+        Rule::Language => texts.text("problem-language", &[value]),
+        Rule::TeamId => texts.text("problem-team-id", &[value]),
+        Rule::RoleId => texts.text("problem-role-id", &[value]),
+        Rule::PackageId => texts.text("problem-package-id", &[value]),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use app::{Grammar, Problem, Reason, Rule, ValueType};
+
+    use super::{bad, reason};
+    use crate::{Language, Texts};
+
+    /// Every reason. A new one belongs here too, so that both languages show it.
+    fn reasons() -> Vec<Reason> {
+        let text = || "x".to_owned();
+        let grammar = [
+            Grammar::Comma,
+            Grammar::Quote,
+            Grammar::ExtraText,
+            Grammar::Other,
+        ];
+        let types = [
+            ValueType::Number,
+            ValueType::Text,
+            ValueType::List,
+            ValueType::Map,
+            ValueType::Fields,
+        ];
+        let rules = [
+            Rule::Name,
+            Rule::Tag,
+            Rule::Skill,
+            Rule::Date,
+            Rule::Country,
+            Rule::Language,
+            Rule::TeamId,
+            Rule::RoleId,
+            Rule::PackageId,
+        ];
+        let not_allowed = |rule| Reason::NotAllowed {
+            rule,
+            found: text(),
+        };
+        let mut all = vec![
+            Reason::Unreadable,
+            Reason::UnknownFile {
+                known: vec![text()],
+            },
+            Reason::NotRon,
+            Reason::BadFileName,
+            Reason::NoManifest,
+            Reason::UnknownFormat(2),
+            Reason::RepeatedPackage(text()),
+            Reason::MissingPackage(text()),
+            Reason::NumberTooFar,
+            Reason::UnknownField {
+                found: text(),
+                known: vec![text()],
+            },
+            Reason::MissingField(text()),
+            Reason::Repeated(text()),
+            Reason::UnknownOption {
+                found: text(),
+                known: vec![text()],
+            },
+            Reason::NoSuchThing(text()),
+            Reason::NoWeights,
+        ];
+        all.extend(grammar.map(Reason::Grammar));
+        all.extend(types.map(Reason::WrongType));
+        all.extend(rules.map(not_allowed));
+        all
+    }
+
+    #[test]
+    fn every_reason_has_its_own_text_in_every_language() {
+        for language in [Language::En, Language::PtBr] {
+            let texts = Texts::load(language).unwrap();
+            let mut shown: Vec<String> = reasons()
+                .iter()
+                .map(|found| reason(&texts, found).unwrap())
+                .collect();
+            let count = shown.len();
+            shown.sort();
+            shown.dedup();
+            assert_eq!(shown.len(), count, "{language:?}");
+        }
+    }
+
+    #[test]
+    fn the_count_of_problems_is_in_the_right_number() {
+        let texts = Texts::load(Language::En).unwrap();
+        let problem = Problem {
+            file: "a".to_owned(),
+            place: None,
+            field: None,
+            reason: Reason::NotRon,
+        };
+        let one = bad(&texts, std::slice::from_ref(&problem)).unwrap();
+        assert!(one.starts_with("a: Only"), "{one}");
+        assert!(one.ends_with("1 problem found."), "{one}");
+        let two = bad(&texts, &[problem.clone(), problem]).unwrap();
+        assert!(two.ends_with("2 problems found."), "{two}");
+    }
+}

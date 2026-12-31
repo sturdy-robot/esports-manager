@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    nickname: "Abraço",
+    born: "2000-11-21",
+    country: "PT",
+    languages: {
+        "pt": Native,
+        "en": Fluent,
+    },
+    team: "team:jacare",
+    role: "role:support",
+    skills: (
+        mentality: 81,
+        focus: 65,
+        tilt_resistance: 63,
+        communication: 84,
+        laning: 75,
+        farming: 63,
+        reflexes: 58,
+        accuracy: 76,
+        kiting: 67,
+        positioning: 75,
+        improvisation: 57,
+        support: 72,
+        objective_control: 70,
+        game_sense: 72,
+    ),
+)

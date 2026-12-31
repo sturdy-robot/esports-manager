@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    nickname: "Pavio",
+    born: "2006-03-14",
+    country: "BR",
+    languages: {
+        "pt": Native,
+        "es": Good,
+    },
+    team: "team:jacare",
+    role: "role:mid",
+    skills: (
+        mentality: 92,
+        focus: 80,
+        tilt_resistance: 71,
+        communication: 74,
+        laning: 90,
+        farming: 89,
+        reflexes: 80,
+        accuracy: 79,
+        kiting: 78,
+        positioning: 94,
+        improvisation: 83,
+        support: 77,
+        objective_control: 76,
+        game_sense: 89,
+    ),
+)

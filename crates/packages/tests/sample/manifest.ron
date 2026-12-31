@@ -1,0 +1,14 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Two invented teams, for tests and for building screens. It isn't the base game.
+(
+    format: 1,
+    id: "package:sample",
+    title: "Sample",
+    version: "1.0",
+    authors: ["Pedrenrique G. Guimarães"],
+    licence: "GPL-3.0-or-later",
+    genre: Moba,
+)

@@ -1,0 +1,30 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    nickname: "Gatilho",
+    born: "2003-08-30",
+    country: "BR",
+    languages: {
+        "pt": Native,
+    },
+    team: "team:jacare",
+    role: "role:bot",
+    skills: (
+        mentality: 83,
+        focus: 76,
+        tilt_resistance: 67,
+        communication: 76,
+        laning: 80,
+        farming: 78,
+        reflexes: 87,
+        accuracy: 79,
+        kiting: 91,
+        positioning: 82,
+        improvisation: 78,
+        support: 77,
+        objective_control: 71,
+        game_sense: 65,
+    ),
+)

@@ -56,7 +56,7 @@ mod tests {
 
     #[test]
     fn package_conversion_must_name_every_field() {
-        let path = "crates/packages/src/convert/team.rs";
+        let path = "crates/packages/src/convert.rs";
         assert_eq!(problems(path, "let Team { id, .. } = team;"), 1);
         assert_eq!(problems(path, "let Team { id, name } = team;"), 0);
     }

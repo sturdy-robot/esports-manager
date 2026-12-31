@@ -1,0 +1,106 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Packages that a test writes to a real folder.
+
+use std::fs;
+use std::path::PathBuf;
+
+use app::{Problem, World, WorldSource};
+use packages::Folders;
+use tempfile::TempDir;
+
+pub(crate) const MANIFEST: &str = r#"(
+  format: 1,
+  id: "package:base",
+  title: "Base",
+  version: "1.0",
+  authors: ["Someone"],
+  licence: "CC0-1.0",
+  genre: Moba,
+)"#;
+
+pub(crate) const TEAM: &str = r#"(name: "Jacaré Esports", tag: "JAC")"#;
+
+pub(crate) const ROLE: &str = "(place: 3, weights: (laning: 1))";
+
+pub(crate) const PLAYER: &str = r#"(
+  nickname: "Pavio",
+  born: "2006-03-14",
+  country: "BR",
+  languages: {
+    "pt": Native,
+  },
+  team: "team:jacare",
+  role: "role:mid",
+  skills: (
+    mentality: 70, focus: 70, tilt_resistance: 70, communication: 70,
+    farming: 70, reflexes: 70, accuracy: 70, kiting: 70, positioning: 70,
+    improvisation: 70, support: 70, objective_control: 70, game_sense: 70,
+    laning: 80,
+  ),
+)"#;
+
+/// Folders that the test writes and that go away with it.
+pub(crate) struct Disk(TempDir);
+
+impl Disk {
+    pub(crate) fn new() -> Self {
+        Self(TempDir::new().unwrap())
+    }
+
+    /// A package that has nothing wrong.
+    pub(crate) fn with_base() -> Self {
+        Self::new()
+            .write("base/manifest.ron", MANIFEST)
+            .write("base/teams/jacare.ron", TEAM)
+            .write("base/roles/mid.ron", ROLE)
+            .write("base/players/pavio.ron", PLAYER)
+    }
+
+    pub(crate) fn write(self, path: &str, text: impl AsRef<[u8]>) -> Self {
+        let path = self.0.path().join(path);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, text).unwrap();
+        self
+    }
+
+    pub(crate) fn load(&self, packages: &[&str]) -> Result<World, Vec<Problem>> {
+        let folders = packages.iter().map(|name| self.0.path().join(name));
+        let loaded = Folders(folders.collect()).load();
+        loaded.map_err(|problems| {
+            let short = |file: &str| {
+                let path = PathBuf::from(file);
+                let inside = path.strip_prefix(self.0.path()).unwrap();
+                inside.to_str().unwrap().replace('\\', "/")
+            };
+            problems
+                .into_iter()
+                .map(|problem| Problem {
+                    file: short(&problem.file),
+                    ..problem
+                })
+                .collect()
+        })
+    }
+
+    pub(crate) fn problems(&self, packages: &[&str]) -> Vec<Problem> {
+        self.load(packages).unwrap_err()
+    }
+
+    /// The only problem of the base package.
+    pub(crate) fn problem(&self) -> Problem {
+        let mut problems = self.problems(&["base"]);
+        assert_eq!(problems.len(), 1, "{problems:#?}");
+        problems.remove(0)
+    }
+}
+
+/// What is wrong with a player after changing one part of a good file.
+pub(crate) fn player_with(good: &str, bad: &str) -> Problem {
+    assert_eq!(PLAYER.matches(good).count(), 1, "{good}");
+    Disk::with_base()
+        .write("base/players/pavio.ron", PLAYER.replace(good, bad))
+        .problem()
+}

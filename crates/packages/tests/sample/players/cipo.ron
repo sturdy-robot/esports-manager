@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    nickname: "Cipó",
+    born: "2004-02-17",
+    country: "BR",
+    languages: {
+        "pt": Native,
+        "en": Good,
+    },
+    team: "team:jacare",
+    role: "role:jungle",
+    skills: (
+        mentality: 65,
+        focus: 75,
+        tilt_resistance: 71,
+        communication: 78,
+        laning: 70,
+        farming: 81,
+        reflexes: 88,
+        accuracy: 67,
+        kiting: 73,
+        positioning: 81,
+        improvisation: 78,
+        support: 83,
+        objective_control: 75,
+        game_sense: 89,
+    ),
+)

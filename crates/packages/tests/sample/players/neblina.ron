@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    nickname: "Neblina",
+    born: "2003-06-03",
+    country: "AR",
+    languages: {
+        "es": Native,
+        "pt": Good,
+    },
+    team: "team:chaleira",
+    role: "role:jungle",
+    skills: (
+        mentality: 70,
+        focus: 74,
+        tilt_resistance: 69,
+        communication: 85,
+        laning: 69,
+        farming: 79,
+        reflexes: 82,
+        accuracy: 74,
+        kiting: 65,
+        positioning: 74,
+        improvisation: 80,
+        support: 80,
+        objective_control: 87,
+        game_sense: 72,
+    ),
+)
