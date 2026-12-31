@@ -15,11 +15,17 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 
 ## Rules
 
+### Start page
+
+- It shows the last career, and **Resume** opens its newest save.
+- It also leads to New game, Load game, the World Editor and [Settings](settings.md).
+- Before the first career, New game takes the place of Resume, and Load game says that there are no saves. The user can choose their language and accessibility settings there.
+
 ### Starting
 
 1. The user picks a world.
-2. They create their coach.
-3. They choose a team, or start unemployed.
+2. They create their coach: a picture, a name, a nationality and a background.
+3. They choose a team, or start unemployed. OVRs are ranges here, because the user hasn't worked with anyone yet.
 4. They choose when to start:
    - **Start with the season** begins in early January, with the roster as it is. This is the default.
    - **Build the roster** begins in mid-November, when the transfer window opens.
@@ -28,6 +34,13 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 
 - The game saves by itself every day, and keeps the last three of those saves.
 - The user can save by hand at any time outside a match.
+
+### Loading
+
+- Saves are grouped by career. Each one says when it is in the game, when it was made, and if it was automatic.
+- The user can rename, export and delete saves, and import one from another device.
+- A save whose world isn't installed stays in the list. It says what is missing and offers to install it.
+- Deleting asks first, and names what is lost.
 
 ### Ownership
 
@@ -39,7 +52,7 @@ A world is one or more packages.
 
 ## Screens
 
-None yet. Mockups follow once the design sessions end.
+The [design language](../design/README.md#start-page) has the pictures. In compact, careers are in a selector above the saves.
 
 ## Scenarios
 
@@ -66,6 +79,18 @@ None yet. Mockups follow once the design sessions end.
 - **Given** a match has started
 - **When** the user tries to save
 - **Then** the game says that they can save after the match
+
+### GAME-005: A missing world is named
+
+- **Given** a save that uses a world that isn't installed
+- **When** the user opens Load game
+- **Then** the save is listed, can't be loaded, and names the missing world
+
+### GAME-006: Resume opens the newest save
+
+- **Given** two careers, each with several saves
+- **When** the user presses Resume
+- **Then** the save that was made last opens
 
 ## Open questions
 

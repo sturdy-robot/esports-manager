@@ -1,0 +1,88 @@
+<!--
+SPDX-FileCopyrightText: 2026 Pedrenrique G. Guimarães <admin@esportsmanager.net>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+# Settings
+
+- **Prefix:** `SETT`
+- **Status:** Draft
+
+## Summary
+
+How the user fits the game to themselves. The start page and the sidebar open the same settings.
+
+## Rules
+
+- A setting applies at once. There is no button to save settings.
+- Settings belong to the user, not to a career. They are in the `data` folder of [ADR 0009](../adr/0009-portable-data-folder.md), so they move with the game.
+- A setting never changes a result. Two users with the same save and the same choices get the same season.
+
+| Tab | Setting | Choices | Default |
+|---|---|---|---|
+| General | Language | Every language the game or an installed world has | The system's |
+| General | Theme | System, light, dark | System |
+| General | Commentary | Every moment, highlights, result only | Highlights |
+| General | Speed | Slow, normal, fast | Normal |
+| Accessibility | Text size | 100%, 125%, 150%, 200% | 100% |
+| Accessibility | Contrast | System, higher | System |
+| Accessibility | Motion | System, less | System |
+| Accessibility | Words on icons | On, off | Off |
+| Accessibility | Commentary for screen readers | At the match speed, slower, only when asked | At the match speed |
+
+- "Words on icons" shows the word beside morale, form and performance in tables.
+- The theme button in the top bar changes the same setting as the Theme row.
+- The **Files** tab shows the data folder, the saves, the installed worlds, the version and the licences. It can open or move the folder, import a save, and install or remove a world.
+- A world that a career uses can't be removed until the user deletes that career.
+- Moving the data folder copies everything, checks the copy, and only then uses the new place. If it fails, the old folder stays in use.
+- On Android and iOS the folder can't be moved, so the tab offers import and export only.
+- During a career, the settings page also has **Save game** and **Main menu**.
+
+### Ownership
+
+`app` owns settings and their defaults. `src` only shows them.
+
+## Moddable data
+
+A world can add languages. It can't change the user's settings.
+
+## Screens
+
+The [design language](../design/README.md#settings) has the pictures. In compact, Settings is under "More".
+
+## Scenarios
+
+### SETT-001: A setting survives a restart
+
+- **Given** the user chose the light theme
+- **When** they close the game and open it again
+- **Then** the theme is light
+
+### SETT-002: Settings don't change results
+
+- **Given** two copies of the same save, one at slow speed with every moment and one with the result only
+- **When** both play the same match with the same choices
+- **Then** the result is the same
+
+### SETT-003: A world in use stays
+
+- **Given** a career that uses an installed world
+- **When** the user tries to remove that world
+- **Then** the game refuses, and names the career
+
+### SETT-004: A failed move changes nothing
+
+- **Given** a new place for the data folder that is too small
+- **When** the user moves the folder there
+- **Then** the game says why it failed, and keeps using the old folder with every save in it
+
+### SETT-005: Broken settings don't stop the game
+
+- **Given** a settings file that can't be read
+- **When** the game starts
+- **Then** it uses the defaults, says so, and keeps the broken file under another name
+
+## Open questions
+
+None.

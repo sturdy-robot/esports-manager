@@ -16,7 +16,7 @@ How the world tells the user what happened. Things that need an answer never mix
 ## Rules
 
 - The **inbox** holds what needs the user, such as a player who wants to talk, an offer or a match day. Only the inbox stops **Continue**.
-- The **news page** holds results, transfers, patch notes, awards and satirical stories.
+- The **news page** holds results, transfers, new patches, awards and satirical stories.
 - News never says anything about a player's private life, and never uses a real name, nickname or logo.
 
 ### Ownership

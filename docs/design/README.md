@@ -96,7 +96,8 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 |---|---|
 | Activities | Scrim, strategy, review, practice, solo queue, stream, rest, match |
 | MOBA roles | Top, jungle, mid, bot, support |
-| Places | Home, inbox, news, squad, practice plan, staff, talent, transfers, leagues, finances |
+| Places | Home, inbox, news, squad, practice plan, staff, talent, transfers, leagues, finances, meta, settings |
+| Game | Resume, load, save, automatic save, world, import, export, delete, no team, leave |
 | Answers | Listen, encourage, be direct, demand more |
 | Actions | Continue, talk, contract, edit, skip, release, compare, filter, add, done, close, retry, more |
 | Performance | Terrible, bad, good, awesome, excellent, perfect |
@@ -105,8 +106,9 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 
 ## Layout
 
-- **Wide:** a sidebar that collapses to icons, a top bar with the team, search, theme and **Continue**, then the page.
-- **Compact:** a bottom bar with five places, and **Continue** above it.
+- **Wide:** a sidebar that collapses to icons, a top bar with the team, search, theme and **Continue**, then the page. **Settings** is at the bottom of the sidebar. When the window is short, the places above it scroll and it stays.
+- **Compact:** a bottom bar with five places, and **Continue** above it. The fifth place, "More", lists everything else, Meta and Settings included.
+- **Outside a career**, on the start page and in new game and load game, there is no sidebar. A task with steps has Back and Next at the bottom, in the same place on every step.
 - A component measures its own container, in rem. Larger text therefore switches to the smaller layout sooner, and nothing gets cut.
 - With very large text, the bottom bar shows the word only for the current place.
 
@@ -118,7 +120,7 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 
 ## Words
 
-- Buttons are verbs: "Prepare", "Release Pavio". The button that ends the turn is always "Continue".
+- Buttons are verbs: "Prepare", "Release Pavio". The button that ends the turn is always "Continue", and no other button uses that word. Opening the last save is "Resume", and moving through steps is "Next".
 - Labels must still fit when Portuguese makes them longer. They wrap and never shrink.
 
 ## Pictures
@@ -134,6 +136,42 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ![The Home screen, light](mockups/home-light.webp)
 ![The Home screen on a phone, dark](mockups/home-compact-dark.webp)
 ![The Home screen on a phone, light](mockups/home-compact-light.webp)
+
+### Start page
+
+![The start page, dark](mockups/start-dark.webp)
+![The start page, light](mockups/start-light.webp)
+![The start page before the first career](mockups/start-first-dark.webp)
+![The start page on a phone](mockups/start-compact-dark.webp)
+
+### New game
+
+![Choosing a world](mockups/new-world-dark.webp)
+![Creating the coach](mockups/new-coach-dark.webp)
+![Choosing a team](mockups/new-team-dark.webp)
+![Choosing when to start](mockups/new-start-dark.webp)
+![Choosing a team on a phone](mockups/new-team-compact-dark.webp)
+
+### Load game
+
+![Load game](mockups/load-dark.webp)
+![Load game on a phone](mockups/load-compact-dark.webp)
+
+### Settings
+
+![General settings](mockups/settings-general-dark.webp)
+![Accessibility settings](mockups/settings-accessibility-dark.webp)
+![Files](mockups/settings-files-dark.webp)
+![Settings on a phone](mockups/settings-compact-dark.webp)
+![The More page on a phone](mockups/more-compact-dark.webp)
+
+### Meta
+
+![Meta, overview, dark](mockups/meta-dark.webp)
+![Meta, overview, light](mockups/meta-light.webp)
+![Meta, champions](mockups/meta-champions-dark.webp)
+![Meta, patch notes](mockups/meta-notes-dark.webp)
+![Meta on a phone](mockups/meta-compact-dark.webp)
 
 ### Squad
 
