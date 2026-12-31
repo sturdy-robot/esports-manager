@@ -92,6 +92,30 @@ fn a_mod_that_points_at_nothing_is_named() {
 }
 
 #[test]
+fn only_text_nobody_could_read_can_hide_an_id() {
+    let lost = one("player:lost", &PLAYER.replace("team:jacare", "team:nobody"));
+    let disk = Disk::with_base().write("base/lost.ron", lost);
+    let missing = Reason::NoSuchThing("team:nobody".to_owned());
+
+    let disk = disk.write("base/notes.txt", "Hello");
+    let reasons = disk
+        .problems(&["base"])
+        .into_iter()
+        .map(|found| found.reason);
+    assert_eq!(reasons.collect::<Vec<_>>(), [missing, Reason::NotRon]);
+
+    let disk = disk.write("base/more.ron", [0xff, 0xfe]);
+    let reasons = disk
+        .problems(&["base"])
+        .into_iter()
+        .map(|found| found.reason);
+    assert_eq!(
+        reasons.collect::<Vec<_>>(),
+        [Reason::Unreadable, Reason::NotRon]
+    );
+}
+
+#[test]
 fn an_escape_cannot_hide_an_id_that_points_at_nothing() {
     let problem = player_with("role:mid", r"role:m\u{69}ddle");
     assert_eq!(
