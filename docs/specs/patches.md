@@ -17,6 +17,7 @@ The game changes under the teams, as the real one does. A patch moves which cham
 
 - A big patch comes before each split, and a small one in the middle of it.
 - The game writes the patches. It weakens champions that professional teams picked or banned too often, and strengthens the ones they ignored.
+- A big patch changes up to 15 champions, and a small one up to 6. Each changes by 1 to 4 OVR.
 - A patch sometimes changes an objective or how much each side of the map helps.
 - Patch notes on the news page list every change.
 - AI teams and the user learn about a patch on the same day.
@@ -49,4 +50,4 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-1. **How big is a patch?** Recommended: a big one changes up to 15 champions and a small one up to 6, by 1 to 4 OVR each.
+None.
