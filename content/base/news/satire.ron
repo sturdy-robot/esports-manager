@@ -1,0 +1,228 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    stories: {
+        "story:bush_study": (
+            portal: "portal:moita",
+            when: Anytime,
+            text: {
+                "en": (
+                    headline: "Study finds bush safe, says man who never checked it",
+                    summary: "“It looked empty from here”, he adds.",
+                    body: [
+                        "A new study says that the bush beside the river is completely safe. Its only author looked at it for two seconds, from far away.",
+                        "The second part of the study was cancelled, for reasons that are still in the bush.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Estudo diz que moita é segura, segundo homem que não olhou",
+                    summary: "“Daqui parecia vazia”, acrescenta.",
+                    body: [
+                        "Um novo estudo afirma que a moita ao lado do rio é totalmente segura. Seu único autor olhou para ela por dois segundos, de longe.",
+                        "A segunda parte do estudo foi cancelada, por motivos que continuam dentro da moita.",
+                    ],
+                ),
+            },
+        ),
+        "story:last_one": (
+            portal: "portal:moita",
+            when: Anytime,
+            text: {
+                "en": (
+                    headline: "“Last one and then bed”, says player for the sixth time",
+                    summary: "The sun declined to comment.",
+                    body: [
+                        "Shortly after midnight, a player announced one last game. Shortly before breakfast, the announcement was still valid.",
+                        "“I can’t stop on a loss”, the player explained. Experts say that a win would be no reason to stop either.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "“Última e vou dormir”, diz alguém pela sexta vez na noite",
+                    summary: "O sol não quis comentar.",
+                    body: [
+                        "Pouco depois da meia-noite, foi anunciada a última partida. Pouco antes do café da manhã, o anúncio ainda valia.",
+                        "“Não dá para parar na derrota”, diz a explicação oficial. Especialistas dizem que vitória também não é motivo para parar.",
+                    ],
+                ),
+            },
+        ),
+        "story:jungler_map": (
+            portal: "portal:moita",
+            when: Anytime,
+            text: {
+                "en": (
+                    headline: "Jungler arrives late and blames the map",
+                    summary: "“It’s bigger on the inside”, he explains.",
+                    body: [
+                        "Three team-mates waited for help in the top lane. Help was on its way, near some wolves.",
+                        "The wolves say he was very focused.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Caçador chega atrasado e culpa o mapa",
+                    summary: "“Por dentro é maior”, explica.",
+                    body: [
+                        "Três pessoas esperavam ajuda na rota do topo. A ajuda estava a caminho, perto de uns lobos.",
+                        "Os lobos dizem que nunca viram tanta concentração.",
+                    ],
+                ),
+            },
+        ),
+        "story:fifth_arrow": (
+            portal: "portal:moita",
+            when: Anytime,
+            text: {
+                "en": (
+                    headline: "Coach draws one more arrow, and now nobody knows the plan",
+                    summary: "Witnesses say that the fourth arrow was already too many.",
+                    body: [
+                        "The plan began as a circle and a line. Then came the arrows.",
+                        "At the end, the board looked like a plate of noodles. The team says it will “just fight and see”.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Comissão desenha mais uma seta, e ninguém mais entende o plano",
+                    summary: "Testemunhas dizem que a quarta seta já era demais.",
+                    body: [
+                        "O plano começou com um círculo e uma linha. Depois vieram as setas.",
+                        "No fim, o quadro parecia um prato de macarrão. A equipe diz que vai “só lutar e ver no que dá”.",
+                    ],
+                ),
+            },
+        ),
+        "story:muted_everyone": (
+            portal: "portal:moita",
+            when: Anytime,
+            text: {
+                "en": (
+                    headline: "Man mutes his whole team and hears birds for the first time",
+                    summary: "“There’s music in this game”, he says.",
+                    body: [
+                        "It happened in the third minute. First the chat went quiet, then the pings.",
+                        "He lost the game, and gave it five stars.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Homem silencia a equipe inteira e ouve passarinhos pela primeira vez",
+                    summary: "“Esse jogo tem música”, diz.",
+                    body: [
+                        "Foi aos três minutos. Primeiro o chat se calou, depois os alertas.",
+                        "Ele perdeu a partida e deu cinco estrelas.",
+                    ],
+                ),
+            },
+        ),
+        "story:ward_record": (
+            portal: "portal:moita",
+            when: Anytime,
+            text: {
+                "en": (
+                    headline: "Support places 60 wards, and team walks around all of them",
+                    summary: "“We like surprises”, says the top laner.",
+                    body: [
+                        "The map was so bright that the support needed sunglasses. Every danger was in plain view.",
+                        "The team met each one in person anyway.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Suporte coloca 60 sentinelas, e a equipe desvia de todas",
+                    summary: "“A gente gosta de surpresa”, diz quem joga no topo.",
+                    body: [
+                        "O mapa estava tão claro que dava para usar óculos escuros. Todo perigo estava à vista.",
+                        "Mesmo assim, a equipe fez questão de conhecer cada um pessoalmente.",
+                    ],
+                ),
+            },
+        ),
+        "story:patch_notes": (
+            portal: "portal:moita",
+            when: Anytime,
+            text: {
+                "en": (
+                    headline: "New patch ruins the game, says player who hasn’t read it",
+                    summary: "He plans to read it after he finishes complaining.",
+                    body: [
+                        "The patch notes came out at ten. The first complaint came out at nine fifty-eight.",
+                        "“I know what they did”, says the player. It changes the colour of a button.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Atualização estraga o jogo, diz homem que ainda não leu",
+                    summary: "Ele pretende ler depois que terminar de reclamar.",
+                    body: [
+                        "As notas saíram às dez. A primeira reclamação saiu às nove e cinquenta e oito.",
+                        "“Eu sei o que eles fizeram”, garante. A atualização muda a cor de um botão.",
+                    ],
+                ),
+            },
+        ),
+        "story:question_mark": (
+            portal: "portal:moita",
+            when: Anytime,
+            text: {
+                "en": (
+                    headline: "Question mark ping wins award for clear communication",
+                    summary: "The jury gave its reasons with three more.",
+                    body: [
+                        "It can mean “why”, “where”, “who” and “I saw that”. Everyone always knows which.",
+                        "The winner didn’t give a speech. It appeared over the trophy and made a noise.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Alerta de interrogação ganha prêmio de comunicação clara",
+                    summary: "O júri explicou a escolha com mais três.",
+                    body: [
+                        "Pode significar “por quê”, “onde”, “quem” e “eu vi isso aí”. Todo mundo sempre sabe qual.",
+                        "O alerta não fez discurso. Só apareceu em cima do troféu e fez barulho.",
+                    ],
+                ),
+            },
+        ),
+        "story:it_depends": (
+            portal: "portal:moita",
+            when: Anytime,
+            text: {
+                "en": (
+                    headline: "Analyst says “it depends” after only forty minutes",
+                    summary: "It is a new record for the programme.",
+                    body: [
+                        "The question was whether the blue side or the red side is better. There were graphs, a guest and a break.",
+                        "Next week, the guest will explain what it depends on.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Comentarista diz “depende” depois de apenas quarenta minutos",
+                    summary: "É um novo recorde do programa.",
+                    body: [
+                        "A pergunta era se o lado azul é melhor que o vermelho. Houve gráficos, visita no estúdio e intervalo.",
+                        "Na semana que vem, o programa explica do que depende.",
+                    ],
+                ),
+            },
+        ),
+        "story:short_stream": (
+            portal: "portal:moita",
+            when: Anytime,
+            text: {
+                "en": (
+                    headline: "Streamer promises a short stream on Monday, says goodbye on Wednesday",
+                    summary: "“I lost track of time”, says the chair.",
+                    body: [
+                        "It was going to be one game and a quick hello. The hello went well.",
+                        "The stream ended when the cat sat on the keyboard. The cat has more followers now.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Live rapidinha começa na segunda e se despede na quarta",
+                    summary: "“Perdi a noção do tempo”, diz a cadeira.",
+                    body: [
+                        "Seria uma partida e um oi rápido. O oi correu bem.",
+                        "A live acabou quando o gato sentou no teclado. Agora o gato tem mais seguidores.",
+                    ],
+                ),
+            },
+        ),
+    },
+)

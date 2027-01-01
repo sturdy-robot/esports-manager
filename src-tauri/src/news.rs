@@ -47,8 +47,9 @@ mod tests {
     use crate::commands::tests::{app_in, choices};
     use crate::{commands, matches};
 
+    // spec: NEWS-011
     #[test]
-    fn a_new_career_has_no_news() {
+    fn the_first_match_of_a_career_is_in_the_news() {
         let home = tempfile::tempdir().unwrap();
         let app = app_in(home.path(), "../content/base");
         let newest = || super::get_articles(app.state(), "en".to_owned(), 9);
@@ -67,6 +68,22 @@ mod tests {
         assert_eq!(newest(), Ok(Some(empty)));
         matches::go_on(app.state(), Vec::new()).unwrap();
         matches::play_match(app.state()).unwrap();
+        let list = newest().unwrap().unwrap();
+        let results: Vec<_> = list
+            .articles
+            .iter()
+            .filter_map(|card| card.result.as_ref().map(|result| (card, result)))
+            .filter(|(_, result)| {
+                let teams = [&result.winner.id, &result.loser.id];
+                teams.iter().any(|id| **id == "team:maen")
+            })
+            .collect();
+        let [(card, _)] = &results[..] else {
+            panic!("{list:?}");
+        };
+        let page = one(card.number).unwrap().unwrap();
+        assert_eq!(page.card.headline, card.headline);
+        assert!(card.drawing.is_some() && card.portal.logo.is_some());
         assert_eq!(one(9999), Ok(None));
     }
 }

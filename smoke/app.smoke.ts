@@ -203,7 +203,21 @@ async function playFirstMatch(app: WebdriverIO.Browser, team: string): Promise<s
   console.log(`${team} played on ${day}: ${title.trim()}`);
   checkAutomaticSaves();
   await app.$("footer").$("button*=Back to Home").click();
+  await checkNews(app, team);
   return dayOnHome(app);
+}
+
+/** spec: NEWS-011. The match is in the news, in words from the real world. */
+async function checkNews(app: WebdriverIO.Browser, team: string): Promise<void> {
+  await app.$("nav").$("a*=News").click();
+  const article = await app.$(`main article*=${team}`).getElement();
+  await article.waitForDisplayed({ timeout: 20_000 });
+  const words = (await article.getText()).replace(/\s+/g, " ");
+  if (words.includes("{$")) {
+    throw new Error(`an article still has a gap: ${words}`);
+  }
+  console.log(`the news wrote: ${words}`);
+  await app.$("nav").$("a*=Home").click();
 }
 
 const theme = (app: WebdriverIO.Browser) => app.$("html").getAttribute("data-theme");

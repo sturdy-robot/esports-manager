@@ -1,0 +1,715 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// English names a team as many people, and Portuguese names it without an article.
+(
+    stories: {
+        "story:two_headlines": (
+            portal: "portal:menos",
+            when: Win,
+            text: {
+                "en": (
+                    headline: "{$winner} beat {$loser}, and we used the right headline",
+                    summary: "It ended {$score}. The other headline is in the bin.",
+                    body: [
+                        "{$winner} beat {$loser} {$score} in the {$league}.",
+                        "We always write two headlines before a match, one for each result. The other one was funnier, but the match has to agree.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} vence {$loser}, e usamos o título certo",
+                    summary: "Terminou {$score}. O outro título foi para o lixo.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}, em partida válida pelo torneio {$league}.",
+                        "Sempre escrevemos dois títulos antes de cada partida, um para cada resultado. O outro era mais engraçado, mas a partida precisa concordar.",
+                    ],
+                ),
+            },
+        ),
+        "story:a_win_is_a_win": (
+            portal: "portal:menos",
+            when: Win,
+            text: {
+                "en": (
+                    headline: "{$winner} do what they came to do against {$loser}",
+                    summary: "{$score}, and then everybody went home.",
+                    body: [
+                        "Some wins end up in a highlight video. This one ends up in the table. {$winner} beat {$loser} {$score}.",
+                        "The table accepts both kinds.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} faz o que veio fazer contra {$loser}",
+                    summary: "{$score}, e depois todo mundo foi para casa.",
+                    body: [
+                        "Algumas vitórias vão parar em vídeo de melhores momentos. Esta vai parar na tabela. {$winner} venceu {$loser} por {$score}.",
+                        "A tabela aceita os dois tipos.",
+                    ],
+                ),
+            },
+        ),
+        "story:chat_was_right": (
+            portal: "portal:menos",
+            when: Win,
+            text: {
+                "en": (
+                    headline: "Chat said {$winner} would beat {$loser}. Chat also said the opposite",
+                    summary: "After a {$score}, half of it was right.",
+                    body: [
+                        "Before the match, the chat was sure that {$winner} would win. It was also sure that {$loser} would.",
+                        "{$winner} won {$score}. The chat says it knew all along, and for once half of it did.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "O chat disse que {$winner} venceria {$loser}. Também disse o contrário",
+                    summary: "Depois do {$score}, metade acertou.",
+                    body: [
+                        "Antes da partida, o chat tinha certeza da vitória de {$winner}. Também tinha certeza da vitória de {$loser}.",
+                        "{$winner} venceu por {$score}. O chat diz que já sabia, e desta vez metade sabia mesmo.",
+                    ],
+                ),
+            },
+        ),
+        "story:two_plans": (
+            portal: "portal:menos",
+            when: Win,
+            text: {
+                "en": (
+                    headline: "{$winner} had a plan. {$loser} had one too",
+                    summary: "{$score} says which one worked.",
+                    body: [
+                        "Both teams prepared for this match in the {$league}. We know because both coaches had paper.",
+                        "The paper of {$winner} was better, {$score}.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} tinha um plano. {$loser} também",
+                    summary: "O {$score} mostra qual deu certo.",
+                    body: [
+                        "As duas equipes se prepararam para esta partida do torneio {$league}. Sabemos disso porque havia papel na mão de todo mundo na comissão.",
+                        "O papel de {$winner} era melhor: {$score}.",
+                    ],
+                ),
+            },
+        ),
+        "story:one_base_left": (
+            portal: "portal:menos",
+            when: Win,
+            text: {
+                "en": (
+                    headline: "{$winner} finish with a base. {$loser} don’t",
+                    summary: "It was {$score}, and that was the whole difference.",
+                    body: [
+                        "The rules of this game are long, but the last one is simple: keep your base.",
+                        "{$winner} kept theirs against {$loser} and won {$score}.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} termina com uma base. {$loser}, não",
+                    summary: "Foi {$score}, e a diferença foi só essa.",
+                    body: [
+                        "As regras deste jogo são longas, mas a última é simples: não perca a sua base.",
+                        "{$winner} não perdeu a sua contra {$loser} e venceu por {$score}.",
+                    ],
+                ),
+            },
+        ),
+        "story:full_analysis": (
+            portal: "portal:menos",
+            when: Win,
+            text: {
+                "en": (
+                    headline: "Our full analysis of the match: {$winner} won",
+                    summary: "The long version adds that it was {$score}.",
+                    body: [
+                        "We watched {$winner} against {$loser} twice, with a notebook.",
+                        "The notebook says “{$winner}, {$score}” and has a drawing of a duck. We are happy with both.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Nossa análise completa da partida: {$winner} venceu",
+                    summary: "A versão longa acrescenta que foi {$score}.",
+                    body: [
+                        "Vimos {$winner} contra {$loser} duas vezes, com um caderno na mão.",
+                        "No caderno está escrito “{$winner}, {$score}”, ao lado do desenho de um pato. Gostamos dos dois.",
+                    ],
+                ),
+            },
+        ),
+        "story:comma_result": (
+            portal: "portal:comma",
+            when: Win,
+            text: {
+                "en": (
+                    headline: "{$winner} beat {$loser} {$score}",
+                    summary: "Result of the day in the {$league}.",
+                    body: [
+                        "{$winner} won against {$loser} in the {$league}. The score was {$score}.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} vence {$loser} por {$score}",
+                    summary: "Resultado do dia: {$league}.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}, em partida válida pelo torneio {$league}.",
+                    ],
+                ),
+            },
+        ),
+        "story:closest_was_handshake": (
+            portal: "portal:menos",
+            when: Win,
+            harsh: true,
+            text: {
+                "en": (
+                    headline: "{$loser} get close to {$winner} at last, during the handshake",
+                    summary: "Before that, it was {$score}.",
+                    body: [
+                        "{$winner} beat {$loser} {$score} in the {$league}.",
+                        "The handshake was even. Some say {$loser} were slightly ahead.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$loser} enfim chega perto de {$winner}, na hora do cumprimento",
+                    summary: "Antes disso, foi {$score}.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}, em partida válida pelo torneio {$league}.",
+                        "O cumprimento foi equilibrado. Há quem diga que {$loser} levou uma pequena vantagem.",
+                    ],
+                ),
+            },
+        ),
+        "story:coffee_machine": (
+            portal: "portal:menos",
+            when: Upset,
+            text: {
+                "en": (
+                    headline: "{$winner} beat {$loser}, and every prediction we had",
+                    summary: "It ended {$score}. Please don’t look for our tips.",
+                    body: [
+                        "Before the match, we asked the newsroom who would win. Everyone said {$loser}, except for one vote for the coffee machine.",
+                        "{$winner} won {$score}. The coffee machine is now our second best analyst.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} vence {$loser} e todos os nossos palpites",
+                    summary: "Terminou {$score}. Por favor, não procure o que dissemos antes.",
+                    body: [
+                        "Antes da partida, perguntamos à redação quem venceria. Todo mundo disse {$loser}, menos um voto na máquina de café.",
+                        "{$winner} venceu por {$score}. A máquina de café agora é a segunda melhor analista da casa.",
+                    ],
+                ),
+            },
+        ),
+        "story:nobody_told_them": (
+            portal: "portal:menos",
+            when: Upset,
+            text: {
+                "en": (
+                    headline: "{$loser} were supposed to win this one",
+                    summary: "Nobody told {$winner}, who won {$score}.",
+                    body: [
+                        "On paper, {$loser} had this match in the {$league}.",
+                        "It wasn’t played on paper. {$winner} won {$score}, and the paper has no comment.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Era para {$loser} vencer esta",
+                    summary: "Ninguém avisou {$winner}, que venceu por {$score}.",
+                    body: [
+                        "No papel, esta partida do torneio {$league} era de {$loser}.",
+                        "Não jogaram no papel. {$winner} venceu por {$score}, e o papel não quis comentar.",
+                    ],
+                ),
+            },
+        ),
+        "story:old_posts": (
+            portal: "portal:menos",
+            when: Upset,
+            text: {
+                "en": (
+                    headline: "People delete old posts after {$winner} beat {$loser}",
+                    summary: "{$score} was in nobody’s screenshots.",
+                    body: [
+                        "At noon, the internet knew that {$winner} had no chance against {$loser}. By night, it had always believed.",
+                        "The score was {$score}. We kept the screenshots.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Gente apaga posts antigos depois que {$winner} vence {$loser}",
+                    summary: "O {$score} não estava no print de ninguém.",
+                    body: [
+                        "Ao meio-dia, a internet sabia que {$winner} não tinha chance contra {$loser}. À noite, ela sempre tinha acreditado.",
+                        "O placar foi {$score}. Guardamos os prints.",
+                    ],
+                ),
+            },
+        ),
+        "story:comma_upset": (
+            portal: "portal:comma",
+            when: Upset,
+            text: {
+                "en": (
+                    headline: "{$winner} surprise {$loser} in the {$league}",
+                    summary: "The favourites lost {$score}.",
+                    body: [
+                        "{$winner} beat {$loser} {$score} in the {$league}.",
+                        "Most people expected {$loser} to win this one.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} surpreende {$loser}",
+                    summary: "Quem era favorito perdeu por {$score}.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}, em partida válida pelo torneio {$league}.",
+                        "A maioria esperava uma vitória de {$loser}.",
+                    ],
+                ),
+            },
+        ),
+        "story:forgot_how_to_lose": (
+            portal: "portal:menos",
+            when: WinningStreak,
+            text: {
+                "en": (
+                    headline: "{$winner} have forgotten how to lose",
+                    summary: "{$streak} wins in a row, and {$loser} couldn’t remind them.",
+                    body: [
+                        "{$winner} beat {$loser} {$score}. That makes {$streak} in a row.",
+                        "Losing is like riding a bike, they say. Nobody here has asked for the bike.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} esqueceu como se perde",
+                    summary: "São {$streak} vitórias seguidas, e {$loser} não conseguiu ajudar a lembrar.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}. Já são {$streak} seguidas.",
+                        "Dizem que perder é como andar de bicicleta. Por aqui, ninguém pediu a bicicleta.",
+                    ],
+                ),
+            },
+        ),
+        "story:out_of_headlines": (
+            portal: "portal:menos",
+            when: WinningStreak,
+            text: {
+                "en": (
+                    headline: "{$streak} in a row for {$winner}, and we are out of headlines",
+                    summary: "This time it was {$score} against {$loser}.",
+                    body: [
+                        "After the first win we wrote “good start”. After the second, “promising”.",
+                        "This is number {$streak}. {$winner} beat {$loser} {$score}, and our dictionary wants a day off.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$streak} seguidas para {$winner}, e acabaram nossos títulos",
+                    summary: "Desta vez foi {$score} contra {$loser}.",
+                    body: [
+                        "Depois da primeira vitória, escrevemos “bom começo”. Depois da segunda, “promete”.",
+                        "Esta é a número {$streak}. {$winner} venceu {$loser} por {$score}, e nosso dicionário pediu folga.",
+                    ],
+                ),
+            },
+        ),
+        "story:who_is_next": (
+            portal: "portal:menos",
+            when: WinningStreak,
+            text: {
+                "en": (
+                    headline: "{$winner} win again and ask who is next",
+                    summary: "{$loser} were number {$streak}.",
+                    body: [
+                        "There is a list on a wall somewhere, and {$winner} have just crossed out {$loser}. It was {$score}.",
+                        "The list has {$streak} lines through it, one after the other.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} vence de novo e pergunta quem é o próximo time",
+                    summary: "{$loser} foi o número {$streak}.",
+                    body: [
+                        "Em alguma parede existe uma lista, e {$winner} acaba de riscar {$loser}. Foi {$score}.",
+                        "A lista já tem {$streak} nomes riscados, um depois do outro.",
+                    ],
+                ),
+            },
+        ),
+        "story:comma_winning": (
+            portal: "portal:comma",
+            when: WinningStreak,
+            text: {
+                "en": (
+                    headline: "{$winner} reach {$streak} wins in a row",
+                    summary: "{$loser} are the latest to lose to them, {$score}.",
+                    body: [
+                        "{$winner} beat {$loser} {$score} in the {$league}.",
+                        "They have now won {$streak} matches in a row.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} chega a {$streak} vitórias seguidas",
+                    summary: "A última foi contra {$loser}, por {$score}.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}, em partida válida pelo torneio {$league}.",
+                        "Agora são {$streak} vitórias seguidas.",
+                    ],
+                ),
+            },
+        ),
+        "story:calendar_not_guilty": (
+            portal: "portal:menos",
+            when: LosingStreak,
+            text: {
+                "en": (
+                    headline: "{$loser} lose again, and the calendar says it isn’t to blame",
+                    summary: "{$streak} losses in a row, this one {$score}.",
+                    body: [
+                        "{$winner} beat {$loser} {$score} in the {$league}.",
+                        "After {$streak} losses in a row, people start to blame the calendar. We asked it. It only picks the days.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$loser} perde de novo, e o calendário diz que não tem culpa",
+                    summary: "São {$streak} derrotas seguidas, esta por {$score}.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}, em partida válida pelo torneio {$league}.",
+                        "Depois de {$streak} derrotas seguidas, alguém sempre culpa o calendário. Fomos falar com ele. Ele só escolhe os dias.",
+                    ],
+                ),
+            },
+        ),
+        "story:lost_and_found": (
+            portal: "portal:menos",
+            when: LosingStreak,
+            text: {
+                "en": (
+                    headline: "Lost: one win. If found, please return to {$loser}",
+                    summary: "They have been looking for it for {$streak} matches.",
+                    body: [
+                        "{$loser} looked for a win against {$winner} and found a {$score}.",
+                        "That makes {$streak} matches without one. It is about this big, and it answers to “finally”.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Procura-se uma vitória. Quem achar, favor devolver a {$loser}",
+                    summary: "A busca já dura {$streak} partidas.",
+                    body: [
+                        "{$loser} procurou uma vitória contra {$winner} e encontrou um {$score}.",
+                        "Já são {$streak} partidas sem ver uma. Ela é mais ou menos deste tamanho e atende por “até que enfim”.",
+                    ],
+                ),
+            },
+        ),
+        "story:next_one": (
+            portal: "portal:menos",
+            when: LosingStreak,
+            text: {
+                "en": (
+                    headline: "{$loser} say the next one will be different",
+                    summary: "They have said it {$streak} times now.",
+                    body: [
+                        "{$winner} won {$score}, and {$loser} have lost {$streak} in a row.",
+                        "“The next one will be different” is still true until the next one. We are saving this paragraph, just in case.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$loser} diz que a próxima vai ser diferente",
+                    summary: "Já disse isso {$streak} vezes.",
+                    body: [
+                        "{$winner} venceu por {$score}, e {$loser} chegou a {$streak} derrotas seguidas.",
+                        "“A próxima vai ser diferente” continua sendo verdade até a próxima. Vamos guardar este parágrafo, por via das dúvidas.",
+                    ],
+                ),
+            },
+        ),
+        "story:comma_losing": (
+            portal: "portal:comma",
+            when: LosingStreak,
+            text: {
+                "en": (
+                    headline: "{$loser} have now lost {$streak} in a row",
+                    summary: "{$winner} beat them {$score}.",
+                    body: [
+                        "{$winner} beat {$loser} {$score} in the {$league}.",
+                        "That makes {$streak} losses in a row for {$loser}.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$loser} chega a {$streak} derrotas seguidas",
+                    summary: "A última foi para {$winner}, por {$score}.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}, em partida válida pelo torneio {$league}.",
+                        "Para {$loser}, foi a {$streak}ª derrota seguida.",
+                    ],
+                ),
+            },
+        ),
+        "story:consistency": (
+            portal: "portal:menos",
+            when: LosingStreak,
+            harsh: true,
+            text: {
+                "en": (
+                    headline: "{$loser} have found consistency",
+                    summary: "{$streak} matches, {$streak} losses.",
+                    body: [
+                        "Every team in the world is looking for consistency. It is hard to play every week at the same level.",
+                        "{$loser} have done it {$streak} times in a row. {$winner} were there for the last one, {$score}.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$loser} encontrou a regularidade",
+                    summary: "{$streak} partidas, {$streak} derrotas.",
+                    body: [
+                        "Toda equipe do mundo procura regularidade. É difícil jogar no mesmo nível toda semana.",
+                        "{$loser} conseguiu {$streak} vezes seguidas. {$winner} viu a última de perto: {$score}.",
+                    ],
+                ),
+            },
+        ),
+        "story:generous": (
+            portal: "portal:menos",
+            when: LosingStreak,
+            harsh: true,
+            text: {
+                "en": (
+                    headline: "{$loser} are the most generous team around",
+                    summary: "{$winner} are the latest to get a win from them.",
+                    body: [
+                        "If your team needs a win, {$loser} are open all week.",
+                        "{$streak} matches in a row have ended the same way. {$winner} took theirs to go, {$score}.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$loser} é a equipe mais generosa do momento",
+                    summary: "{$winner} foi quem ganhou a última vitória.",
+                    body: [
+                        "Se a sua equipe precisa de uma vitória, {$loser} atende a semana toda.",
+                        "São {$streak} partidas seguidas com o mesmo final. {$winner} pediu a sua para viagem: {$score}.",
+                    ],
+                ),
+            },
+        ),
+        "story:view_from_the_top": (
+            portal: "portal:menos",
+            when: Leader,
+            text: {
+                "en": (
+                    headline: "{$winner} are first, and the table looks better from there",
+                    summary: "They beat {$loser} {$score}.",
+                    body: [
+                        "{$winner} beat {$loser} {$score} and lead the {$league}.",
+                        "Teams at the top say they don’t look at the table. Teams at the bottom say the same, for other reasons.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} lidera, e a tabela fica mais bonita lá de cima",
+                    summary: "A vitória contra {$loser} foi por {$score}.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score} e lidera a tabela do torneio {$league}.",
+                        "Quem está no topo diz que não olha a tabela. Quem está no fundo diz a mesma coisa, por outros motivos.",
+                    ],
+                ),
+            },
+        ),
+        "story:neck_pain": (
+            portal: "portal:menos",
+            when: Leader,
+            text: {
+                "en": (
+                    headline: "Want to see {$winner}? Look up",
+                    summary: "After a {$score} against {$loser}, they are first.",
+                    body: [
+                        "{$winner} are at the top of the {$league} after beating {$loser} {$score}.",
+                        "The rest of the league has asked for a lower table.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Quer ver {$winner}? Olhe para cima",
+                    summary: "Depois do {$score} contra {$loser}, ninguém está na frente.",
+                    body: [
+                        "{$winner} está no topo do torneio {$league} depois de vencer {$loser} por {$score}.",
+                        "As outras equipes pediram uma tabela mais baixa.",
+                    ],
+                ),
+            },
+        ),
+        "story:comma_leader": (
+            portal: "portal:comma",
+            when: Leader,
+            text: {
+                "en": (
+                    headline: "{$winner} are first in the {$league} after beating {$loser}",
+                    summary: "They won {$score}.",
+                    body: [
+                        "{$winner} beat {$loser} {$score}.",
+                        "At the end of the day, they are first in the table of the {$league}.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} está em primeiro depois de vencer {$loser}",
+                    summary: "A vitória foi por {$score}.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}.",
+                        "No fim do dia, está em primeiro na tabela do torneio {$league}.",
+                    ],
+                ),
+            },
+        ),
+        "story:no_games_left": (
+            portal: "portal:menos",
+            when: Close,
+            text: {
+                "en": (
+                    headline: "{$winner} and {$loser} only stop when there are no games left",
+                    summary: "It ended {$score}, in the last one.",
+                    body: [
+                        "{$winner} beat {$loser} {$score} in the {$league}.",
+                        "Both teams asked for one more. The rules said no.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} e {$loser} só param quando acabam os jogos",
+                    summary: "Terminou {$score}, no último.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}, em partida válida pelo torneio {$league}.",
+                        "Os dois lados pediram mais um. O regulamento não deixou.",
+                    ],
+                ),
+            },
+        ),
+        "story:nails": (
+            portal: "portal:menos",
+            when: Close,
+            text: {
+                "en": (
+                    headline: "{$winner} beat {$loser} in the last game, and nobody has nails left",
+                    summary: "{$score}, and it could have been the other way round.",
+                    body: [
+                        "{$winner} and {$loser} kept answering each other until somebody had to stop.",
+                        "{$winner} stopped last, {$score}. A nail salon near the arena has opened early.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} vence {$loser} no último jogo, e ninguém mais tem unha",
+                    summary: "{$score}, e podia ter sido o contrário.",
+                    body: [
+                        "{$winner} e {$loser} se responderam até alguém precisar parar.",
+                        "{$winner} ficou com a última palavra: {$score}. Uma manicure perto da arena abriu mais cedo.",
+                    ],
+                ),
+            },
+        ),
+        "story:comma_close": (
+            portal: "portal:comma",
+            when: Close,
+            text: {
+                "en": (
+                    headline: "{$winner} need every game to beat {$loser}",
+                    summary: "The last one decided it, {$score}.",
+                    body: [
+                        "{$winner} beat {$loser} {$score} in the {$league}.",
+                        "The last possible game decided the match.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} precisa de todos os jogos para vencer {$loser}",
+                    summary: "O último decidiu: {$score}.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}, em partida válida pelo torneio {$league}.",
+                        "O último jogo possível decidiu a partida.",
+                    ],
+                ),
+            },
+        ),
+        "story:before_the_traffic": (
+            portal: "portal:menos",
+            when: Sweep,
+            text: {
+                "en": (
+                    headline: "{$winner} win {$score} and leave before the traffic",
+                    summary: "{$loser} saw them for a short time.",
+                    body: [
+                        "{$winner} beat {$loser} {$score}, the shortest score the rules allow.",
+                        "The bus driver was still parking.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} vence por {$score} e vai embora antes do trânsito",
+                    summary: "{$loser} mal teve tempo de dar oi.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}, o placar mais curto que o regulamento permite.",
+                        "O ônibus ainda estava estacionando.",
+                    ],
+                ),
+            },
+        ),
+        "story:broom": (
+            portal: "portal:menos",
+            when: Sweep,
+            text: {
+                "en": (
+                    headline: "{$winner} bring a broom to the match against {$loser}",
+                    summary: "{$score}, and the stage is very clean.",
+                    body: [
+                        "{$winner} beat {$loser} {$score} in the {$league}.",
+                        "The cleaning staff thank them, and ask who will bring back the broom.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} leva uma vassoura para a partida contra {$loser}",
+                    summary: "{$score}, e o palco ficou limpinho.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}, em partida válida pelo torneio {$league}.",
+                        "A equipe de limpeza agradece e pergunta quem vai devolver a vassoura.",
+                    ],
+                ),
+            },
+        ),
+        "story:comma_sweep": (
+            portal: "portal:comma",
+            when: Sweep,
+            text: {
+                "en": (
+                    headline: "{$winner} beat {$loser} without losing a game",
+                    summary: "It ended {$score} in the {$league}.",
+                    body: [
+                        "{$winner} won {$score} against {$loser}.",
+                        "The last game of the schedule was not needed.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "{$winner} vence {$loser} sem perder nenhum jogo",
+                    summary: "Terminou {$score}.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}, em partida válida pelo torneio {$league}.",
+                        "O último jogo previsto não foi necessário.",
+                    ],
+                ),
+            },
+        ),
+        "story:also_there": (
+            portal: "portal:menos",
+            when: Sweep,
+            harsh: true,
+            text: {
+                "en": (
+                    headline: "Witnesses confirm that {$loser} were also at the match",
+                    summary: "{$winner} won it {$score}.",
+                    body: [
+                        "{$winner} beat {$loser} {$score}. We had to check the recording to be sure about the second name.",
+                        "Several people remember {$loser} walking in. One remembers them sitting down.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Testemunhas confirmam que {$loser} também esteve na partida",
+                    summary: "{$winner} venceu por {$score}.",
+                    body: [
+                        "{$winner} venceu {$loser} por {$score}. Tivemos que ver a gravação para confirmar o segundo nome.",
+                        "Várias pessoas se lembram de ver {$loser} entrar. Uma se lembra de ver sentar.",
+                    ],
+                ),
+            },
+        ),
+    },
+)
