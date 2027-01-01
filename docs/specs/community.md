@@ -32,7 +32,7 @@ The game is a love letter to the esports community, so its world has more than p
 | Caster | Their style, the matches they cast next, and the user's matches they cast |
 | Another team's coach | Their team's last matches, their record against the user, and how their teams play |
 
-- How another coach's teams play stays hidden until the user's staff has watched enough of their matches.
+- How another coach's teams play stays hidden until the user's staff has watched five of their matches. The [staff spec](staff.md) owns who watches.
 - What a person thinks of the user, a team or a player shows as an arrow, as morale does, with one word. It never shows as a number.
 - The people of the base world are satirical nods to real ones, by the rules in [the core loop](core-loop.md). The jokes are kind. The game can play with someone's catchphrase or style, and never invents a scandal about them, insults them or touches their private life.
 
@@ -170,4 +170,4 @@ The [design language](../design/README.md#news) has the pictures of the feed and
 
 ## Open questions
 
-- **How many matches must the staff watch to know how another coach's teams play?** Recommendation: five, because a league's round gives most teams seven. The [staff spec](staff.md) owns who watches.
+None.
