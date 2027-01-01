@@ -15,6 +15,7 @@ mod photo;
 mod picture;
 mod problem;
 mod random;
+mod round_robin;
 mod save;
 mod save_files;
 mod saves;
@@ -41,6 +42,9 @@ pub use offer::{
 pub use photo::{BadPhoto, Measured, Part, Photo, cut_photo, measure, open_photo};
 pub use picture::{ChosenPicture, CoachPicture};
 pub use problem::{BadPicture, Grammar, Place, Problem, Reason, Rule, ValueType};
+pub use round_robin::{
+    LeadsTo, MatchDayView, MatchView, MorePlaces, RoundRobinView, TableGroup, TableLine,
+};
 pub use save::{BrokenSave, KeptMatch, KeptTournament, Now, Save};
 pub use save_files::{Imported, NotExported, NotImported, save_file_name};
 pub use saves::{
@@ -53,10 +57,7 @@ pub use settings::{
 };
 pub use squad::{RoleSummary, Squad, SquadPlayer, squad};
 pub use start::{Careers, Choices, NotStarted, Pronouns, Start, start};
-pub use tournament_page::{
-    LeadsTo, MatchDayView, MatchView, MorePlaces, RoundRobinView, StageView, TableGroup, TableLine,
-    TournamentPage, tournament_page,
-};
+pub use tournament_page::{StageView, TournamentPage, tournament_page};
 pub use tournaments::{Moment, SplitSummary, TournamentLine, TournamentSummary, tournaments};
 pub use version::{NotAVersion, Version};
 pub use world::{
