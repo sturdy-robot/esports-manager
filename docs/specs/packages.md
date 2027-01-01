@@ -80,7 +80,7 @@ This version reads regions, teams, players, roles, backgrounds, tournaments, por
 
 - **Region:** its name. New Game groups the teams by region.
 - **Team:** name, a tag of two to four capital letters or digits, its region, a main colour such as `"#e5203a"`, and a logo if it has one. News scenes use the colour, and a team without one gets grey. `gender` says how texts refer to the name in each language that needs it. See [below](#words-that-follow-a-name). A square logo looks best. It must read well at 24 pixels, on dark and on light.
-- **Portal:** its name, logo, and the kinds of news it writes.
+- **Portal:** its name, logo, the kinds of news it writes, and its region. Without a region it is worldwide.
 - **Scene:** its picture, the kind of news it is for, and the event if it is only for one. The kinds are in the [news spec](news.md#articles).
 - **Excerpt:** its portal, its part of an article, when it fits, and its text in each language. See [below](#excerpts).
 - **Story:** its portal and its text in each language. See [below](#stories).
@@ -167,6 +167,7 @@ excerpts: {
 - `when` is the event it needs. Without it, the excerpt fits any match. A `Detail` always has one.
 - `unless` lists the events that it doesn't go with.
 - `after` is only for an `Ending`. It names an opening, a detail or an aside of the same portal, and the ending needs it in the same article.
+- `side` is `Won` or `Lost`, for a match in which a team of the portal's region played one from another region and won, or lost. Without it, the excerpt takes no side.
 - `harsh: true` is for one that is hard on the loser.
 - A title has at most 100 characters, a summary 160, and a paragraph 500. A name to fill in counts as it is written. Words with several forms count as the longest one.
 - A name between `{$` and `}` is filled in by the game: `winner`, `loser`, `score` and `league`. An excerpt about a streak can also use `streak`.
