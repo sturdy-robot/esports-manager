@@ -288,11 +288,15 @@ CREATE TABLE articles (
     loser TEXT REFERENCES teams (id),
     won INTEGER,
     lost INTEGER,
+    -- 1 when the match lists the winner second.
+    winner_second INTEGER,
     streak INTEGER,
     CHECK ((winner IS NULL) = (tournament IS NULL)),
     CHECK ((winner IS NULL) = (loser IS NULL)),
     CHECK ((winner IS NULL) = (won IS NULL)),
     CHECK ((winner IS NULL) = (lost IS NULL)),
+    CHECK ((winner IS NULL) = (winner_second IS NULL)),
+    CHECK (winner_second IN (0, 1)),
     CHECK (streak IS NULL OR winner IS NOT NULL)
 ) STRICT;
 

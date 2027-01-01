@@ -89,6 +89,9 @@ pub struct ArticleCard {
     /// The drawing on top, as the text of an SVG picture in the teams' colours.
     /// A world can have none that fits.
     pub drawing: Option<String>,
+    /// Whether to show the drawing the other way round, because the winner is on
+    /// the right.
+    pub is_mirrored: bool,
     /// How the match ended, if it is about one.
     pub result: Option<ArticleResult>,
 }
@@ -105,14 +108,19 @@ pub struct PortalSummary {
 /// The match that an article is about.
 #[derive(Debug, PartialEq, Eq, Serialize, Type)]
 pub struct ArticleResult {
-    /// Who won. A drawing has this team on its left.
-    pub winner: TeamSummary,
-    /// Who lost.
-    pub loser: TeamSummary,
-    /// The games that the winner won.
+    /// The team that the match lists first, on the left of a picture.
+    pub first: ArticleSide,
+    /// The other team.
+    pub second: ArticleSide,
+}
+
+/// One team in the result of a match.
+#[derive(Debug, PartialEq, Eq, Serialize, Type)]
+pub struct ArticleSide {
+    /// Which team.
+    pub team: TeamSummary,
+    /// The games that it won.
     pub won: u8,
-    /// The games that the winner lost.
-    pub lost: u8,
 }
 
 /// A whole article.
@@ -208,6 +216,7 @@ struct Facts {
     tournament: Option<TournamentSummary>,
     colours: [String; 2],
     games: (u8, u8),
+    is_winner_second: bool,
     streak: Option<u32>,
 }
 
@@ -246,12 +255,11 @@ impl Telling {
             headline: plain(text.map(|text| &text.headline)),
             summary: plain(text.map(|text| &text.summary)),
             drawing: drawing.map(|drawing| self.paint(&drawing)),
-            result: self.about.as_ref().map(|facts| ArticleResult {
-                winner: facts.winner.clone(),
-                loser: facts.loser.clone(),
-                won: facts.games.0,
-                lost: facts.games.1,
-            }),
+            is_mirrored: self
+                .about
+                .as_ref()
+                .is_some_and(|facts| facts.is_winner_second),
+            result: self.about.as_ref().map(Facts::result),
         })
     }
 
@@ -313,6 +321,7 @@ impl Facts {
             winner,
             loser,
             games,
+            is_winner_second,
             streak,
         } = about;
         let mut colours = [NO_COLOUR; 2].map(str::to_owned);
@@ -331,8 +340,24 @@ impl Facts {
             tournament: kept.map(|kept| TournamentSummary::new(id, &kept.tournament, kept.logo)),
             colours,
             games: *games,
+            is_winner_second: *is_winner_second,
             streak: *streak,
         })
+    }
+
+    fn result(&self) -> ArticleResult {
+        let side = |team: &TeamSummary, won| ArticleSide {
+            team: team.clone(),
+            won,
+        };
+        let winner = side(&self.winner, self.games.0);
+        let loser = side(&self.loser, self.games.1);
+        let (first, second) = if self.is_winner_second {
+            (loser, winner)
+        } else {
+            (winner, loser)
+        };
+        ArticleResult { first, second }
     }
 
     fn word(&self, fill: Fill) -> Option<Word> {

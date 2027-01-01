@@ -170,6 +170,11 @@ export type ArticleCard = {
 	 *  A world can have none that fits.
 	 */
 	drawing?: string | null,
+	/**
+	 *  Whether to show the drawing the other way round, because the winner is on
+	 *  the right.
+	 */
+	is_mirrored: boolean,
 	/**  How the match ended, if it is about one. */
 	result?: ArticleResult | null,
 };
@@ -194,14 +199,18 @@ export type ArticlePage = {
 
 /**  The match that an article is about. */
 export type ArticleResult = {
-	/**  Who won. A drawing has this team on its left. */
-	winner: TeamSummary,
-	/**  Who lost. */
-	loser: TeamSummary,
-	/**  The games that the winner won. */
+	/**  The team that the match lists first, on the left of a picture. */
+	first: ArticleSide,
+	/**  The other team. */
+	second: ArticleSide,
+};
+
+/**  One team in the result of a match. */
+export type ArticleSide = {
+	/**  Which team. */
+	team: TeamSummary,
+	/**  The games that it won. */
 	won: number,
-	/**  The games that the winner lost. */
-	lost: number,
 };
 
 /**  What a coach can have done before. */

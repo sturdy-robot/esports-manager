@@ -74,7 +74,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Meter` | Stamina, skills, synergy | Never without its number or word | Ours |
 | `LeadArticle` | The newest article, at the top of the news | Picture, headline, summary, a button that opens it, then its `Byline`. Side by side where there is room | `ArticlePicture` |
 | `SmallArticle` | The articles after it | Picture, headline as the link, summary, `Byline` | `ArticlePicture` |
-| `ArticlePicture` | The scene of an article | With both logos and the score if it is about a match, and the winner on the left. Dark in both themes. Logos shrink when large text leaves no room. Screen readers skip it, because the headline says the same | Ours |
+| `ArticlePicture` | The scene of an article | With both logos and the score if it is about a match, in the order of the match. Dark in both themes. Logos shrink when large text leaves no room. Screen readers skip it, because the headline says the same | Ours |
 | `Byline` | Where an article comes from | The portal's logo and name, then the day | Ours |
 | `EntityRow` | A person, team or champion in a list | Icon, name, one line of detail, rating | Ours |
 | `ChampionPicture` | A champion, square or tall | The package's picture, or a figure for its class. The champion's name is always with it, or in its tooltip | Ours |

@@ -47,6 +47,8 @@ pub struct AboutMatch {
     pub loser: TeamId,
     /// The games that the winner won, and those that it lost.
     pub games: (u8, u8),
+    /// Whether the match lists the winner second, so a picture has it on the right.
+    pub is_winner_second: bool,
     /// How many matches the streak has, in a story about one.
     pub streak: Option<u32>,
 }
@@ -72,7 +74,7 @@ pub struct NewsChoices {
 }
 
 /// Writes about today's matches: the user's, and the most surprising of the
-/// others in the user's leagues.
+/// others in the user's leagues. The user's comes last, so it leads the news.
 pub(crate) fn about_matches(
     save: &mut dyn Save,
     today: Date,
@@ -80,15 +82,16 @@ pub(crate) fn about_matches(
 ) -> Result<Vec<Article>, BrokenSave> {
     let team = save.now()?.team;
     let mut others = Vec::new();
-    let mut matches = Vec::new();
+    let mut own = Vec::new();
     for result in results.iter().filter_map(Won::new) {
         if [result.winner, result.loser].contains(&&team) {
-            matches.push(result);
+            own.push(result);
         } else if is_league_of(save, &team, &result)? {
             others.push(result);
         }
     }
-    matches.extend(others.into_iter().min_by_key(|result| result.chance));
+    let surprise = others.into_iter().min_by_key(|result| result.chance);
+    let matches: Vec<_> = surprise.into_iter().chain(own).collect();
     if matches.is_empty() {
         return Ok(Vec::new());
     }
@@ -251,6 +254,7 @@ impl Desk {
             winner: result.winner.clone(),
             loser: result.loser.clone(),
             games: result.games,
+            is_winner_second: result.winner == &result.due.game.teams.1,
             streak: facts.streak(event),
         };
         let story = story.clone();

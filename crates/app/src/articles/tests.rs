@@ -7,7 +7,7 @@ use domain::{
     SceneId, Story, StoryId, StoryText, Template,
 };
 
-use super::{ArticlePage, NewsArchive, Word, article, articles};
+use super::{ArticlePage, ArticleResult, ArticleSide, NewsArchive, Word, article, articles};
 use crate::save::fake::OneTeam;
 use crate::test_world::cup;
 use crate::test_world::played_cup::{self, TEAMS};
@@ -128,6 +128,8 @@ fn one(number: u32) -> KeptArticle {
         winner: "team:strong".parse().unwrap(),
         loser: "team:us".parse().unwrap(),
         games: (2, 1),
+        // Every fourth article has the winner on the left.
+        is_winner_second: number % 4 != 1,
         streak: Some(4),
     };
     let (story, scene, about) = if number % 2 == 1 {
@@ -168,9 +170,22 @@ fn a_card_says_what_happened() {
     assert_eq!(card.portal.logo.as_deref(), Some("<svg/>"));
     assert_eq!(card.headline, "team:strong 2\u{2013}1 Us");
     assert_eq!(card.summary, "4 in Cup");
-    let result = card.result.unwrap();
-    assert_eq!((&*result.winner.id, result.won), ("team:strong", 2));
-    assert_eq!((&*result.loser.id, result.lost), ("team:us", 1));
+}
+
+// spec: NEWS-008
+#[test]
+fn a_picture_has_the_sides_of_the_match() {
+    let sides = |number| {
+        let card = page(number, "en").card;
+        let ArticleResult { first, second } = card.result.unwrap();
+        let side = |side: ArticleSide| (side.team.id, side.won);
+        (side(first), side(second), card.is_mirrored)
+    };
+    let (strong, us) = (("team:strong".to_owned(), 2), ("team:us".to_owned(), 1));
+    assert_eq!(sides(1), (strong.clone(), us.clone(), false));
+    // A drawing has the winner's side on its left.
+    assert_eq!(sides(3), (us, strong, true));
+    assert!(!page(2, "en").card.is_mirrored);
 }
 
 // spec: NEWS-008

@@ -336,6 +336,7 @@ diesel::table! {
         loser -> Nullable<Text>,
         won -> Nullable<Integer>,
         lost -> Nullable<Integer>,
+        winner_second -> Nullable<Integer>,
         streak -> Nullable<Integer>,
     }
 }

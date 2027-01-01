@@ -59,7 +59,10 @@ function Articles({ list: { articles, has_more }, isLoading, onMore }: ArticlesP
   if (!newest) {
     return (
       <div className="bg-raised">
-        <ArticlePicture article={{ drawing: emptyArena, result: null }} size="page" />
+        <ArticlePicture
+          article={{ drawing: emptyArena, is_mirrored: false, result: null }}
+          size="page"
+        />
         <div className="px-5 py-2">
           <EmptyState title={l10n.getString("news-none")} help={l10n.getString("news-none-help")} />
         </div>

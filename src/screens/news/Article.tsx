@@ -97,7 +97,7 @@ function Piece({ word }: { readonly word: Word }) {
   return (
     <a
       href={tournamentAddress(word.tournament.id)}
-      className="-my-3 inline-flex min-h-11 min-w-11 items-center align-middle text-link hover:underline"
+      className="-my-3 inline-block min-w-11 py-3 text-link hover:underline"
     >
       <Logo logo={word.tournament.logo} />
       {word.tournament.name}
@@ -120,7 +120,7 @@ function Other({ article }: { readonly article: ArticleCard }) {
       className="flex min-h-11 items-center gap-3 font-medium hover:underline"
     >
       <span aria-hidden="true" className="relative h-14 w-24 shrink-0 bg-scene">
-        {article.drawing && <Scene drawing={article.drawing} />}
+        {article.drawing && <Scene drawing={article.drawing} isMirrored={article.is_mirrored} />}
       </span>
       <span className="min-w-0 break-words">{article.headline}</span>
     </a>

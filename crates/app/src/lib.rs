@@ -42,8 +42,8 @@ mod world;
 
 pub use about::{About, about};
 pub use articles::{
-    ArticleCard, ArticleList, ArticlePage, ArticleResult, NewsArchive, PortalSummary, Word,
-    article, articles,
+    ArticleCard, ArticleList, ArticlePage, ArticleResult, ArticleSide, NewsArchive, PortalSummary,
+    Word, article, articles,
 };
 pub use career::{Career, OwnLeague, TeamSummary, career};
 pub use characters::first_characters;

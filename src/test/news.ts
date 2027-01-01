@@ -40,9 +40,14 @@ function card(number: number, language: string): ArticleCard {
     headline: headlines[isSatire ? 1 : 0] ?? "",
     summary: isPortuguese ? "Ninguém se surpreendeu." : "Nobody was surprised.",
     drawing: isSatire ? BUSH : ARENA,
+    // The match lists the winner second.
+    is_mirrored: !isSatire,
     result: isSatire
       ? null
-      : { winner: team("Capivaras"), loser: team("Boitatá"), won: 2, lost: 1 },
+      : {
+          first: { team: team("Boitatá"), won: 1 },
+          second: { team: team("Capivaras"), won: 2 },
+        },
   };
 }
 
