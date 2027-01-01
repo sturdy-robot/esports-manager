@@ -64,7 +64,7 @@ How a MOBA game plays out once the draft is over. Every result has a cause that 
 - The record keeps the games of a series in order.
 - **A turning point has a cause.** It is more likely in a team with weak shotcalling. Players with low mentality get worse in matches that decide a lot, and those with low tilt resistance get worse after a game that went wrong.
 - The numbers add up: the kills of one team are the deaths of the other.
-- Until the engine is there, the game makes the record from the result, the strength of each player, their form and their morale. A stronger player has a good game more often, and anyone can have a bad day. The engine replaces this, and the record stays the same.
+- Until the engine is there, the game makes the record from the result, the strength of each player, their form and their morale. A stronger player has a good game more often, and anyone can have a bad day. The engine replaces this, and the record stays the same. **Until then, a bad call or tilt says how a game was lost, and doesn't change who wins.**
 
 ### How long games last
 

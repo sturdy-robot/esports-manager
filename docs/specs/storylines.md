@@ -17,7 +17,7 @@ What makes a match worth telling. A storyline is a situation that fans remember,
 
 - **A storyline is a set of facts that are all true for one match.** Nothing else decides it, so an article never says something that didn't happen.
 - Packages define storylines. A mod can add one without any code, because it only puts facts together.
-- A storyline is `Huge`, `Big` or `Small`. The biggest one leads the article: its title, its scene and its first paragraph after the result. A second one can have a paragraph too.
+- A storyline is `Huge`, `Big` or `Small`. The biggest one leads the article. A second one can have a paragraph too.
 - Between two of the same size, the one told longest ago about that team leads.
 - **A storyline about a run comes back only when the run has grown by three or has ended.** So a team that always wins isn't the same news every week.
 - A match without a storyline gets an ordinary article, and it may say that the match was ordinary or boring.
@@ -73,15 +73,17 @@ A number in parentheses can be changed in each storyline.
 | Fact | When it is true |
 |---|---|
 | `Pentakill`, `QuadraKill` | The player got one |
+| `Best`, `Worst` | The best player of the winning team, or the worst of the losing one |
+| `NeverDied`, `DiedOften(6)` | The player died in no game of the match, or that many times in one |
 | `GreatDay`, `BadDay` | The player's mark for the match was "excellent" or better, or "terrible" |
 | `WonAlone` | The player had a great day in the losing team |
-| `IsStar` | The player is among the five with the best marks in the league this season |
+| `IsStar` | Before this match, the player was among the five with the best marks in the league this season, after at least three matches |
 | `IsRookie`, `IsDebut` | It is the player's first season, or first match |
 | `IsBack` | The player had retired, and returned |
 | `OldTeam` | The player beat a team they used to play for |
 | `CameIn` | The player replaced someone during the series, and the team won from then on |
 
-All the player facts of one storyline are about the same player.
+All the player facts of one storyline are about the same player. Its texts call them `player`, whoever it is.
 
 ### The storylines of the base world
 
@@ -122,7 +124,8 @@ All the player facts of one storyline are about the same player.
 
 - **From the results alone:** everything about the teams, and the sizes, runs and places.
 - **With the record of a game:** the series, the games and the players.
-- **With playoffs, international events and next seasons:** what was at stake.
+- **With playoffs:** `Final`, `LoserOut` and `WinnerIn`. CBLOKO has playoffs in its first weeks, so these come first.
+- **With international events and next seasons:** the rest of what was at stake.
 - **With transfers and retirement:** the old team, the debut and the return.
 
 A package can already use every fact. One that the game can't know yet is never true.

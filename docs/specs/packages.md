@@ -140,33 +140,30 @@ The [news spec](news.md#how-an-article-is-put-together) says how the game puts t
 
 ```ron
 excerpts: {
-  "excerpt:menos_pigeon": (
+  "excerpt:menos_result_3": (
     portal: "portal:menos",
-    part: Aside,
+    part: Result,
     text: {
-      "en": "A round pigeon watched the whole match from the roof.",
-      "pt-BR": "Um pombo redondo assistiu à partida inteira do telhado.",
+      "en": "{$winner} beat {$loser} {$score} in {$league}.",
+      "pt-BR": "{O|A $winner} ganhou {do|da $loser} por {$score} {no|na $league}.",
     },
   ),
-  "excerpt:menos_pigeon_leaves": (
+  "excerpt:menos_great_day_2": (
     portal: "portal:menos",
-    part: Ending,
-    after: "excerpt:menos_pigeon",
-    text: {"en": "The pigeon left without giving an interview.", "pt-BR": "..."},
-  ),
-  "excerpt:menos_relieved": (
-    portal: "portal:menos",
-    part: Summary,
-    unless: [WinnerWon(3), Sweep],
-    text: {"en": "{$winner} looked relieved enough not to complain.", "pt-BR": "..."},
+    part: Detail,
+    when: [GreatDay],
+    unless: [WonAlone],
+    text: {
+      "en": "Nobody was better than {$player}, who finished {$kda}.",
+      "pt-BR": "Não teve ninguém melhor que {$player} na partida, com {$kda}.",
+    },
   ),
 },
 ```
 
-- `part` is `Title`, `Summary`, `Opening`, `Result`, `Detail`, `Aside` or `Ending`.
+- `part` is `Title`, `Summary`, `Result` or `Detail`.
 - `storyline` names the [storyline](storylines.md) it tells. Otherwise `when` lists the facts it needs, and without either it fits any match. A `Detail` always has one of them.
 - `unless` lists the facts that it doesn't go with.
-- `after` is only for an `Ending`. It names an opening, a detail or an aside of the same portal, and the ending needs it in the same article.
 - `side` is `Won` or `Lost`, for a match in which a team of the portal's region played one from another region and won, or lost. Without it, the excerpt takes no side.
 - `harsh: true` is for one that is hard on the loser.
 - A title has at most 100 characters, a summary 160, and a paragraph 500. A name to fill in counts as it is written. Words with several forms count as the longest one.
@@ -431,12 +428,6 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a text with `{o|a $score}`
 - **When** the game reads the package
 - **Then** the problem has the file, the line and the gaps that the text can use
-
-### PKGE-034: A joke that continues another portal's
-
-- **Given** an ending of Menos Esports that comes after an aside of Comma Esports
-- **When** the game reads the package
-- **Then** the problem has the file, the line and the excerpt it names
 
 ### PKGE-035: A result without the score
 

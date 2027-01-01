@@ -90,20 +90,8 @@ The leagues, the international events and the year they fit into. The [research]
 
 - Worlds starts with a Swiss stage. It has no play-in.
 
-These are the places until the sixth league is there. With it, the events have the real places:
+These are the places until the sixth league is there. With it, each event has the places of the [real one](../research/season-2026.md): 8 teams in the first, 11 in the second and 19 in the last, which then starts with a play-in of four teams for the 16th place of the Swiss stage.
 
-| Based on | First Stand | MSI | Worlds, Swiss stage | Worlds, play-in |
-|---|---|---|---|---|
-| LCK | 2 | 2 | 4 | |
-| LPL | 2 | 2 | 4 | |
-| LEC | 1 | 2 | 2 | 1 |
-| LCS | 1 | 2 | 2 | 1 |
-| CBLOL | 1 | 1 | 1 | 1 |
-| LCP | 1 | 2 | 2 | 1 |
-| **Teams** | **8** | **11** | **15** | **4** |
-
-- The play-in of Worlds has four teams in a double elimination bracket, and its winner is the 16th team of the Swiss stage.
-- MSI also starts with a play-in of four teams for one place. The other seven go straight to its bracket.
 - **Which place goes to which stage is package data,** like every other source. A package for 2025, when the format was different, only changes those lists.
 
 ### The break in December
@@ -243,4 +231,4 @@ Packages define tournaments, splits, stages, dates, places and points, with a na
 
 ## Open questions
 
-None.
+1. Which places start in the play-in of the last event? The organiser's page doesn't say. A summary of a news site says the second place of CBLOL and the third ones of LEC, LCS and LCP, with all four of the LCK in the Swiss stage. Recommended: read the event's rules before that league is built.
