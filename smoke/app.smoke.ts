@@ -149,6 +149,22 @@ async function checkPictures(app: WebdriverIO.Browser): Promise<void> {
   console.log("the players have their pictures");
 }
 
+/** The calendar of the user's league comes from the world, through the save. */
+async function checkTournaments(app: WebdriverIO.Browser, team: string): Promise<void> {
+  await app.$("nav").$("a*=Tournaments").click();
+  await app.$("h1=Tournaments").waitForDisplayed();
+  await app.$("//tr[contains(., 'Your league')]//a").click();
+  await app.$(`//table//th[contains(., '${team}')]`).waitForDisplayed();
+  const teams = await app.$$("//table//tbody//th[@scope='row']").length;
+  await app.$("button*=All match days").click();
+  await app.$("button*=Table").waitForDisplayed();
+  const days = await app.$$("main section ul").length;
+  if (teams < 2 || days < teams - 1) {
+    throw new Error(`the league has ${teams} teams and ${days} match days`);
+  }
+  console.log(`the league has ${teams} teams and ${days} match days`);
+}
+
 const theme = (app: WebdriverIO.Browser) => app.$("html").getAttribute("data-theme");
 
 /** Chooses the theme that the system doesn't have, and returns it. */
@@ -282,6 +298,7 @@ try {
   let team = "";
   await withGame(async (app) => {
     team = await startCareer(app);
+    await checkTournaments(app, team);
     chosen = await chooseOtherTheme(app);
   });
   await checkRestart(chosen, team);

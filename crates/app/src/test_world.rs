@@ -4,6 +4,7 @@
 
 //! A small world for tests: a strong team, a weak one and one without players.
 
+pub(crate) mod played_cup;
 mod tournaments;
 
 use std::collections::BTreeMap;

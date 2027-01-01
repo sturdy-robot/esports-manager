@@ -19,12 +19,15 @@ interface MatchDayProps {
 /** The matches of one day, with their scores or their times. */
 export function MatchDay({ day, page, bestOf }: MatchDayProps) {
   const { l10n } = useLocalization();
+  const number = { number: day.number };
   const isToday = day.day === page.today;
   const date = l10n.getString("match-day-date", { day: gameDay(day.day) });
   const length = bestOf === undefined ? "" : l10n.getString("match-best-of", { games: bestOf });
   return (
     <Card
-      title={l10n.getString(isToday ? "match-day-today" : "match-day", { number: day.number })}
+      title={
+        isToday ? l10n.getString("match-day-today", number) : l10n.getString("match-day", number)
+      }
       detail={isToday && length ? length : date}
     >
       <ul>
