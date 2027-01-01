@@ -71,12 +71,12 @@ async function checkCountries(app: WebdriverIO.Browser): Promise<void> {
   console.log(`${count} countries have a name and a flag`);
 }
 
-/** The list changes while it filters, so a click before it settles can miss. */
+/** The list moves while it filters, so a click can miss. The key can't. */
 async function chooseCountry(app: WebdriverIO.Browser, name: string): Promise<void> {
   const field = app.$('input[role="combobox"]');
   await field.setValue(name);
   await app.waitUntil(async () => (await app.$$("[role=option]").length) === 1);
-  await app.$("[role=option]").click();
+  await app.keys("Enter");
   await app.$("[role=listbox]").waitForDisplayed({ reverse: true });
   if ((await field.getValue()) !== name) {
     throw new Error(`the coach has no country after choosing ${name}`);
