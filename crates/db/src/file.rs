@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::fs;
+use std::io::{self, ErrorKind, Read};
 use std::path::Path;
 
 use app::{CoachPicture, Now, World};
@@ -50,6 +51,29 @@ pub struct Beginning<'a> {
     pub now: &'a Now,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum SaveVersion {
+    Ours,
+    Newer,
+    Other,
+}
+
+/// What every `SQLite` file begins with.
+const SQLITE: &[u8; 16] = b"SQLite format 3\0";
+/// The program's own number comes after this many more bytes.
+const BEFORE_APPLICATION: usize = 52;
+
+/// Whether the file says that it is a save, without opening it in `SQLite`,
+/// which could write next to it.
+pub(crate) fn has_our_mark(file: &mut impl Read) -> io::Result<bool> {
+    let mut start = [0; SQLITE.len() + BEFORE_APPLICATION + size_of::<i32>()];
+    match file.read_exact(&mut start) {
+        Err(error) if error.kind() == ErrorKind::UnexpectedEof => return Ok(false),
+        read => read?,
+    }
+    Ok(start.starts_with(SQLITE) && start.ends_with(&APPLICATION.to_be_bytes()))
+}
+
 impl SaveFile {
     /// Makes a save that starts from this world, and opens it. It copies the
     /// world, so a later change to a package doesn't alter the save (ADR 0003).
@@ -95,12 +119,12 @@ impl SaveFile {
                 file: file.to_owned(),
             });
         }
-        if save.has_our_tables()? {
-            Ok(save)
-        } else {
-            Err(SaveError::OtherVersion {
+        match save.version()? {
+            SaveVersion::Ours => Ok(save),
+            version => Err(SaveError::OtherVersion {
                 file: file.to_owned(),
-            })
+                is_newer: version == SaveVersion::Newer,
+            }),
         }
     }
 
@@ -132,9 +156,9 @@ impl SaveFile {
         select(id).get_result(&mut self.connection)
     }
 
-    /// Whether the save has run exactly the migrations of this version.
+    /// Compares the migrations that the save has run with the ones we have.
     // The second migration must also copy an older save and update it (ADR 0004).
-    fn has_our_tables(&mut self) -> Result<bool, SaveError> {
+    fn version(&mut self) -> Result<SaveVersion, SaveError> {
         let ours =
             MigrationSource::<Sqlite>::migrations(&MIGRATIONS).map_err(SaveError::NoTables)?;
         let mut ours: Vec<_> = ours
@@ -147,6 +171,12 @@ impl SaveFile {
             .map_err(SaveError::NoTables)?;
         ours.sort();
         theirs.sort();
-        Ok(ours == theirs)
+        Ok(if ours == theirs {
+            SaveVersion::Ours
+        } else if theirs.starts_with(&ours) {
+            SaveVersion::Newer
+        } else {
+            SaveVersion::Other
+        })
     }
 }

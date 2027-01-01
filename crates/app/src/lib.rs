@@ -14,6 +14,7 @@ mod photo;
 mod picture;
 mod problem;
 mod save;
+mod save_files;
 mod saves;
 mod settings;
 mod squad;
@@ -34,9 +35,10 @@ pub use photo::{BadPhoto, Measured, Part, Photo, cut_photo, measure, open_photo}
 pub use picture::{ChosenPicture, CoachPicture};
 pub use problem::{BadPicture, Grammar, Place, Problem, Reason, Rule, ValueType};
 pub use save::{BrokenSave, Now, Save};
+pub use save_files::{Imported, NotExported, NotImported, save_file_name};
 pub use saves::{
     KeptSave, NotRenamed, SaveName, SaveSummary, SaveTitle, SavedCareer, SavedGame, SavedGames,
-    SavedPackage, UnreadableSave, WorldPart, check_save, save_name, saved_games,
+    SavedPackage, UnreadableSave, WorldPart, career_id, check_save, save_name, saved_games,
 };
 pub use settings::{
     BrokenSettings, NotSaved, OvrLook, Settings, SettingsAtStart, SettingsStore, ThemeChoice,
