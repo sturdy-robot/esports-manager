@@ -10,7 +10,7 @@ use app::{
 };
 use diesel::prelude::*;
 use domain::{
-    Background, Coach, Date, Effect, Key, Language, LanguageLevel, PlayerId, Team, TeamId,
+    Background, Coach, Date, Effect, Key, Language, LanguageLevel, Morale, PlayerId, Team, TeamId,
     TournamentId,
 };
 use moba::{Player, Role, RoleId};
@@ -23,7 +23,7 @@ use crate::schema::{
     background_effects, backgrounds, career, coach, coach_picture, moba_players, moba_roles,
     player_languages, player_pictures, players, stamp, teams,
 };
-use crate::{SaveError, SaveFile, Stamp, tournament_read};
+use crate::{SaveError, SaveFile, Stamp, morale, tournament_read};
 
 impl Save for SaveFile {
     fn now(&mut self) -> Result<Now, BrokenSave> {
@@ -52,6 +52,10 @@ impl Save for SaveFile {
 
     fn pictures_of(&mut self, team: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave> {
         Ok(pictures_of(&mut self.connection, team)?)
+    }
+
+    fn morale(&mut self) -> Result<BTreeMap<PlayerId, Morale>, BrokenSave> {
+        Ok(morale::read(&mut self.connection)?)
     }
 
     fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {

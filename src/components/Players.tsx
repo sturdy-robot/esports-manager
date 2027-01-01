@@ -9,6 +9,7 @@ import { mobaRole } from "./mobaRole";
 import { playerColumns } from "./playerColumns";
 import { Card } from "./ui/Card";
 import { DataTable } from "./ui/DataTable";
+import { Morale } from "./ui/Morale";
 import { Ovr } from "./ui/Ovr";
 import { PlayerCard, PlayerDeck } from "./ui/PlayerCard";
 import type { Pictured } from "./ui/PlayerPicture";
@@ -60,12 +61,17 @@ export function Players({ title, players, view, empty }: PlayersProps) {
             isNumber: true,
             cell: (player) => <Ovr value={player.ovr} />,
           },
+          {
+            name: l10n.getString("player-morale"),
+            cell: (player) => <Morale level={player.morale} />,
+          },
         ]}
         compact={(player) => (
           <PlayerRow
             {...player}
             role={mobaRole(l10n, player.role)}
             ovr={<Ovr value={player.ovr} />}
+            morale={player.morale}
           />
         )}
       />

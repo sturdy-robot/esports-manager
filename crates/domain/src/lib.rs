@@ -6,6 +6,7 @@
 //!
 //! Pure Rust with no IO, and no word that belongs to one genre (ADR 0002).
 
+mod chance;
 mod coach;
 mod count;
 mod country;
@@ -14,12 +15,14 @@ mod hash;
 mod id;
 mod keyed;
 mod line;
+mod morale;
 mod person;
 mod skill;
 mod start;
 mod team;
 mod tournament;
 
+pub use chance::Chance;
 pub use coach::{Background, BackgroundId, BackgroundKind, Coach, Effect, PictureId, PictureKind};
 pub use count::{BestOf, Count};
 pub use country::Country;
@@ -32,6 +35,7 @@ pub use jiff::civil::Date;
 pub use jiff::civil::Weekday;
 pub use keyed::{Key, Keyed, NotKeyed};
 pub use line::{About, Line, Name};
+pub use morale::{Morale, MoraleStep};
 pub use person::{Language, LanguageLevel, Person, Pronouns};
 pub use skill::{GeneralSkills, Skill};
 pub use start::StartDates;

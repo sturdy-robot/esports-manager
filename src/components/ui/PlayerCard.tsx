@@ -4,7 +4,9 @@
 
 import { useLocalization } from "@fluent/react";
 import type { ReactNode } from "react";
+import type { MoraleStep } from "../../bindings";
 import type { IconName } from "./icons";
+import { Morale } from "./Morale";
 import { Ovr } from "./Ovr";
 import { type Pictured, PlayerPicture } from "./PlayerPicture";
 import { RoleIcon } from "./RoleIcon";
@@ -31,10 +33,11 @@ interface PlayerCardProps extends Pictured {
   readonly nickname: string;
   readonly role: { readonly icon: IconName; readonly word: string };
   readonly ovr: number;
+  readonly morale: MoraleStep;
 }
 
 /** A player in the cards view, inside a `PlayerDeck`. */
-export function PlayerCard({ id, picture, nickname, role, ovr }: PlayerCardProps) {
+export function PlayerCard({ id, picture, nickname, role, ovr, morale }: PlayerCardProps) {
   const { l10n } = useLocalization();
   return (
     <li className="flex min-w-0 flex-col gap-3 bg-raised p-4">
@@ -51,6 +54,12 @@ export function PlayerCard({ id, picture, nickname, role, ovr }: PlayerCardProps
         <h3 className="min-w-0 break-words font-semibold text-card">{nickname}</h3>
         <RoleIcon {...role} />
       </div>
+      <dl className="border-divider border-t pt-2">
+        <dt className="text-muted">{l10n.getString("player-morale")}</dt>
+        <dd className="mt-1">
+          <Morale level={morale} />
+        </dd>
+      </dl>
     </li>
   );
 }

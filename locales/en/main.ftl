@@ -61,6 +61,7 @@ number-wrong = Write a whole number from { $least } to { $most }.
 search-none-help = Check the spelling, or clear the search.
 
 # People, and the states of a list
+player-morale = Morale
 player-ovr = OVR
 ovr-look = OVR colours
 ovr-look-help = Where you see how good a player is.

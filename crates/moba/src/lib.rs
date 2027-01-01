@@ -11,9 +11,11 @@ mod game;
 mod player;
 mod role;
 mod skills;
+#[cfg(test)]
+mod test_player;
 
 pub use content::{Content, LineUp, Member};
-pub use game::first_wins;
+pub use game::Strength;
 pub use player::Player;
 pub use role::{Role, RoleId, RoleKind, Weights};
 pub use skills::Skills;

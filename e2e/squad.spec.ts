@@ -61,6 +61,17 @@ test("starters and substitutes have their own lists", async ({ page }) => {
   await expect(page.getByRole("definition")).toHaveText([/4/, /20\.5/]);
 });
 
+test("the squad shows how each player feels", async ({ page }) => {
+  await openSquad(page);
+  for (const view of ["List", "Cards"]) {
+    await page.getByRole("radio", { name: view }).click();
+    for (const feeling of ["High", "Very low", "Okay", "Very high"]) {
+      await expect(page.getByRole("img", { name: feeling, exact: true })).toBeVisible();
+    }
+  }
+  await expect(page.getByRole("listitem").filter({ hasText: "Tijolo" })).toHaveText(/Morale/);
+});
+
 /** The picture beside a starter's name, which only shows if its file is good. */
 const pictureOf = (page: Page, name: string) =>
   players(page, "Starters").filter({ hasText: name }).locator("img");

@@ -143,7 +143,8 @@ test("an icon without its word shows its name on focus", async ({ page }) => {
   await page.getByRole("img", { name: "Very high", exact: true }).focus();
   await expect(page.getByRole("tooltip")).toHaveText("Very high");
   await page.keyboard.press("Tab");
-  await expect(page.getByRole("img", { name: "High", exact: true })).toBeFocused();
+  // The players have a tile with that name too.
+  await expect(page.locator(":focus")).toHaveAccessibleName("High");
   await expect(page.getByRole("tooltip")).toHaveText("High");
 });
 

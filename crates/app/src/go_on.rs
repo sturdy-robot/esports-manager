@@ -4,70 +4,15 @@
 
 //! Time moves forward, one day after the other.
 
-use domain::{Date, Score, Weekday};
-use serde::Serialize;
-use specta::Type;
+use domain::Weekday;
 
+use crate::feelings::Feelings;
 use crate::results::{play_all, plays_on};
-use crate::{BrokenSave, MatchId, NotSaved, Now, Save};
+use crate::{BrokenSave, NotMoved, Now, Save, Step, Timeline};
 
 /// Time stops after this many days even if nothing needs the user, so it can
 /// never run forever.
 const MOST_DAYS: u32 = 365;
-
-/// What one step changes in a career.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Step {
-    /// The day it is afterwards.
-    pub today: Date,
-    /// The matches that were played, and how they ended.
-    pub results: Vec<(MatchId, Score)>,
-}
-
-/// Decides the next step from a save, or that there is none.
-pub type Plan<'a> = &'a mut dyn FnMut(&mut dyn Save) -> Result<Option<Step>, BrokenSave>;
-
-/// The career in progress, which keeps each step as a new automatic save.
-pub trait Timeline {
-    /// Takes one step after the other, until the plan has none. Meanwhile nothing
-    /// else can use the career or replace it with another. Outside a career, it
-    /// does nothing.
-    ///
-    /// # Errors
-    ///
-    /// Returns the reason if a step wasn't kept. The ones before it are.
-    fn advance(&self, plan: Plan<'_>) -> Result<(), NotMoved>;
-}
-
-/// Why time stopped early. The days before the problem are kept.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
-#[serde(rename_all = "snake_case")]
-pub enum NotMoved {
-    /// The save can't be read.
-    Damaged {
-        /// What is wrong, in English, for a bug report.
-        detail: String,
-    },
-    /// The disk has no space left.
-    Full,
-    /// The save couldn't be written for another reason.
-    Refused,
-}
-
-impl From<BrokenSave> for NotMoved {
-    fn from(BrokenSave { detail }: BrokenSave) -> Self {
-        Self::Damaged { detail }
-    }
-}
-
-impl From<NotSaved> for NotMoved {
-    fn from(reason: NotSaved) -> Self {
-        match reason {
-            NotSaved::Full => Self::Full,
-            NotSaved::Refused => Self::Refused,
-        }
-    }
-}
 
 /// Moves time forward to the next thing that needs the user. It does nothing
 /// while their team still has to play today.
@@ -107,8 +52,13 @@ pub fn play_match(career: &impl Timeline) -> Result<(), NotMoved> {
             return Ok(None);
         }
         has_played = true;
-        let results = play_all(save, today)?;
-        Ok(Some(Step { today, results }))
+        let mut feelings = Feelings::read(save)?;
+        let results = play_all(save, today, &mut feelings)?;
+        Ok(Some(Step {
+            today,
+            results,
+            morale: feelings.changed(),
+        }))
     })
 }
 
@@ -122,10 +72,13 @@ fn next_day(save: &mut dyn Save) -> Result<Option<Step>, BrokenSave> {
     let Ok(tomorrow) = today.tomorrow() else {
         return Ok(None);
     };
-    let results = play_all(save, today)?;
+    let mut feelings = Feelings::read(save)?;
+    let results = play_all(save, today, &mut feelings)?;
+    feelings.sleep();
     Ok(Some(Step {
         today: tomorrow,
         results,
+        morale: feelings.changed(),
     }))
 }
 
@@ -144,12 +97,12 @@ mod tests {
     use std::cell::RefCell;
     use std::collections::BTreeMap;
 
-    use domain::{BestOf, Match};
+    use domain::{BestOf, Match, Morale};
 
-    use super::{NotMoved, Plan, Step, Timeline, go_on, play_match};
+    use super::{go_on, play_match};
     use crate::save::fake::OneTeam;
     use crate::test_world::{content, key, player, world};
-    use crate::{BrokenSave, DueMatch, MatchId, NotSaved};
+    use crate::{DueMatch, MatchId, NotMoved, NotSaved, Plan, Step, Timeline};
 
     struct Career {
         save: RefCell<OneTeam>,
@@ -182,6 +135,7 @@ mod tests {
             save.now.today = step.today;
             let is_over = |due: &DueMatch| step.results.iter().any(|(id, _)| *id == due.id);
             save.due.retain(|due| !is_over(due));
+            save.morale.extend(step.morale.clone());
             self.steps.borrow_mut().push(step);
             Ok(())
         }
@@ -344,12 +298,6 @@ mod tests {
         };
         assert_eq!(go_on(&career), Err(NotMoved::Full));
         assert_eq!(career.today(), "2027-02-11");
-        assert_eq!(NotMoved::from(NotSaved::Refused), NotMoved::Refused);
-        let detail = "no such table".to_owned();
-        let broken = BrokenSave {
-            detail: detail.clone(),
-        };
-        assert_eq!(NotMoved::from(broken), NotMoved::Damaged { detail });
     }
 
     /// Who won each of 50 matches, with matches of these tournaments on one day.
@@ -386,5 +334,60 @@ mod tests {
         assert_ne!(winners(&["cup"], 8), first);
         let won = first.iter().filter(|won| **won).count();
         assert!((40..50).contains(&won), "{won}");
+    }
+
+    /// The morale of Ana and Bia after each step that changed it.
+    fn morale(career: &Career) -> Vec<Vec<u8>> {
+        let steps = career.steps.borrow();
+        let changed = steps.iter().map(|step| step.morale.values());
+        changed
+            .map(|all| all.map(|morale| u8::from(*morale)).collect())
+            .collect()
+    }
+
+    #[test]
+    fn a_result_changes_how_both_teams_feel() {
+        let career = career(&["2027-02-10 us weak", "2027-02-13 us weak"]);
+        play_match(&career).unwrap();
+        // Ana's team is 10 OVR better, and wins this one.
+        assert_eq!(morale(&career), [[53, 47]]);
+        go_on(&career).unwrap();
+        assert_eq!(
+            morale(&career)[1..],
+            [vec![52, 48], vec![51, 49], vec![50, 50]]
+        );
+    }
+
+    #[test]
+    fn a_match_between_other_teams_changes_their_morale_overnight() {
+        let career = career(&["2027-02-10 weak strong", "2027-02-11 us weak"]);
+        go_on(&career).unwrap();
+        // Both teams have the same players here, and nobody else changes.
+        assert_eq!(morale(&career).len(), 1);
+    }
+
+    // spec: PLYR-019
+    #[test]
+    fn a_match_uses_the_morale_of_its_day() {
+        let wins = |ana: i64| {
+            let career = career(&["2027-02-10 us weak"]);
+            {
+                let mut save = career.save.borrow_mut();
+                let ana = ("player:ana".parse().unwrap(), Morale::new(ana).unwrap());
+                save.morale.extend([ana]);
+                let game = save.due[0].game.clone();
+                save.due = (1..=400)
+                    .map(|number| DueMatch {
+                        id: id("cup", number),
+                        game: game.clone(),
+                    })
+                    .collect();
+            }
+            play_match(&career).unwrap();
+            let steps = career.steps.borrow();
+            let results = steps[0].results.iter();
+            results.filter(|(_, score)| score.games().0 == 2).count()
+        };
+        assert!(wins(0) < wins(50) && wins(50) < wins(100));
     }
 }

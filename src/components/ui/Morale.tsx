@@ -3,14 +3,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type ReactLocalization, useLocalization } from "@fluent/react";
+import type { MoraleStep } from "../../bindings";
 import { StatusTile } from "./StatusTile";
 
 /** From best to worst. */
-export const MORALE_LEVELS = ["very-high", "high", "okay", "low", "very-low"] as const;
-type MoraleLevel = (typeof MORALE_LEVELS)[number];
+export const MORALE_LEVELS = [
+  "very-high",
+  "high",
+  "okay",
+  "low",
+  "very-low",
+] as const satisfies readonly MoraleStep[];
 
 /** The arrow turns from up to down, so it reads without the colour too. */
-const LOOKS: Record<MoraleLevel, { readonly tile: string; readonly arrow: string }> = {
+const LOOKS: Record<MoraleStep, { readonly tile: string; readonly arrow: string }> = {
   "very-high": { tile: "bg-morale-very-high", arrow: "" },
   high: { tile: "bg-morale-high", arrow: "rotate-45" },
   okay: { tile: "bg-morale-okay", arrow: "rotate-90" },
@@ -18,7 +24,7 @@ const LOOKS: Record<MoraleLevel, { readonly tile: string; readonly arrow: string
   "very-low": { tile: "bg-morale-very-low", arrow: "rotate-180" },
 };
 
-function nameOf(l10n: ReactLocalization, level: MoraleLevel): string {
+function nameOf(l10n: ReactLocalization, level: MoraleStep): string {
   switch (level) {
     case "very-high":
       return l10n.getString("morale-very-high");
@@ -34,7 +40,7 @@ function nameOf(l10n: ReactLocalization, level: MoraleLevel): string {
 }
 
 interface MoraleProps {
-  readonly level: MoraleLevel;
+  readonly level: MoraleStep;
   readonly showWord?: boolean;
 }
 

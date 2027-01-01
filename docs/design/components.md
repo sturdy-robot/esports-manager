@@ -61,7 +61,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `PlayerDeck` | The cards of the cards view | As many side by side as fit | Native list |
 | `PlayerName` | A table's first cell, for a player | Picture, then the name | `PlayerPicture` |
 | `DetailList` | A few names with one value each | The value is at the end of the line and goes under the name when both don't fit | Native description list |
-| `PlayerRow` | A player where a table has no room for columns | Picture, name, role and OVR. Wraps with large text | `PlayerPicture`, `RoleIcon` |
+| `PlayerRow` | A player where a table has no room for columns | Picture, name, role, morale if the player is the user's, and OVR. Wraps with large text | `PlayerPicture`, `RoleIcon`, `Morale` |
 | `ViewSwitch` | Showing people as a list or as cards | Beside the page title. Icon and word | Radix Radio Group |
 | `RoleIcon`, `ClassIcon`, `ActivityIcon` | A role, a champion class or an activity | With its word where there is room | Ours |
 | `Ovr` | A player's OVR | Five colours, as numbers or as tiles. The user chooses in the settings | Ours |

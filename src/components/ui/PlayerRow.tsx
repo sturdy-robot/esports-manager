@@ -2,8 +2,11 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { useLocalization } from "@fluent/react";
 import type { ReactNode } from "react";
+import type { MoraleStep } from "../../bindings";
 import type { IconName } from "./icons";
+import { Morale } from "./Morale";
 import { type Pictured, PlayerPicture } from "./PlayerPicture";
 import { RoleIcon } from "./RoleIcon";
 
@@ -25,10 +28,13 @@ interface PlayerRowProps extends PlayerNameProps {
   readonly role: { readonly icon: IconName; readonly word: string };
   /** An `Ovr`, or a range in words. */
   readonly ovr: ReactNode;
+  /** Only the user's own players show how they feel. */
+  readonly morale?: MoraleStep | undefined;
 }
 
 /** A player in a list with no room for columns, as on a phone. */
-export function PlayerRow({ id, picture, nickname, role, ovr }: PlayerRowProps) {
+export function PlayerRow({ id, picture, nickname, role, ovr, morale }: PlayerRowProps) {
+  const { l10n } = useLocalization();
   return (
     <div className="flex flex-wrap items-center gap-3">
       <PlayerPicture id={id} picture={picture} size="list" />
@@ -36,7 +42,15 @@ export function PlayerRow({ id, picture, nickname, role, ovr }: PlayerRowProps) 
         <p className="break-words font-semibold">{nickname}</p>
         <RoleIcon {...role} />
       </div>
-      <p className="ms-auto text-name">{ovr}</p>
+      <div className="ms-auto flex items-center gap-3">
+        {morale && (
+          <span>
+            <span className="sr-only">{l10n.getString("player-morale")} </span>
+            <Morale level={morale} />
+          </span>
+        )}
+        <p className="text-name">{ovr}</p>
+      </div>
     </div>
   );
 }

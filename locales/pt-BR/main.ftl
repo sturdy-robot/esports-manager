@@ -61,6 +61,7 @@ number-wrong = Escreva um número inteiro de { $least } a { $most }.
 search-none-help = Confira a escrita ou limpe a busca.
 
 # People, and the states of a list
+player-morale = Moral
 player-ovr = OVR
 ovr-look = Cores do OVR
 ovr-look-help = Onde você vê o quanto um jogador é bom.

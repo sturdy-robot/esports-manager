@@ -193,6 +193,7 @@ diesel::table! {
         pronouns -> Text,
         country -> Text,
         team -> Nullable<Text>,
+        morale -> Integer,
     }
 }
 

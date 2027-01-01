@@ -8,6 +8,7 @@ import type {
   BadPhoto,
   Career,
   Choices,
+  MoraleStep,
   NoBrowser,
   NotSaved,
   NotStarted,
@@ -27,19 +28,24 @@ import { answerTournament, answerTournaments } from "./tournaments";
 
 const about: About = { version: "1.2.3" };
 
-function player(nickname: string, role: RoleSummary, age: number, ovr: number): SquadPlayer {
-  return { id: `player:${nickname.toLowerCase()}`, nickname, role, age, ovr };
+function player(
+  nickname: string,
+  role: RoleSummary,
+  numbers: { readonly age: number; readonly ovr: number },
+  morale: MoraleStep,
+): SquadPlayer {
+  return { id: `player:${nickname.toLowerCase()}`, nickname, role, ...numbers, morale };
 }
 
 const MID = { id: "role:mid", name: "Mid" };
 
 const squad: Squad = {
   starters: [
-    player("Tijolo", { id: "role:top", name: "Top" }, 24, 78),
-    player("Pavio", MID, 20, 91),
-    player("Pipa", { id: "role:roamer", name: "Roamer" }, 21, 66),
+    player("Tijolo", { id: "role:top", name: "Top" }, { age: 24, ovr: 78 }, "high"),
+    player("Pavio", MID, { age: 20, ovr: 91 }, "very-low"),
+    player("Pipa", { id: "role:roamer", name: "Roamer" }, { age: 21, ovr: 66 }, "okay"),
   ],
-  substitutes: [player("Faísca", MID, 17, 55)],
+  substitutes: [player("Faísca", MID, { age: 17, ovr: 55 }, "very-high")],
   average_age: 20.5,
 };
 
