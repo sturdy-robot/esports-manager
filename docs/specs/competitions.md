@@ -11,7 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Summary
 
-The leagues, the international events and the year they fit into. The [research](../research/season-2026.md) describes the real 2026 season we start from.
+The leagues, the international events and the year they fit into. The [research](../research/season-2026.md) describes the real 2026 season we start from, and [another page](../research/older-seasons.md) the promotion, relegation and points of older ones. The game and this spec call leagues and events tournaments.
 
 ## Rules
 
@@ -19,13 +19,47 @@ The leagues, the international events and the year they fit into. The [research]
 
 - The base package has five leagues with the team counts, dates and playoff style of the real ones: 14 teams in the one based on the LPL, 10 each for the LCK and LEC, and 8 each for the LCS and CBLOL.
 - Unusual parts of the real formats, such as guest teams, are left out at first.
+- They have names of their own:
+
+| Based on | In the base world |
+|---|---|
+| CBLOL | CBLOKO |
+| LCK | LOK, League of Korea |
+| LPL | LOC, League of China |
+| LEC | LOVE, League of Varied Europeans |
+| LCS | LNA, League of North America |
+| First Stand | First Strand |
+| MSI | MSIL, Mid-Season Intimidation League |
+| Worlds | Global Championship |
+| CBLOL's second division | Campeonato Desafinante, for mods with an older season |
+
+- CBLOKO's year has three parts: the CBLOKO Cup, Split 1 and Split 2.
 
 ### Building blocks
 
-- A competition is a list of stages: round robin, groups, Swiss, play-ins, and single or double elimination.
-- Each stage sets its series length, its draft rules and who moves on.
+- A tournament has one or more splits, and a split is a list of stages: round robin, groups, Swiss or a bracket. Play-ins, single and double elimination are all brackets.
+- A bracket lists its matches. Each side of a match is a seed, or the winner or loser of another match, so any shape can be written down. It also lists its final places.
+- Each stage sets its dates and series length. Its draft rules and prizes come later, with the draft and with finances.
+- A split has final places too: those of its last stage first, then the teams that fell in each earlier stage.
 
 - Ties in the standings are broken by the results between the tied teams, then by game difference, then by one deciding game.
+
+### Who plays where
+
+- **Every stage lists where its teams come from,** in seed order. A source is a range of places, such as 1 to 4 of the regular season, or the champion of a split of another tournament.
+- **Nothing says where a place leads.** The game works it out from those lists, and shows it in the table. Writing it twice would let the two disagree.
+- A split uses the teams of its tournament, unless it has its own list. This is how a league can drop teams during a year.
+- **A league can give points for the places in each split,** as older seasons did. "The best team on points that isn't in yet" is a source too.
+- In one list, a team can't have two places.
+- **Promotion and relegation work the same way.** The list of next season's teams can take places 1 to 7 of this league and the champion of the one below. A promotion series is a bracket with teams from both. Without a list, the same teams play again.
+- Every team of a league has exactly one place next season, in some league, or the package says that it leaves.
+- These real rules are left out at first: the higher seed choosing its opponent, results carried from one stage to the next, draws for groups, and places won abroad that move others.
+
+### From year to year
+
+- The package defines the first season. **Each later season repeats its rules.**
+- All its dates move together by 52 or 53 weeks, whichever keeps the start closest to the same date. Matches stay on the same day of the week.
+- A deciding game for a tie is played on the day of the last match.
 
 ### International events
 
@@ -54,11 +88,30 @@ The leagues, the international events and the year they fit into. The [research]
 
 ## Moddable data
 
-Packages define leagues, stages, dates, places and prizes. The game refuses a competition where the numbers don't fit, such as a 16-team stage that receives 15 teams, and names the stage.
+Packages define tournaments, splits, stages, dates, places and points, with a name, an optional full name and a logo. The [package format](packages.md#tournaments) has an example. The game refuses a tournament where the numbers don't fit, such as a 16-team stage that receives 15 teams, and names the stage.
 
 ## Screens
 
-None yet. Mockups follow once the design sessions end.
+"Tournaments" is a place in the sidebar, and it holds the leagues too.
+
+| Screen | Wide | Compact |
+|---|---|---|
+| All tournaments | [list](../design/mockups/tournaments-dark.webp), [light](../design/mockups/tournaments-light.webp) | [list](../design/mockups/tournaments-compact-dark.webp) |
+| The year | [dark](../design/mockups/tournaments-year-dark.webp) | The list only |
+| A league's regular season | [dark](../design/mockups/tournament-table-dark.webp), [light](../design/mockups/tournament-table-light.webp) | [dark](../design/mockups/tournament-table-compact-dark.webp) |
+| All its match days | [dark](../design/mockups/tournament-days-dark.webp) | |
+| A play-in | [dark](../design/mockups/tournament-play-in-dark.webp) | |
+| Playoffs | [dark](../design/mockups/tournament-playoffs-dark.webp), [light](../design/mockups/tournament-playoffs-light.webp) | [light](../design/mockups/tournament-playoffs-compact-light.webp) |
+| An international event | [light](../design/mockups/tournament-event-light.webp) | [light](../design/mockups/tournament-event-compact-light.webp) |
+| A league with relegation | [dark](../design/mockups/tournament-relegation-dark.webp) | |
+
+- **The name of a tournament is a link to its page wherever it appears,** with its logo where there is room. In a sentence of the top bar it is only the link.
+- The user's own league and team are marked. The line under the team in the top bar links to its league.
+- The table is split into groups by where the places lead. Each has an icon and words, never only a colour.
+- A place nobody has won yet has an empty box, and says what decides it.
+- A bracket is drawn with lines only where it fits at the user's text size. Otherwise, and always on compact, it is a list of matches by round, upper and lower apart.
+- A screen reader gets the bracket as that list, and the year as a list of names and dates.
+- It never shows a chance to win.
 
 ## Scenarios
 
@@ -85,6 +138,42 @@ None yet. Mockups follow once the design sessions end.
 - **Given** a team with no matches left in a split
 - **When** the user continues
 - **Then** its weekly plan still runs, and time doesn't stop for other teams' matches
+
+### COMP-005: The table says where places lead
+
+- **Given** a league whose playoffs take places 1 to 4 of the regular season, and whose play-in takes 5 to 8
+- **When** the user opens its table
+- **Then** the first four are under "Playoffs", and the others under "Play-in"
+
+### COMP-006: One down, one up
+
+- **Given** a league of 8 whose next season takes its own places 1 to 7 and the champion of the second division
+- **When** the next season starts
+- **Then** it has 8 teams, and last season's champion of the second division is one of them
+
+### COMP-007: A team without a league
+
+- **Given** a package in which place 8 of a league isn't in any list for next season, and isn't marked as leaving
+- **When** the user validates it
+- **Then** the problem names the league and the place
+
+### COMP-008: Points decide a place
+
+- **Given** a champion who already has a place at an event, and a second place for the best team on points
+- **When** the champion also has the most points
+- **Then** the second place goes to the next team on points
+
+### COMP-009: The next year
+
+- **Given** a season whose first match is on Saturday, 16 January 2027
+- **When** the next season starts
+- **Then** its first match is on Saturday, 15 January 2028
+
+### COMP-010: A stage that needs a later one
+
+- **Given** a package whose play-in takes teams from the playoffs, which come after it
+- **When** the user validates it
+- **Then** the problem is on the play-in's source
 
 ## Open questions
 

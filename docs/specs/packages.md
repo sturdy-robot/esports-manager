@@ -76,7 +76,7 @@ How the files of a world are laid out, and what the game says when one of them i
 
 ## Moddable data
 
-This version reads regions, teams, players, roles and backgrounds. Main colours, portals, scenes, champions, mastery tiers and translations come next, each with the screen that uses it.
+This version reads regions, teams, players, roles and backgrounds. Tournaments, main colours, portals, scenes, champions, mastery tiers and translations come next, each with the screen that uses it.
 
 - **Region:** its name. New Game groups the teams by region.
 - **Team:** name, a tag of two to four capital letters or digits, its region, a main colour such as `"#e5203a"`, and a logo if it has one. News scenes use the colour, and a team without one gets grey. A square logo looks best. It must read well at 24 pixels, on dark and on light.
@@ -85,8 +85,52 @@ This version reads regions, teams, players, roles and backgrounds. Main colours,
 - **Player:** nickname, a full name if they have one (`full_name: "Rafael Moraes"`), birth date (`"2006-03-14"`), a picture if they have one (`"players/pavio.webp"`), how people refer to them (`She`, `He` or `They`), country (`"BR"`, or `"GB-ENG"` for England), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. A player whose file has no `pronouns` gets They. The game generates the personality, so a package can't set it.
 - **Role:** its name, its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
 - **Background:** its name, and what it means for a new coach in one line of up to 160 characters. `effects` lists what it changes, from the ones that the game knows. Pluses are `CloseRivalRanges`, `CloseSoloQueueRanges`, `MoreTrust`, `BetterFirstTalks`, `BetterTeamTalks`, `PatientBoard`, `GainFans`. Minuses are `LessTrust`, `LessTrustFromVeterans`, `FewerOffers`, `HarsherNews`, `ImpatientBoard`, `LoseFans`. A mod can't set how strong an effect is.
+- **Tournament:** name, an optional full name, a logo that follows the rules of a team's, a region if it is a league, its teams, and its splits. See [below](#tournaments).
 - The game has its own icon and translated name for top, jungle, mid, bot and support, and shows those even when a mod changes one of these roles. Any other role shows the name from its package, with a general icon. Package translations will change this.
 - The same goes for the regions Brazil, China, Europe, Korea and North America, and for the seven backgrounds of the base world.
+
+### Tournaments
+
+The [competitions spec](competitions.md#who-plays-where) has the rules. The start of the base world's league:
+
+```ron
+tournaments: {
+  "tournament:cbloko": (
+    name: "CBLOKO",
+    logo: "tournaments/cbloko.svg",
+    region: "region:brazil",
+    teams: ["team:furada", "team:lowd", ...],
+    splits: {
+      "cup": (
+        name: "CBLOKO Cup",
+        stages: {
+          "regular": RoundRobin(
+            name: "Regular season",
+            starts: "2027-01-16", days: [Saturday, Sunday], matches_a_day: 4,
+            times: 1, best_of: 1,
+          ),
+          "play_in": Bracket(
+            name: "Play-in",
+            teams: [Places(stage: "regular", from: 5, to: 8)],
+            matches: {
+              "first": (date: "2027-02-07", best_of: 3, sides: (Seed(1), Seed(2))),
+              "second": (date: "2027-02-07", best_of: 3, sides: (Seed(3), Seed(4))),
+              "last": (date: "2027-02-10", best_of: 5, sides: (Loser("first"), Winner("second"))),
+            },
+            ranking: [Winner("first"), Winner("last"), Loser("last"), Loser("second")],
+          ),
+          ...
+        },
+      ),
+      ...
+    },
+  ),
+}
+```
+
+- Splits, stages and matches are in the order of the file, and a stage can only take teams from an earlier one.
+- A source in another tournament names it: `Places(tournament: "tournament:cbloko", split: "cup", from: 1, to: 1)`. Without `stage`, it means the final places of the split.
+- Promotion is a list for the next season: `next_season: [Places(split: "split_2", from: 1, to: 7), Places(tournament: "tournament:desafinante", split: "split_2", from: 1, to: 1)]`.
 
 ## Screens
 
