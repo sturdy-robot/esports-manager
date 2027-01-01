@@ -2,18 +2,20 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import { useLocalization } from "@fluent/react";
 import type { TournamentSummary } from "../bindings";
 import { tournamentAddress } from "../lib/address";
 import { Crest } from "./ui/Crest";
 
 interface TournamentNameProps {
   readonly tournament: TournamentSummary;
-  /** One more line, such as what the name stands for. */
-  readonly detail?: string | null | undefined;
+  /** The user's team plays in it. The row shows that, and this says it. */
+  readonly isYours?: boolean;
 }
 
 /** A tournament in a table's first cell: its logo, and its name as a link. */
-export function TournamentName({ tournament, detail }: TournamentNameProps) {
+export function TournamentName({ tournament, isYours = false }: TournamentNameProps) {
+  const { l10n } = useLocalization();
   return (
     <span className="flex min-w-0 items-center gap-3 py-1">
       <Crest logo={tournament.logo} size="small" />
@@ -24,7 +26,10 @@ export function TournamentName({ tournament, detail }: TournamentNameProps) {
         >
           {tournament.name}
         </a>
-        {detail && <span className="-mt-2 block pb-1 font-normal text-muted">{detail}</span>}
+        {isYours && <span className="sr-only">{l10n.getString("tournaments-yours")}</span>}
+        {tournament.full_name && (
+          <span className="-mt-2 block pb-1 font-normal text-muted">{tournament.full_name}</span>
+        )}
       </span>
     </span>
   );

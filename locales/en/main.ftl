@@ -521,7 +521,8 @@ tournaments-teams = Teams
 # What happens in a tournament today
 tournaments-now = Now
 tournaments-this-split = This split
-tournaments-yours = Your league
+# Read after the name of the league that the user's team plays in
+tournaments-yours = your league
 tournament-title = Tournament
 tournament-failed = The game couldn't open this tournament
 tournament-failed-help = Your save wasn't changed. Try again, or go back to the tournaments.
@@ -544,7 +545,9 @@ tournament-splits = Part of the season
 # Read before the tabs, such as "Regular season" and "Playoffs"
 tournament-stages = Stages
 stage-dates = From { DATETIME($first, day: "numeric", month: "long") } to { DATETIME($last, day: "numeric", month: "long") }
-stage-waits = The teams come from the stage before it.
+stage-waits-for-teams = The teams come from the stage before it.
+stage-waits-for-split = The calendar comes out when the split before it ends.
+stage-every-team = Every team plays in it.
 stage-table = Table
 stage-all-days = All match days
 standings-place = Place

@@ -105,7 +105,7 @@ for (const colorScheme of ["dark", "light"] as const) {
 test("the list says what happens in each tournament", async ({ page }) => {
   await openList(page);
   await expect(lines(page, "Leagues")).toHaveText([
-    /Lagoon League.*Brazil.*8.*Match day .5., today/,
+    /^Lagoon League.*your league.*Brazil.*8.*Match day .5., today/,
     /RIO.*Korea.*10.*Playoffs/,
     /Tides.*China.*14.*The season is over/,
   ]);
@@ -168,11 +168,15 @@ test("a stage without teams says when it is played", async ({ page }) => {
   );
 });
 
-test("another split has its own stages", async ({ page }) => {
+// spec: COMP-013
+test("the calendar of the next split isn't out yet", async ({ page }) => {
   await openLeague(page);
   await page.getByRole("radio", { name: "Split 1" }).click();
   await expect(page.getByRole("radio", { name: "Split 1" })).toBeChecked();
   await expect(page.getByRole("table")).toHaveCount(0);
+  await expect(page.getByRole("tabpanel")).toContainText(
+    "The calendar comes out when the split before it ends.",
+  );
   await page.getByRole("radio", { name: "Lagoon Cup" }).click();
   await expect(page.getByRole("table", { name: "Regular season" })).toBeVisible();
 });
