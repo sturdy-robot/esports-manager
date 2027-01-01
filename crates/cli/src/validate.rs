@@ -8,6 +8,7 @@ use app::{BadPicture, Grammar, Problem, Reason, Rule, ValueType, WorldSummary};
 use packages::Folders;
 
 use crate::Output;
+use crate::stage_texts::bad_stage;
 use crate::texts::{TextError, Texts};
 
 pub(crate) fn validate(texts: &Texts, folders: Vec<PathBuf>) -> Result<Output, TextError> {
@@ -43,6 +44,7 @@ fn good(texts: &Texts, summary: &WorldSummary) -> Result<String, TextError> {
     let size = [
         ("teams", summary.teams.into()),
         ("players", summary.players.into()),
+        ("tournaments", summary.tournaments.into()),
     ];
     lines.push(texts.text("world-size", &size)?);
     lines.push(texts.text("world-good", &[])?);
@@ -122,6 +124,9 @@ fn reason(texts: &Texts, reason: &Reason) -> Result<String, TextError> {
         Reason::NoSuchThing(id) => {
             texts.text("problem-no-such-thing", &[("id", id.as_str().into())])
         }
+        Reason::Empty => texts.text("problem-empty", &[]),
+        Reason::BadWeekdays => texts.text("problem-weekdays", &[]),
+        Reason::Stage(reason) => bad_stage(texts, reason),
         Reason::Picture(problem) => bad_picture(texts, problem),
         Reason::NoWeights => texts.text("problem-no-weights", &[]),
         Reason::NoStart => texts.text("problem-no-start", &[]),
@@ -181,6 +186,13 @@ fn not_allowed(texts: &Texts, rule: Rule, found: &str) -> Result<String, TextErr
             "problem-skill",
             &[value, ("least", least.into()), ("most", most.into())],
         ),
+        Rule::Count { least, most } => texts.text(
+            "problem-count",
+            &[value, ("least", least.into()), ("most", most.into())],
+        ),
+        Rule::BestOf { most } => texts.text("problem-best-of", &[value, ("most", most.into())]),
+        Rule::TournamentId => texts.text("problem-tournament-id", &[value]),
+        Rule::Key => texts.text("problem-key", &[value]),
         Rule::Date => texts.text("problem-date", &[value]),
         Rule::StartDates => texts.text("problem-start-dates", &[value]),
         Rule::Country => texts.text("problem-country", &[value]),
@@ -197,16 +209,20 @@ fn not_allowed(texts: &Texts, rule: Rule, found: &str) -> Result<String, TextErr
 
 #[cfg(test)]
 mod tests {
-    use app::{BadPicture, Grammar, Problem, Reason, Rule, ValueType};
+    use app::{BadPicture, BadStage, Grammar, Key, Problem, Reason, Rule, Side, ValueType};
 
     use super::{bad, reason};
     use crate::{Language, Texts};
 
-    const RULES: [Rule; 15] = [
+    const RULES: [Rule; 19] = [
         Rule::Name { most: 40 },
         Rule::About { most: 160 },
         Rule::Tag,
         Rule::Skill { least: 1, most: 99 },
+        Rule::Count { least: 1, most: 64 },
+        Rule::BestOf { most: 7 },
+        Rule::TournamentId,
+        Rule::Key,
         Rule::Date,
         Rule::StartDates,
         Rule::Country,
@@ -235,6 +251,32 @@ mod tests {
                 most: 512,
             },
             BadPicture::Heavy { most: 100 },
+        ]
+    }
+
+    fn bad_stages() -> [BadStage; 10] {
+        let key = Key::new("x").unwrap();
+        let side = Side::Winner(key.clone());
+        [
+            BadStage::TeamCount { found: 1, most: 64 },
+            BadStage::NoSuchStage(key.clone()),
+            BadStage::NoSuchPlaces {
+                stage: key.clone(),
+                most: 8,
+            },
+            BadStage::PlaceTwice {
+                stage: key.clone(),
+                place: 3,
+            },
+            BadStage::StartsOnFreeDay,
+            BadStage::TooEarly {
+                stage: key.clone(),
+                ends: "2027-02-06".parse().unwrap(),
+            },
+            BadStage::NoSuchSide(side.clone()),
+            BadStage::SideTwice(side.clone()),
+            BadStage::SideUnused(side),
+            BadStage::MatchTooEarly(key),
         ]
     }
 
@@ -285,10 +327,13 @@ mod tests {
                 known: vec![text()],
             },
             Reason::NoSuchThing(text()),
+            Reason::Empty,
+            Reason::BadWeekdays,
             Reason::NoWeights,
             Reason::NoStart,
             Reason::NoBackground,
         ];
+        all.extend(bad_stages().map(Reason::Stage));
         all.extend(bad_pictures().map(Reason::Picture));
         all.extend(grammar.map(Reason::Grammar));
         all.extend(types.map(Reason::WrongType));

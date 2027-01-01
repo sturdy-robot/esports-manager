@@ -4,6 +4,7 @@
 
 //! Plays and scripts the game without a window (ADR 0001).
 
+mod stage_texts;
 mod texts;
 mod validate;
 

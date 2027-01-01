@@ -76,7 +76,7 @@ How the files of a world are laid out, and what the game says when one of them i
 
 ## Moddable data
 
-This version reads regions, teams, players, roles and backgrounds. Tournaments, main colours, portals, scenes, champions, mastery tiers and translations come next, each with the screen that uses it.
+This version reads regions, teams, players, roles, backgrounds and tournaments. Points, teams from other tournaments and next season's teams come with the events that need them. Main colours, portals, scenes, champions, mastery tiers and translations come next, each with the screen that uses it.
 
 - **Region:** its name. New Game groups the teams by region.
 - **Team:** name, a tag of two to four capital letters or digits, its region, a main colour such as `"#e5203a"`, and a logo if it has one. News scenes use the colour, and a team without one gets grey. A square logo looks best. It must read well at 24 pixels, on dark and on light.

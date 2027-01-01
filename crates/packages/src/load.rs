@@ -12,16 +12,16 @@ use app::{
 };
 use domain::{
     Background, BackgroundId, BackgroundKind, Id, Kind, PlayerKind, Region, RegionKind, StartDates,
-    Team, TeamKind,
+    Team, TeamKind, Tournament, TournamentKind,
 };
 use moba::{Player, Role, RoleKind};
 use serde::Deserialize;
 
-use crate::checked::{Check, Checked};
+use crate::checked::{Check, Checked, Pairs};
 use crate::files::{self, PackageFiles, SourceFile};
 use crate::picture::Pictures;
 use crate::piece::Piece;
-use crate::{convert, raw};
+use crate::{convert, raw, tournament};
 
 /// The only version of the format so far.
 const FORMAT: u32 = 1;
@@ -80,6 +80,7 @@ struct Draft<'a> {
     regions: Entries<'a, RegionKind, Region>,
     backgrounds: Entries<'a, BackgroundKind, Background>,
     teams: Entries<'a, TeamKind, (Team, Option<Svg>)>,
+    tournaments: Entries<'a, TournamentKind, (Tournament, Option<Svg>)>,
     roles: Entries<'a, RoleKind, Role>,
     players: Entries<'a, PlayerKind, (Player, Option<Image>)>,
 }
@@ -180,6 +181,7 @@ impl<'a> Draft<'a> {
             roles,
             players,
             backgrounds,
+            tournaments,
         }) = whole.read(&mut self.problems)
         else {
             self.has_hidden_ids = true;
@@ -198,6 +200,9 @@ impl<'a> Draft<'a> {
             Ok(convert::background(background))
         });
         reader.add(teams, &mut self.teams, |team| convert::team(team, pictures));
+        reader.add_parts(tournaments, &mut self.tournaments, |piece, problems| {
+            tournament::read(piece, pictures, problems)
+        });
         reader.add(roles, &mut self.roles, convert::role);
         reader.add(players, &mut self.players, |player| {
             convert::player(player, pictures)
@@ -218,8 +223,19 @@ impl<'a> Draft<'a> {
             let role = (piece, "role", value.0.role.to_string());
             team.into_iter().chain([role])
         });
+        let tournaments = self
+            .tournaments
+            .values()
+            .flat_map(|Entry { value, piece }| {
+                let region = value.0.region.as_ref();
+                let region = region.map(|region| (piece, "region", region.to_string()));
+                let teams = value.0.teams.as_slice().iter();
+                let teams = teams.map(move |team| (piece, "teams", team.to_string()));
+                region.into_iter().chain(teams)
+            });
         let missing = teams
             .chain(players)
+            .chain(tournaments)
             .filter(|(_, _, id)| !self.ids.contains_key(id));
         for (piece, field, id) in missing {
             let reason = Reason::NoSuchThing(id.clone());
@@ -260,6 +276,12 @@ impl<'a> Draft<'a> {
             logos.extend(logo.map(|logo| (id.clone(), logo)));
             teams.insert(id, team);
         }
+        let mut tournament_logos = BTreeMap::new();
+        let mut tournaments = BTreeMap::new();
+        for (id, (tournament, logo)) in values(self.tournaments) {
+            tournament_logos.extend(logo.map(|logo| (id.clone(), logo)));
+            tournaments.insert(id, tournament);
+        }
         let mut pictures = BTreeMap::new();
         let mut players = BTreeMap::new();
         for (id, (player, picture)) in values(self.players) {
@@ -273,6 +295,8 @@ impl<'a> Draft<'a> {
             regions: values(self.regions),
             teams,
             logos,
+            tournaments,
+            tournament_logos,
             pictures,
             genre: GenreContent::Moba(moba::Content {
                 roles: values(self.roles),
@@ -293,7 +317,7 @@ struct Reader<'a, 'draft> {
 impl<'a> Reader<'a, '_> {
     fn add<K, Raw, T>(
         &mut self,
-        raw::Things(things): raw::Things<'a>,
+        things: raw::Things<'a>,
         entries: &mut Entries<'a, K, T>,
         convert: impl Fn(Raw) -> Result<T, Reason>,
     ) where
@@ -301,20 +325,32 @@ impl<'a> Reader<'a, '_> {
         Id<K>: Check,
         Raw: Deserialize<'a>,
     {
+        self.add_parts(things, entries, |piece, problems| {
+            convert(piece.read(problems)?)
+                .map_err(|reason| problems.push(piece.problem(reason)))
+                .ok()
+        });
+    }
+
+    /// For things that are too big to read in one go.
+    fn add_parts<K, T>(
+        &mut self,
+        Pairs(things): raw::Things<'a>,
+        entries: &mut Entries<'a, K, T>,
+        read: impl Fn(Piece<'a>, &mut Vec<Problem>) -> Option<T>,
+    ) where
+        K: Kind + Ord,
+        Id<K>: Check,
+    {
         for (id, thing) in things {
             let id = self.add_id(self.whole.part(id));
             let piece = self.whole.part(thing);
-            let Some(raw) = piece.read(self.problems) else {
-                continue;
-            };
-            match (id, convert(raw)) {
-                (Some(id), Ok(value)) => {
-                    entries.insert(id, Entry { value, piece });
-                }
-                // The id already has its own problem.
-                (None, Ok(_)) => {}
-                (_, Err(reason)) => self.problems.push(piece.problem(reason)),
-            }
+            let value = read(piece, self.problems);
+            // Whatever isn't there already has its own problem.
+            entries.extend(
+                id.zip(value)
+                    .map(|(id, value)| (id, Entry { value, piece })),
+            );
         }
     }
 

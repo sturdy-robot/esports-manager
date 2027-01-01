@@ -82,6 +82,9 @@ world-size =
     }, { $players ->
         [one] { $players } jogador
        *[other] { $players } jogadores
+    }, { $tournaments ->
+        [one] { $tournaments } campeonato
+       *[other] { $tournaments } campeonatos
     }
 world-good = Nenhum problema encontrado.
 world-problems =
@@ -117,6 +120,10 @@ problem-name = Escreva um nome de 1 a { $most } caracteres, sem espaço no come�
 problem-about = Escreva de 1 a { $most } caracteres em uma linha, sem espaço no começo ou no fim.
 problem-tag = { $found } não é uma sigla. Escreva de duas a quatro letras maiúsculas ou números, como JAC.
 problem-skill = Uma habilidade vai de { $least } a { $most }, e esta é { $found }.
+problem-count = Escreva um número inteiro de { $least } a { $most } aqui. Este é { $found }.
+problem-best-of = Uma partida tem no máximo 1, 3, 5 ou { $most } jogos, e aqui está { $found }.
+problem-tournament-id = { $found } não é o id de um campeonato. Escreva como tournament:cbloko.
+problem-key = { $found } não pode ser usado aqui. Escreva só letras minúsculas, números e _, como split_1.
 problem-date = { $found } não é uma data. Escreva o ano, o mês e o dia, como 2006-03-14.
 problem-start-dates = A data de roster tem que vir antes da data de season, e { $found } não vem.
 problem-country = { $found } não é um país do jogo. Escreva o código ISO, como BR. Para o Reino Unido, escreva GB-ENG, GB-SCT, GB-WLS ou GB-NIR.
@@ -135,6 +142,18 @@ problem-logo-not-svg = Um logo precisa ser uma imagem SVG, e { $path } não é.
 problem-not-square = Esta imagem tem { $width } × { $height } pixels. Ela precisa ser quadrada.
 problem-large-picture = Esta imagem tem { $side } × { $side } pixels. O máximo é { $most } × { $most }.
 problem-big-picture = Esta imagem é grande demais. O máximo é { $most } KB.
+problem-empty = É preciso ter alguma coisa aqui.
+problem-weekdays = Escreva cada dia da semana uma vez, e pelo menos um, como [Saturday, Sunday].
+problem-team-count = Esta fase tem { $found } times. Ela precisa de 2 a { $most }.
+problem-no-such-stage = Nenhuma fase antes desta se chama { $stage }.
+problem-no-such-places = { $stage } tem os lugares de 1 a { $most }. Escreva dois deles, com o melhor em from.
+problem-place-twice = O lugar { $place } de { $stage } aparece duas vezes nesta lista.
+problem-starts-on-free-day = O primeiro dia não é um dos dias da semana em days.
+problem-too-early = { $stage } termina em { $ends }, e esta fase precisa começar depois disso.
+problem-no-such-side = { $side } não existe aqui. Use uma posição que esta fase tem, ou uma partida que vem antes.
+problem-side-twice = { $side } aparece duas vezes, então um time estaria em dois lugares.
+problem-side-unused = Nada diz para onde vai { $side }. Use em uma partida ou em ranking.
+problem-match-too-early = A partida { $match } precisa ser em um dia depois das que decidem seus times.
 problem-no-weights = Dê um peso acima de 0 a pelo menos uma habilidade.
 problem-no-start = Nada neste mundo diz quando uma carreira começa. Escreva aqui, por exemplo start: (season: "2027-01-04", roster: "2026-11-16").
 problem-no-background = Este mundo não tem uma história para o técnico do usuário. Um pacote precisa de pelo menos uma, em backgrounds.

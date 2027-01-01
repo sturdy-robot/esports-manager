@@ -31,6 +31,9 @@ pub(crate) fn world(
         regions,
         teams,
         logos,
+        // The next change keeps them, once a career plays their matches.
+        tournaments: _,
+        tournament_logos: _,
         pictures,
         genre: GenreContent::Moba(content),
     } = world;

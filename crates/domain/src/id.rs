@@ -25,13 +25,17 @@ impl<K> Id<K> {
     /// name has more than lowercase letters, digits and `_`.
     #[must_use]
     pub fn new(name: &str) -> Option<Self> {
-        let is_allowed = |byte: u8| matches!(byte, b'a'..=b'z' | b'0'..=b'9' | b'_');
-        let is_name = !name.is_empty() && name.bytes().all(is_allowed);
-        is_name.then(|| Self {
+        is_name(name).then(|| Self {
             name: name.to_owned(),
             kind: PhantomData,
         })
     }
+}
+
+/// Whether it has only lowercase letters, digits and `_`, and at least one.
+pub(crate) fn is_name(text: &str) -> bool {
+    let is_allowed = |byte: u8| matches!(byte, b'a'..=b'z' | b'0'..=b'9' | b'_');
+    !text.is_empty() && text.bytes().all(is_allowed)
 }
 
 impl<K: Kind> fmt::Display for Id<K> {

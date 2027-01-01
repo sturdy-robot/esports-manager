@@ -92,6 +92,8 @@ pub(crate) fn world() -> World {
         .map(|(id, text)| (id.parse().unwrap(), team(text)))
         .into(),
         logos: BTreeMap::new(),
+        tournaments: BTreeMap::new(),
+        tournament_logos: BTreeMap::new(),
         pictures: BTreeMap::new(),
         genre: GenreContent::Moba(content(players)),
     }

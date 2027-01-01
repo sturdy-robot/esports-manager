@@ -26,6 +26,8 @@ mod world;
 
 pub use about::{About, about};
 pub use career::{Career, TeamSummary, career};
+/// Part of [`Reason`], for those that explain it.
+pub use domain::{BadStage, Key, Side};
 pub use image::{Image, ImageFormat, Pictures, offered_pictures, squad_pictures};
 pub use offer::{
     BackgroundOffer, Effect, EffectOffer, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer,

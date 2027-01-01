@@ -162,6 +162,8 @@ pub(crate) fn world() -> World {
             (theirs, team("Them", "THM")),
         ]),
         logos: BTreeMap::from([(ours, Svg("<svg/>".to_owned()))]),
+        tournaments: BTreeMap::new(),
+        tournament_logos: BTreeMap::new(),
         pictures: pictures(),
         genre: GenreContent::Moba(moba::Content {
             roles: BTreeMap::from([("role:mid".parse().unwrap(), role)]),

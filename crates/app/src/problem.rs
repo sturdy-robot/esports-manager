@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use domain::BadStage;
+
 use crate::Version;
 
 /// Something wrong in a file of a package. It has no sentence, because the text
@@ -91,6 +93,12 @@ pub enum Reason {
     },
     /// Nothing in the world has this id.
     NoSuchThing(String),
+    /// The list must have something.
+    Empty,
+    /// The list of weekdays is empty or repeats one.
+    BadWeekdays,
+    /// A stage of a tournament can't be played.
+    Stage(BadStage),
     /// Something is wrong with a picture.
     Picture(BadPicture),
     /// Every skill of a role has a weight of zero.
@@ -181,6 +189,18 @@ pub enum Rule {
         /// The highest one.
         most: u8,
     },
+    /// [`domain::Count`].
+    Count {
+        /// The lowest one.
+        least: u8,
+        /// The highest one.
+        most: u8,
+    },
+    /// [`domain::BestOf`].
+    BestOf {
+        /// The longest one.
+        most: u8,
+    },
     /// [`domain::Date`].
     Date,
     /// [`domain::StartDates`].
@@ -197,6 +217,10 @@ pub enum Rule {
     TeamId,
     /// [`domain::PlayerId`].
     PlayerId,
+    /// [`domain::TournamentId`].
+    TournamentId,
+    /// [`domain::Key`].
+    Key,
     /// [`moba::RoleId`].
     RoleId,
     /// [`crate::PackageId`].

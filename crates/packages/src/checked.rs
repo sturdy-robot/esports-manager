@@ -14,8 +14,8 @@ use std::marker::PhantomData;
 
 use app::{PackageId, Reason, Rule, Version};
 use domain::{
-    About, BackgroundId, Country, Date, Language, Name, PlayerId, RegionId, Skill, StartDates, Tag,
-    TeamId,
+    About, BackgroundId, BestOf, Count, Country, Date, Key, Language, Name, PlayerId, RegionId,
+    Skill, StartDates, Tag, TeamId, TournamentId,
 };
 use moba::RoleId;
 use serde::de::{Deserialize, Deserializer, Error, MapAccess, Unexpected, Visitor};
@@ -33,7 +33,14 @@ const SKILL: Rule = Rule::Skill {
     most: Skill::MOST,
 };
 
-const RULES: [Rule; 15] = [
+const COUNT: Rule = Rule::Count {
+    least: Count::LEAST,
+    most: Count::MOST,
+};
+
+const BEST_OF: Rule = Rule::BestOf { most: BestOf::MOST };
+
+const RULES: [Rule; 19] = [
     NAME,
     ABOUT,
     Rule::Tag,
@@ -48,6 +55,10 @@ const RULES: [Rule; 15] = [
     Rule::RoleId,
     Rule::PackageId,
     Rule::PlayerId,
+    Rule::TournamentId,
+    Rule::Key,
+    COUNT,
+    BEST_OF,
     Rule::Version,
 ];
 
@@ -100,6 +111,22 @@ impl Check for Skill {
     }
 }
 
+impl Check for Count {
+    type Written = i64;
+    const RULE: Rule = COUNT;
+    fn check(written: &i64) -> Option<Self> {
+        Self::new(*written)
+    }
+}
+
+impl Check for BestOf {
+    type Written = i64;
+    const RULE: Rule = BEST_OF;
+    fn check(written: &i64) -> Option<Self> {
+        Self::new(*written)
+    }
+}
+
 impl Check for StartDates {
     type Written = raw::Start;
     const RULE: Rule = Rule::StartDates;
@@ -138,6 +165,8 @@ check_text! {
     RoleId, Rule::RoleId, |text: &str| text.parse().ok();
     PackageId, Rule::PackageId, |text: &str| text.parse().ok();
     PlayerId, Rule::PlayerId, |text: &str| text.parse().ok();
+    TournamentId, Rule::TournamentId, |text: &str| text.parse().ok();
+    Key, Rule::Key, Key::new;
     Version, Rule::Version, |text: &str| text.parse().ok();
 }
 
@@ -185,6 +214,40 @@ where
             }
         }
         Ok(UniqueMap(map))
+    }
+}
+
+/// A map whose order matters. Whoever uses it checks for repeated keys.
+#[derive(Debug)]
+pub(crate) struct Pairs<K, V>(pub(crate) Vec<(K, V)>);
+
+impl<K, V> Default for Pairs<K, V> {
+    fn default() -> Self {
+        Self(Vec::new())
+    }
+}
+
+impl<'de, K: Deserialize<'de>, V: Deserialize<'de>> Deserialize<'de> for Pairs<K, V> {
+    fn deserialize<D: Deserializer<'de>>(reader: D) -> Result<Self, D::Error> {
+        reader.deserialize_map(PairsVisitor(PhantomData))
+    }
+}
+
+struct PairsVisitor<K, V>(PhantomData<(K, V)>);
+
+impl<'de, K: Deserialize<'de>, V: Deserialize<'de>> Visitor<'de> for PairsVisitor<K, V> {
+    type Value = Pairs<K, V>;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a map")
+    }
+
+    fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<Self::Value, A::Error> {
+        let mut pairs = Vec::new();
+        while let Some(pair) = map.next_entry()? {
+            pairs.push(pair);
+        }
+        Ok(Pairs(pairs))
     }
 }
 
