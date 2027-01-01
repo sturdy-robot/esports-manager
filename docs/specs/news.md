@@ -37,7 +37,7 @@ How the world tells the user what happened. Things that need an answer never mix
 | Menos Esports | Results, with dry jokes |
 | The Frenemy | Interviews and opinions |
 | Bode Esports | Rumours and transfers |
-| Comma Esports | World news and patches |
+| Comma Esports | World news, patches, and results without jokes |
 | Diário da Moita | Satire |
 
 - **Every article has a picture:** a drawn scene, with the logos and the score, one logo or a person's picture on top. The scene takes the main colours of the teams in the story, so the same one looks different each time. The teams and the score are in the order of the match, as everywhere else in the game. The words start with the winner's score.

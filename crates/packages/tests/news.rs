@@ -253,6 +253,7 @@ fn a_scene_is_wide_and_only_results_have_events() {
         "0 0 800",
         "a b c d",
         "0 0 800 399",
+        "0 0 800.5 400",
     ] {
         let drawing = DRAWING.replace("0 0 800 400", view);
         let problem = one_scene().write("base/bad.svg", drawing).problem();

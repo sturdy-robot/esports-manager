@@ -66,11 +66,10 @@ fn is_wide(text: &str) -> bool {
         let numbers: Result<Vec<f64>, _> = written.split_whitespace().map(str::parse).collect();
         <[f64; 4]>::try_from(numbers.ok()?).ok()
     };
-    // Whole numbers in every drawing so far, and never far from two to one.
     Document::parse(text)
         .ok()
         .and_then(sides)
-        .is_some_and(|[_, _, width, height]| (width - 2.0 * height).abs() < 0.5)
+        .is_some_and(|[_, _, width, height]| width.total_cmp(&(2.0 * height)).is_eq())
 }
 
 /// Reads a story, or adds what is wrong with it to `problems`.

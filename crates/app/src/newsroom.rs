@@ -185,7 +185,7 @@ fn streak(save: &mut dyn Save, team: &TeamId, has_won: bool) -> Result<u32, Brok
     let in_a_row = before.iter().take_while(|(game, score)| {
         let (first, second) = score.games();
         let is_first = game.teams.0 == *team;
-        ((first > second) == is_first) == has_won
+        (first.cmp(&second).is_gt() == is_first) == has_won
     });
     Ok(in_a_row.fold(1, |count, _| count + 1))
 }
