@@ -121,7 +121,7 @@ impl SaveFile {
         }
         match save.version()? {
             SaveVersion::Ours => Ok(save),
-            version => Err(SaveError::OtherVersion {
+            version @ (SaveVersion::Newer | SaveVersion::Other) => Err(SaveError::OtherVersion {
                 file: file.to_owned(),
                 is_newer: version == SaveVersion::Newer,
             }),

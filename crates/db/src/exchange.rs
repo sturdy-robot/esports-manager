@@ -73,7 +73,7 @@ impl Saves {
     /// so the user can bring back a good copy of it.
     fn same(&self, stamp: Stamp) -> Result<Option<PathBuf>, SaveError> {
         for (file, save) in ours(&self.folder)? {
-            let found = save.map_err(BrokenSave::from).and_then(|save| check(save));
+            let found = save.map_err(BrokenSave::from).and_then(check);
             if found == Ok(stamp) {
                 return Ok(Some(file));
             }
@@ -115,7 +115,13 @@ fn why(error: SaveError) -> NotImported {
         SaveError::NotASave { .. } => NotImported::NotASave,
         SaveError::OtherVersion { is_newer: true, .. } => NotImported::Newer,
         SaveError::OtherVersion { .. } => NotImported::OtherVersion,
-        error => NotImported::Damaged {
+        error @ (SaveError::NotCreated { .. }
+        | SaveError::NotFound { .. }
+        | SaveError::NotDeleted { .. }
+        | SaveError::NotOpened { .. }
+        | SaveError::NoTables(_)
+        | SaveError::Refused(_)
+        | SaveError::BadValue { .. }) => NotImported::Damaged {
             detail: BrokenSave::from(error).detail,
         },
     }

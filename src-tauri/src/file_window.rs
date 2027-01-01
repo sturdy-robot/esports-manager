@@ -31,11 +31,16 @@ pub(crate) struct FileWindow(pub(crate) Box<dyn Fn(Ask<'_>) -> Option<PathBuf> +
 impl FileWindow {
     #[cfg(desktop)]
     pub(crate) fn of(app: &tauri::AppHandle) -> Self {
+        use tauri::Manager;
         use tauri_plugin_dialog::DialogExt;
 
         let app = app.clone();
         Self(Box::new(move |ask| {
-            let window = app.dialog().file();
+            let mut window = app.dialog().file();
+            // So it can't go behind the game.
+            if let Some(game) = app.get_webview_window("main") {
+                window = window.set_parent(&game);
+            }
             let chosen = match ask {
                 Ask::Open { title } => window.set_title(title).blocking_pick_file(),
                 Ask::SaveAs { title, name } => window
