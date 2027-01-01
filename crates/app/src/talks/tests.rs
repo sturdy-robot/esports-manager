@@ -5,6 +5,7 @@
 use domain::{Approach, Effect, Outcome, Topic, days_later};
 
 use super::{Ending, KeptTalk, Talk, answer};
+use crate::save::fake::{OneTeam, personality};
 use crate::test_world::career::{Career, career};
 use crate::{NotMoved, go_on, play_match};
 
@@ -52,68 +53,99 @@ fn an_answer_counts_once() {
     let first = ending(&career, 1).unwrap();
     assert_eq!(first.approach, Some(Approach::Listen));
     assert_eq!(first.day.to_string(), career.today());
-    assert_eq!((first.outcome, ana(&career)), (Outcome::Good, (60, 54)));
+    assert_eq!((first.outcome, ana(&career)), (Outcome::Great, (72, 58)));
     answer(&career, 1, Approach::DemandMore).unwrap();
     answer(&career, 2, Approach::DemandMore).unwrap();
-    assert_eq!((ending(&career, 1), ana(&career)), (Some(first), (60, 54)));
+    assert_eq!((ending(&career, 1), ana(&career)), (Some(first), (72, 58)));
     assert_eq!(career.steps.borrow().len(), 1);
+}
+
+/// How one answer to Ana ends in each of 100 careers that differ only in luck.
+fn outcomes(number: usize, approach: Approach, change: impl Fn(&mut OneTeam)) -> Vec<Outcome> {
+    let one = |seed| {
+        let career = asked(Topic::LosingStreak);
+        {
+            let mut save = career.save.borrow_mut();
+            save.seed = seed;
+            change(&mut save);
+        }
+        answer(&career, u32::try_from(number).unwrap(), approach).unwrap();
+        ending(&career, number).unwrap().outcome
+    };
+    (0..100).map(one).collect()
+}
+
+/// How many of them went well.
+fn good(outcomes: &[Outcome]) -> usize {
+    let went_well = |outcome: &&Outcome| **outcome <= Outcome::Good;
+    outcomes.iter().filter(went_well).count()
+}
+
+fn trusts(save: &mut OneTeam, points: i64) {
+    let ana = "player:ana".parse().unwrap();
+    let trust = domain::Trust::new(points).unwrap();
+    save.trust.extend([(ana, trust)]);
 }
 
 #[test]
 fn the_answer_depends_on_who_asked_and_how_much_they_trust() {
-    let demanded = |change: &dyn Fn(&mut crate::save::fake::OneTeam)| {
-        let career = asked(Topic::LosingStreak);
-        change(&mut career.save.borrow_mut());
-        answer(&career, 1, Approach::DemandMore).unwrap();
-        ending(&career, 1).unwrap().outcome
+    let demanded = |change: &dyn Fn(&mut OneTeam)| {
+        good(&outcomes(1, Approach::DemandMore, |save| change(save)))
     };
-    let ana = || "player:ana".parse().unwrap();
-    assert_eq!(demanded(&|_| ()), Outcome::Cold);
-    let hungry = crate::save::fake::personality([90, 50, 50, 50, 10, 50]);
-    let outcome = demanded(&|save| save.personalities.extend([(ana(), hungry)]));
-    assert_eq!(outcome, Outcome::Great);
-    let full = domain::Trust::new(100).unwrap();
-    let outcome = demanded(&|save| save.trust.extend([(ana(), full)]));
-    assert_eq!(outcome, Outcome::Good);
+    let usual = demanded(&|_| ());
+    let full = demanded(&|save| trusts(save, 100));
+    let hungry = demanded(&|save| {
+        let hungry = personality([90, 50, 50, 50, 10, 50]);
+        save.personalities
+            .extend([("player:ana".parse().unwrap(), hungry)]);
+    });
+    assert!(usual < 20 && (40..60).contains(&full), "{usual} {full}");
+    assert_eq!(hungry, 100);
+}
+
+// spec: TALK-013
+#[test]
+fn a_day_is_the_same_whatever_the_coach_answers() {
+    let all = |approach| outcomes(1, approach, |_| ());
+    let listened = all(Approach::Listen);
+    // To someone in the middle, both fit as well after losses.
+    assert_eq!(all(Approach::Encourage), listened);
+    for outcome in [Outcome::Great, Outcome::Good, Outcome::Cold] {
+        assert!(listened.contains(&outcome), "{outcome:?}");
+    }
 }
 
 // spec: TALK-012
 #[test]
 fn the_first_three_talks_go_better_for_some_coaches() {
-    let outcome = |answered: u32, ignored: u32, effect| {
-        let career = asked(Topic::LosingStreak);
-        {
-            let mut save = career.save.borrow_mut();
+    let well = |answered: u32, ignored: u32, effect| {
+        let all = answered + ignored;
+        let number = usize::try_from(all + 1).unwrap();
+        let change = |save: &mut OneTeam| {
             save.effects = [effect].into();
+            trusts(save, 60);
             let last = save.talks.pop().unwrap();
-            for number in 1..=answered + ignored {
-                save.talks.push(KeptTalk {
-                    number,
-                    talk: last.talk.clone(),
-                    ending: Some(Ending {
-                        day: last.talk.asked,
-                        approach: (number <= answered).then_some(Approach::Listen),
-                        outcome: Outcome::Good,
-                    }),
-                });
-            }
-            let number = answered + ignored + 1;
-            save.talks.push(KeptTalk { number, ..last });
-        }
-        let number = answered + ignored + 1;
-        // This one is just short of a good talk.
-        let trust = domain::Trust::new(60).unwrap();
-        let ana = "player:ana".parse().unwrap();
-        career.save.borrow_mut().trust.extend([(ana, trust)]);
-        answer(&career, number, Approach::DemandMore).unwrap();
-        let index = usize::try_from(number).unwrap();
-        ending(&career, index).unwrap().outcome
+            save.talks.extend((1..=all).map(|number| KeptTalk {
+                number,
+                talk: last.talk.clone(),
+                ending: Some(Ending {
+                    day: last.talk.asked,
+                    approach: (number <= answered).then_some(Approach::Listen),
+                    outcome: Outcome::Good,
+                }),
+            }));
+            save.talks.push(KeptTalk {
+                number: all + 1,
+                ..last
+            });
+        };
+        good(&outcomes(number, Approach::DemandMore, change))
     };
     let better = Effect::BetterFirstTalks;
-    assert_eq!(outcome(2, 0, better), Outcome::Good);
-    assert_eq!(outcome(2, 5, better), Outcome::Good);
-    assert_eq!(outcome(3, 0, better), Outcome::Cold);
-    assert_eq!(outcome(0, 0, Effect::MoreTrust), Outcome::Cold);
+    let helped = [well(2, 0, better), well(2, 5, better)];
+    let alone = [well(3, 0, better), well(0, 0, Effect::MoreTrust)];
+    assert!(helped.iter().all(|all| *all > 35), "{helped:?}");
+    assert!(alone.iter().all(|all| *all < 30), "{alone:?}");
 }
 
 // spec: NEWS-004
@@ -133,7 +165,7 @@ fn time_stops_until_the_last_day_passes() {
     // The next stop is the match, more than a week later.
     assert_eq!(
         (career.today(), ana(&career)),
-        ("2027-02-27".to_owned(), (50, 40))
+        ("2027-02-27".to_owned(), (50, 41))
     );
 }
 

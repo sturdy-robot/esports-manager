@@ -2,7 +2,10 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use rand::Rng;
+
 use crate::Chance;
+use crate::variation::about;
 
 /// How a player feels about the team and their situation, from 0 to 100.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -58,17 +61,18 @@ impl Morale {
     }
 
     /// The morale after their team won a match. A win that was likely changes
-    /// little.
+    /// little. Each player of a team needs their own, because nobody feels exactly
+    /// the same.
     #[must_use]
-    pub fn after_win(self, chance: Chance) -> Self {
-        self.plus(swing(chance.against()))
+    pub fn after_win(self, chance: Chance, random: &mut impl Rng) -> Self {
+        self.plus(about(swing(chance.against()), random))
     }
 
-    /// The morale after their team lost a match. They lose as much as the winners
-    /// gain.
+    /// The morale after their team lost a match. They lose about as much as the
+    /// winners gain.
     #[must_use]
-    pub fn after_loss(self, chance: Chance) -> Self {
-        self.plus(-swing(chance))
+    pub fn after_loss(self, chance: Chance, random: &mut impl Rng) -> Self {
+        self.plus(about(-swing(chance), random))
     }
 
     /// The morale on the next day, one point closer to okay.
@@ -113,6 +117,7 @@ impl MoraleStep {
 mod tests {
     use super::{Morale, MoraleStep};
     use crate::Chance;
+    use crate::variation::tests::range;
 
     fn morale(points: i64) -> Morale {
         Morale::new(points).unwrap()
@@ -137,19 +142,21 @@ mod tests {
     fn a_surprise_moves_morale_more() {
         let after = |times| {
             let chance = Chance::out_of_1000(times);
-            let won = Morale::OKAY.after_win(chance);
-            (won, Morale::OKAY.after_loss(chance.against()))
+            let won = range(|random| Morale::OKAY.after_win(chance, random));
+            let lost = range(|random| Morale::OKAY.after_loss(chance.against(), random));
+            [won, lost].map(|(least, most)| (u8::from(least), u8::from(most)))
         };
-        assert_eq!(after(500), (morale(58), morale(42)));
-        assert_eq!(after(950), (morale(51), morale(49)));
-        assert_eq!(after(50), (morale(65), morale(35)));
+        assert_eq!(after(500), [(56, 60), (40, 44)]);
+        assert_eq!(after(950), [(51, 51), (49, 49)]);
+        assert_eq!(after(50), [(61, 69), (31, 39)]);
     }
 
     #[test]
     fn a_result_never_leaves_the_limits() {
         let even = Chance::out_of_1000(500);
-        assert_eq!(morale(97).after_win(even), morale(100));
-        assert_eq!(morale(3).after_loss(even), morale(0));
+        let (won, _) = range(|random| morale(97).after_win(even, random));
+        let (_, lost) = range(|random| morale(3).after_loss(even, random));
+        assert_eq!((won, lost), (morale(100), morale(0)));
     }
 
     // spec: PLYR-018

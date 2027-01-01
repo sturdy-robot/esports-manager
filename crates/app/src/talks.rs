@@ -8,9 +8,11 @@
 mod tests;
 
 use domain::{
-    Approach, Date, Effect, Listener, Match, Outcome, PlayerId, Score, TeamId, Topic, days_later,
+    Approach, Date, Day, Effect, Listener, Match, Outcome, PlayerId, Score, TeamId, Topic,
+    days_later,
 };
 use rand::seq::IndexedRandom;
+use rand_chacha::ChaCha8Rng;
 
 use crate::feelings::Feelings;
 use crate::random::stream;
@@ -90,8 +92,11 @@ pub fn answer(career: &impl Timeline, number: u32, approach: Approach) -> Result
         };
         let is_better =
             answered(&talks) < FIRST_TALKS && save.effects()?.contains(&Effect::BetterFirstTalks);
-        let outcome = approach.outcome(talk.topic, listener, is_better);
-        feelings.after_talk(&talk.player, outcome);
+        let mut random = how_it_goes(save, number)?;
+        // The day comes first, so it is the same whatever the coach answers.
+        let day = Day::draw(&mut random);
+        let outcome = approach.outcome(talk.topic, listener, is_better, day);
+        feelings.after_talk(&talk.player, outcome, &mut random);
         let ending = Ending {
             day: today,
             approach: Some(approach),
@@ -144,19 +149,23 @@ pub(crate) fn leave_unanswered(
     feelings: &mut Feelings,
 ) -> Result<Vec<(u32, Ending)>, BrokenSave> {
     let left = last_chances(save, today)?;
-    Ok(left
-        .into_iter()
+    left.into_iter()
         .map(|KeptTalk { number, talk, .. }| {
             let outcome = Outcome::Ignored;
-            feelings.after_talk(&talk.player, outcome);
+            feelings.after_talk(&talk.player, outcome, &mut how_it_goes(save, number)?);
             let ending = Ending {
                 day: today,
                 approach: None,
                 outcome,
             };
-            (number, ending)
+            Ok((number, ending))
         })
-        .collect())
+        .collect()
+}
+
+/// The random numbers of how one talk goes.
+fn how_it_goes(save: &mut dyn Save, number: u32) -> Result<ChaCha8Rng, BrokenSave> {
+    Ok(stream(save.seed()?, &format!("answer:{number}")))
 }
 
 /// Who asks for a talk on the morning after this day, if anyone does.

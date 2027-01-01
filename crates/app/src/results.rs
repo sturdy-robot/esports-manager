@@ -72,10 +72,12 @@ pub(crate) fn play_all(
         let chance = strength(&first, feelings).chance_against(strength(&second, feelings));
         let mut random = stream(seed, &format!("result:{id}"));
         let score = Score::play(game.best_of, || chance.happens(&mut random));
+        // Another stream, so how the players feel never changes the games.
+        let mut moods = stream(seed, &format!("morale:{id}"));
         let (won, lost) = score.games();
         match won.cmp(&lost) {
-            Ordering::Greater => feelings.after_match(&first, &second, chance),
-            Ordering::Less => feelings.after_match(&second, &first, chance.against()),
+            Ordering::Greater => feelings.after_match(&first, &second, chance, &mut moods),
+            Ordering::Less => feelings.after_match(&second, &first, chance.against(), &mut moods),
             // A draw changes nothing.
             Ordering::Equal => {}
         }

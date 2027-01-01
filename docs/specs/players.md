@@ -79,7 +79,8 @@ What a player is good at, who they are, how they feel today, and how that change
 - **Free solo queue** restores a little stamina and morale, and gives a little practice.
 - **Assigned champion practice** in solo queue costs stamina, but less than a scrim, and earns experience with that champion.
 - **Morale** is how the player feels about the team and their situation. It goes from 0 to 100 and starts at 50. The user sees five steps of 20 points: very low, low, okay, high and very high.
-- A result changes the morale of every player in both teams. A win that was likely changes little, and a surprise changes a lot. Between equal teams it is 8 points up or down, and the most is 15.
+- A result changes the morale of every player in both teams. A win that was likely changes little, and a surprise changes a lot. Between equal teams it is about 8 points up or down, and at most about 15.
+- **Nobody reacts exactly the same.** Each change to a player's morale or trust from a result or a talk is up to a quarter bigger or smaller, drawn for each player.
 - Each day, morale moves one point towards 50.
 - **Each step above or below okay adds or takes 1 OVR point** in a match. The OVR that the user sees stays the same.
 - **Burnout** builds over weeks of low stamina. It takes far longer to recover from, and can force a break.
@@ -230,7 +231,7 @@ The [design language](../design/README.md#pictures) has the pictures of the Squa
 
 - **Given** a strong team and a weak team, all with morale at 50
 - **When** the weak team wins
-- **Then** its players gain more morale than the strong team's would have for a win, and the strong team's lose as much
+- **Then** its players gain more morale than the strong team's would have for a win, and the strong team's lose about as much
 
 ### PLYR-018: Morale returns to okay
 

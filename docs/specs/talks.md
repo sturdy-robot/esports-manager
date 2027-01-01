@@ -33,7 +33,8 @@ How the user talks to players and what comes of it. Two Openfoot Manager bugs sh
 
 - The situation counts too. After losses, listening and encouraging are safer, and demanding more is a risk. After a surprise win, being direct is a risk.
 - A player who trusts the user takes any approach better.
-- **A talk has one of four outcomes.** It never depends on luck, so the user can learn how to talk to each player:
+- **No answer is certain.** A player has better and worse days. The user never sees which, and it counts the same for every approach. A coach who knows a player well, and has some of their trust, still sees about 1 talk in 14 end cold. One who guesses sees about half of them fail.
+- **A talk has one of four outcomes.** These are the usual numbers. Each time they are [up to a quarter bigger or smaller](players.md#condition):
 
   | Outcome | Morale | Trust |
   |---|---|---|
@@ -156,8 +157,14 @@ The [design language](../design/README.md#match-day) has the pictures of both te
 ### TALK-012: The first talks of a former assistant coach
 
 - **Given** a former assistant coach who has answered two players
-- **When** they answer a third with an approach that would just miss
+- **When** they answer a third on an ordinary day, with an approach that would just miss
 - **Then** the talk is good, and the same answer to a fourth player is cold
+
+### TALK-013: No answer is certain
+
+- **Given** two players who are the same, and the same talk with each
+- **When** the coach gives both the same answer, one on a good day and one on a bad day
+- **Then** the talks can end differently
 
 ## Open questions
 

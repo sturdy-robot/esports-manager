@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 
 use domain::{Chance, Date, Morale, Outcome, PlayerId, Trust};
 use moba::LineUp;
+use rand::Rng;
 
 use crate::{BrokenSave, Save, Step};
 
@@ -78,21 +79,34 @@ impl Feelings {
 
     /// What a match changes for everyone in both teams. `chance` is how often
     /// the winners win a game.
-    pub(crate) fn after_match(&mut self, won: &LineUp<'_>, lost: &LineUp<'_>, chance: Chance) {
+    pub(crate) fn after_match(
+        &mut self,
+        won: &LineUp<'_>,
+        lost: &LineUp<'_>,
+        chance: Chance,
+        random: &mut impl Rng,
+    ) {
         for member in won.members() {
-            let after = |morale: Morale| morale.after_win(chance);
+            let after = |morale: Morale| morale.after_win(chance, random);
             self.morale.change(member.id, after);
         }
         for member in lost.members() {
-            let after = |morale: Morale| morale.after_loss(chance.against());
+            let after = |morale: Morale| morale.after_loss(chance.against(), random);
             self.morale.change(member.id, after);
         }
     }
 
     /// What a talk with the coach changes.
-    pub(crate) fn after_talk(&mut self, player: &PlayerId, outcome: Outcome) {
-        self.morale.change(player, |morale| outcome.morale(morale));
-        self.trust.change(player, |trust| outcome.trust(trust));
+    pub(crate) fn after_talk(
+        &mut self,
+        player: &PlayerId,
+        outcome: Outcome,
+        random: &mut impl Rng,
+    ) {
+        self.morale
+            .change(player, |morale| outcome.morale(morale, random));
+        self.trust
+            .change(player, |trust| outcome.trust(trust, random));
     }
 
     /// The night before the next day.

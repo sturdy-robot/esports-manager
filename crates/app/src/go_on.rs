@@ -263,12 +263,9 @@ mod tests {
         let career = career(&["2027-02-10 us weak", "2027-02-13 us weak"]);
         play_match(&career).unwrap();
         // Ana's team is 10 OVR better, and wins this one.
-        assert_eq!(morale(&career), [[53, 47]]);
+        assert_eq!(morale(&career), [[53, 46]]);
         go_on(&career, &[]).unwrap();
-        assert_eq!(
-            morale(&career)[1..],
-            [vec![52, 48], vec![51, 49], vec![50, 50]]
-        );
+        assert_eq!(morale(&career)[1..], [[52, 47], [51, 48], [50, 49]]);
     }
 
     #[test]
