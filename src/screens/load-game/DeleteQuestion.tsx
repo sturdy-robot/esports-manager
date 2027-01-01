@@ -21,7 +21,7 @@ interface DeleteQuestionProps {
 /** Nothing brings a save back, so the question names what goes. */
 export function DeleteQuestion({ group, rows, isCareer = false, onClose }: DeleteQuestionProps) {
   const { l10n } = useLocalization();
-  const deleting = useDeleteSaves(onClose);
+  const deleting = useDeleteSaves();
   const { title, help } = isCareer ? careerWords(l10n, group) : saveWords(l10n, group, rows[0]);
   return (
     <Question
@@ -40,7 +40,12 @@ export function DeleteQuestion({ group, rows, isCareer = false, onClose }: Delet
                 ? l10n.getString("save-delete-all", { count: rows.length })
                 : l10n.getString("save-delete")
             }
-            onPress={() => deleting.mutate(rows.map(({ id }) => id))}
+            onPress={() =>
+              deleting.mutate(
+                rows.map(({ id }) => id),
+                { onSuccess: onClose },
+              )
+            }
             state={
               deleting.isPending
                 ? { status: "busy", label: l10n.getString("save-deleting") }

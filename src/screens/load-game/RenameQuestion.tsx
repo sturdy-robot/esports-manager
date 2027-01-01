@@ -36,7 +36,7 @@ export function RenameQuestion({ row, longest, onClose }: RenameQuestionProps) {
       onClose={onClose}
       footer={
         <>
-          <Button icon="close" label={l10n.getString("photo-cancel")} onPress={onClose} />
+          <Button icon="close" label={l10n.getString("dialog-cancel")} onPress={onClose} />
           <Button
             kind="main"
             icon="done"

@@ -42,7 +42,7 @@ export function Photos() {
       {isOpen && (
         <Dialog
           title={question}
-          closeLabel={l10n.getString("photo-cancel")}
+          closeLabel={l10n.getString("dialog-cancel")}
           onClose={close}
           footer={
             <Button kind="main" icon="done" label={l10n.getString("photo-use")} onPress={close} />

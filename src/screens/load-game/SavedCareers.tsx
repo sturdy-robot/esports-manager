@@ -20,7 +20,12 @@ interface SavedCareersProps {
   readonly onLoaded: () => void;
 }
 
-type Asked = "rename" | "delete" | "delete-career";
+/** What a question is about. It stays the same when the list changes. */
+interface Asked {
+  readonly what: "rename" | "delete" | "delete-career";
+  readonly group: Group;
+  readonly row: Row;
+}
 
 /** The careers on one side, and the saves of the chosen one on the other. */
 export function SavedCareers({ frame, games, onLoaded }: SavedCareersProps) {
@@ -37,6 +42,7 @@ export function SavedCareers({ frame, games, onLoaded }: SavedCareersProps) {
   if (!group || !row) {
     return null;
   }
+  const ask = (what: Asked["what"]) => setAsked({ what, group, row });
   const load = () =>
     loading.mutate(row.id, {
       onError: ({ detail }) => setProblems((known) => ({ ...known, [row.id]: detail })),
@@ -62,7 +68,7 @@ export function SavedCareers({ frame, games, onLoaded }: SavedCareersProps) {
           <CareerChoice groups={groups} group={group} onChange={(id) => setChosen({ group: id })} />
           {group.career && (
             <span className="max-md:hidden">
-              <DeleteCareerButton onPress={() => setAsked("delete-career")} />
+              <DeleteCareerButton onPress={() => ask("delete-career")} />
             </span>
           )}
         </section>
@@ -71,23 +77,17 @@ export function SavedCareers({ frame, games, onLoaded }: SavedCareersProps) {
             group={group}
             row={row}
             onChange={(id) => setChosen({ group: group.id, row: id })}
-            onRename={() => setAsked("rename")}
-            onDelete={() => setAsked("delete")}
+            onRename={() => ask("rename")}
+            onDelete={() => ask("delete")}
           />
           {group.career && (
             <span className="md:hidden">
-              <DeleteCareerButton onPress={() => setAsked("delete-career")} />
+              <DeleteCareerButton onPress={() => ask("delete-career")} />
             </span>
           )}
         </section>
       </div>
-      <Asking
-        asked={asked}
-        group={group}
-        row={row}
-        longest={games.longest_name}
-        onClose={() => setAsked(undefined)}
-      />
+      <Asking asked={asked} longest={games.longest_name} onClose={() => setAsked(undefined)} />
     </MenuFrame>
   );
 }
@@ -115,21 +115,21 @@ function DeleteCareerButton({ onPress }: { readonly onPress: () => void }) {
 
 interface AskingProps {
   readonly asked: Asked | undefined;
-  readonly group: Group;
-  readonly row: Row;
   readonly longest: number;
   readonly onClose: () => void;
 }
 
-function Asking({ asked, group, row, longest, onClose }: AskingProps) {
-  switch (asked) {
+function Asking({ asked, longest, onClose }: AskingProps) {
+  if (!asked) {
+    return null;
+  }
+  const { what, group, row } = asked;
+  switch (what) {
     case "rename":
       return <RenameQuestion row={row} longest={longest} onClose={onClose} />;
     case "delete":
       return <DeleteQuestion group={group} rows={[row]} onClose={onClose} />;
-    case "delete-career":
-      return <DeleteQuestion group={group} rows={group.rows} isCareer onClose={onClose} />;
     default:
-      return null;
+      return <DeleteQuestion group={group} rows={group.rows} isCareer onClose={onClose} />;
   }
 }

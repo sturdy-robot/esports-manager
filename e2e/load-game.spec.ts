@@ -203,6 +203,19 @@ test("deleting a career says how many saves go", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
 
+test("the focus goes to the title when the button that had it goes away", async ({ page }) => {
+  await open(page, "saves=unreadable");
+  for (const count of [/^Delete .4. saves$/, "Delete the save"]) {
+    await button(page, "Delete career").click();
+    const question = page.getByRole("alertdialog");
+    await question.getByRole("button", { name: count }).click();
+    await expect(question).toBeHidden();
+  }
+  // What can't be read has no career to delete.
+  await expect(button(page, "Delete career")).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+});
+
 test("a save that can't be deleted says so, and can be tried again", async ({ page }) => {
   await open(page, "saves=stuck");
   await button(page, "Delete").click();
