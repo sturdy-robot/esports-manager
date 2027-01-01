@@ -3,12 +3,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useLocalization } from "@fluent/react";
+import { MenuFrame, type MenuFrameProps } from "../../components/MenuFrame";
 import { ErrorState } from "../../components/ui/States";
 import { useOffer } from "../../hooks/useOffer";
 import { Wizard } from "./Wizard";
-import { WizardFrame, type WizardFrameProps } from "./WizardFrame";
 
-interface NewGameProps extends Pick<WizardFrameProps, "theme" | "onThemeSwitch" | "onLeave"> {
+interface NewGameProps extends Pick<MenuFrameProps, "theme" | "onThemeSwitch" | "onLeave"> {
   readonly onStarted: () => void;
 }
 
@@ -21,13 +21,18 @@ export function NewGame({ onStarted, ...frame }: NewGameProps) {
   }
   if (!offer.data) {
     return (
-      <WizardFrame {...frame} title={l10n.getString("menu-new")}>
+      <MenuFrame
+        {...frame}
+        leaveIcon="close"
+        name={l10n.getString("menu-new")}
+        title={l10n.getString("menu-new")}
+      >
         <ErrorState
           title={l10n.getString("new-no-world")}
           help={l10n.getString("new-no-world-help")}
           onRetry={() => offer.refetch()}
         />
-      </WizardFrame>
+      </MenuFrame>
     );
   }
   return <Wizard {...frame} offer={offer.data} onStarted={onStarted} />;

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { Select as Radix } from "radix-ui";
+import type { ReactNode } from "react";
 import type { ControlWords } from "./Field";
 import { Icon } from "./Icon";
 
@@ -11,6 +12,8 @@ interface Option {
   readonly label: string;
   /** The label's language, when it differs from the screen's. */
   readonly lang?: string;
+  /** Comes before the label, such as a crest. */
+  readonly picture?: ReactNode;
 }
 
 interface SelectProps {
@@ -45,7 +48,16 @@ export function Select({ words, value, options, onChange }: SelectProps) {
                 // The list clips anything outside a row, so the focus ring goes inside.
                 className="-outline-offset-2 flex min-h-11 items-center justify-between gap-4 px-3 data-[state=checked]:font-semibold data-highlighted:bg-active"
               >
-                <Radix.ItemText>{option.label}</Radix.ItemText>
+                <Radix.ItemText>
+                  {option.picture ? (
+                    <span className="flex items-center gap-3">
+                      {option.picture}
+                      {option.label}
+                    </span>
+                  ) : (
+                    option.label
+                  )}
+                </Radix.ItemText>
                 <Radix.ItemIndicator>
                   <Icon name="done" />
                 </Radix.ItemIndicator>

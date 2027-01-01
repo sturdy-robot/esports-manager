@@ -94,6 +94,8 @@ pub struct SavedCareer {
 /// A package that a career was made from. The career doesn't need it any more.
 #[derive(Debug, PartialEq, Eq, Serialize, Type)]
 pub struct WorldPart {
+    /// Its id, such as `package:base`.
+    pub id: String,
     /// The name people see.
     pub title: String,
     /// Its version when the career began.
@@ -172,6 +174,7 @@ fn saved_career(
 ) -> Option<SavedCareer> {
     let (_, newest) = saves.first()?;
     let world = newest.world.iter().map(|package| WorldPart {
+        id: package.id.to_string(),
         title: package.title.to_string(),
         version: package.version.to_string(),
         is_installed: installed.contains(&package.id),
@@ -316,9 +319,15 @@ mod tests {
         let world = &games.careers.first().unwrap().world;
         let parts: Vec<_> = world
             .iter()
-            .map(|part| (part.version.as_str(), part.is_installed))
+            .map(|part| (part.id.as_str(), part.version.as_str(), part.is_installed))
             .collect();
-        assert_eq!(parts, [("1.2.3", false), ("1.2.3", true)]);
+        assert_eq!(
+            parts,
+            [
+                ("package:base", "1.2.3", false),
+                ("package:mod", "1.2.3", true)
+            ]
+        );
     }
 
     #[test]

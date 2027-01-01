@@ -15,6 +15,8 @@ interface Choice<Value extends string> {
   readonly children?: ReactNode;
   /** One number to compare the cards by. */
   readonly fact?: { readonly name: string; readonly value: string } | undefined;
+  /** A detail at the other end of the card. */
+  readonly aside?: string;
   /** It says why under the title. */
   readonly isUnavailable?: boolean;
 }
@@ -45,7 +47,7 @@ export function ChoiceCards<Value extends string>({
       onValueChange={pick}
       className="flex min-w-0 flex-col gap-2"
     >
-      {options.map(({ value, picture, title, children, fact, isUnavailable = false }) => (
+      {options.map(({ value, picture, title, children, fact, aside, isUnavailable = false }) => (
         <Radix.Item
           key={value}
           value={value}
@@ -63,6 +65,7 @@ export function ChoiceCards<Value extends string>({
                 <span className="block text-label text-muted">{fact.name}</span> {fact.value}
               </span>
             )}
+            {aside !== undefined && <span className="text-end text-muted">{aside}</span>}
           </span>
           <span className="w-5 shrink-0 self-center">
             <Radix.Indicator>

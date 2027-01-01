@@ -12,6 +12,7 @@ import { useAddress } from "../hooks/useAddress";
 import { useCareer } from "../hooks/useCareer";
 import { useTitleFocus } from "../hooks/useTitleFocus";
 import type { Theme } from "../lib/theme";
+import { LoadGame } from "./load-game/LoadGame";
 import { MainMenu } from "./MainMenu";
 import { NewGame } from "./new-game/NewGame";
 import { Settings, type SettingsInUse } from "./Settings";
@@ -41,15 +42,13 @@ export function Pages({ settings, onSettingsChange, theme, onThemeSwitch, notice
   if (career.isPending) {
     return null;
   }
+  const frame = { theme, onThemeSwitch, onLeave: () => open("") };
+  const play = () => open("/squad");
   if (address === "#/new") {
-    return (
-      <NewGame
-        theme={theme}
-        onThemeSwitch={onThemeSwitch}
-        onLeave={() => open("")}
-        onStarted={() => open("/squad")}
-      />
-    );
+    return <NewGame {...frame} onStarted={play} />;
+  }
+  if (address === "#/load") {
+    return <LoadGame {...frame} onLoaded={play} onNewGame={() => open("/new")} />;
   }
   const isSettings = address === "#/settings";
   if (!isSettings && !(address === "#/squad" && career.data)) {
@@ -68,8 +67,9 @@ export function Pages({ settings, onSettingsChange, theme, onThemeSwitch, notice
           </>
         }
         hasCareer={Boolean(career.data)}
-        onResume={() => open("/squad")}
+        onResume={play}
         onNewGame={() => open("/new")}
+        onLoadGame={() => open("/load")}
         onOpenSettings={() => open("/settings")}
       />
     );

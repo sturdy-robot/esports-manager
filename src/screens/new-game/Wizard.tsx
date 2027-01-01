@@ -5,6 +5,7 @@
 import { type ReactLocalization, useLocalization } from "@fluent/react";
 import { useState } from "react";
 import type { NotStarted, Offer } from "../../bindings";
+import { MenuFrame, type MenuFrameProps } from "../../components/MenuFrame";
 import { Banner } from "../../components/ui/Banner";
 import { Button } from "../../components/ui/Button";
 import { Steps } from "../../components/ui/Steps";
@@ -13,13 +14,12 @@ import { CoachStep } from "./CoachStep";
 import { choicesOf, type Draft, firstDraft, nameProblem } from "./choices";
 import { StartStep } from "./StartStep";
 import { TeamStep } from "./TeamStep";
-import { WizardFrame, type WizardFrameProps } from "./WizardFrame";
 import { WorldStep } from "./WorldStep";
 
 const STEPS = ["world", "coach", "team", "start"] as const;
 export type Step = (typeof STEPS)[number];
 
-interface WizardProps extends Pick<WizardFrameProps, "theme" | "onThemeSwitch" | "onLeave"> {
+interface WizardProps extends Pick<MenuFrameProps, "theme" | "onThemeSwitch" | "onLeave"> {
   readonly offer: Offer;
   readonly onStarted: () => void;
 }
@@ -56,9 +56,11 @@ export function Wizard({ offer, onStarted, onLeave, ...look }: WizardProps) {
   }
 
   return (
-    <WizardFrame
+    <MenuFrame
       {...look}
       onLeave={onLeave}
+      leaveIcon="close"
+      name={l10n.getString("menu-new")}
       title={words[step].question}
       steps={
         <Steps
@@ -90,7 +92,7 @@ export function Wizard({ offer, onStarted, onLeave, ...look }: WizardProps) {
       {step === "coach" && <CoachStep {...props} isChecked={isChecked} />}
       {step === "team" && <TeamStep {...props} />}
       {step === "start" && <StartStep {...props} onReturn={(to) => setPlace(STEPS.indexOf(to))} />}
-    </WizardFrame>
+    </MenuFrame>
   );
 }
 

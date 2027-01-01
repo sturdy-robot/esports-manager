@@ -15,6 +15,8 @@ const KINDS = {
   quiet: "border-transparent text-link hover:bg-active active:bg-sunken",
   /** Leads to a question first, because the action can't be undone. */
   danger: "border-danger text-danger hover:bg-active active:bg-sunken",
+  /** The answer to that question. */
+  destroy: "border-danger bg-danger font-semibold text-on-danger hover:opacity-90",
 } as const;
 
 type State =
