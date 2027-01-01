@@ -44,13 +44,34 @@ How the world tells the user what happened. Things that need an answer never mix
 - Each scene is for one kind of news: results, transfers, rumours, patches, awards, interviews, satire, or the community. A scene can also be for one event, such as a comeback, and the game prefers it when that happens.
 - Between scenes that fit equally, the game takes the one it used longest ago. An article keeps its scene for good.
 
+### Which articles appear
+
+- The day after a match of the user's team, one article is about it. A day with other matches in the user's league also gets one about the most surprising of them, the one whose winner had the lowest chance. The game never shows that chance.
+- Each day also has a 1 in 7 chance of a satirical article.
+- **An article tells a story that fits what happened.** What can happen in a match:
+
+| Event | When it fits |
+|---|---|
+| `Win` | Any match |
+| `Sweep` | The winner lost no game, in a match of more than one game |
+| `Close` | The last possible game decided it, in a match of more than one game |
+| `Upset` | The winner had a chance below 35% |
+| `WinningStreak` | The winner has won at least three matches in a row |
+| `LosingStreak` | The loser has lost at least three matches in a row |
+| `Leader` | The winner is first in the table after the match, in a stage with a table |
+
+- The game prefers the stories of a rarer event: `Upset`, then the streaks, `Leader`, `Close`, `Sweep` and `Win`. Of the stories that fit equally, it takes the one it used longest ago.
+- A story can be **harsh** on the loser. A user whose background has **harsher news** gets a harsh story when their team loses and one fits, during their first season. Nobody else gets one about their own team.
+- An article keeps its story, its scene and what happened. Its words follow the game's language, so they change when the user changes it.
+- The first version writes about matches, and satire. The other kinds of news come with what they are about, such as transfers and patches.
+
 ### Ownership
 
 `domain` owns both. A genre crate adds its own kinds of news, such as patch notes.
 
 ## Moddable data
 
-Packages define news stories and when they appear, in each language. They also define portals and scenes, as the [packages spec](packages.md) says, so a mod can add both.
+Packages define news stories and when they appear, in each language. They also define portals and scenes. The [packages spec](packages.md#stories) has the format, so a mod can add all three.
 
 ## Screens
 
@@ -117,6 +138,42 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 - **Given** an article the user has read
 - **When** the user saves, loads and opens it again
 - **Then** it shows the same scene
+
+### NEWS-011: The user's match gets an article
+
+- **Given** the user's team played today
+- **When** the day ends
+- **Then** the news has one article about that match, from a portal that writes about results
+
+### NEWS-012: The most surprising match gets an article
+
+- **Given** three other matches in the user's league today, won by teams with chances of 70%, 45% and 30%
+- **When** the day ends
+- **Then** the news has one article about the third match, and none about the other two
+
+### NEWS-013: Stories take turns
+
+- **Given** four stories for the same event, and four matches where nothing else fits better
+- **When** their articles appear
+- **Then** each one tells a different story
+
+### NEWS-014: A harsh story needs the background
+
+- **Given** two users whose teams lost the same way, and only one has the **Harsher news** background
+- **When** the articles appear
+- **Then** only that user's article can be harsh
+
+### NEWS-015: An article follows the language
+
+- **Given** an article the user has read in English
+- **When** they change the game to Portuguese
+- **Then** the same story appears in Portuguese
+
+### NEWS-016: A story without the user's language
+
+- **Given** a story from a mod, written only in Korean and English
+- **When** a user plays in Portuguese
+- **Then** the article appears in English
 
 ## Open questions
 

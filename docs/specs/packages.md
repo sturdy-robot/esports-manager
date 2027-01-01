@@ -76,12 +76,13 @@ How the files of a world are laid out, and what the game says when one of them i
 
 ## Moddable data
 
-This version reads regions, teams, players, roles, backgrounds and tournaments. Points, teams from other tournaments and next season's teams come with the events that need them. Main colours, portals, scenes, champions, mastery tiers and translations come next, each with the screen that uses it.
+This version reads regions, teams, players, roles, backgrounds and tournaments. Points, teams from other tournaments and next season's teams come with the events that need them. Main colours, portals, scenes, stories, champions, mastery tiers and translations come next, each with the screen that uses it.
 
 - **Region:** its name. New Game groups the teams by region.
 - **Team:** name, a tag of two to four capital letters or digits, its region, a main colour such as `"#e5203a"`, and a logo if it has one. News scenes use the colour, and a team without one gets grey. A square logo looks best. It must read well at 24 pixels, on dark and on light.
 - **Portal:** its name, logo, and the kinds of news it writes.
 - **Scene:** its picture, the kind of news it is for, and the event if it is only for one. The kinds are in the [news spec](news.md#articles).
+- **Story:** its portal, the event it is about, and its text in each language. See [below](#stories).
 - **Player:** nickname, a full name if they have one (`full_name: "Rafael Moraes"`), birth date (`"2006-03-14"`), a picture if they have one (`"players/pavio.webp"`), how people refer to them (`She`, `He` or `They`), country (`"BR"`, or `"GB-ENG"` for England), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. A player whose file has no `pronouns` gets They. The personality is optional: `personality: (ambition: 80, loyalty: 50, temper: 30, work_ethic: 65, ego: 50, sociability: 40)`, where each value goes from 1 to 99. Without it, each career draws its own. The base package never sets it, because it would say something about a real person.
 - **Role:** its name, its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
 - **Background:** its name, and what it means for a new coach in one line of up to 160 characters. `effects` lists what it changes, from the ones that the game knows. Pluses are `CloseRivalRanges`, `CloseSoloQueueRanges`, `MoreTrust`, `BetterFirstTalks`, `BetterTeamTalks`, `PatientBoard`, `GainFans`. Minuses are `LessTrust`, `LessTrustFromVeterans`, `FewerOffers`, `HarsherNews`, `ImpatientBoard`, `LoseFans`. A mod can't set how strong an effect is.
@@ -131,6 +132,34 @@ tournaments: {
 - Splits, stages and matches are in the order of the file, and a stage can only take teams from an earlier one.
 - A source in another tournament names it: `Places(tournament: "tournament:cbloko", split: "cup", from: 1, to: 1)`. Without `stage`, it means the final places of the split.
 - Promotion is a list for the next season: `next_season: [Places(split: "split_2", from: 1, to: 7), Places(tournament: "tournament:desafinante", split: "split_2", from: 1, to: 1)]`.
+
+### Stories
+
+The [news spec](news.md#which-articles-appear) says when each event fits.
+
+```ron
+stories: {
+  "story:sweep_again": (
+    portal: "portal:menos",
+    when: Sweep,
+    text: {
+      "en": (
+        headline: "{$winner} win again, and nobody is surprised",
+        summary: "It was {$score}, and it felt shorter.",
+        body: ["{$winner} beat {$loser} in the {$league}.", ...],
+      ),
+      "pt-BR": (...),
+    },
+  ),
+},
+```
+
+- `when` is an event of the news spec, or `Anytime` for satire. A story for a match can be `harsh: true`.
+- A name between `{$` and `}` is filled in by the game. A story for a match can use `winner`, `loser`, `score` and `league`. One about a streak can also use `streak`. Satire has none of them.
+- Team names in the body become links with the team's logo.
+- A headline has at most 100 characters, a summary 160, and a body from one to five paragraphs of at most 500.
+- **The game shows a story in the user's language, or else in English, or else in the first language of the file.**
+- A portal only tells stories of the kinds of news it writes. Matches are results, and `Anytime` is satire.
 
 ## Screens
 
@@ -311,6 +340,18 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a mod with a scene for transfers
 - **When** a transfer happens in a career with that mod
 - **Then** its article can show that scene, in the teams' colours
+
+### PKGE-030: A story with an unknown name
+
+- **Given** a story for a win whose headline has `{$winer}`
+- **When** the game reads the package
+- **Then** the problem has the file, the line and the names that the story can use
+
+### PKGE-031: A story for another kind of portal
+
+- **Given** a satirical story whose portal only writes results
+- **When** the game reads the package
+- **Then** the problem names the portal and the kinds it writes
 
 ## Open questions
 

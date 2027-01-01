@@ -22,6 +22,18 @@ The game is a love letter to the esports community, so its world has more than p
 - **People change jobs.** A retired player can become a caster, a streamer or a coach, or play again. A caster or a streamer can do the same.
 - A person keeps their history when they change jobs. They remember the user, and people still know what they won.
 - A return to playing is rare. It always gets a news story.
+- **Everyone has a page about them,** with their portrait, job, country, age, career, what they won and their last posts. The rest depends on the job:
+
+| Job | What their page adds |
+|---|---|
+| Player | Everything in the [players spec](players.md), and a **Posts** tab |
+| Streamer | Audience, favourite team, whether they want to play, and the deals the user can offer |
+| Retired | Whether they might play again |
+| Caster | Their style, the matches they cast next, and the user's matches they cast |
+| Another team's coach | Their team's last matches, their record against the user, and how their teams play |
+
+- How another coach's teams play stays hidden until the user's staff has watched enough of their matches.
+- What a person thinks of the user, a team or a player shows as an arrow, as morale does, with one word. It never shows as a number.
 - The people of the base world are satirical nods to real ones, by the rules in [the core loop](core-loop.md). The jokes are kind. The game can play with someone's catchphrase or style, and never invents a scandal about them, insults them or touches their private life.
 
 ### Casters
@@ -52,6 +64,11 @@ The game is a love letter to the esports community, so its world has more than p
 - **The forum** has threads with comments and votes: one after each match of the user's league, and others about transfers, rumours and patches.
 - **Every post comes from something that happened,** such as a draft, a comeback or a transfer. The game never makes up an event for a post.
 - Fans are people too. The same ones return with their opinions, and remember what they said.
+- **Every person, fan, team and portal has a social page,** with a picture, a banner, a short text about them, how many follow them, and their own posts. A person's two pages link to each other.
+- A name or a picture in the feed, the forum or an article opens the person's page. For a fan, a team or a portal, it opens the social page.
+- A person's and a fan's social page shows what they think now, about up to three teams or players, with the reason.
+- The user can answer a post on a social page as in the feed. Both use the same three answers a week.
+- The game keeps the posts of this season and the last one, so saves stay small. Older posts go away when a new season starts.
 - **The user can answer up to three posts a week,** such as calming angry fans or backing a player. An answer has a small effect on fans, or on one player's morale. Before the user chooses, each answer shows who it affects, and which way, with the arrows that morale uses.
 - Likes and votes show what people think. The user can't give them.
 - Social never stops **Continue**.
@@ -65,11 +82,11 @@ The game is a love letter to the esports community, so its world has more than p
 
 ## Moddable data
 
-Packages define people and their jobs, casters' styles and catchphrases, fans, and posts with the event that causes them, in each language. A post that names an event the game doesn't know is a problem that `esm validate` reports.
+Packages define people and their jobs, the text and banner of each social page, casters' styles and catchphrases, fans, and posts with the event that causes them, in each language. A post that names an event the game doesn't know is a problem that `esm validate` reports.
 
 ## Screens
 
-The [design language](../design/README.md#news) has the pictures of the feed and the forum. In a wide window, the list of threads and the open one are side by side. A person's page has no pictures yet, and they come before any code.
+The [design language](../design/README.md#news) has the pictures of the feed and the forum. In a wide window, the list of threads and the open one are side by side. It also has [the pages of people and their social pages](../design/README.md#people). A portal's social page looks like a team's.
 
 ## Scenarios
 
@@ -121,6 +138,36 @@ The [design language](../design/README.md#news) has the pictures of the feed and
 - **When** they open the answers
 - **Then** that answer shows that fans go up now, and down if the team loses
 
+### COMM-009: A name leads to the person
+
+- **Given** a streamer's post in the feed
+- **When** the user opens their name
+- **Then** their page appears, and it has a link to their social page
+
+### COMM-010: A fan has only a social page
+
+- **Given** a fan's comment in the forum
+- **When** the user opens their name
+- **Then** the fan's social page appears, with what they wrote before
+
+### COMM-011: An answer on a social page counts
+
+- **Given** a user with one answer left this week
+- **When** they answer a post on a streamer's social page
+- **Then** the feed says that no answers are left
+
+### COMM-012: Old posts go away
+
+- **Given** posts from this season, the last one and the one before
+- **When** the user opens a social page
+- **Then** it has the posts of this season and the last one
+
+### COMM-013: Another coach's habits start hidden
+
+- **Given** a coach whose matches the user's staff hasn't watched
+- **When** the user opens their page
+- **Then** it says that nobody has watched them enough to know how their teams play
+
 ## Open questions
 
-None.
+- **How many matches must the staff watch to know how another coach's teams play?** Recommendation: five, because a league's round gives most teams seven. The [staff spec](staff.md) owns who watches.
