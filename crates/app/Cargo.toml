@@ -17,6 +17,7 @@ base64.workspace = true
 domain.workspace = true
 image.workspace = true
 moba.workspace = true
+rand.workspace = true
 rand_chacha.workspace = true
 serde.workspace = true
 specta.workspace = true

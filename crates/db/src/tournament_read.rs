@@ -8,8 +8,8 @@ use app::{DueMatch, KeptMatch, KeptTournament, MatchId};
 use diesel::SqliteConnection;
 use diesel::prelude::*;
 use domain::{
-    Bracket, Date, Entrants, Key, Keyed, Places, Play, Region, RoundRobin, Side, Split, Stage,
-    Stages, TeamId, TeamList, Tournament, TournamentId, Weekday, Weekdays,
+    Bracket, Date, Entrants, Key, Keyed, Match, Places, Play, Region, RoundRobin, Score, Side,
+    Split, Stage, Stages, TeamId, TeamList, Tournament, TournamentId, Weekday, Weekdays,
 };
 
 use crate::SaveError;
@@ -102,6 +102,31 @@ pub(crate) fn due_on(
             };
             let (game, _) = row.read(&of)?;
             Ok(DueMatch { id, game })
+        })
+        .collect()
+}
+
+/// The last matches that a team played. The newest comes first.
+pub(crate) fn last_results(
+    connection: &mut SqliteConnection,
+    team: &TeamId,
+    most: u8,
+) -> Result<Vec<(Match, Score)>, SaveError> {
+    let team = team.to_string();
+    let plays = matches::first_team
+        .eq(&team)
+        .or(matches::second_team.eq(&team));
+    let rows: Vec<MatchRow> = matches::table
+        .filter(plays)
+        .filter(matches::first_games.is_not_null())
+        .order((matches::date.desc(), matches::id.desc()))
+        .limit(most.into())
+        .select(MatchRow::as_select())
+        .load(connection)?;
+    rows.iter()
+        .filter_map(|row| match row.read(&team) {
+            Ok((game, score)) => score.map(|score| Ok((game, score))),
+            Err(error) => Some(Err(error)),
         })
         .collect()
 }

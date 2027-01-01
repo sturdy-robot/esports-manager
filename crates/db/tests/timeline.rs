@@ -11,13 +11,12 @@ mod small;
 #[cfg(test)]
 mod tamper;
 
-use std::collections::BTreeMap;
 use std::io;
 use std::path::Path;
 
 use app::{Careers, NotMoved, Now, Save, SaveName, Step, Timeline, go_on, play_match};
 use db::{Saves, Stamp};
-use domain::{Morale, Name, PlayerId};
+use domain::Name;
 use small::{coach, drawn, now, world};
 use tamper::tamper;
 
@@ -91,7 +90,7 @@ fn scores(saves: &Saves) -> Vec<Option<(u8, u8)>> {
 fn only_three_automatic_saves_remain() {
     let home = tempfile::tempdir().unwrap();
     let saves = career(home.path(), "2027-01-14");
-    go_on(&saves).unwrap();
+    go_on(&saves, &[]).unwrap();
     let two_days = [
         "first 2027-01-14",
         "automatic 2027-01-15",
@@ -99,9 +98,9 @@ fn only_three_automatic_saves_remain() {
     ];
     assert_eq!(kept(&saves), two_days);
     play_match(&saves).unwrap();
-    go_on(&saves).unwrap();
+    go_on(&saves, &[]).unwrap();
     play_match(&saves).unwrap();
-    go_on(&saves).unwrap();
+    go_on(&saves, &[]).unwrap();
     let last = [
         "first 2027-01-14",
         "automatic 2027-01-21",
@@ -122,13 +121,13 @@ fn a_named_save_and_another_career_stay() {
         &other,
         "UPDATE stamp SET career = 2, made = 1, kind = 'automatic'",
     );
-    go_on(&saves).unwrap();
+    go_on(&saves, &[]).unwrap();
     let name = Name::new("Before the derby").unwrap();
     saves.rename("0000000000000001-101.sqlite", &name).unwrap();
     play_match(&saves).unwrap();
-    go_on(&saves).unwrap();
+    go_on(&saves, &[]).unwrap();
     play_match(&saves).unwrap();
-    go_on(&saves).unwrap();
+    go_on(&saves, &[]).unwrap();
     let all = [
         "automatic 2027-01-15",
         "first 2027-01-15",
@@ -144,7 +143,7 @@ fn a_named_save_and_another_career_stay() {
 fn a_day_keeps_one_automatic_save_as_it_was_last() {
     let home = tempfile::tempdir().unwrap();
     let saves = career(home.path(), "2027-01-15");
-    go_on(&saves).unwrap();
+    go_on(&saves, &[]).unwrap();
     assert!(scores(&saves).iter().all(Option::is_none));
     play_match(&saves).unwrap();
     assert_eq!(kept(&saves), ["first 2027-01-15", "automatic 2027-01-16"]);
@@ -165,7 +164,7 @@ fn from_the_first_day_everything_happens_again() {
     let saves = career(home.path(), "2027-01-15");
     let play = |saves: &Saves| {
         for _ in 0..4 {
-            go_on(saves).unwrap();
+            go_on(saves, &[]).unwrap();
             play_match(saves).unwrap();
         }
         scores(saves)
@@ -182,6 +181,31 @@ fn from_the_first_day_everything_happens_again() {
 }
 
 #[test]
+fn the_last_results_of_a_team_start_with_the_newest() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = career(home.path(), "2027-01-15");
+    let last = |most| {
+        let team = "team:us".parse().unwrap();
+        let results = saves.ask(|save| save.last_results(&team, most));
+        let results = results.unwrap().unwrap();
+        let days = results.iter().map(|(game, _)| game.date.to_string());
+        days.collect::<Vec<String>>()
+    };
+    assert_eq!(last(3), [""; 0]);
+    for _ in 0..3 {
+        go_on(&saves, &[]).unwrap();
+        play_match(&saves).unwrap();
+    }
+    // Both teams meet twice on some days.
+    let days = ["2027-01-23", "2027-01-23", "2027-01-17", "2027-01-17"];
+    assert_eq!(last(4), days);
+    assert_eq!(last(2), days[..2]);
+    let nobody = "team:nobody".parse().unwrap();
+    let results = saves.ask(|save| save.last_results(&nobody, 3));
+    assert_eq!(results.unwrap(), Some(Vec::new()));
+}
+
+#[test]
 fn another_career_opens_only_after_time_stops() {
     let home = tempfile::tempdir().unwrap();
     let saves = career(home.path(), "2027-01-15");
@@ -193,11 +217,7 @@ fn another_career_opens_only_after_time_stops() {
                 scope.spawn(|| saves.load("0000000000000001-100.sqlite").unwrap());
             }
             days.push(today.to_string());
-            let step = Step {
-                today: today.tomorrow().unwrap(),
-                results: Vec::new(),
-                morale: BTreeMap::new(),
-            };
+            let step = Step::on(today.tomorrow().unwrap());
             Ok((days.len() < 20).then_some(step))
         };
         saves.advance(&mut plan).unwrap();
@@ -210,7 +230,7 @@ fn another_career_opens_only_after_time_stops() {
 fn outside_a_career_nothing_happens() {
     let home = tempfile::tempdir().unwrap();
     let saves = Saves::resume(home.path().to_owned(), stamp);
-    assert_eq!(go_on(&saves), Ok(()));
+    assert_eq!(go_on(&saves, &[]), Ok(()));
     assert_eq!(play_match(&saves), Ok(()));
     assert_eq!(kept(&saves), [""; 0]);
 }
@@ -221,70 +241,12 @@ fn a_step_that_is_not_kept_leaves_the_career_where_it_was() {
     let saves = career(home.path(), "2027-01-15");
     drop(saves);
     let saves = folder::resume(home.path());
-    assert_eq!(go_on(&saves), Err(NotMoved::Refused));
+    assert_eq!(go_on(&saves, &[]), Err(NotMoved::Refused));
     assert_eq!(folder::in_progress(&saves), Ok(Some(CAREER)));
     assert_eq!(today(&saves), "2027-01-15");
     assert_eq!(kept(&saves), ["first 2027-01-15"]);
     let files = std::fs::read_dir(home.path()).unwrap();
     assert_eq!(files.count(), 1);
-}
-
-#[cfg(test)]
-fn morale(saves: &Saves) -> BTreeMap<PlayerId, Morale> {
-    saves.ask(Save::morale).unwrap().unwrap()
-}
-
-#[cfg(test)]
-/// Stays on the same day, and changes how one player feels.
-fn change_morale(saves: &Saves, player: &str, points: i64) -> Result<(), NotMoved> {
-    let change: BTreeMap<PlayerId, Morale> =
-        [(player.parse().unwrap(), Morale::new(points).unwrap())].into();
-    let mut is_done = false;
-    saves.advance(&mut |save| {
-        let step = Step {
-            today: save.now()?.today,
-            results: Vec::new(),
-            morale: change.clone(),
-        };
-        Ok((!std::mem::replace(&mut is_done, true)).then_some(step))
-    })
-}
-
-#[test]
-fn a_save_keeps_how_each_player_feels() {
-    let home = tempfile::tempdir().unwrap();
-    let saves = career(home.path(), "2027-01-15");
-    assert_eq!(morale(&saves), BTreeMap::new());
-    change_morale(&saves, "player:a", 64).unwrap();
-    let changed = [("player:a".parse().unwrap(), Morale::new(64).unwrap())].into();
-    assert_eq!(morale(&saves), changed);
-    drop(saves);
-    let saves = Saves::resume(home.path().to_owned(), stamp);
-    assert_eq!(morale(&saves), changed);
-    change_morale(&saves, "player:a", 50).unwrap();
-    assert_eq!(morale(&saves), BTreeMap::new());
-}
-
-#[test]
-fn the_morale_of_someone_else_is_not_kept() {
-    let home = tempfile::tempdir().unwrap();
-    let saves = career(home.path(), "2027-01-15");
-    let problem = change_morale(&saves, "player:nobody", 64);
-    assert_eq!(problem, Err(NotMoved::Refused));
-    assert_eq!(kept(&saves), ["first 2027-01-15"]);
-}
-
-#[test]
-fn a_damaged_morale_is_named() {
-    let home = tempfile::tempdir().unwrap();
-    let saves = career(home.path(), "2027-01-15");
-    tamper(
-        &home.path().join("0000000000000001-100.sqlite"),
-        "UPDATE players SET morale = 101 WHERE id = 'player:a'",
-    );
-    let problem = saves.ask(Save::morale).unwrap_err();
-    let detail = "`101` can't be the morale of player:a";
-    assert!(problem.detail.contains(detail), "{}", problem.detail);
 }
 
 #[test]

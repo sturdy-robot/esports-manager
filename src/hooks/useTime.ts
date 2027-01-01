@@ -10,7 +10,7 @@ import { refreshDay } from "../lib/careerQueries";
 export function useGoOn() {
   const client = useQueryClient();
   return useMutation<null, NotMoved>({
-    mutationFn: () => commands.goOn(),
+    mutationFn: () => commands.goOn([]),
     // The days before a problem are kept, so the pages change either way.
     onSettled: () => refreshDay(client),
   });

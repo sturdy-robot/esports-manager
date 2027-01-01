@@ -182,7 +182,7 @@ CREATE TABLE career (
     team TEXT NOT NULL REFERENCES teams (id)
 ) STRICT;
 
--- A free agent has no team. Morale goes from 0 to 100.
+-- A free agent has no team. Morale and trust in the coach go from 0 to 100.
 CREATE TABLE players (
     id TEXT NOT NULL PRIMARY KEY,
     nickname TEXT NOT NULL,
@@ -191,7 +191,37 @@ CREATE TABLE players (
     pronouns TEXT NOT NULL,
     country TEXT NOT NULL,
     team TEXT REFERENCES teams (id),
-    morale INTEGER NOT NULL
+    morale INTEGER NOT NULL,
+    trust INTEGER NOT NULL
+) STRICT;
+
+-- What each player is like in this career, from 1 to 99. Apart from `players`,
+-- so a list of players doesn't read it.
+CREATE TABLE personalities (
+    player TEXT NOT NULL PRIMARY KEY REFERENCES players (id),
+    ambition INTEGER NOT NULL,
+    loyalty INTEGER NOT NULL,
+    temper INTEGER NOT NULL,
+    work_ethic INTEGER NOT NULL,
+    ego INTEGER NOT NULL,
+    sociability INTEGER NOT NULL
+) STRICT;
+
+-- The talks that players asked for, in order. The rival is the other team of
+-- the last match.
+CREATE TABLE talks (
+    number INTEGER NOT NULL PRIMARY KEY,
+    player TEXT NOT NULL REFERENCES players (id),
+    topic TEXT NOT NULL,
+    rival TEXT NOT NULL REFERENCES teams (id),
+    asked TEXT NOT NULL,
+    ended TEXT,
+    approach TEXT,
+    outcome TEXT,
+    -- A talk that isn't over has neither. One that the coach never answered has
+    -- no approach.
+    CHECK ((ended IS NULL) = (outcome IS NULL)),
+    CHECK (approach IS NULL OR outcome IS NOT NULL)
 ) STRICT;
 
 -- Apart from `players`, so a list of players doesn't read them.

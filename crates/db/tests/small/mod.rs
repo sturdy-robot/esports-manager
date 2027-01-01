@@ -167,6 +167,7 @@ pub(crate) fn world() -> World {
         tournaments: cup::both(&ours, &theirs),
         tournament_logos: cup::logos(),
         pictures: pictures(),
+        personalities: BTreeMap::new(),
         genre: GenreContent::Moba(moba::Content {
             roles: BTreeMap::from([("role:mid".parse().unwrap(), role)]),
             players: players

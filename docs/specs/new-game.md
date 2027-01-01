@@ -49,7 +49,8 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 | Solo queue legend | Solo queue players' OVR ranges are 3 points wide, not 5 | Players over 25 trust them a little less at first |
 | Streamer | The team gains some fans when they join | Losing streaks cost more fans |
 
-- **An effect that doesn't work yet says "coming soon" on the card.** The Analyst's plus works. The others wait for scouting, trust, talks, job offers, fans, news and the board.
+- **An effect that doesn't work yet says "coming soon" on the card.** The Analyst's plus and everything about trust work, and so does the Former assistant coach's plus. The others wait for scouting, team talks, job offers, fans, news and the board.
+- **Trust and talks.** A little more or less trust is 10 points of 100. The Former assistant coach's first three 1on1s go better, which helps as much as 40 points of trust.
 - **A narrow range is always inside the wide one.** On its own, neither one says where in it the number is.
 
 ### How people refer to the coach
@@ -257,6 +258,12 @@ The [design language](../design/README.md#main-menu) has the pictures. In compac
 - **Given** a damaged save, and a copy from before the damage
 - **When** the user imports the copy
 - **Then** both are in the list, and the copy loads
+
+### GAME-026: A background changes the first trust
+
+- **Given** a solo queue legend, a player aged 26 and a player aged 25
+- **When** the career starts
+- **Then** the first player trusts the coach a little less than the second
 
 ## Open questions
 

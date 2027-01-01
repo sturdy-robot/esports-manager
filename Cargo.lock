@@ -102,6 +102,7 @@ dependencies = [
  "domain",
  "image",
  "moba",
+ "rand",
  "rand_chacha",
  "serde",
  "specta",

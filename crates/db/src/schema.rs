@@ -194,6 +194,32 @@ diesel::table! {
         country -> Text,
         team -> Nullable<Text>,
         morale -> Integer,
+        trust -> Integer,
+    }
+}
+
+diesel::table! {
+    personalities (player) {
+        player -> Text,
+        ambition -> Integer,
+        loyalty -> Integer,
+        temper -> Integer,
+        work_ethic -> Integer,
+        ego -> Integer,
+        sociability -> Integer,
+    }
+}
+
+diesel::table! {
+    talks (number) {
+        number -> Integer,
+        player -> Text,
+        topic -> Text,
+        rival -> Text,
+        asked -> Text,
+        ended -> Nullable<Text>,
+        approach -> Nullable<Text>,
+        outcome -> Nullable<Text>,
     }
 }
 

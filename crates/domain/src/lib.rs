@@ -10,6 +10,7 @@ mod chance;
 mod coach;
 mod count;
 mod country;
+mod days;
 mod estimate;
 mod hash;
 mod id;
@@ -17,15 +18,19 @@ mod keyed;
 mod line;
 mod morale;
 mod person;
+mod personality;
 mod skill;
 mod start;
+mod talk;
 mod team;
 mod tournament;
+mod trust;
 
 pub use chance::Chance;
 pub use coach::{Background, BackgroundId, BackgroundKind, Coach, Effect, PictureId, PictureKind};
 pub use count::{BestOf, Count};
 pub use country::Country;
+pub use days::days_later;
 pub use estimate::Estimate;
 pub use hash::hash;
 pub use id::{Id, Kind, NotAnId};
@@ -37,14 +42,18 @@ pub use keyed::{Key, Keyed, NotKeyed};
 pub use line::{About, Line, Name};
 pub use morale::{Morale, MoraleStep};
 pub use person::{Language, LanguageLevel, Person, Pronouns};
+pub use personality::{Description, Personality, Trait};
 pub use skill::{GeneralSkills, Skill};
 pub use start::StartDates;
+pub use talk::{Approach, Listener, Outcome, Topic};
 pub use team::{Region, RegionId, RegionKind, Tag, Team};
 pub use tournament::{
     BadStage, Bracket, BracketMatch, Entrants, Lead, Match, MatchDay, Places, Play, Played,
     RoundRobin, Score, Side, Span, Split, Stage, Stages, Standing, TeamList, Tournament,
     TournamentId, TournamentKind, Weekdays, standings,
 };
+
+pub use trust::{Trust, TrustStep};
 
 /// Marks the id of a team.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

@@ -9,7 +9,9 @@ pub(crate) mod tournament;
 use std::fmt;
 
 use app::{PackageId, Version};
-use domain::{About, Country, Date, Language, Name, RegionId, Skill, StartDates, Tag, TeamId};
+use domain::{
+    About, Country, Date, Language, Name, RegionId, Skill, StartDates, Tag, TeamId, Trait,
+};
 use moba::RoleId;
 use ron::value::RawValue;
 use serde::Deserialize;
@@ -193,6 +195,26 @@ pub(crate) struct Player {
     pub(crate) role: Checked<RoleId>,
     /// Every skill, from 1 to 99.
     pub(crate) skills: Skills<Checked<Skill>>,
+    /// What they are like. Without it, each career draws something else.
+    pub(crate) personality: Option<Personality>,
+}
+
+/// Each value goes from 1 to 99, and 50 is in the middle.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Personality {
+    /// Ambitious from 70 on, and easy-going up to 30.
+    pub(crate) ambition: Checked<Trait>,
+    /// Loyal or restless.
+    pub(crate) loyalty: Checked<Trait>,
+    /// Hot-headed or calm.
+    pub(crate) temper: Checked<Trait>,
+    /// Hard-working or laid-back.
+    pub(crate) work_ethic: Checked<Trait>,
+    /// Proud or modest.
+    pub(crate) ego: Checked<Trait>,
+    /// A team player or reserved.
+    pub(crate) sociability: Checked<Trait>,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]

@@ -4,12 +4,12 @@
 
 use app::{GenreContent, World};
 use diesel::{ExpressionMethods, RunQueryDsl, SqliteConnection, insert_into};
-use domain::{Morale, PlayerId};
+use domain::{Morale, PlayerId, Trust};
 use moba::Player;
 
 use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
+use crate::feelings::{self, points};
 use crate::moba_rows::{MobaPlayerRow, RoleRow};
-use crate::morale::points;
 use crate::picture_rows::{CoachPictureRow, PictureRow};
 use crate::rows::{LanguageRow, PackageRow, PlayerRow, RegionRow, TeamRow};
 use crate::schema::{
@@ -36,6 +36,8 @@ pub(crate) fn world(
         tournaments,
         tournament_logos,
         pictures,
+        // The career has its own, for every player.
+        personalities: _,
         genre: GenreContent::Moba(content),
     } = world;
     for (place, package) in (1..).zip(packages) {
@@ -70,6 +72,9 @@ pub(crate) fn world(
     }
     career(connection, beginning)?;
     moba(connection, content)?;
+    for (id, listener) in beginning.characters {
+        feelings::begin(connection, id, *listener)?;
+    }
     for (id, picture) in pictures {
         insert_into(player_pictures::table)
             .values(PictureRow::new(id, picture))
@@ -85,6 +90,8 @@ fn career(connection: &mut SqliteConnection, beginning: Beginning<'_>) -> Result
         picture,
         now,
         draws,
+        // They come after the players.
+        characters: _,
     } = beginning;
     insert_into(stamp::table)
         .values(StampRow::first_day(stamp))
@@ -131,7 +138,11 @@ fn player(
     } = player;
     let row = PlayerRow::new(id, person, team.as_ref());
     insert_into(players::table)
-        .values((&row, players::morale.eq(points(Morale::OKAY))))
+        .values((
+            &row,
+            players::morale.eq(points(Morale::OKAY)),
+            players::trust.eq(points(Trust::START)),
+        ))
         .execute(connection)?;
     let languages: Vec<LanguageRow> = person
         .languages

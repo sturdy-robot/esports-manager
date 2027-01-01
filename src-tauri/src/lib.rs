@@ -40,6 +40,8 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
             matches::get_next_match,
             matches::get_match_today,
             matches::get_rival_pictures,
+            matches::get_inbox,
+            matches::answer_message,
             matches::go_on,
             matches::play_match,
             commands::get_squad_pictures,
