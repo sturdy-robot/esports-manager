@@ -29,9 +29,15 @@ How the user finds players nobody knows yet, and where young players grow.
 
 ### Academy
 
-- A team can have up to five academy players, who play in an academy league.
+- A team can have up to five academy players, who play as a team of their own.
 - The user can move a player between the academy and the main team at any time.
-- The academy league starts as a placeholder with simple results.
+- The academy plays in a second-tier league, which starts as a placeholder with simple results. The [competitions spec](competitions.md#leagues) has the levels.
+- **The staff run the academy,** and the user can take over and hand it back.
+- Its logo is the main team's with a small "A" in a corner, unless its package gives it its own.
+- **A sister team has the main team's logo on a square of its own colour,** unless its package gives it its own logo. It has no letter, because a W or an L would look like a result.
+- The name of an academy or a sister team is always beside its logo, so nobody has to know the letter or the colour.
+
+None of this is built yet.
 
 ### Ownership
 
@@ -67,9 +73,9 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-- **Academies, sister teams and the second tier** need their own design session. Older seasons had more of them, and some early Korean teams had a sister team in the same league. Open points:
+- **Academies and sister teams** need their own design session before anyone builds them. Older seasons had more of them, and some early Korean teams had a sister team in the same league. Open points:
   - whether an academy or sister team is a normal team that belongs to an organisation
-  - whether the user runs both teams or leaves one to the staff
-  - how a player moves between them
+  - how a player moves between the teams, and what it means for their contract and morale
   - what happens when an academy wins promotion to its main team's league
-  - how the tournament pages, team names, logos and the Squad page show two teams of the user
+  - who runs a sister team
+  - how the user switches between two teams on the Squad page
