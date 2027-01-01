@@ -23,6 +23,106 @@ CREATE TABLE teams (
     logo TEXT
 ) STRICT;
 
+-- A league or an event. A region's league has one.
+CREATE TABLE tournaments (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    full_name TEXT,
+    region TEXT REFERENCES regions (id),
+    logo TEXT
+) STRICT;
+
+-- The teams of a tournament's first season, in order.
+CREATE TABLE tournament_teams (
+    tournament TEXT NOT NULL REFERENCES tournaments (id),
+    place INTEGER NOT NULL,
+    team TEXT NOT NULL REFERENCES teams (id),
+    PRIMARY KEY (tournament, place),
+    UNIQUE (tournament, team)
+) STRICT;
+
+CREATE TABLE splits (
+    id INTEGER NOT NULL PRIMARY KEY,
+    tournament TEXT NOT NULL REFERENCES tournaments (id),
+    place INTEGER NOT NULL,
+    key TEXT NOT NULL,
+    name TEXT NOT NULL,
+    UNIQUE (tournament, key),
+    UNIQUE (tournament, place)
+) STRICT;
+
+-- The kind is `round_robin` or `bracket`. Each has its own tables.
+CREATE TABLE stages (
+    id INTEGER NOT NULL PRIMARY KEY,
+    split INTEGER NOT NULL REFERENCES splits (id),
+    place INTEGER NOT NULL,
+    key TEXT NOT NULL,
+    name TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    UNIQUE (split, key),
+    UNIQUE (split, place)
+) STRICT;
+
+-- Where the teams of a stage come from. Every team of the tournament plays in a
+-- stage without rows here.
+CREATE TABLE stage_sources (
+    stage INTEGER NOT NULL REFERENCES stages (id),
+    place INTEGER NOT NULL,
+    source TEXT NOT NULL,
+    best INTEGER NOT NULL,
+    worst INTEGER NOT NULL,
+    PRIMARY KEY (stage, place)
+) STRICT;
+
+CREATE TABLE round_robins (
+    stage INTEGER NOT NULL PRIMARY KEY REFERENCES stages (id),
+    starts TEXT NOT NULL,
+    matches_a_day INTEGER NOT NULL,
+    times INTEGER NOT NULL,
+    best_of INTEGER NOT NULL
+) STRICT;
+
+-- Monday is 1.
+CREATE TABLE round_robin_days (
+    stage INTEGER NOT NULL REFERENCES round_robins (stage),
+    weekday INTEGER NOT NULL,
+    PRIMARY KEY (stage, weekday)
+) STRICT;
+
+-- The rules of a bracket. A side is `seed:1`, `winner:final` or `loser:final`.
+CREATE TABLE bracket_matches (
+    stage INTEGER NOT NULL REFERENCES stages (id),
+    place INTEGER NOT NULL,
+    key TEXT NOT NULL,
+    date TEXT NOT NULL,
+    best_of INTEGER NOT NULL,
+    first_side TEXT NOT NULL,
+    second_side TEXT NOT NULL,
+    PRIMARY KEY (stage, place),
+    UNIQUE (stage, key)
+) STRICT;
+
+CREATE TABLE bracket_places (
+    stage INTEGER NOT NULL REFERENCES stages (id),
+    place INTEGER NOT NULL,
+    side TEXT NOT NULL,
+    PRIMARY KEY (stage, place)
+) STRICT;
+
+-- Two teams that will play. A career's first season is 1, because later ones
+-- repeat the same stages. The number is the place in the stage's order.
+CREATE TABLE matches (
+    id INTEGER NOT NULL PRIMARY KEY,
+    stage INTEGER NOT NULL REFERENCES stages (id),
+    season INTEGER NOT NULL,
+    number INTEGER NOT NULL,
+    date TEXT NOT NULL,
+    best_of INTEGER NOT NULL,
+    first_team TEXT NOT NULL REFERENCES teams (id),
+    second_team TEXT NOT NULL REFERENCES teams (id),
+    UNIQUE (stage, season, number)
+) STRICT;
+
 -- What a coach can have done before.
 CREATE TABLE backgrounds (
     id TEXT NOT NULL PRIMARY KEY,

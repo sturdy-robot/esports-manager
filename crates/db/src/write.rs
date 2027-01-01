@@ -15,6 +15,7 @@ use crate::schema::{
     background_effects, backgrounds, career, coach, coach_picture, moba_players, moba_roles,
     packages, player_languages, player_pictures, players, regions, stamp, teams,
 };
+use crate::tournament_write::{drawn, tournament};
 use crate::{Beginning, SaveError};
 
 /// Fills an empty save. What points at something comes after it.
@@ -31,9 +32,8 @@ pub(crate) fn world(
         regions,
         teams,
         logos,
-        // The next change keeps them, once a career plays their matches.
-        tournaments: _,
-        tournament_logos: _,
+        tournaments,
+        tournament_logos,
         pictures,
         genre: GenreContent::Moba(content),
     } = world;
@@ -52,6 +52,9 @@ pub(crate) fn world(
     for (id, team) in teams {
         let row = TeamRow::new(id, team, logos.get(id));
         insert_into(teams::table).values(row).execute(connection)?;
+    }
+    for (id, one) in tournaments {
+        tournament(connection, id, one, tournament_logos.get(id))?;
     }
     for (id, background) in backgrounds {
         let row = BackgroundRow::new(id, background);
@@ -80,6 +83,7 @@ fn career(connection: &mut SqliteConnection, beginning: Beginning<'_>) -> Result
         coach,
         picture,
         now,
+        draws,
     } = beginning;
     insert_into(stamp::table)
         .values(StampRow::first_day(stamp))
@@ -93,6 +97,9 @@ fn career(connection: &mut SqliteConnection, beginning: Beginning<'_>) -> Result
     insert_into(career::table)
         .values(CareerRow::new(now))
         .execute(connection)?;
+    for draw in draws {
+        drawn(connection, draw)?;
+    }
     Ok(())
 }
 

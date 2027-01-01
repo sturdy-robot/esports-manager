@@ -10,6 +10,7 @@ mod coach;
 mod count;
 mod country;
 mod estimate;
+mod hash;
 mod id;
 mod keyed;
 mod line;
@@ -23,6 +24,7 @@ pub use coach::{Background, BackgroundId, BackgroundKind, Coach, Effect, Picture
 pub use count::{BestOf, Count};
 pub use country::Country;
 pub use estimate::Estimate;
+pub use hash::hash;
 pub use id::{Id, Kind, NotAnId};
 /// A day, with no time or time zone (ADR 0012).
 pub use jiff::civil::Date;
@@ -35,8 +37,8 @@ pub use skill::{GeneralSkills, Skill};
 pub use start::StartDates;
 pub use team::{Region, RegionId, RegionKind, Tag, Team};
 pub use tournament::{
-    BadStage, Bracket, BracketMatch, Entrants, MatchDay, Places, Play, RoundRobin, Side, Split,
-    Stage, Stages, TeamList, Tournament, TournamentId, TournamentKind, Weekdays,
+    BadStage, Bracket, BracketMatch, Entrants, Match, MatchDay, Places, Play, RoundRobin, Side,
+    Split, Stage, Stages, TeamList, Tournament, TournamentId, TournamentKind, Weekdays,
 };
 
 /// Marks the id of a team.

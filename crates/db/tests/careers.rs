@@ -10,7 +10,7 @@ mod small;
 use std::path::Path;
 use std::{fs, io};
 
-use app::{BrokenSave, Careers, NotSaved, Now, Save};
+use app::{BrokenSave, Careers, FIRST_SEASON, NotSaved, Now, Save, first_draws};
 use db::{Beginning, SaveFile, Saves, Stamp};
 use small::{coach, drawn, now, world};
 
@@ -49,6 +49,21 @@ fn a_new_career_is_the_one_in_progress_and_stays_after_a_restart() {
     assert_eq!(team(&saves), Ok(Some("team:us".to_owned())));
 }
 
+#[test]
+fn a_new_career_has_a_calendar() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = Saves::resume(home.path().to_owned(), || stamp(1, 100));
+    begin(&saves, "team:us").unwrap();
+    let draws = first_draws(&world(), 7);
+    let first = &draws[0];
+    let kept = saves
+        .ask(|save| Ok(save.matches(&first.tournament, &first.split, FIRST_SEASON)?))
+        .unwrap()
+        .unwrap();
+    let kept: Vec<_> = kept.into_iter().map(|(_, one)| one).collect();
+    assert_eq!(kept, first.matches);
+}
+
 /// The numbers are when each career was made, in the order of the files' names.
 // spec: GAME-006
 #[test]
@@ -63,6 +78,7 @@ fn the_game_resumes_the_save_that_was_made_last() {
                 coach: &coach(),
                 picture: &drawn(),
                 now: &now(),
+                draws: &[],
             };
             SaveFile::create(&path, &world(), beginning).unwrap();
         }

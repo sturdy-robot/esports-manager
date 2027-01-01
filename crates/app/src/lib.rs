@@ -8,11 +8,13 @@
 
 mod about;
 mod career;
+mod draw;
 mod image;
 mod offer;
 mod photo;
 mod picture;
 mod problem;
+mod random;
 mod save;
 mod save_files;
 mod saves;
@@ -28,6 +30,7 @@ pub use about::{About, about};
 pub use career::{Career, TeamSummary, career};
 /// Part of [`Reason`], for those that explain it.
 pub use domain::{BadStage, Key, Side};
+pub use draw::{Drawn, FIRST_SEASON, first_draws};
 pub use image::{Image, ImageFormat, Pictures, offered_pictures, squad_pictures};
 pub use offer::{
     BackgroundOffer, Effect, EffectOffer, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer,

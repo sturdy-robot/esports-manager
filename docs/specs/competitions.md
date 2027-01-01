@@ -46,7 +46,7 @@ The leagues, the international events and the year they fit into. The [research]
 ### Match days
 
 - **In a round robin, every team plays every other team,** once for each time the package asks for. The package also gives the first day, the days of the week, and how many matches a day has.
-- The game draws the order of the teams at random when the stage starts. The same save always gives the same draw.
+- The game draws the order of the teams at random as soon as it knows them. A stage for every team is drawn when the season starts, so its calendar is public from then on. The same save always gives the same draw.
 - Matches are played round by round. A day takes the next matches in that order, and skips one if either team already plays that day. So no team plays twice in a day, even when a round doesn't fit whole days.
 - Each team comes first in half of its matches, or one more or less.
 - The draw doesn't change how many days a stage needs. The game can check the dates of later stages before anyone plays.
@@ -189,6 +189,13 @@ Packages define tournaments, splits, stages, dates, places and points, with a na
 - **Given** a round robin of 10 teams with 2 matches a day
 - **When** its match days are made
 - **Then** no team has two matches on the same day, and every team has met the other 9
+
+### COMP-012: The same save has the same draw
+
+- **Given** two careers that start from the same world with the same seed
+- **When** the season starts
+- **Then** every stage has the same matches on the same days in both
+- **And** a mod that adds another tournament doesn't change them
 
 ## Open questions
 

@@ -36,6 +36,7 @@ fn game_and_outside() -> (TempDir, Saves, TempDir) {
         coach: &coach(),
         picture: &drawn(),
         now: &now(),
+        draws: &[],
     };
     SaveFile::create(&home.path().join(ID), &world(), beginning).unwrap();
     let saves = resume(home.path());

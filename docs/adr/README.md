@@ -30,3 +30,4 @@ Numbering restarted on 2026-12-30. The ADRs on `backup/rust-rewrite-2026-10` hav
 | 0010 | [Designed for desktop and mobile](0010-desktop-and-mobile.md) | Accepted |
 | 0011 | [Start on NVIDIA cards under Linux](0011-linux-graphics.md) | Accepted |
 | 0012 | [Calendar dates with jiff](0012-dates.md) | Accepted |
+| 0013 | [Random numbers from ChaCha8 streams](0013-random-streams.md) | Proposed |

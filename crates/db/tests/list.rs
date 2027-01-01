@@ -36,6 +36,7 @@ fn folder_with(careers: &[u64]) -> tempfile::TempDir {
             coach: &coach(),
             picture: &drawn(),
             now: &now(),
+            draws: &[],
         };
         let file = home.path().join(name(*career));
         SaveFile::create(&file, &world(), beginning).unwrap();

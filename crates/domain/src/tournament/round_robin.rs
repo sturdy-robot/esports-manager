@@ -6,8 +6,11 @@ use std::iter;
 
 use jiff::ToSpan;
 use jiff::civil::{Date, Weekday};
+use rand::Rng;
+use rand::seq::SliceRandom;
 
-use crate::{BestOf, Count};
+use super::Match;
+use crate::{BestOf, Count, TeamId};
 
 /// A stage in which every team plays every other team.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,17 +27,24 @@ pub struct RoundRobin {
     pub best_of: BestOf,
 }
 
-/// At least one day of the week. None is there twice.
+/// At least one day of the week, from Monday on. None is there twice.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Weekdays(Vec<Weekday>);
 
 impl Weekdays {
     /// Makes the list, or nothing if it is empty or repeats a day.
     #[must_use]
-    pub fn new(days: Vec<Weekday>) -> Option<Self> {
+    pub fn new(mut days: Vec<Weekday>) -> Option<Self> {
+        days.sort_by_key(|day| day.to_monday_zero_offset());
         let is_first = |(index, day)| !days.iter().take(index).any(|other| other == day);
         let is_good = !days.is_empty() && days.iter().enumerate().all(is_first);
         is_good.then_some(Self(days))
+    }
+
+    /// Every day, in order.
+    #[must_use]
+    pub fn as_slice(&self) -> &[Weekday] {
+        &self.0
     }
 
     /// Whether it has the day of the week of this date.
@@ -54,6 +64,26 @@ pub struct MatchDay {
 }
 
 impl RoundRobin {
+    /// Draws the order of the teams, and returns their matches in the order they
+    /// are played.
+    #[must_use]
+    pub fn draw(&self, teams: &[TeamId], random: &mut impl Rng) -> Vec<Match> {
+        let mut drawn: Vec<&TeamId> = teams.iter().collect();
+        drawn.shuffle(random);
+        let team = |place: usize| drawn.get(place).map(|team| (*team).clone());
+        self.match_days(teams.len())
+            .into_iter()
+            .flat_map(|MatchDay { date, pairs }| pairs.into_iter().map(move |pair| (date, pair)))
+            .filter_map(|(date, (first, second))| {
+                Some(Match {
+                    date,
+                    best_of: self.best_of,
+                    teams: (team(first)?, team(second)?),
+                })
+            })
+            .collect()
+    }
+
     /// Every match day for this many teams. Who the teams are doesn't change
     /// the days (COMP-011).
     #[must_use]
@@ -127,9 +157,11 @@ mod tests {
     use std::collections::{BTreeMap, BTreeSet};
 
     use jiff::civil::{Weekday, date};
+    use rand_chacha::ChaCha8Rng;
+    use rand_chacha::rand_core::SeedableRng;
 
-    use super::{MatchDay, RoundRobin, Weekdays};
-    use crate::{BestOf, Count};
+    use super::{Match, MatchDay, RoundRobin, Weekdays};
+    use crate::{BestOf, Count, TeamId};
 
     fn round_robin(matches_a_day: i64, times: i64) -> RoundRobin {
         RoundRobin {
@@ -146,6 +178,8 @@ mod tests {
         assert_eq!(Weekdays::new(vec![]), None);
         let twice = vec![Weekday::Monday, Weekday::Friday, Weekday::Monday];
         assert_eq!(Weekdays::new(twice), None);
+        let order = Weekdays::new(vec![Weekday::Sunday, Weekday::Monday]).unwrap();
+        assert_eq!(order.as_slice(), [Weekday::Monday, Weekday::Sunday]);
         let friday = Weekdays::new(vec![Weekday::Friday]).unwrap();
         assert!(friday.has(date(2027, 1, 1)));
         assert!(!friday.has(date(2027, 1, 2)));
@@ -223,6 +257,22 @@ mod tests {
             let opens = openers.iter().filter(|(a, b)| [*a, *b].contains(&team));
             assert!(opens.count() <= 4, "{team}: {openers:?}");
         }
+    }
+
+    /// If this fails, the same seed gives another calendar (ADR 0013).
+    #[test]
+    fn the_same_stream_gives_the_same_draw() {
+        let teams = ["a", "b", "c", "d"].map(|name| TeamId::new(name).unwrap());
+        let draw = |seed| {
+            let mut random = ChaCha8Rng::seed_from_u64(seed);
+            let matches = round_robin(2, 1).draw(&teams, &mut random);
+            let text = |Match { date, teams, .. }: Match| {
+                format!("{} {} {}", date.day(), teams.0, teams.1).replace("team:", "")
+            };
+            matches.into_iter().map(text).collect::<Vec<_>>().join(", ")
+        };
+        assert_eq!(draw(1), "16 d c, 16 a b, 17 b d, 17 c a, 23 b c, 23 d a");
+        assert_ne!(draw(1), draw(2));
     }
 
     #[test]

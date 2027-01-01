@@ -31,6 +31,105 @@ diesel::table! {
 }
 
 diesel::table! {
+    tournaments (id) {
+        id -> Text,
+        name -> Text,
+        full_name -> Nullable<Text>,
+        region -> Nullable<Text>,
+        logo -> Nullable<Text>,
+    }
+}
+
+diesel::table! {
+    tournament_teams (tournament, place) {
+        tournament -> Text,
+        place -> Integer,
+        team -> Text,
+    }
+}
+
+diesel::table! {
+    splits (id) {
+        id -> Integer,
+        tournament -> Text,
+        place -> Integer,
+        key -> Text,
+        name -> Text,
+    }
+}
+
+diesel::table! {
+    stages (id) {
+        id -> Integer,
+        split -> Integer,
+        place -> Integer,
+        key -> Text,
+        name -> Text,
+        kind -> Text,
+    }
+}
+
+diesel::table! {
+    stage_sources (stage, place) {
+        stage -> Integer,
+        place -> Integer,
+        source -> Text,
+        best -> Integer,
+        worst -> Integer,
+    }
+}
+
+diesel::table! {
+    round_robins (stage) {
+        stage -> Integer,
+        starts -> Text,
+        matches_a_day -> Integer,
+        times -> Integer,
+        best_of -> Integer,
+    }
+}
+
+diesel::table! {
+    round_robin_days (stage, weekday) {
+        stage -> Integer,
+        weekday -> Integer,
+    }
+}
+
+diesel::table! {
+    bracket_matches (stage, place) {
+        stage -> Integer,
+        place -> Integer,
+        key -> Text,
+        date -> Text,
+        best_of -> Integer,
+        first_side -> Text,
+        second_side -> Text,
+    }
+}
+
+diesel::table! {
+    bracket_places (stage, place) {
+        stage -> Integer,
+        place -> Integer,
+        side -> Text,
+    }
+}
+
+diesel::table! {
+    matches (id) {
+        id -> Integer,
+        stage -> Integer,
+        season -> Integer,
+        number -> Integer,
+        date -> Text,
+        best_of -> Integer,
+        first_team -> Text,
+        second_team -> Text,
+    }
+}
+
+diesel::table! {
     backgrounds (id) {
         id -> Text,
         name -> Text,
@@ -151,6 +250,9 @@ skill_table! {
     }
 }
 
+diesel::joinable!(stages -> splits (split));
+diesel::joinable!(matches -> stages (stage));
+diesel::allow_tables_to_appear_in_same_query!(splits, stages, matches);
 diesel::joinable!(coach -> backgrounds (background));
 diesel::joinable!(player_pictures -> players (player));
 diesel::joinable!(player_languages -> players (player));

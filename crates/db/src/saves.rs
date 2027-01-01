@@ -8,7 +8,9 @@ use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
-use app::{BrokenSave, Careers, CoachPicture, KeptSave, NotSaved, Now, World, check_save};
+use app::{
+    BrokenSave, Careers, CoachPicture, KeptSave, NotSaved, Now, World, check_save, first_draws,
+};
 use domain::{Coach, Name};
 
 use crate::{Beginning, SaveError, SaveFile, Stamp};
@@ -169,6 +171,7 @@ impl Saves {
             coach,
             picture,
             now,
+            draws: &first_draws(world, stamp.seed),
         };
         let save = SaveFile::create(&file, world, beginning)?;
         Ok(Open { file, save })

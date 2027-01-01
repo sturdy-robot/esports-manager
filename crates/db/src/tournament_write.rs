@@ -1,0 +1,161 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+use app::{Drawn, FIRST_SEASON, Svg};
+use diesel::prelude::*;
+use diesel::{SqliteConnection, insert_into};
+use domain::{Bracket, Entrants, Key, Play, RoundRobin, Split, Stage, Tournament, TournamentId};
+
+use crate::SaveError;
+use crate::bracket_rows::{BracketMatchRow, BracketPlaceRow};
+use crate::schema::{
+    bracket_matches, bracket_places, matches, round_robin_days, round_robins, splits,
+    stage_sources, stages, tournament_teams, tournaments,
+};
+use crate::tournament_rows::{
+    NewMatchRow, NewSplitRow, NewStageRow, RoundRobinRow, SourceRow, TournamentRow,
+    TournamentTeamRow, WeekdayRow,
+};
+
+pub(crate) fn tournament(
+    connection: &mut SqliteConnection,
+    id: &TournamentId,
+    tournament: &Tournament,
+    logo: Option<&Svg>,
+) -> Result<(), SaveError> {
+    insert_into(tournaments::table)
+        .values(TournamentRow::new(id, tournament, logo))
+        .execute(connection)?;
+    let teams: Vec<TournamentTeamRow> = (1..)
+        .zip(tournament.teams.as_slice())
+        .map(|(place, team)| TournamentTeamRow {
+            tournament: id.to_string(),
+            place,
+            team: team.to_string(),
+        })
+        .collect();
+    insert_into(tournament_teams::table)
+        .values(teams)
+        .execute(connection)?;
+    for (place, (key, split)) in (1..).zip(tournament.splits.iter()) {
+        let row = NewSplitRow::new(id, place, key, split);
+        stages_of(connection, row, split)?;
+    }
+    Ok(())
+}
+
+fn stages_of(
+    connection: &mut SqliteConnection,
+    row: NewSplitRow,
+    split: &Split,
+) -> Result<(), SaveError> {
+    let id: i32 = insert_into(splits::table)
+        .values(row)
+        .returning(splits::id)
+        .get_result(connection)?;
+    for (place, (key, one)) in (1..).zip(split.stages.all().iter()) {
+        let row = NewStageRow::new(id, place, key, one);
+        stage(connection, row, one)?;
+    }
+    Ok(())
+}
+
+fn stage(
+    connection: &mut SqliteConnection,
+    row: NewStageRow,
+    stage: &Stage,
+) -> Result<(), SaveError> {
+    let id: i32 = insert_into(stages::table)
+        .values(row)
+        .returning(stages::id)
+        .get_result(connection)?;
+    let sources = match &stage.entrants {
+        Entrants::Everyone => &[][..],
+        Entrants::From(sources) => sources,
+    };
+    let sources: Vec<SourceRow> = (1..)
+        .zip(sources)
+        .map(|(place, places)| SourceRow::new(id, place, places))
+        .collect();
+    insert_into(stage_sources::table)
+        .values(sources)
+        .execute(connection)?;
+    match &stage.play {
+        Play::RoundRobin(one) => round_robin(connection, id, one),
+        Play::Bracket(one) => bracket(connection, id, one),
+    }
+}
+
+fn round_robin(
+    connection: &mut SqliteConnection,
+    stage: i32,
+    round_robin: &RoundRobin,
+) -> Result<(), SaveError> {
+    insert_into(round_robins::table)
+        .values(RoundRobinRow::new(stage, round_robin))
+        .execute(connection)?;
+    let days = round_robin.days.as_slice().iter();
+    let days: Vec<WeekdayRow> = days.map(|day| WeekdayRow::new(stage, *day)).collect();
+    insert_into(round_robin_days::table)
+        .values(days)
+        .execute(connection)?;
+    Ok(())
+}
+
+fn bracket(
+    connection: &mut SqliteConnection,
+    stage: i32,
+    bracket: &Bracket,
+) -> Result<(), SaveError> {
+    let Bracket { matches, ranking } = bracket;
+    let matches: Vec<BracketMatchRow> = (1..)
+        .zip(matches.iter())
+        .map(|(place, (key, one))| BracketMatchRow::new(stage, place, key, one))
+        .collect();
+    insert_into(bracket_matches::table)
+        .values(matches)
+        .execute(connection)?;
+    let places: Vec<BracketPlaceRow> = (1..)
+        .zip(ranking)
+        .map(|(place, side)| BracketPlaceRow::new(stage, place, side))
+        .collect();
+    insert_into(bracket_places::table)
+        .values(places)
+        .execute(connection)?;
+    Ok(())
+}
+
+/// Keeps the matches of a stage that the save already has.
+pub(crate) fn drawn(connection: &mut SqliteConnection, drawn: &Drawn) -> Result<(), SaveError> {
+    let Drawn {
+        tournament,
+        split,
+        stage,
+        matches,
+    } = drawn;
+    let stage = stage_id(connection, tournament, split, stage)?;
+    let rows: Vec<NewMatchRow> = (1..)
+        .zip(matches)
+        .map(|(number, one)| NewMatchRow::new(stage, FIRST_SEASON, number, one))
+        .collect();
+    insert_into(matches::table)
+        .values(rows)
+        .execute(connection)?;
+    Ok(())
+}
+
+fn stage_id(
+    connection: &mut SqliteConnection,
+    tournament: &TournamentId,
+    split: &Key,
+    stage: &Key,
+) -> Result<i32, SaveError> {
+    Ok(stages::table
+        .inner_join(splits::table)
+        .filter(splits::tournament.eq(tournament.to_string()))
+        .filter(splits::key.eq(split.to_string()))
+        .filter(stages::key.eq(stage.to_string()))
+        .select(stages::id)
+        .first(connection)?)
+}
