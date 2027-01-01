@@ -9,19 +9,22 @@
             when: Anytime,
             text: {
                 "en": (
-                    headline: "Study finds bush safe, says man who never checked it",
-                    summary: "“It looked empty from here”, he adds.",
+                    headline: "New report declares river bush completely empty after author looks at it from base",
+                    summary: "Peer reviewers asked whether anyone walked into the grass, and the lead researcher described the question as hostile.",
                     body: [
-                        "A new study says that the bush beside the river is completely safe. Its only author looked at it for two seconds, from far away.",
-                        "The second part of the study was cancelled, for reasons that are still in the bush.",
+                        "A thick academic paper published by the Institute for Calm Map Movement concludes that the small patch of tall grass near the river contains zero enemies and can be entered without wards. The findings have already been printed and taped above two scrim room monitors, mostly because the cover has a nice blue chart.",
+                        "During a brief press call, the author admitted he had reached the conclusion by squinting at the dark area from the edge of the fountain. “It looked quiet,” he told reporters, adding that throwing a spell inside would have ruined the natural environment of the test.",
+                        "Asked if he plans to walk in there himself for a second study, he closed his laptop and said his grant only covers theory.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Estudo diz que moita é segura, segundo homem que não olhou",
-                    summary: "“Daqui parecia vazia”, acrescenta.",
+                    headline: "Pesquisa garante que moita do rio está vazia mesmo sem autor chegar perto",
+                    summary: "O relatório recomenda entrar andando de costas para economizar sentinela e afirma que desconfiar do mato atrasa o jogo.",
                     body: [
-                        "Um novo estudo afirma que a moita ao lado do rio é totalmente segura. Seu único autor olhou para ela por dois segundos, de longe.",
-                        "A segunda parte do estudo foi cancelada, por motivos que continuam dentro da moita.",
+                        "Um levantamento divulgado pelo Núcleo de Geografia de Rota afirma com margem de erro próxima de zero que aquela moita escura perto do rio não esconde ninguém.",
+                        "A metodologia chamou atenção pela praticidade. Em vez de gastar uma sentinela ou mandar alguém na frente, o pesquisador observou a folhagem de bem longe por alguns segundos e anotou no caderno que nada se mexeu. “Se tivesse gente ali, alguém teria tossido ou deixado cair um biscoito”, explicou em entrevista.",
+                        "O documento sugere que o medo de mato alto é um vício antigo da fila ranqueada e pede mais confiança mútua entre colegas de equipe.",
+                        "Quando perguntado por que ele mesmo contornou a parede pelo caminho mais longo ao demonstrar a tese, o autor disse que estava apenas poupando o sapato.",
                     ],
                 ),
             },
@@ -31,19 +34,20 @@
             when: Anytime,
             text: {
                 "en": (
-                    headline: "“Last one and then bed”, says player for the sixth time",
-                    summary: "The sun declined to comment.",
+                    headline: "Local player enters seventh consecutive final match before going to sleep",
+                    summary: "A toothbrush left on the desk since early evening remains dry while the queue button keeps getting pressed.",
                     body: [
-                        "Shortly after midnight, a player announced one last game. Shortly before breakfast, the announcement was still valid.",
-                        "“I can’t stop on a loss”, the player explained. Experts say that a win would be no reason to stop either.",
+                        "It started with a solemn promise to a roommate about fixing a sleep schedule. According to kitchen witnesses, the player poured a glass of water and announced that one quick match would close out the night cleanly. That announcement has now been repeated six more times with slight changes in tone.",
+                        "By the time the garbage truck passed outside, the player was explaining to an empty hallway that you cannot sleep after a bad loss, and you also cannot waste good form after a win. A neighbor across the street confirmed the desk lamp is still on and the chair has not stopped squeaking.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "“Última e vou dormir”, diz alguém pela sexta vez na noite",
-                    summary: "O sol não quis comentar.",
+                    headline: "Jogador entra na oitava última partida da noite e já escuta o padeiro na rua",
+                    summary: "A promessa de dormir cedo continua firme, embora o travesseiro siga intacto e o café já esteja na segunda garrafa.",
                     body: [
-                        "Pouco depois da meia-noite, foi anunciada a última partida. Pouco antes do café da manhã, o anúncio ainda valia.",
-                        "“Não dá para parar na derrota”, diz a explicação oficial. Especialistas dizem que vitória também não é motivo para parar.",
+                        "A frase “agora é a saideira de verdade” já foi dita tantas vezes no quarto dos fundos que perdeu valor jurídico entre os moradores da casa. Tudo começou quando o jogador avisou que só precisava de uma vitória tranquila para encerrar o expediente e descansar a vista.",
+                        "O problema, segundo o próprio envolvido, é técnico. Perder gera pendência emocional e impede o sono, enquanto vencer prova que a mão finalmente esquentou. “Eu não posso desligar o computador bem na hora em que o pulso ficou bom”, argumentou para o ventilador.",
+                        "O porteiro do prédio relatou que a luz da janela ainda está acesa e que o cheiro de pão quente já subiu pela escada.",
                     ],
                 ),
             },
@@ -53,19 +57,22 @@
             when: Anytime,
             text: {
                 "en": (
-                    headline: "Jungler arrives late and blames the map",
-                    summary: "“It’s bigger on the inside”, he explains.",
+                    headline: "Jungler arrives late to every fight and files formal complaint against the map",
+                    summary: "Teammates say the walk from the river takes seconds, though the player insists the terrain shifted overnight.",
                     body: [
-                        "Three team-mates waited for help in the top lane. Help was on its way, near some wolves.",
-                        "The wolves say he was very focused.",
+                        "A jungler who arrived well after a skirmish had already ended has formally blamed poor terrain layout for the delay.",
+                        "Speaking from the far side of the jungle while still clearing a camp, the player claimed the shortcut near the stone wall was narrower than advertised. “The angles are hostile,” he said, pointing at a completely ordinary corner that the rest of the team had walked around without trouble.",
+                        "Observers wondered whether stopping for extra camps on the way over might explain the delay. The jungler called that pure gossip and asked why nobody ever questions the placement of the trees.",
+                        "Management has not updated the map, mostly because it does not own the game.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Caçador chega atrasado e culpa o mapa",
-                    summary: "“Por dentro é maior”, explica.",
+                    headline: "Caçador chega atrasado à briga e culpa falta de sinalização na selva",
+                    summary: "Ele afirma que o atalho perto do rio ficou confuso e diz que não tinha como adivinhar onde ficava a própria equipe.",
                     body: [
-                        "Três pessoas esperavam ajuda na rota do topo. A ajuda estava a caminho, perto de uns lobos.",
-                        "Os lobos dizem que nunca viram tanta concentração.",
+                        "Depois de aparecer no rio quando os colegas já tinham voltado para a base andando devagar, um caçador pediu revisão urgente na planta baixa do mapa. Na versão dele, o trajeto entre os monstros da parte de cima e o resto da equipe apresenta curvas mal projetadas.",
+                        "“Eu virei ali na pedra e o corredor simplesmente me puxou de volta para o sapo”, justificou o jogador com serenidade. Um colega da rota do meio tentou mostrar que havia uma linha reta sem nenhum obstáculo, mas foi acusado de não entender a rotina de quem trabalha no mato.",
+                        "O caçador agora defende a instalação de placas luminosas perto do rio antes do próximo treino.",
                     ],
                 ),
             },
@@ -75,19 +82,20 @@
             when: Anytime,
             text: {
                 "en": (
-                    headline: "Coach draws one more arrow, and now nobody knows the plan",
-                    summary: "Witnesses say that the fourth arrow was already too many.",
+                    headline: "Coach adds one final arrow to whiteboard and wipes out entire roster memory",
+                    summary: "Players understood the early setup until a green line crossed a red loop and ended near the office fridge.",
                     body: [
-                        "The plan began as a circle and a line. Then came the arrows.",
-                        "At the end, the board looked like a plate of noodles. The team says it will “just fight and see”.",
+                        "Everything was clear until the cap came off the green marker. Up to that point, the roster had nodded along to a modest plan and seemed ready to play. Then the coach muttered about a backup option and dragged a fifth arrow straight through the middle of the diagram.",
+                        "Silence settled over the review room. The new line curved past the river and ended on the painted drywall where the whiteboard stops. “So now we go left,” one player asked softly, earning a slow shake of the head from the coach, who had also begun squinting at his own handwriting.",
+                        "The team eventually erased the whole board and agreed to just ping when they feel lonely.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Comissão desenha mais uma seta, e ninguém mais entende o plano",
-                    summary: "Testemunhas dizem que a quarta seta já era demais.",
+                    headline: "Técnico desenha quinta seta no quadro e apaga o entendimento do elenco inteiro",
+                    summary: "A jogada era simples até uma linha pontilhada atravessar o rio e terminar perto do interruptor da sala.",
                     body: [
-                        "O plano começou com um círculo e uma linha. Depois vieram as setas.",
-                        "No fim, o quadro parecia um prato de macarrão. A equipe diz que vai “só lutar e ver no que dá”.",
+                        "Até a quarta seta, a sala de vídeo respirava otimismo. O plano parecia simples e todo mundo balançava a cabeça com aquela confiança rara de quem sabe para onde andar. O colapso começou quando o técnico pegou o canetão verde já meio seco para ilustrar uma alternativa caso o adversário fizesse exatamente o contrário do previsto.",
+                        "A linha nova cortou duas curvas vermelhas e virou um nó difícil de distinguir de uma planta elétrica. Um jogador perguntou baixinho se o quadrado no canto ainda era o objetivo ou a porta da cozinha. Sem conseguir explicar o próprio rabisco, o técnico tampou a caneta e sugeriu resolver o resto na conversa durante a partida.",
                     ],
                 ),
             },
@@ -97,19 +105,24 @@
             when: Anytime,
             text: {
                 "en": (
-                    headline: "Man mutes his whole team and hears birds for the first time",
-                    summary: "“There’s music in this game”, he says.",
+                    headline: "Player mutes entire team at start of match and discovers birds live outside",
+                    summary: "After silencing voice chat and pings together, the laner spent several quiet moments staring at a tree near the window.",
                     body: [
-                        "It happened in the third minute. First the chat went quiet, then the pings.",
-                        "He lost the game, and gave it five stars.",
+                        "A ranked player has reported an unusual humming sound coming from beyond the apartment glass after toggling every mute button in the lobby.",
+                        "At first, he assumed the headset had developed a static leak. Then he took the earcups off and realized the chirping belonged to small feathered creatures sitting on a power line across the street.",
+                        "“Apparently they have been out there for years,” he said later, visibly moved by the absence of frantic pings.",
+                        "Nobody on the team could reach him for comment during the match, though the chat log shows they tried with great enthusiasm.",
+                        "He has since opened the blinds an inch and bought a small bag of seeds.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Homem silencia a equipe inteira e ouve passarinhos pela primeira vez",
-                    summary: "“Esse jogo tem música”, diz.",
+                    headline: "Jogador silencia o time inteiro e descobre pela primeira vez que existe bem-te-vi",
+                    summary: "Sem o barulho constante dos sinais na tela, ele abriu a fresta da cortina e ficou surpreso com o movimento na calçada.",
                     body: [
-                        "Foi aos três minutos. Primeiro o chat se calou, depois os alertas.",
-                        "Ele perdeu a partida e deu cinco estrelas.",
+                        "Bastou clicar no botão de silenciar logo nos primeiros instantes da partida para que um silêncio estranho tomasse conta do quarto. Sem ninguém reclamando no bate-papo nem martelando alerta em cima do seu boneco, o jogador começou a notar um assobio insistente vindo da rua.",
+                        "Desconfiado de algum defeito no fone, ele tirou o aparelho da cabeça e foi até a janela. Descobriu um bem-te-vi empoleirado no fio do poste em frente ao prédio.",
+                        "“O porteiro me disse que esse passarinho canta aqui faz uns três anos”, contou em tom respeitoso. “Eu achava que a rua era muda.”",
+                        "Ao fim da partida, os quatro colegas ainda digitavam com vigor, mas o jogador já estava pesquisando o preço de um bebedouro de varanda.",
                     ],
                 ),
             },
@@ -119,19 +132,22 @@
             when: Anytime,
             text: {
                 "en": (
-                    headline: "Support places 60 wards, and team walks around all of them",
-                    summary: "“We like surprises”, says the top laner.",
+                    headline: "Support lights up the river with 60 wards while teammates walk into every trap",
+                    summary: "The player ran out of inventory slots and patience before the mid laner noticed the minimap was still turned on.",
                     body: [
-                        "The map was so bright that the support needed sunglasses. Every danger was in plain view.",
-                        "The team met each one in person anyway.",
+                        "The minimap was so bright by the end that the coach tried to dim the studio monitor with a roll of black tape. Every choke point in the river glowed like a highway toll booth, yet the rest of the roster kept strolling into dark pockets of the jungle as if drawn by a mild magnetic field.",
+                        "Asked about the record while peeling old grip tape off a mouse, the support said the goal had been simple clarity. “I left a trail from the base to the river so nobody would get lost,” the player said. “They stepped right over the lamps to inspect the one dark rock I missed.”",
+                        "During review, the jungler squinted at the glowing replay and admitted they thought the green dots were decorative.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Suporte coloca 60 sentinelas, e a equipe desvia de todas",
-                    summary: "“A gente gosta de surpresa”, diz quem joga no topo.",
+                    headline: "Suporte coloca 60 wards no mapa e elenco ainda entra de cara em toda moita",
+                    summary: "A comissão técnica estuda colar uma seta de papelão no monitor para indicar onde fica o minimapa.",
                     body: [
-                        "O mapa estava tão claro que dava para usar óculos escuros. Todo perigo estava à vista.",
-                        "Mesmo assim, a equipe fez questão de conhecer cada um pessoalmente.",
+                        "Nunca se gastou tanto controle de visão para produzir tão pouca paz de espírito. O suporte passou a partida inteira iluminando o rio e os acessos da selva até o chão parecer estacionamento de supermercado, mas o restante da equipe insistiu em caminhar no escuro por convicção própria.",
+                        "Nos corredores do estúdio, com o fone pendurado no pescoço e um copo descartável amassado na mão, o jogador explicou que chegou a testar um desenho de seta no mato com as sentinelas. “Achei que o formato ia chamar atenção”, disse. “Mas o topo passou direto achando que era enfeite do terreno.”",
+                        "O atirador tentou defender o grupo alegando que tanta luz no minimapa atrapalha a concentração de quem só quer farmar tranquilo.",
+                        "O analista ouviu a justificativa em silêncio e apenas anotou alguma coisa numa prancheta rachada.",
                     ],
                 ),
             },
@@ -141,19 +157,21 @@
             when: Anytime,
             text: {
                 "en": (
-                    headline: "New patch ruins the game, says player who hasn’t read it",
-                    summary: "He plans to read it after he finishes complaining.",
+                    headline: "Coach calls latest patch a disaster after refusing to open the notes",
+                    summary: "The printed balance changes are currently wedged under a wobbly cafeteria table while the rant continues uninterrupted.",
                     body: [
-                        "The patch notes came out at ten. The first complaint came out at nine fifty-eight.",
-                        "“I know what they did”, says the player. It changes the colour of a button.",
+                        "Nobody has quite worked out how the coach knows the jungle is ruined, given that the patch link is still sitting unread in the team chat. The objection arrived almost immediately anyway, delivered from a squeaky plastic chair beside the water cooler.",
+                        "“You can just feel when they break the whole game,” the coach told anyone pausing for a paper cup. “I do not need a spreadsheet to smell bad design. The lanes are dead and the items make no sense.”",
+                        "When an assistant offered to read the actual numbers aloud, the coach waved a dry erase marker in protest and insisted that reading details only clouds instinct.",
+                        "The update in question mostly adjusted menu fonts and fixed a small bug on the ward skin preview.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Atualização estraga o jogo, diz homem que ainda não leu",
-                    summary: "Ele pretende ler depois que terminar de reclamar.",
+                    headline: "Veterano condena novo patch do jogo sem abrir uma linha das notas",
+                    summary: "Ele garantiu que a indignação veio da experiência acumulada e de um print cortado que recebeu no grupo.",
                     body: [
-                        "As notas saíram às dez. A primeira reclamação saiu às nove e cinquenta e oito.",
-                        "“Eu sei o que eles fizeram”, garante. A atualização muda a cor de um botão.",
+                        "Bastou a atualização entrar no ar para o veterano cruzar os braços na cadeira descascada e decretar o fim do equilíbrio competitivo. Ele afirmou que estragaram a selva de um jeito irreversível e que o jogo perdeu a alma. “Nem precisei abrir o texto oficial para saber que virou bagunça”, disse enquanto girava uma caneca lascada sobre um guardanapo.",
+                        "Um colega tentou mostrar o documento aberto no celular para provar que a mudança principal só mexia no volume da tela de escolha. O veterano afastou o aparelho com o cotovelo e explicou que ler detalhes técnicos atrapalha o instinto de quem acompanha o cenário há anos, antes de virar o ventilador de coluna direto para o próprio rosto.",
                     ],
                 ),
             },
@@ -163,19 +181,21 @@
             when: Anytime,
             text: {
                 "en": (
-                    headline: "Question mark ping wins award for clear communication",
-                    summary: "The jury gave its reasons with three more.",
+                    headline: "Question mark ping wins top prize for clear communication",
+                    summary: "A panel of linguists praised the yellow icon for replacing entire paragraphs of feedback with one rapid click.",
                     body: [
-                        "It can mean “why”, “where”, “who” and “I saw that”. Everyone always knows which.",
-                        "The winner didn’t give a speech. It appeared over the trophy and made a noise.",
+                        "The little yellow question mark usually spammed over a teammate in the river has won the national prize for clear communication. Voting wrapped up early in a hotel ballroom where the microphone stand kept sinking two inches whenever a judge leaned forward.",
+                        "The committee argued that spoken language wastes far too much time asking how someone ended up alone with no vision. Four quick clicks convey both deep concern and a quiet recommendation to try another hobby, all without lifting a hand to the keyboard.",
+                        "A veteran jungler stepped up to collect the acrylic trophy on behalf of the scene. He stared at the jury chair for a full second and tapped the wooden lectern six times in quick succession.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Alerta de interrogação ganha prêmio de comunicação clara",
-                    summary: "O júri explicou a escolha com mais três.",
+                    headline: "Ping de interrogação vence prêmio nacional de clareza na comunicação",
+                    summary: "O júri destacou que seis toques rápidos na tela resolvem discussões que antes exigiam texto longo no chat.",
                     body: [
-                        "Pode significar “por quê”, “onde”, “quem” e “eu vi isso aí”. Todo mundo sempre sabe qual.",
-                        "O alerta não fez discurso. Só apareceu em cima do troféu e fez barulho.",
+                        "A academia de letras comunicacionais surpreendeu o auditório de um centro de convenções ao entregar seu troféu principal ao ping de interrogação amarelo. A cerimônia atrasou dez minutos porque o microfone principal tinha uma espuma torta que insistia em cair no carpete.",
+                        "No parecer oficial, os avaliadores explicaram que o português falado perdeu eficiência perto de um sinal capaz de traduzir espanto e desaprovação moral em meio segundo. Um professor de semiótica resumiu o consenso na saída dizendo que “nunca viu uma pontuação carregar tanta certeza sobre o erro alheio”.",
+                        "Representando os jogadores, um suporte de crachá amassado subiu ao palco para buscar o troféu de acrílico. Ele não disse uma palavra, apenas apontou o indicador para o sapato do apresentador cinco vezes seguidas.",
                     ],
                 ),
             },
@@ -185,19 +205,23 @@
             when: Anytime,
             text: {
                 "en": (
-                    headline: "Analyst says “it depends” after only forty minutes",
-                    summary: "It is a new record for the programme.",
+                    headline: "Desk analyst spends forty minutes arriving at the phrase it depends",
+                    summary: "Two interns refilled his paper cup twice while the broadcast crew quietly gave up on cutting to commercials.",
                     body: [
-                        "The question was whether the blue side or the red side is better. There were graphs, a guest and a break.",
-                        "Next week, the guest will explain what it depends on.",
+                        "Twelve minutes into his answer, the analyst had drawn two overlapping circles on the whiteboard and uncapped a blue marker he never used. All the host had asked was whether a team should contest the first objective.",
+                        "He detoured into historical side selection before pausing after 25 minutes to explain that comfort matters unless someone feels uncomfortable. Behind the cameras, a floor director folded her call sheet into a tiny boat.",
+                        "When the laser pointer died near the 38 minute mark, he began tapping an empty corner of the graphic with his thumb and stressing that context changes everything.",
+                        "Once he finally leaned back in his swivel chair and said “it depends on the draft,” the host thanked him with the hollow gaze of someone who missed the last bus.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Comentarista diz “depende” depois de apenas quarenta minutos",
-                    summary: "É um novo recorde do programa.",
+                    headline: "Analista leva quarenta minutos na bancada para responder que depende",
+                    summary: "O apresentador só queria saber se vale brigar pelo primeiro objetivo, mas o debate passou por três metas antigos.",
                     body: [
-                        "A pergunta era se o lado azul é melhor que o vermelho. Houve gráficos, visita no estúdio e intervalo.",
-                        "Na semana que vem, o programa explica do que depende.",
+                        "A pergunta na mesa era simples e cabia em uma frase curta. Mesmo assim, o analista destampou um pincel quase seco e começou a riscar setas no quadro branco sobre o comportamento das rotas há duas temporadas.",
+                        "Com vinte minutos de fala, um estagiário trocou a pilha do apontador a laser sem conseguir interromper o raciocínio sobre a teoria dos espaços vazios no mapa. A garrafa térmica da bancada secou antes da metade da explicação.",
+                        "Perto de completar quarenta minutos, ele largou a planilha impressa sobre a mesa para alertar que toda regra muda conforme o momento do confronto.",
+                        "Quando finalmente concluiu que tudo depende de como o jogo se desenhar, o diretor de corte suspirou tão alto que o áudio vazou no microfone reserva.",
                     ],
                 ),
             },
@@ -207,19 +231,19 @@
             when: Anytime,
             text: {
                 "en": (
-                    headline: "Streamer promises a short stream on Monday, says goodbye on Wednesday",
-                    summary: "“I lost track of time”, says the chair.",
+                    headline: "Streamer wraps up brief Monday broadcast sometime late on Wednesday",
+                    summary: "Viewers who tuned in for a quick warmup watched two different delivery drivers ask if the camera was still live.",
                     body: [
-                        "It was going to be one game and a quick hello. The hello went well.",
-                        "The stream ended when the cat sat on the keyboard. The cat has more followers now.",
+                        "A broadcast announced on Monday evening as a quick warmup before dinner finally signed off on Wednesday night after a foam headset cushion came loose on air. By Tuesday afternoon, the streamer had stopped explaining why he was still sitting under the same ring light and began greeting returning viewers as if they had only stepped out to fetch the mail.",
+                        "Moderators rotated through four shifts while a buzzing power strip under the desk earned its own nickname in chat. Before closing the feed, the streamer yawned and reminded everyone he needed to keep things short tonight because of an early morning, and the chat politely agreed not to mention what day it was.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Live rapidinha começa na segunda e se despede na quarta",
-                    summary: "“Perdi a noção do tempo”, diz a cadeira.",
+                    headline: "Live rapidinha de segunda acaba na noite de quarta sem explicação",
+                    summary: "O streamer avisou que só ia esquentar a mão antes do jantar e atravessou dois dias úteis com a mesma camiseta.",
                     body: [
-                        "Seria uma partida e um oi rápido. O oi correu bem.",
-                        "A live acabou quando o gato sentou no teclado. Agora o gato tem mais seguidores.",
+                        "Uma transmissão aberta na segunda sob a promessa de durar pouco só foi encerrada na quarta à noite, quando a espuma do fone soltou ao vivo e caiu dentro de uma caneca lascada. Ainda na terça de manhã, o streamer deixou de justificar por que a cadeira descascada seguia ocupada e passou a dar boa noite para quem chegava com café fresco.",
+                        "Os moderadores organizaram escala de revezamento enquanto o filtro de linha no chão esquentava o suficiente para virar assunto fixo no chat. Na despedida, ele bocejou e pediu desculpas por “fazer uma transmissão curta demais”, já que precisava descansar para a terça que tinha ficado para trás.",
                     ],
                 ),
             },
