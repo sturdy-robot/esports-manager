@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # Storylines
 
 - **Prefix:** `STRY`
-- **Status:** Draft
+- **Status:** Accepted
 
 ## Summary
 
@@ -21,6 +21,8 @@ What makes a match worth telling. A storyline is a situation that fans remember,
 - Between two of the same size, the one told longest ago about that team leads.
 - **A storyline about a run comes back only when the run has grown by three or has ended.** So a team that always wins isn't the same news every week.
 - A match without a storyline gets an ordinary article, and it may say that the match was ordinary or boring.
+- **Fans and streamers talk about a `Huge` or `Big` storyline for a few days,** once the [feed](community.md) exists.
+- **An article blames the team for a bad call, and never names the player.** Fans can name them in their posts.
 - Every cause in an article comes from the match. Bad calls and tilt are in a game's [record](match.md#what-a-game-leaves-behind) because of the skills of the people who played.
 
 ### Facts about the teams
@@ -203,5 +205,4 @@ None of its own. The article page and the feed show them.
 
 ## Open questions
 
-1. Should fans and streamers talk about a storyline for a few days after the match, such as jokes about a team that lost from 2–0 up? Recommended: yes, with the Feed.
-2. Should a bad call name the player who made it? Recommended: only the team in the news. Fans can name the player in their posts, because that is what fans do.
+None.

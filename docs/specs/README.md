@@ -29,7 +29,7 @@ The design sessions write these, one topic at a time.
 | `PKGE` | [Packages](packages.md) | Accepted |
 | `EDIT` | [World Editor](world-editor.md) | Accepted |
 | `NEWS` | [Inbox and news](news.md) | Accepted |
-| `STRY` | [Storylines](storylines.md) | Draft |
+| `STRY` | [Storylines](storylines.md) | Accepted |
 | `COMM` | [Community](community.md) | Accepted |
 | `SETT` | [Settings](settings.md) | Accepted |
 | `BUGR` | [Bug report](bug-report.md) | Accepted |

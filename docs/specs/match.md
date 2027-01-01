@@ -179,4 +179,4 @@ The [design language](../design/README.md#match-day) has the pictures. Every scr
 
 ## Open questions
 
-1. Should the game make this record before the engine exists? Recommended: yes. The news, the marks and the players' form need it now, and the engine is a much bigger step.
+None.
