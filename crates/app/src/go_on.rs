@@ -4,13 +4,13 @@
 
 //! Time moves forward, one day after the other.
 
-use domain::{Score, Weekday};
+use domain::Weekday;
 
 use crate::feelings::Feelings;
 use crate::newsroom;
-use crate::results::{DayResult, play_all, plays_on};
+use crate::results::{play_all, plays_on};
 use crate::talks::{last_chances, leave_unanswered, someone_waits, who_asks};
-use crate::{BrokenSave, MatchId, NotMoved, Now, Save, Step, Timeline};
+use crate::{BrokenSave, NotMoved, Now, Save, Step, Timeline};
 
 /// Time stops after this many days even if nothing needs the user, so it can
 /// never run forever.
@@ -64,7 +64,7 @@ pub fn play_match(career: &impl Timeline) -> Result<(), NotMoved> {
         let results = play_all(save, today, &mut feelings)?;
         Ok(Some(Step {
             articles: newsroom::about_matches(save, today, &results)?,
-            results: scores(results),
+            results: results.into_iter().map(Into::into).collect(),
             ..feelings.step(today)
         }))
     })
@@ -86,16 +86,11 @@ fn next_day(save: &mut dyn Save) -> Result<Option<Step>, BrokenSave> {
     feelings.sleep(tomorrow);
     Ok(Some(Step {
         articles: newsroom::at_night(save, today, &results)?,
-        results: scores(results),
+        results: results.into_iter().map(Into::into).collect(),
         asked: who_asks(save, today, tomorrow)?,
         endings,
         ..feelings.step(tomorrow)
     }))
-}
-
-fn scores(results: Vec<DayResult>) -> Vec<(MatchId, Score)> {
-    let pair = |result: DayResult| (result.due.id, result.score);
-    results.into_iter().map(pair).collect()
 }
 
 /// Whether time stops today. When the team has no match ahead, it stops every
@@ -119,7 +114,7 @@ mod tests {
     use crate::save::fake::OneTeam;
     use crate::test_world::career::{Career, career, id};
     use crate::test_world::content;
-    use crate::{DueMatch, NotMoved};
+    use crate::{DueMatch, NotMoved, Save};
 
     // spec: LOOP-001
     #[test]
@@ -242,8 +237,8 @@ mod tests {
         let cup = "tournament:cup".parse().unwrap();
         let results = steps[0].results.iter();
         results
-            .filter(|(id, _)| id.tournament == cup)
-            .map(|(_, score)| score.games().0 == 2)
+            .filter(|one| one.id.tournament == cup)
+            .map(|one| one.score.games().0 == 2)
             .collect()
     }
 
@@ -255,6 +250,23 @@ mod tests {
         assert_ne!(winners(&["cup"], 8), first);
         let won = first.iter().filter(|won| **won).count();
         assert!((40..50).contains(&won), "{won}");
+    }
+
+    // spec: MTCH-011
+    #[test]
+    fn each_game_of_a_match_has_its_record() {
+        let career = career(&["2027-02-10 us weak"]);
+        play_match(&career).unwrap();
+        let steps = career.steps.borrow();
+        let one = &steps[0].results[0];
+        let won = one.games.iter().filter(|game| game.has_first_won).count();
+        let lost = one.games.len() - won;
+        let (first, second) = one.score.games();
+        assert_eq!((won, lost), (first.into(), second.into()));
+        let players = &one.games[0].teams.0.players;
+        assert_eq!(players[0].player.to_string(), "player:ana");
+        let mut save = career.save.borrow_mut();
+        assert_eq!(Save::games(&mut *save, &one.id).unwrap(), one.games);
     }
 
     /// The morale of Ana and Bia after each step that changed it.
@@ -304,7 +316,7 @@ mod tests {
             play_match(&career).unwrap();
             let steps = career.steps.borrow();
             let results = steps[0].results.iter();
-            results.filter(|(_, score)| score.games().0 == 2).count()
+            results.filter(|one| one.score.games().0 == 2).count()
         };
         assert!(wins(0) < wins(50) && wins(50) < wins(100));
     }

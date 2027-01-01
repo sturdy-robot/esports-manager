@@ -9,7 +9,7 @@ use std::fs::{self, File};
 use std::io;
 use std::path::PathBuf;
 
-use app::{BrokenSave, NotMoved, NotSaved, Plan, SaveName, Step, Timeline};
+use app::{BrokenSave, NotMoved, NotSaved, Plan, PlayedMatch, SaveName, Step, Timeline};
 use diesel::Connection;
 use diesel::prelude::*;
 
@@ -17,7 +17,7 @@ use crate::career_rows::AUTOMATIC;
 use crate::exchange::copy;
 use crate::saves::{Open, career_of, file_name, files};
 use crate::schema::{career, stamp};
-use crate::{SaveError, SaveFile, Saves, Stamp, feelings, news, talks, tournament_write};
+use crate::{SaveError, SaveFile, Saves, Stamp, feelings, games, news, talks, tournament_write};
 
 /// How many automatic saves of a career remain.
 const AUTOMATIC_SAVES: usize = 3;
@@ -113,8 +113,9 @@ impl SaveFile {
             articles,
         } = step;
         self.connection.transaction(|connection| {
-            for (id, score) in results {
+            for PlayedMatch { id, score, games } in results {
                 tournament_write::result(connection, id, *score)?;
+                games::add(connection, id, games)?;
             }
             feelings::change(connection, morale, trust)?;
             for (number, ending) in endings {

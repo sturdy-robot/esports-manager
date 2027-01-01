@@ -357,3 +357,36 @@ CREATE TABLE moba_players (
     objective_control INTEGER NOT NULL,
     game_sense INTEGER NOT NULL
 ) STRICT;
+
+-- What happened in each game of a match that was played.
+CREATE TABLE moba_games (
+    id INTEGER NOT NULL PRIMARY KEY,
+    match INTEGER NOT NULL REFERENCES matches (id),
+    number INTEGER NOT NULL,
+    minutes INTEGER NOT NULL,
+    first_won INTEGER NOT NULL,
+    first_lead INTEGER NOT NULL,
+    second_lead INTEGER NOT NULL,
+    call_minute INTEGER,
+    call_plan TEXT,
+    call_gold INTEGER,
+    UNIQUE (match, number),
+    CHECK (first_won IN (0, 1)),
+    CHECK ((call_minute IS NULL) = (call_plan IS NULL)),
+    CHECK ((call_minute IS NULL) = (call_gold IS NULL))
+) STRICT;
+
+CREATE TABLE moba_game_players (
+    game INTEGER NOT NULL REFERENCES moba_games (id),
+    -- 1 for the team that the match lists second.
+    in_second INTEGER NOT NULL,
+    place INTEGER NOT NULL,
+    player TEXT NOT NULL REFERENCES players (id),
+    kills INTEGER NOT NULL,
+    deaths INTEGER NOT NULL,
+    assists INTEGER NOT NULL,
+    multi_kill INTEGER,
+    mark TEXT NOT NULL,
+    PRIMARY KEY (game, in_second, place),
+    CHECK (in_second IN (0, 1))
+) STRICT;

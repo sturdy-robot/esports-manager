@@ -5,9 +5,9 @@
 use std::cmp::Ordering;
 use std::fmt::{self, Display, Formatter};
 
-use domain::{Chance, Date, Key, Match, Score, TeamId, TournamentId};
+use domain::{Chance, Date, Key, Match, PlayerId, Score, TeamId, TournamentId};
 
-use moba::{LineUp, Strength};
+use moba::{GameRecord, LineUp, Series, Strength};
 
 use crate::feelings::Feelings;
 use crate::random::stream;
@@ -50,6 +50,17 @@ pub struct DueMatch {
     pub game: Match,
 }
 
+/// How a match ended, and how its games went.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PlayedMatch {
+    /// Which one it is.
+    pub id: MatchId,
+    /// The games of each team.
+    pub score: Score,
+    /// What happened in each game, in order.
+    pub games: Vec<GameRecord>,
+}
+
 /// A match that was played today.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct DayResult {
@@ -59,6 +70,21 @@ pub(crate) struct DayResult {
     pub(crate) score: Score,
     /// The chance that the first team had.
     pub(crate) chance: Chance,
+    /// What happened in each game, in order.
+    pub(crate) games: Vec<GameRecord>,
+}
+
+impl From<DayResult> for PlayedMatch {
+    fn from(result: DayResult) -> Self {
+        let DayResult {
+            due, score, games, ..
+        } = result;
+        Self {
+            id: due.id,
+            score,
+            games,
+        }
+    }
 }
 
 /// Plays every match of a day that isn't over yet.
@@ -83,7 +109,21 @@ pub(crate) fn play_all(
         );
         let chance = strength(&first, feelings).chance_against(strength(&second, feelings));
         let mut random = stream(seed, &format!("result:{id}"));
-        let score = Score::play(game.best_of, || chance.happens(&mut random));
+        let mut first_wins = Vec::new();
+        let score = Score::play(game.best_of, || {
+            let has_won = chance.happens(&mut random);
+            first_wins.push(has_won);
+            has_won
+        });
+        // Another stream, so how a game went never changes who won the next one.
+        let series = Series {
+            teams: (&first, &second),
+            best_of: game.best_of,
+            chance,
+            first_wins: &first_wins,
+        };
+        let morale = |player: &PlayerId| feelings.this_morning(player);
+        let games = series.records(morale, &mut stream(seed, &format!("record:{id}")));
         // Another stream, so how the players feel never changes the games.
         let mut moods = stream(seed, &format!("morale:{id}"));
         let (won, lost) = score.games();
@@ -93,7 +133,12 @@ pub(crate) fn play_all(
             // A draw changes nothing.
             Ordering::Equal => {}
         }
-        results.push(DayResult { due, score, chance });
+        results.push(DayResult {
+            due,
+            score,
+            chance,
+            games,
+        });
     }
     Ok(results)
 }

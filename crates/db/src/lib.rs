@@ -10,6 +10,7 @@ mod error;
 mod exchange;
 mod feelings;
 mod file;
+mod games;
 mod genders;
 mod moba_rows;
 mod news;
