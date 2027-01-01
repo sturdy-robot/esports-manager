@@ -145,7 +145,7 @@ What a player is good at, who they are, how they feel today, and how that change
 
 ## Screens
 
-The [design language](../design/README.md#pictures) has the pictures of the Squad screen and the player page.
+The [design language](../design/README.md#pictures) has the pictures of the Squad screen and the player page. The **Posts** tab shows what the player wrote, as the [community spec](community.md#social) says.
 
 ## Scenarios
 

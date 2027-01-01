@@ -194,6 +194,20 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ![The forum on a phone](mockups/news-forum-compact-dark.webp)
 ![A thread on a phone](mockups/news-thread-compact-dark.webp)
 
+### People
+
+![A streamer's page, dark](mockups/person-streamer-dark.webp)
+![A streamer's page, light](mockups/person-streamer-light.webp)
+![A caster's page](mockups/person-caster-dark.webp)
+![The page of another team's coach](mockups/person-coach-dark.webp)
+![A streamer's social page, dark](mockups/social-streamer-dark.webp)
+![A streamer's social page, light](mockups/social-streamer-light.webp)
+![A fan's social page](mockups/social-fan-dark.webp)
+![A team's social page](mockups/social-team-dark.webp)
+![A streamer on a phone](mockups/person-streamer-compact-dark.webp)
+![A retired legend on a phone](mockups/person-legend-compact-dark.webp)
+![A streamer's social page on a phone](mockups/social-streamer-compact-dark.webp)
+
 ### Match day
 
 The first version has these pages. They show only what the game can already do, and grow into the ones below:
@@ -316,4 +330,5 @@ The full design:
 ![A player's matches](mockups/player-matches-dark.webp)
 ![A player's contract](mockups/player-contract-dark.webp)
 ![A player's talks](mockups/player-talks-dark.webp)
+![A player's posts](mockups/player-posts-dark.webp)
 ![A player on a phone](mockups/player-compact-dark.webp)
