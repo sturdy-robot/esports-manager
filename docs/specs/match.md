@@ -47,6 +47,22 @@ How a MOBA game plays out once the draft is over. Every result has a cause that 
 
 - Until the engine is there, this table alone decides each game, with the average OVR of each team's starters after their [morale](players.md#condition) counts. That average isn't rounded, so one player's morale counts too. Between two lines, the chance grows evenly. Over a lead of 20 it stays at 95%.
 
+### What a game leaves behind
+
+**Every game keeps a record of what happened in it.** The result screen, the players' marks, their form, the news and the fans' posts all read the same record, so they never disagree. Nothing outside a game adds to it.
+
+| In the record | For |
+|---|---|
+| Length in minutes | The game |
+| The biggest gold lead of each team, and the minute | The game |
+| Kills, deaths and assists | Each player |
+| The biggest multi kill | Each player |
+| The mark | Each player |
+
+- The **best player** of a match is the one of the winning team with the best marks. The **worst** is the one of the losing team with the worst. If two are equal, the kills, deaths and assists decide.
+- The numbers add up: the kills of one team are the deaths of the other.
+- Until the engine is there, the game makes the record from the result, the strength of each player, their form and their morale. A stronger player has a good game more often, and anyone can have a bad day. The engine replaces this, and the record stays the same.
+
 ### How long games last
 
 - A game between equal teams lasts about 33 minutes on average.
@@ -146,6 +162,18 @@ The [design language](../design/README.md#match-day) has the pictures. Every scr
 - **When** the user opens the squad twice
 - **Then** the same mid player starts both times, and nobody starts as top
 
+### MTCH-011: Everything agrees about a game
+
+- **Given** a match in which the winner's mid player has the most kills and the best mark
+- **When** the user reads the result, the player's page and the article about the match
+- **Then** all three have the same kills, deaths and assists
+
+### MTCH-012: The numbers add up
+
+- **Given** any game
+- **When** its record is made
+- **Then** the kills of each team are as many as the deaths of the other, and no player has more kills in one multi kill than in the whole game
+
 ## Open questions
 
-None.
+1. Should the game make this record before the engine exists? Recommended: yes. The news, the marks and the players' form need it now, and the engine is a much bigger step.

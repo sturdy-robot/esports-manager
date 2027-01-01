@@ -18,6 +18,7 @@ The leagues, the international events and the year they fit into. The [research]
 ### Leagues
 
 - The base package has five leagues with the team counts, dates and playoff style of the real ones: 14 teams in the one based on the LPL, 10 each for the LCK and LEC, and 8 each for the LCS and CBLOL.
+- A sixth league, based on the LCP of Asia-Pacific, comes after those five. It has 8 teams, from countries such as Vietnam, Taiwan and Japan.
 - Unusual parts of the real formats, such as guest teams, are left out at first.
 - They have names of their own:
 
@@ -28,6 +29,7 @@ The leagues, the international events and the year they fit into. The [research]
 | LPL | LOC, League of China |
 | LEC | LOVE, League of Varied Europeans |
 | LCS | LNA, League of North America |
+| LCP | No name yet |
 | First Stand | First Strand |
 | MSI | MSIL, Mid-Season Intimidation League |
 | Worlds | Global Championship |
@@ -87,6 +89,22 @@ The leagues, the international events and the year they fit into. The [research]
 | **Teams** | **8** | **8** | **16** |
 
 - Worlds starts with a Swiss stage. It has no play-in.
+
+These are the places until the sixth league is there. With it, the events have the real places:
+
+| Based on | First Stand | MSI | Worlds, Swiss stage | Worlds, play-in |
+|---|---|---|---|---|
+| LCK | 2 | 2 | 4 | |
+| LPL | 2 | 2 | 4 | |
+| LEC | 1 | 2 | 2 | 1 |
+| LCS | 1 | 2 | 2 | 1 |
+| CBLOL | 1 | 1 | 1 | 1 |
+| LCP | 1 | 2 | 2 | 1 |
+| **Teams** | **8** | **11** | **15** | **4** |
+
+- The play-in of Worlds has four teams in a double elimination bracket, and its winner is the 16th team of the Swiss stage.
+- MSI also starts with a play-in of four teams for one place. The other seven go straight to its bracket.
+- **Which place goes to which stage is package data,** like every other source. A package for 2025, when the format was different, only changes those lists.
 
 ### The break in December
 
