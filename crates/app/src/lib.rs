@@ -9,12 +9,14 @@
 mod about;
 mod career;
 mod draw;
+mod go_on;
 mod image;
 mod offer;
 mod photo;
 mod picture;
 mod problem;
 mod random;
+mod results;
 mod round_robin;
 mod save;
 mod save_files;
@@ -34,6 +36,7 @@ pub use career::{Career, TeamSummary, career};
 /// Part of [`Reason`], for those that explain it.
 pub use domain::{BadStage, Key, Side};
 pub use draw::{Drawn, FIRST_SEASON, first_draws};
+pub use go_on::{NotMoved, Plan, Step, Timeline, go_on, play_match};
 pub use image::{Image, ImageFormat, Pictures, offered_pictures, squad_pictures};
 pub use offer::{
     BackgroundOffer, Effect, EffectOffer, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer,
@@ -42,6 +45,7 @@ pub use offer::{
 pub use photo::{BadPhoto, Measured, Part, Photo, cut_photo, measure, open_photo};
 pub use picture::{ChosenPicture, CoachPicture};
 pub use problem::{BadPicture, Grammar, Place, Problem, Reason, Rule, ValueType};
+pub use results::{DueMatch, MatchId};
 pub use round_robin::{
     LeadsTo, MatchDayView, MatchView, MorePlaces, RoundRobinView, TableGroup, TableLine,
 };

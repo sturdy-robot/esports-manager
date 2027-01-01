@@ -141,7 +141,7 @@ pub(crate) struct StampRow {
 }
 
 const FIRST_DAY: &str = "first_day";
-const AUTOMATIC: &str = "automatic";
+pub(crate) const AUTOMATIC: &str = "automatic";
 pub(crate) const NAMED: &str = "named";
 
 impl StampRow {

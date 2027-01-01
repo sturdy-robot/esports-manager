@@ -16,6 +16,7 @@ mod rows;
 mod saves;
 mod schema;
 mod summary;
+mod timeline;
 mod tournament_read;
 mod tournament_rows;
 mod tournament_write;

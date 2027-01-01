@@ -22,14 +22,14 @@ pub struct Saves {
     pub(crate) folder: PathBuf,
     /// Asks the outside world for the time and for new random numbers. Game
     /// code can't (ADR 0005).
-    stamp: fn() -> io::Result<Stamp>,
+    pub(crate) stamp: fn() -> io::Result<Stamp>,
     open: Mutex<Result<Option<Open>, BrokenSave>>,
 }
 
 /// The career in progress.
 pub(crate) struct Open {
-    file: PathBuf,
-    save: SaveFile,
+    pub(crate) file: PathBuf,
+    pub(crate) save: SaveFile,
 }
 
 impl Saves {
@@ -243,13 +243,17 @@ pub(crate) fn file_name(stamp: Stamp, copy: u32) -> String {
 /// Whether only this game would name a file like that. It tells a save whose
 /// first bytes are damaged from a file of another program.
 fn has_our_name(file: &Path) -> bool {
-    let name = file.file_stem().and_then(OsStr::to_str);
-    name.and_then(|name| name.split_once('-'))
-        .is_some_and(|(career, made)| {
-            career.len() == 16
-                && career.chars().all(|digit| digit.is_ascii_hexdigit())
-                && made.split('-').all(|number| number.parse::<i64>().is_ok())
-        })
+    career_of(file).is_some()
+}
+
+/// The career and the time in the name of a save, without opening it.
+pub(crate) fn career_of(file: &Path) -> Option<(u64, i64)> {
+    let (career, rest) = file.file_stem()?.to_str()?.split_once('-')?;
+    let is_ours = career.len() == 16 && career.chars().all(|digit| digit.is_ascii_hexdigit());
+    let numbers: Result<Vec<i64>, _> = rest.split('-').map(str::parse).collect();
+    let made = *numbers.ok()?.first()?;
+    let career = u64::from_str_radix(career, 16).ok()?;
+    is_ours.then_some((career, made))
 }
 
 /// What the page calls a save. It never becomes a path again.
@@ -258,7 +262,7 @@ pub(crate) fn id(file: &Path) -> String {
     name.to_string_lossy().into_owned()
 }
 
-fn files(folder: &Path) -> Result<Vec<PathBuf>, SaveError> {
+pub(crate) fn files(folder: &Path) -> Result<Vec<PathBuf>, SaveError> {
     let not_read = |source| SaveError::NotFound {
         file: folder.to_owned(),
         source,

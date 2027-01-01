@@ -2,10 +2,12 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use app::{Drawn, FIRST_SEASON, Svg};
+use app::{Drawn, FIRST_SEASON, MatchId, Svg};
 use diesel::prelude::*;
 use diesel::{SqliteConnection, insert_into};
-use domain::{Bracket, Entrants, Key, Play, RoundRobin, Split, Stage, Tournament, TournamentId};
+use domain::{
+    Bracket, Entrants, Key, Play, RoundRobin, Score, Split, Stage, Tournament, TournamentId,
+};
 
 use crate::SaveError;
 use crate::bracket_rows::{BracketMatchRow, BracketPlaceRow};
@@ -143,6 +145,31 @@ pub(crate) fn drawn(connection: &mut SqliteConnection, drawn: &Drawn) -> Result<
         .values(rows)
         .execute(connection)?;
     Ok(())
+}
+
+/// Keeps how a match ended.
+pub(crate) fn result(
+    connection: &mut SqliteConnection,
+    id: &MatchId,
+    score: Score,
+) -> Result<(), SaveError> {
+    let stage = stage_id(connection, &id.tournament, &id.split, &id.stage)?;
+    let (first, second) = score.games();
+    let one = matches::table
+        .filter(matches::stage.eq(stage))
+        .filter(matches::season.eq(i32::from(id.season)))
+        .filter(matches::number.eq(i32::from(id.number)));
+    let kept = diesel::update(one)
+        .set((
+            matches::first_games.eq(i32::from(first)),
+            matches::second_games.eq(i32::from(second)),
+        ))
+        .execute(connection)?;
+    if kept == 1 {
+        Ok(())
+    } else {
+        Err(diesel::result::Error::NotFound.into())
+    }
 }
 
 fn stage_id(

@@ -322,6 +322,28 @@ impl NewMatchRow {
     }
 }
 
+/// Which match of a stage it is.
+#[derive(Queryable, Selectable)]
+#[diesel(table_name = matches, check_for_backend(Sqlite))]
+pub(crate) struct NumberRow {
+    season: i32,
+    number: i32,
+}
+
+impl NumberRow {
+    /// The season and the number.
+    pub(crate) fn read(&self, of: &str) -> Result<(u16, u16), SaveError> {
+        let small = |number: i32, what| {
+            let small = u16::try_from(number).ok().filter(|number| *number > 0);
+            small.ok_or_else(|| bad(&number, what, of))
+        };
+        Ok((
+            small(self.season, "season of a match")?,
+            small(self.number, "number of a match")?,
+        ))
+    }
+}
+
 #[derive(Queryable, Selectable)]
 #[diesel(table_name = matches, check_for_backend(Sqlite))]
 pub(crate) struct MatchRow {

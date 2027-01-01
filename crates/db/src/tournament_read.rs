@@ -4,12 +4,12 @@
 
 use std::collections::BTreeMap;
 
-use app::{KeptMatch, KeptTournament};
+use app::{DueMatch, KeptMatch, KeptTournament, MatchId};
 use diesel::SqliteConnection;
 use diesel::prelude::*;
 use domain::{
-    Bracket, Entrants, Key, Keyed, Places, Play, Region, RoundRobin, Side, Split, Stage, Stages,
-    TeamId, TeamList, Tournament, TournamentId, Weekday, Weekdays,
+    Bracket, Date, Entrants, Key, Keyed, Places, Play, Region, RoundRobin, Side, Split, Stage,
+    Stages, TeamId, TeamList, Tournament, TournamentId, Weekday, Weekdays,
 };
 
 use crate::SaveError;
@@ -20,8 +20,8 @@ use crate::schema::{
     stage_sources, stages, tournament_teams, tournaments,
 };
 use crate::tournament_rows::{
-    MatchRow, RoundRobinRow, SourceRow, SplitRow, StageKind, StageRow, Title, TournamentRow,
-    WeekdayRow, key,
+    MatchRow, NumberRow, RoundRobinRow, SourceRow, SplitRow, StageKind, StageRow, Title,
+    TournamentRow, WeekdayRow, date, key,
 };
 
 /// Every tournament.
@@ -64,6 +64,63 @@ pub(crate) fn matches(
             Ok(KeptMatch { stage, game, score })
         })
         .collect()
+}
+
+/// The matches of one day that nobody has played yet.
+pub(crate) fn due_on(
+    connection: &mut SqliteConnection,
+    day: Date,
+) -> Result<Vec<DueMatch>, SaveError> {
+    let rows: Vec<(String, String, String, NumberRow, MatchRow)> = matches::table
+        .inner_join(stages::table.inner_join(splits::table))
+        .filter(matches::date.eq(day.to_string()))
+        .filter(matches::first_games.is_null())
+        .order((
+            splits::tournament,
+            splits::place,
+            stages::place,
+            matches::number,
+        ))
+        .select((
+            splits::tournament,
+            splits::key,
+            stages::key,
+            NumberRow::as_select(),
+            MatchRow::as_select(),
+        ))
+        .load(connection)?;
+    rows.iter()
+        .map(|(tournament, split, stage, number, row)| {
+            let of = format!("{tournament}/{split}");
+            let (season, number) = number.read(&of)?;
+            let id = MatchId {
+                tournament: id(tournament, "tournament", "a match")?,
+                split: key(split, &of)?,
+                stage: key(stage, &of)?,
+                season,
+                number,
+            };
+            let (game, _) = row.read(&of)?;
+            Ok(DueMatch { id, game })
+        })
+        .collect()
+}
+
+/// The day of the first match that a team hasn't played yet.
+pub(crate) fn next_match_day(
+    connection: &mut SqliteConnection,
+    team: &TeamId,
+) -> Result<Option<Date>, SaveError> {
+    let id = team.to_string();
+    let first: Option<String> = matches::table
+        .filter(matches::first_games.is_null())
+        .filter(matches::first_team.eq(&id).or(matches::second_team.eq(&id)))
+        // Dates are written so that their texts have the same order.
+        .order(matches::date)
+        .select(matches::date)
+        .first(connection)
+        .optional()?;
+    first.map(|text| date(&text, &id)).transpose()
 }
 
 /// One tournament, or nothing if the save doesn't have it.

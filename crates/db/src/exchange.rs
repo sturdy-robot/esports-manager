@@ -104,7 +104,7 @@ fn check(mut save: SaveFile) -> Result<Stamp, BrokenSave> {
 }
 
 /// A whole copy in this folder, which goes away unless it gets a name.
-fn copy(source: &mut File, folder: &Path) -> io::Result<TempPath> {
+pub(crate) fn copy(source: &mut File, folder: &Path) -> io::Result<TempPath> {
     let mut draft = NamedTempFile::new_in(folder)?;
     io::copy(source, &mut draft)?;
     draft.as_file().sync_all()?;
