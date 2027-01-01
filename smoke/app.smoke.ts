@@ -153,7 +153,7 @@ async function checkPictures(app: WebdriverIO.Browser): Promise<void> {
 async function checkTournaments(app: WebdriverIO.Browser, team: string): Promise<void> {
   await app.$("nav").$("a*=Tournaments").click();
   await app.$("h1=Tournaments").waitForDisplayed();
-  await app.$("//tr[contains(., 'Your league')]//a").click();
+  await app.$("//tr[contains(., 'your league')]//a").click();
   await app.$(`//table//th[contains(., '${team}')]`).waitForDisplayed();
   const teams = await app.$$("//table//tbody//th[@scope='row']").length;
   await app.$("button*=All match days").click();

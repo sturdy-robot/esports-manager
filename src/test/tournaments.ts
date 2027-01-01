@@ -133,14 +133,23 @@ const STAGES: readonly StageView[] = [
     name: "Regular season",
     starts: "2027-01-16",
     ends: "2027-02-13",
+    every_team: true,
     round_robin: roundRobin(),
   },
-  { key: "play_in", name: "Play-in", starts: "2027-02-17", ends: "2027-02-18", round_robin: null },
+  {
+    key: "play_in",
+    name: "Play-in",
+    starts: "2027-02-17",
+    ends: "2027-02-18",
+    every_team: false,
+    round_robin: null,
+  },
   {
     key: "playoffs",
     name: "Playoffs",
     starts: "2027-02-20",
     ends: "2027-02-28",
+    every_team: false,
     round_robin: null,
   },
 ];
@@ -195,6 +204,12 @@ const LINES: readonly TournamentLine[] = [
   },
 ];
 
+/** A stage of a split whose calendar isn't out yet. */
+function withoutCalendar(stage: StageView): StageView {
+  const { round_robin } = stage;
+  return { ...stage, round_robin: round_robin ? { ...round_robin, table: [], days: [] } : null };
+}
+
 /** The list, as a page's address asks for it with `/?tournaments=`. */
 export function answerTournaments(wanted: string | null): readonly TournamentLine[] {
   switch (wanted) {
@@ -227,7 +242,7 @@ export function answerTournament(
     today: TODAY,
     splits: [...SPLITS],
     split: isCup ? CUP.key : SPLIT_1.key,
-    stages: isCup ? [...STAGES] : STAGES.map((stage) => ({ ...stage, round_robin: null })),
+    stages: isCup ? [...STAGES] : STAGES.map(withoutCalendar),
     stage: "regular",
   };
 }

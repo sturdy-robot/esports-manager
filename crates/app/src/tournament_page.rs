@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Key, Play, Split, Stage, TeamId, TournamentId};
+use domain::{Entrants, Key, Play, Split, Stage, TeamId, TournamentId};
 use serde::Serialize;
 use specta::Type;
 
@@ -48,6 +48,9 @@ pub struct StageView {
     pub starts: String,
     /// Its last day.
     pub ends: String,
+    /// Whether every team plays in it. The teams of other stages come from an
+    /// earlier one.
+    pub every_team: bool,
     /// The table and the matches of a round robin. A bracket has none.
     pub round_robin: Option<RoundRobinView>,
 }
@@ -158,6 +161,7 @@ impl Shown<'_> {
             name: stage.name.to_string(),
             starts: span.starts.to_string(),
             ends: span.ends.to_string(),
+            every_team: matches!(stage.entrants, Entrants::Everyone),
             round_robin,
         })
     }
@@ -188,24 +192,16 @@ mod tests {
             (splits, &*page.split, &*page.stage),
             (vec!["one", "two"], "one", "all")
         );
-        let stages: Vec<(&str, &str, &str, bool)> = page
-            .stages
-            .iter()
-            .map(|stage| {
-                (
-                    &*stage.name,
-                    &*stage.starts,
-                    &*stage.ends,
-                    stage.round_robin.is_some(),
-                )
-            })
-            .collect();
+        let stages = page.stages.iter().map(|stage| {
+            let kind = (stage.every_team, stage.round_robin.is_some());
+            (&*stage.name, &*stage.starts, &*stage.ends, kind)
+        });
         let expected = [
-            ("All", "2027-01-16", "2027-01-30", true),
-            ("Best", "2027-03-06", "2027-03-06", true),
-            ("Final", "2027-03-20", "2027-03-20", false),
+            ("All", "2027-01-16", "2027-01-30", (true, true)),
+            ("Best", "2027-03-06", "2027-03-06", (false, true)),
+            ("Final", "2027-03-20", "2027-03-20", (false, false)),
         ];
-        assert_eq!(stages, expected);
+        assert_eq!(stages.collect::<Vec<_>>(), expected);
     }
 
     #[test]

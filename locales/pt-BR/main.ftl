@@ -523,7 +523,8 @@ tournaments-teams = Times
 # O que acontece hoje num campeonato
 tournaments-now = Agora
 tournaments-this-split = Este split
-tournaments-yours = Sua liga
+# Lido depois do nome da liga em que o time de quem joga está
+tournaments-yours = sua liga
 tournament-title = Campeonato
 tournament-failed = O jogo não conseguiu abrir este campeonato
 tournament-failed-help = Seu save não mudou. Tente de novo ou volte aos campeonatos.
@@ -546,7 +547,9 @@ tournament-splits = Parte da temporada
 # Lido antes das abas, como "Fase regular" e "Playoffs"
 tournament-stages = Fases
 stage-dates = De { DATETIME($first, day: "numeric", month: "long") } a { DATETIME($last, day: "numeric", month: "long") }
-stage-waits = Os times vêm da fase anterior.
+stage-waits-for-teams = Os times vêm da fase anterior.
+stage-waits-for-split = O calendário sai quando o split anterior acabar.
+stage-every-team = Todos os times jogam nela.
 stage-table = Tabela
 stage-all-days = Todas as rodadas
 standings-place = Posição

@@ -94,9 +94,6 @@ interface ListProps {
 }
 
 function List({ title, first, lines, others }: ListProps) {
-  const { l10n } = useLocalization();
-  const detail = (line: TournamentLine) =>
-    line.is_yours ? l10n.getString("tournaments-yours") : line.tournament.full_name;
   return (
     <Card title={title}>
       <DataTable
@@ -107,7 +104,7 @@ function List({ title, first, lines, others }: ListProps) {
         columns={[
           {
             name: first,
-            cell: (line) => <TournamentName tournament={line.tournament} detail={detail(line)} />,
+            cell: (line) => <TournamentName tournament={line.tournament} isYours={line.is_yours} />,
           },
           ...others,
         ]}
@@ -129,6 +126,7 @@ function CompactLine({ line }: { readonly line: TournamentLine }) {
       <Crest logo={tournament.logo} />
       <span className="min-w-0 grow break-words">
         <span className="block font-semibold">{tournament.name}</span>
+        {line.is_yours && <span className="sr-only">{l10n.getString("tournaments-yours")}</span>}
         <span className="block text-muted">
           {region
             ? l10n.getString("tournament-region-teams", { region, teams })

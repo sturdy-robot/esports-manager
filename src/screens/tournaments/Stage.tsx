@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { useLocalization } from "@fluent/react";
+import { type ReactLocalization, useLocalization } from "@fluent/react";
 import { useState } from "react";
 import type { RoundRobinView, StageView, TournamentPage } from "../../bindings";
 import { Card } from "../../components/ui/Card";
@@ -27,12 +27,22 @@ export function Stage({ page, stage }: StageProps) {
       <Card title={stage.name}>
         <EmptyState
           title={l10n.getString("stage-dates", dayRange(stage))}
-          help={l10n.getString("stage-waits")}
+          help={waitText(l10n, stage)}
         />
       </Card>
     );
   }
   return <RoundRobin key={stage.key} page={page} stage={stage} roundRobin={round_robin} />;
+}
+
+/** Why a stage shows no matches yet. */
+function waitText(l10n: ReactLocalization, stage: StageView): string {
+  if (!stage.every_team) {
+    return l10n.getString("stage-waits-for-teams");
+  }
+  return stage.round_robin
+    ? l10n.getString("stage-waits-for-split")
+    : l10n.getString("stage-every-team");
 }
 
 interface RoundRobinProps extends StageProps {

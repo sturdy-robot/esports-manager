@@ -116,10 +116,10 @@ Packages define tournaments, splits, stages, dates, places and points, with a na
 | A league with relegation | [dark](../design/mockups/tournament-relegation-dark.webp) | |
 
 - **The name of a tournament is a link to its page wherever it appears,** with its logo where there is room. In a sentence of the top bar it is only the link.
-- The user's own league and team are marked. The line under the team in the top bar links to its league.
+- The user's own league and team are marked. A league shows only its name and full name, without a line about the user's team. The line under the team in the top bar links to its league.
 - The table is split into groups by where the places lead. Each has an icon and words, never only a colour.
 - Opening a tournament shows its current split and stage. Beside the table are the next match day and the last one.
-- A stage that hasn't started, and whose teams aren't known, says when it is played.
+- A stage without matches yet says when it is played, and why it has none: its teams come from another stage, or its calendar isn't out.
 - A place nobody has won yet has an empty box, and says what decides it.
 - A bracket is drawn with lines only where it fits at the user's text size. Otherwise, and always on compact, it is a list of matches by round, upper and lower apart.
 - A screen reader gets the bracket as that list, and the year as a list of names and dates.

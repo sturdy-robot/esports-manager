@@ -626,6 +626,11 @@ export type StageView = {
 	starts: string,
 	/**  Its last day. */
 	ends: string,
+	/**
+	 *  Whether every team plays in it. The teams of other stages come from an
+	 *  earlier one.
+	 */
+	every_team: boolean,
 	/**  The table and the matches of a round robin. A bracket has none. */
 	round_robin?: RoundRobinView | null,
 };
