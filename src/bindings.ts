@@ -40,10 +40,25 @@ export const commands = {
 	saveSettings: (settings: Settings, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_settings", { settings }, options),
 	/** Starts a career and makes it the one in progress. */
 	startCareer: (choices: Choices, options?: InvokeOptions) => __TAURI_INVOKE<null>("start_career", { choices }, options),
+	/**
+	 * Whether the user can choose files. A phone has a share menu instead, which
+	 * comes with the game for phones.
+	 */
+	canMoveSaves: (options?: InvokeOptions) => __TAURI_INVOKE<boolean>("can_move_saves", undefined, options),
 	/** Deletes these saves for good. The page has asked the user first. */
 	deleteSaves: (ids: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_saves", { ids }, options),
+	/**
+	 * Copies a save to a place that the user chooses. It returns the name of the
+	 * new file, or nothing if the user cancels.
+	 */
+	exportSave: (id: string, title: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<string | null>("export_save", { id, title, name }, options),
 	/** Every career and its saves. */
 	getSavedGames: (options?: InvokeOptions) => __TAURI_INVOKE<SavedGames>("get_saved_games", undefined, options),
+	/**
+	 * Copies a save from a file that the user chooses, or returns nothing if they
+	 * cancel.
+	 */
+	importSave: (title: string, options?: InvokeOptions) => __TAURI_INVOKE<ImportAnswer | null>("import_save", { title }, options),
 	/** Makes a save the career in progress. */
 	loadSave: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("load_save", { id }, options),
 	/** Gives a save the user's own name. */
@@ -224,6 +239,31 @@ export type HiddenOvr = {
 	close: OvrRange,
 };
 
+/**  What happened to the file that the user chose. */
+export type ImportAnswer = {
+	/**  The name of the file. */
+	file: string,
+	/**  The save, or why there is none. */
+	result: ImportResult,
+};
+
+/**  See [`ImportAnswer`]. */
+export type ImportResult = 
+/**  The save is in the list. */
+({ done: Imported }) & { failed?: never } | 
+/**  The game can't use the file. */
+({ failed: NotImported }) & { done?: never };
+
+/**  A save that came from a file. */
+export type Imported = {
+	/**  The id of its career, as in [`crate::SavedCareer`]. */
+	career: string,
+	/**  The id of the save. */
+	save: string,
+	/**  Whether the game didn't have it yet. */
+	is_new: boolean,
+};
+
 /**  No browser opened, so the user has to go to the address themselves. */
 export type NoBrowser = {
 	address: string,
@@ -234,6 +274,33 @@ export type NoWorld = {
 	/**  What is wrong, in English, for a bug report. */
 	detail: string,
 };
+
+/**  Why a save wasn't exported. Nothing was replaced. */
+export type NotExported = 
+/**  The place is the folder of the game's own saves. */
+"own_folder" | 
+/**  The disk has no space left. */
+"full" | 
+/**  The system didn't let the game write there. */
+"refused";
+
+/**  Why a file wasn't imported. The file is as it was. */
+export type NotImported = 
+/**  Another program made it. */
+"not_a_save" | 
+/**  A newer version of the game made it. */
+"newer" | 
+/**  Another version of the game made it, and it isn't newer. */
+"other_version" | 
+/**  It can't be read. */
+{ damaged: {
+	/**  What is wrong, in English, for a bug report. */
+	detail: string,
+} } | 
+/**  The disk has no space left. */
+"full" | 
+/**  The system didn't let the game read the file or write the copy. */
+"refused";
 
 /**  Why a save kept its old name. */
 export type NotRenamed = 
