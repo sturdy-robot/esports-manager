@@ -23,7 +23,7 @@ test("a table becomes a list where there is no room for columns", async ({ page 
   await expect(isPhone(page) ? list : table).toBeVisible();
   await expect(isPhone(page) ? table : list).toBeHidden();
   if (isPhone(page)) {
-    await expect(list.getByRole("listitem").first()).toHaveText("TijoloTop78");
+    await expect(list.getByRole("listitem").first()).toHaveText("TijoloTopMorale 78");
   } else {
     await expect(table.getByRole("rowheader")).toHaveText(["Tijolo", "Abraço"]);
     await expect(table.getByRole("row", { name: "Tijolo" })).toHaveText("TijoloTop2478");
@@ -34,9 +34,9 @@ test("the least important column leaves first", async ({ page }) => {
   test.skip(isPhone(page), "a phone has no columns");
   await page.setViewportSize({ width: 760, height: 800 });
   const headers = page.getByRole("table", { name: "Players" }).getByRole("columnheader");
-  await expect(headers).toHaveText(["Player", "Role", "OVR"]);
+  await expect(headers).toHaveText(["Player", "Role", "OVR", "Morale"]);
   await page.setViewportSize({ width: 1100, height: 800 });
-  await expect(headers).toHaveText(["Player", "Role", "Age", "OVR"]);
+  await expect(headers).toHaveText(["Player", "Role", "Age", "OVR", "Morale"]);
 });
 
 test("the keyboard switches to cards", async ({ page }) => {
@@ -45,7 +45,7 @@ test("the keyboard switches to cards", async ({ page }) => {
   const cards = page.getByRole("list", { name: "Players" }).getByRole("listitem");
   await expect(cards).toHaveCount(2);
   await expect(cards.first().getByRole("heading")).toHaveText("Tijolo");
-  await expect(cards.first().getByRole("definition")).toHaveText("78");
+  await expect(cards.first().getByRole("definition").first()).toHaveText("78");
   await expectAccessible(page);
   await expectTouchSized(page);
   await expectNothingClipped(page);

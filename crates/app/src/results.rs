@@ -2,10 +2,14 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::cmp::Ordering;
 use std::fmt::{self, Display, Formatter};
 
 use domain::{Date, Key, Match, Score, TeamId, TournamentId};
 
+use moba::{LineUp, Strength};
+
+use crate::feelings::Feelings;
 use crate::random::stream;
 use crate::{BrokenSave, GenreContent, Save};
 
@@ -48,11 +52,12 @@ pub struct DueMatch {
 
 /// Plays every match of a day that isn't over yet.
 ///
-/// A result depends only on the seed, the match and the line-ups. So a mod that
-/// adds another tournament doesn't change it.
+/// A result depends only on the seed, the match, the line-ups and the morale with
+/// which the day began. So the order of a day's matches doesn't matter.
 pub(crate) fn play_all(
     save: &mut dyn Save,
     day: Date,
+    feelings: &mut Feelings,
 ) -> Result<Vec<(MatchId, Score)>, BrokenSave> {
     let seed = save.seed()?;
     let mut results = Vec::new();
@@ -60,17 +65,27 @@ pub(crate) fn play_all(
         let (first, second) = &game.teams;
         let (GenreContent::Moba(first_squad), GenreContent::Moba(second_squad)) =
             (save.players_of(first)?, save.players_of(second)?);
-        let line_ups = (
+        let (first, second) = (
             first_squad.best_line_up(first),
             second_squad.best_line_up(second),
         );
+        let chance = strength(&first, feelings).chance_against(strength(&second, feelings));
         let mut random = stream(seed, &format!("result:{id}"));
-        let score = Score::play(game.best_of, || {
-            moba::first_wins(&line_ups.0, &line_ups.1, &mut random)
-        });
+        let score = Score::play(game.best_of, || chance.happens(&mut random));
+        let (won, lost) = score.games();
+        match won.cmp(&lost) {
+            Ordering::Greater => feelings.after_match(&first, &second, chance),
+            Ordering::Less => feelings.after_match(&second, &first, chance.against()),
+            // A draw changes nothing.
+            Ordering::Equal => {}
+        }
         results.push((id, score));
     }
     Ok(results)
+}
+
+fn strength(line_up: &LineUp<'_>, feelings: &Feelings) -> Strength {
+    Strength::new(line_up, |player| feelings.this_morning(player))
 }
 
 /// Whether the team still has to play on this day.

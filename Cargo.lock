@@ -2074,7 +2074,6 @@ name = "moba"
 version = "0.0.0"
 dependencies = [
  "domain",
- "rand",
  "rand_chacha",
 ]
 

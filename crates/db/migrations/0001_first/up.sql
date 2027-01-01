@@ -182,7 +182,7 @@ CREATE TABLE career (
     team TEXT NOT NULL REFERENCES teams (id)
 ) STRICT;
 
--- A free agent has no team.
+-- A free agent has no team. Morale goes from 0 to 100.
 CREATE TABLE players (
     id TEXT NOT NULL PRIMARY KEY,
     nickname TEXT NOT NULL,
@@ -190,7 +190,8 @@ CREATE TABLE players (
     born TEXT NOT NULL,
     pronouns TEXT NOT NULL,
     country TEXT NOT NULL,
-    team TEXT REFERENCES teams (id)
+    team TEXT REFERENCES teams (id),
+    morale INTEGER NOT NULL
 ) STRICT;
 
 -- Apart from `players`, so a list of players doesn't read them.

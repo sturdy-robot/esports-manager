@@ -9,6 +9,7 @@
 mod about;
 mod career;
 mod draw;
+mod feelings;
 mod go_on;
 mod image;
 mod offer;
@@ -27,6 +28,7 @@ mod squad;
 mod start;
 #[cfg(test)]
 mod test_world;
+mod timeline;
 mod tournament_page;
 mod tournaments;
 mod version;
@@ -37,7 +39,7 @@ pub use career::{Career, OwnLeague, TeamSummary, career};
 /// Part of [`Reason`], for those that explain it.
 pub use domain::{BadStage, Key, Side};
 pub use draw::{Drawn, FIRST_SEASON, first_draws};
-pub use go_on::{NotMoved, Plan, Step, Timeline, go_on, play_match};
+pub use go_on::{go_on, play_match};
 pub use image::{Image, ImageFormat, Pictures, offered_pictures, squad_pictures};
 pub use offer::{
     BackgroundOffer, Effect, EffectOffer, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer,
@@ -63,8 +65,9 @@ pub use settings::{
     BrokenSettings, NotSaved, OvrLook, Settings, SettingsAtStart, SettingsStore, ThemeChoice,
     Unreadable, settings_at_start,
 };
-pub use squad::{RoleSummary, Squad, SquadPlayer, squad};
+pub use squad::{MoraleStep, RoleSummary, Squad, SquadPlayer, squad};
 pub use start::{Careers, Choices, NotStarted, Pronouns, Start, start};
+pub use timeline::{NotMoved, Plan, Step, Timeline};
 pub use tournament_page::{StageView, TournamentPage, tournament_page};
 pub use tournaments::{Moment, SplitSummary, TournamentLine, TournamentSummary, tournaments};
 pub use version::{NotAVersion, Version};

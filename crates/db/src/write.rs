@@ -3,12 +3,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use app::{GenreContent, World};
-use diesel::{RunQueryDsl, SqliteConnection, insert_into};
-use domain::PlayerId;
+use diesel::{ExpressionMethods, RunQueryDsl, SqliteConnection, insert_into};
+use domain::{Morale, PlayerId};
 use moba::Player;
 
 use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
 use crate::moba_rows::{MobaPlayerRow, RoleRow};
+use crate::morale::points;
 use crate::picture_rows::{CoachPictureRow, PictureRow};
 use crate::rows::{LanguageRow, PackageRow, PlayerRow, RegionRow, TeamRow};
 use crate::schema::{
@@ -130,7 +131,7 @@ fn player(
     } = player;
     let row = PlayerRow::new(id, person, team.as_ref());
     insert_into(players::table)
-        .values(&row)
+        .values((&row, players::morale.eq(points(Morale::OKAY))))
         .execute(connection)?;
     let languages: Vec<LanguageRow> = person
         .languages

@@ -10,6 +10,7 @@ mod error;
 mod exchange;
 mod file;
 mod moba_rows;
+mod morale;
 mod picture_rows;
 mod read;
 mod rows;

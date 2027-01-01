@@ -11,12 +11,13 @@ mod small;
 #[cfg(test)]
 mod tamper;
 
+use std::collections::BTreeMap;
 use std::io;
 use std::path::Path;
 
 use app::{Careers, NotMoved, Now, Save, SaveName, Step, Timeline, go_on, play_match};
 use db::{Saves, Stamp};
-use domain::Name;
+use domain::{Morale, Name, PlayerId};
 use small::{coach, drawn, now, world};
 use tamper::tamper;
 
@@ -195,6 +196,7 @@ fn another_career_opens_only_after_time_stops() {
             let step = Step {
                 today: today.tomorrow().unwrap(),
                 results: Vec::new(),
+                morale: BTreeMap::new(),
             };
             Ok((days.len() < 20).then_some(step))
         };
@@ -225,6 +227,64 @@ fn a_step_that_is_not_kept_leaves_the_career_where_it_was() {
     assert_eq!(kept(&saves), ["first 2027-01-15"]);
     let files = std::fs::read_dir(home.path()).unwrap();
     assert_eq!(files.count(), 1);
+}
+
+#[cfg(test)]
+fn morale(saves: &Saves) -> BTreeMap<PlayerId, Morale> {
+    saves.ask(Save::morale).unwrap().unwrap()
+}
+
+#[cfg(test)]
+/// Stays on the same day, and changes how one player feels.
+fn change_morale(saves: &Saves, player: &str, points: i64) -> Result<(), NotMoved> {
+    let change: BTreeMap<PlayerId, Morale> =
+        [(player.parse().unwrap(), Morale::new(points).unwrap())].into();
+    let mut is_done = false;
+    saves.advance(&mut |save| {
+        let step = Step {
+            today: save.now()?.today,
+            results: Vec::new(),
+            morale: change.clone(),
+        };
+        Ok((!std::mem::replace(&mut is_done, true)).then_some(step))
+    })
+}
+
+#[test]
+fn a_save_keeps_how_each_player_feels() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = career(home.path(), "2027-01-15");
+    assert_eq!(morale(&saves), BTreeMap::new());
+    change_morale(&saves, "player:a", 64).unwrap();
+    let changed = [("player:a".parse().unwrap(), Morale::new(64).unwrap())].into();
+    assert_eq!(morale(&saves), changed);
+    drop(saves);
+    let saves = Saves::resume(home.path().to_owned(), stamp);
+    assert_eq!(morale(&saves), changed);
+    change_morale(&saves, "player:a", 50).unwrap();
+    assert_eq!(morale(&saves), BTreeMap::new());
+}
+
+#[test]
+fn the_morale_of_someone_else_is_not_kept() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = career(home.path(), "2027-01-15");
+    let problem = change_morale(&saves, "player:nobody", 64);
+    assert_eq!(problem, Err(NotMoved::Refused));
+    assert_eq!(kept(&saves), ["first 2027-01-15"]);
+}
+
+#[test]
+fn a_damaged_morale_is_named() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = career(home.path(), "2027-01-15");
+    tamper(
+        &home.path().join("0000000000000001-100.sqlite"),
+        "UPDATE players SET morale = 101 WHERE id = 'player:a'",
+    );
+    let problem = saves.ask(Save::morale).unwrap_err();
+    let detail = "`101` can't be the morale of player:a";
+    assert!(problem.detail.contains(detail), "{}", problem.detail);
 }
 
 #[test]

@@ -361,6 +361,19 @@ name: string } |
 /**  The season is over. */
 { kind: "over" };
 
+/**  How a player feels, from the worst to the best. */
+export type MoraleStep = 
+/**  Much worse than usual. */
+"very-low" | 
+/**  Worse than usual. */
+"low" | 
+/**  As usual. */
+"okay" | 
+/**  Better than usual. */
+"high" | 
+/**  Much better than usual. */
+"very-high";
+
 /**  Places in a later stage that teams can still win. */
 export type MorePlaces = {
 	/**  How many. */
@@ -710,6 +723,8 @@ export type SquadPlayer = {
 	age: number,
 	/**  How good they are at their role. It is exact, because they are the user's. */
 	ovr: number,
+	/**  How they feel. It is worth a few OVR points in a match. */
+	morale: MoraleStep,
 };
 
 /**  A stage of a split. */

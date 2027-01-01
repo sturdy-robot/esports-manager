@@ -78,7 +78,12 @@ impl Content {
     }
 }
 
-impl LineUp<'_> {
+impl<'a> LineUp<'a> {
+    /// Everyone in the team.
+    pub fn members(&self) -> impl Iterator<Item = &Member<'a>> {
+        self.starters.iter().chain(&self.substitutes)
+    }
+
     /// How good the team is: the average of its starters, where half a point
     /// rounds up. A team without players has none.
     #[must_use]
@@ -91,28 +96,11 @@ impl LineUp<'_> {
 
 #[cfg(test)]
 mod tests {
-    use std::collections::BTreeMap;
-
-    use domain::{Country, Name, Person, Pronouns, Skill};
+    use domain::Name;
 
     use super::{Content, Member};
+    use crate::test_player::player;
     use crate::{Player, Role, Skills, Weights};
-
-    fn player(team: Option<&str>, role: &str, skill: i64) -> Player {
-        Player {
-            person: Person {
-                nickname: Name::new("Someone").unwrap(),
-                full_name: None,
-                born: "2006-03-14".parse().unwrap(),
-                pronouns: Pronouns::They,
-                country: Country::new("BR").unwrap(),
-                languages: BTreeMap::new(),
-            },
-            team: team.map(|team| team.parse().unwrap()),
-            role: role.parse().unwrap(),
-            skills: Skills::all(Skill::new(skill).unwrap()),
-        }
-    }
 
     fn content(players: &[(&str, Player)]) -> Content {
         let role = |place| Role {
@@ -150,6 +138,7 @@ mod tests {
         assert_eq!(ids(&line_up.starters), ["player:c", "player:b"]);
         assert_eq!(ids(&line_up.substitutes), ["player:f", "player:a"]);
         assert_eq!(line_up.starters.first().unwrap().ovr, 50);
+        assert_eq!(line_up.members().count(), 4);
     }
 
     #[test]

@@ -23,6 +23,7 @@ const PLAYERS: readonly (SquadPlayer & Pictured)[] = [
     role: { id: "role:top", name: "Top" },
     age: 24,
     ovr: 78,
+    morale: "okay",
   },
   {
     id: "player:abraco",
@@ -31,6 +32,7 @@ const PLAYERS: readonly (SquadPlayer & Pictured)[] = [
     role: { id: "role:support", name: "Support" },
     age: 26,
     ovr: 76,
+    morale: "high",
   },
 ];
 

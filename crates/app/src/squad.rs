@@ -2,11 +2,12 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use domain::Date;
+use domain::{Date, Morale};
 use moba::{LineUp, Member};
 use serde::Serialize;
 use specta::Type;
 
+use crate::feelings::morale_of;
 use crate::{BrokenSave, GenreContent, Now, Save};
 
 /// The user's own team, as the Squad screen shows it.
@@ -42,6 +43,36 @@ pub struct SquadPlayer {
     pub age: i16,
     /// How good they are at their role. It is exact, because they are the user's.
     pub ovr: u32,
+    /// How they feel. It is worth a few OVR points in a match.
+    pub morale: MoraleStep,
+}
+
+/// How a player feels, from the worst to the best.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "kebab-case")]
+pub enum MoraleStep {
+    /// Much worse than usual.
+    VeryLow,
+    /// Worse than usual.
+    Low,
+    /// As usual.
+    Okay,
+    /// Better than usual.
+    High,
+    /// Much better than usual.
+    VeryHigh,
+}
+
+impl From<Morale> for MoraleStep {
+    fn from(morale: Morale) -> Self {
+        match morale.step() {
+            domain::MoraleStep::VeryLow => Self::VeryLow,
+            domain::MoraleStep::Low => Self::Low,
+            domain::MoraleStep::Okay => Self::Okay,
+            domain::MoraleStep::High => Self::High,
+            domain::MoraleStep::VeryHigh => Self::VeryHigh,
+        }
+    }
 }
 
 /// Shows the user's own team to them.
@@ -52,6 +83,7 @@ pub struct SquadPlayer {
 pub fn squad(save: &mut impl Save) -> Result<Squad, BrokenSave> {
     let Now { today, team } = save.now()?;
     let GenreContent::Moba(content) = save.players_of(&team)?;
+    let morale = save.morale()?;
     let LineUp {
         starters,
         substitutes,
@@ -59,7 +91,7 @@ pub fn squad(save: &mut impl Save) -> Result<Squad, BrokenSave> {
     let show = |members: Vec<Member<'_>>| -> Vec<SquadPlayer> {
         members
             .iter()
-            .map(|member| squad_player(member, today))
+            .map(|member| squad_player(member, today, morale_of(&morale, member.id)))
             .collect()
     };
     let (starters, substitutes) = (show(starters), show(substitutes));
@@ -79,13 +111,14 @@ impl RoleSummary {
     }
 }
 
-fn squad_player(member: &Member<'_>, today: Date) -> SquadPlayer {
+fn squad_player(member: &Member<'_>, today: Date, morale: Morale) -> SquadPlayer {
     SquadPlayer {
         id: member.id.to_string(),
         nickname: member.player.person.nickname.to_string(),
         role: RoleSummary::new(member),
         age: member.player.person.age_on(today),
         ovr: member.ovr,
+        morale: morale.into(),
     }
 }
 
@@ -98,9 +131,10 @@ fn average(ages: impl Iterator<Item = i16>) -> Option<f64> {
 
 #[cfg(test)]
 mod tests {
+    use domain::Morale;
     use moba::Player;
 
-    use super::{RoleSummary, SquadPlayer, squad};
+    use super::{MoraleStep, RoleSummary, SquadPlayer, squad};
     use crate::save::fake::{Broken, OneTeam, broken};
     use crate::test_world::{content, player};
 
@@ -125,6 +159,7 @@ mod tests {
             },
             age: 20,
             ovr: 86,
+            morale: MoraleStep::Okay,
         };
         assert_eq!(squad.starters, [ana]);
         let waiting: Vec<&str> = squad
@@ -133,6 +168,27 @@ mod tests {
             .map(|player| &*player.nickname)
             .collect();
         assert_eq!(waiting, ["Bia"]);
+    }
+
+    #[test]
+    fn a_squad_shows_how_each_player_feels() {
+        let mut save = save([("player:a", player("Ana", "2006-03-14", "team:us", 86))]);
+        let mut shown = |points| {
+            let id = "player:a".parse().unwrap();
+            save.morale = [(id, Morale::new(points).unwrap())].into();
+            squad(&mut save).unwrap().starters[0].morale
+        };
+        let steps = [0, 20, 40, 60, 80].map(&mut shown);
+        let named = [
+            MoraleStep::VeryLow,
+            MoraleStep::Low,
+            MoraleStep::Okay,
+            MoraleStep::High,
+            MoraleStep::VeryHigh,
+        ];
+        assert_eq!(steps, named);
+        // It never changes the OVR that the user sees.
+        assert_eq!(squad(&mut save).unwrap().starters[0].ovr, 86);
     }
 
     #[test]

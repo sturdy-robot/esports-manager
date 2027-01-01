@@ -1,0 +1,84 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! What moves a career forward, and how the steps are kept.
+
+use std::collections::BTreeMap;
+
+use domain::{Date, Morale, PlayerId, Score};
+use serde::Serialize;
+use specta::Type;
+
+use crate::{BrokenSave, MatchId, NotSaved, Save};
+
+/// What one step changes in a career.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Step {
+    /// The day it is afterwards.
+    pub today: Date,
+    /// The matches that were played, and how they ended.
+    pub results: Vec<(MatchId, Score)>,
+    /// The morale of each player whose morale changed.
+    pub morale: BTreeMap<PlayerId, Morale>,
+}
+
+/// Decides the next step from a save, or that there is none.
+pub type Plan<'a> = &'a mut dyn FnMut(&mut dyn Save) -> Result<Option<Step>, BrokenSave>;
+
+/// The career in progress, which keeps each step as a new automatic save.
+pub trait Timeline {
+    /// Takes one step after the other, until the plan has none. Meanwhile nothing
+    /// else can use the career or replace it with another. Outside a career, it
+    /// does nothing.
+    ///
+    /// # Errors
+    ///
+    /// Returns the reason if a step wasn't kept. The ones before it are.
+    fn advance(&self, plan: Plan<'_>) -> Result<(), NotMoved>;
+}
+
+/// Why time stopped early. The days before the problem are kept.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum NotMoved {
+    /// The save can't be read.
+    Damaged {
+        /// What is wrong, in English, for a bug report.
+        detail: String,
+    },
+    /// The disk has no space left.
+    Full,
+    /// The save couldn't be written for another reason.
+    Refused,
+}
+
+impl From<BrokenSave> for NotMoved {
+    fn from(BrokenSave { detail }: BrokenSave) -> Self {
+        Self::Damaged { detail }
+    }
+}
+
+impl From<NotSaved> for NotMoved {
+    fn from(reason: NotSaved) -> Self {
+        match reason {
+            NotSaved::Full => Self::Full,
+            NotSaved::Refused => Self::Refused,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::NotMoved;
+    use crate::NotSaved;
+    use crate::save::fake::broken;
+
+    #[test]
+    fn a_step_says_why_it_was_not_kept() {
+        assert_eq!(NotMoved::from(NotSaved::Full), NotMoved::Full);
+        assert_eq!(NotMoved::from(NotSaved::Refused), NotMoved::Refused);
+        let detail = broken().detail;
+        assert_eq!(NotMoved::from(broken()), NotMoved::Damaged { detail });
+    }
+}

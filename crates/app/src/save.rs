@@ -5,7 +5,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use domain::{
-    Date, Effect, Key, Match, PlayerId, Region, Score, Team, TeamId, Tournament, TournamentId,
+    Date, Effect, Key, Match, Morale, PlayerId, Region, Score, Team, TeamId, Tournament,
+    TournamentId,
 };
 use serde::Serialize;
 use specta::Type;
@@ -56,6 +57,13 @@ pub trait Save {
     ///
     /// See [`Save::now`].
     fn pictures_of(&mut self, team: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave>;
+
+    /// The morale of every player whose morale isn't [`Morale::OKAY`].
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn morale(&mut self) -> Result<BTreeMap<PlayerId, Morale>, BrokenSave>;
 
     /// Every tournament.
     ///
@@ -140,7 +148,7 @@ pub struct BrokenSave {
 pub(crate) mod fake {
     use std::collections::{BTreeMap, BTreeSet};
 
-    use domain::{Date, Effect, Key, Name, PlayerId, Tag, Team, TeamId, TournamentId};
+    use domain::{Date, Effect, Key, Morale, Name, PlayerId, Tag, Team, TeamId, TournamentId};
 
     use super::{BrokenSave, KeptMatch, KeptTournament, Now, Save};
     use crate::{DueMatch, GenreContent, Image, Svg};
@@ -160,6 +168,8 @@ pub(crate) mod fake {
         pub(crate) rival_pictures: BTreeMap<PlayerId, Image>,
         /// The teams that it plays against. None, until a test adds some.
         pub(crate) rivals: BTreeMap<TeamId, Team>,
+        /// Everyone is okay, until a test changes it.
+        pub(crate) morale: BTreeMap<PlayerId, Morale>,
         pub(crate) tournaments: BTreeMap<TournamentId, KeptTournament>,
         /// The matches of every split.
         pub(crate) matches: Vec<KeptMatch>,
@@ -197,6 +207,7 @@ pub(crate) mod fake {
                 pictures: BTreeMap::new(),
                 rival_pictures: BTreeMap::new(),
                 rivals: BTreeMap::new(),
+                morale: BTreeMap::new(),
                 tournaments: BTreeMap::new(),
                 matches: Vec::new(),
                 due: Vec::new(),
@@ -238,6 +249,10 @@ pub(crate) mod fake {
                 &self.rival_pictures
             };
             Ok(pictures.clone())
+        }
+
+        fn morale(&mut self) -> Result<BTreeMap<PlayerId, Morale>, BrokenSave> {
+            Ok(self.morale.clone())
         }
 
         fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {
@@ -295,6 +310,10 @@ pub(crate) mod fake {
         }
 
         fn pictures_of(&mut self, _: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave> {
+            Err(broken())
+        }
+
+        fn morale(&mut self) -> Result<BTreeMap<PlayerId, Morale>, BrokenSave> {
             Err(broken())
         }
 
