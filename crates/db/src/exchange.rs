@@ -6,7 +6,7 @@
 //! so what a save holds never changes on the way.
 
 use std::fs::{self, File};
-use std::io::{self, Seek};
+use std::io::{self, ErrorKind, Seek};
 use std::path::{Path, PathBuf};
 
 use app::{BrokenSave, Imported, NotExported, NotImported, NotSaved, career_id, check_save};
@@ -15,6 +15,9 @@ use tempfile::{NamedTempFile, TempPath};
 use crate::file::has_our_mark;
 use crate::saves::{file_name, id, ours};
 use crate::{SaveError, SaveFile, Saves, Stamp};
+
+/// Every copy but the last one is damaged, so nobody needs more.
+const MOST_COPIES: u32 = 99;
 
 impl Saves {
     /// Copies a save to a file outside the game, also a damaged one. The user has
@@ -82,8 +85,10 @@ impl Saves {
     }
 
     fn keep(&self, draft: TempPath, stamp: Stamp) -> io::Result<PathBuf> {
-        let mut names = (1..).map(|copy| self.folder.join(file_name(stamp, copy)));
-        let file = names.find(|file| !file.exists()).unwrap_or_default();
+        let mut names = (1..=MOST_COPIES).map(|copy| self.folder.join(file_name(stamp, copy)));
+        let file = names
+            .find(|file| !file.exists())
+            .ok_or(ErrorKind::AlreadyExists)?;
         draft
             .persist_noclobber(&file)
             .map_err(|error| error.error)?;
