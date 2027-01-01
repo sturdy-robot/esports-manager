@@ -14,11 +14,11 @@ Screens are built from these. When a screen needs something new, add it here fir
 
 | Component | Use it for | Rules | Built on |
 |---|---|---|---|
-| `Button` | Any action | Kinds: main, card, normal, quiet, danger. Icon and a short verb. "Continue" has its arrow after the word. One main button per screen, one card button per card. In the main menu each fills its row | Native button |
+| `Button` | Any action | Kinds: main, card, normal, quiet, danger and destroy. Danger leads to a `Question`, and destroy is the answer that can't be undone. Icon and a short verb. "Continue" has its arrow after the word. One main button per screen, one card button per card. In the main menu each fills its row | Native button |
 | `IconButton` | A well-known action with no room for a word | Always named. When it is unavailable, its name also says why | Native button, Radix Tooltip |
 | `DelegateButton` | Leaving a task to the assistant | Sits beside the task's own button and has the assistant's name | `Button` |
 | `SegmentedChoice` | Two to four short options that apply at once | More options become a `Select` | Radix Radio Group |
-| `ChoiceCards` | One of a few big choices that need explaining, such as a team | Picture, title, a line or two and at most one number. The selected card has a tick and a line. A card that can't be picked says why | Radix Radio Group |
+| `ChoiceCards` | One of a few big choices that need explaining, such as a team or a save | Picture, title, a line or two and at most one number or detail at the other end. The selected card has a tick and a line. A card that can't be picked says why | Radix Radio Group |
 | `PicturePicker` | One of a set of pictures | Each picture has words for screen readers. The selected one has a frame and a line. A button that adds a picture goes above the others | Radix Radio Group |
 | `PhotoSquare` | The square part of a photo to keep | Dragging, pulling a corner, pressing where the middle should be, or arrow keys. Buttons beside it do the same. Its lines have the same colours over every photo | Ours |
 | `PartPicture` | That part as the game will show it | At a large size and at the size of a list | Ours |
@@ -78,7 +78,6 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `HelpLink` | Beside the title of a card with an icon scale | A question mark that opens Help at that scale | Native link |
 | `ChampionTier` | How strong a champion is on this patch | A letter in a square, S filled. No colour scale | Ours |
 | `PatchChange` | How a patch changed a number | An arrow and a word, never a colour | Ours |
-| `SaveRow` | A saved game | A disk for a save made by hand, a clock for an automatic one. One that can't open says why | Radix Radio Group |
 | `TalkCard` | A 1on1 | Their words, what you know, your answers, and afterwards the reaction in words | `Card`, `AnswerGroup` |
 
 In tables, lists and cards, `Morale`, `Form` and `Performance` show the icon alone, and roles, classes, mastery and activities add the word. The user can change that for each group. A profile always has the word. One shared component draws the icon, the word and the tooltip, so every group works the same way.
@@ -109,7 +108,7 @@ In tables, lists and cards, `Morale`, `Form` and `Performance` show the icon alo
 | `BackLink` | Leaving a detail page | Says where it goes | Native link |
 | `Menu` | Actions that don't fit | Never the only way to something important | Radix Dropdown Menu |
 | `Dialog` | A decision that must be finished | Escape closes it, and a press outside doesn't. It fills a small window, with a cross in place of Cancel | Radix Dialog |
-| `DangerDialog` | Something that can't be undone | Names what is lost. The safe button has the focus | Radix Alert Dialog |
+| `Question` | A short question over the page, such as a new name, or whether to delete something | For something that can't be undone, it names what is lost and the safe button has the focus. In a small window it is at the bottom, near the thumb | Radix Dialog |
 | `Sheet` | Filters and menus in compact | Rises from the bottom | Radix Dialog |
 | `Explanation` | A game term | A dotted line under the word. Works by click, touch and keyboard | Radix Popover |
 
@@ -141,7 +140,7 @@ The pulse around the user's pick stops when the user prefers less motion.
 | `MessageList` | What waits for an answer | Grouped by the last day to answer, the soonest first. In a wide window a line marks the open one | Native list |
 | `Message` | One message | Who it is from, the last day, what they say, what the user needs to know, the answers, and what happens without one. Afterwards it shows what came of the answer | `Card`, `AnswerGroup`, `DelegateButton` |
 
-Leaving messages unanswered can't be undone, so the question uses `DangerDialog`.
+Leaving messages unanswered can't be undone, so it is a `Question`.
 
 ## Messages
 
