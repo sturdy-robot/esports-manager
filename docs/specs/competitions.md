@@ -41,8 +41,15 @@ The leagues, the international events and the year they fit into. The [research]
 - A bracket lists its matches. Each side of a match is a seed, or the winner or loser of another match, so any shape can be written down. It also lists its final places.
 - Each stage sets its dates and series length. Its draft rules and prizes come later, with the draft and with finances.
 - A split has final places too: those of its last stage first, then the teams that fell in each earlier stage.
-
 - Ties in the standings are broken by the results between the tied teams, then by game difference, then by one deciding game.
+
+### Match days
+
+- **In a round robin, every team plays every other team,** once for each time the package asks for. The package also gives the first day, the days of the week, and how many matches a day has.
+- The game draws the order of the teams at random when the stage starts. The same save always gives the same draw.
+- Matches are played round by round. A day takes the next matches in that order, and skips one if either team already plays that day. So no team plays twice in a day, even when a round doesn't fit whole days.
+- Each team comes first in half of its matches, or one more or less.
+- The draw doesn't change how many days a stage needs. The game can check the dates of later stages before anyone plays.
 
 ### Who plays where
 
@@ -58,7 +65,8 @@ The leagues, the international events and the year they fit into. The [research]
 ### From year to year
 
 - The package defines the first season. **Each later season repeats its rules.**
-- All its dates move together by 52 or 53 weeks, whichever keeps the start closest to the same date. Matches stay on the same day of the week.
+- Every date in the world moves by the same number of weeks, so an event never comes before the league that fills it. Matches stay on the same day of the week.
+- The number is the one that brings the first season's start closest to the same date in the new year. It is measured from the first season, so small differences don't add up: a year has 52 weeks, and now and then 53.
 - A deciding game for a tie is played on the day of the last match.
 
 ### International events
@@ -168,12 +176,19 @@ Packages define tournaments, splits, stages, dates, places and points, with a na
 - **Given** a season whose first match is on Saturday, 16 January 2027
 - **When** the next season starts
 - **Then** its first match is on Saturday, 15 January 2028
+- **And** in 2030 it is on Saturday, 19 January, 53 weeks after that of 2029
 
 ### COMP-010: A stage that needs a later one
 
 - **Given** a package whose play-in takes teams from the playoffs, which come after it
 - **When** the user validates it
 - **Then** the problem is on the play-in's source
+
+### COMP-011: Nobody plays twice in a day
+
+- **Given** a round robin of 10 teams with 2 matches a day
+- **When** its match days are made
+- **Then** no team has two matches on the same day, and every team has met the other 9
 
 ## Open questions
 
