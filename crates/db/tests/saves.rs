@@ -100,6 +100,7 @@ fn a_save_gives_back_its_coach_and_its_stamp() {
     let (_home, file) = new_save();
     let mut save = SaveFile::open(&file).unwrap();
     assert_eq!(save.stamp().unwrap(), STAMP);
+    assert_eq!(save.seed(), Ok(STAMP.seed));
     let (kept, background) = save.coach().unwrap();
     assert_eq!(kept, coach());
     let expected = world().backgrounds.remove(&kept.background);

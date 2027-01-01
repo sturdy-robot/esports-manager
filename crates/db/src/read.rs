@@ -5,12 +5,12 @@
 use std::collections::BTreeMap;
 
 use app::{
-    BrokenSave, CoachPicture, FIRST_SEASON, GenreContent, Image, KeptMatch, KeptTournament, Now,
-    Save, Svg,
+    BrokenSave, CoachPicture, DueMatch, FIRST_SEASON, GenreContent, Image, KeptMatch,
+    KeptTournament, Now, Save, Svg,
 };
 use diesel::prelude::*;
 use domain::{
-    Background, Coach, Key, Language, LanguageLevel, PlayerId, Team, TeamId, TournamentId,
+    Background, Coach, Date, Key, Language, LanguageLevel, PlayerId, Team, TeamId, TournamentId,
 };
 use moba::{Player, Role, RoleId};
 
@@ -27,6 +27,10 @@ use crate::{SaveError, SaveFile, Stamp, tournament_read};
 impl Save for SaveFile {
     fn now(&mut self) -> Result<Now, BrokenSave> {
         Ok(now(&mut self.connection)?)
+    }
+
+    fn seed(&mut self) -> Result<u64, BrokenSave> {
+        Ok(self.stamp()?.seed)
     }
 
     fn team(&mut self, id: &TeamId) -> Result<(Team, Option<Svg>), BrokenSave> {
@@ -65,6 +69,14 @@ impl Save for SaveFile {
             split,
             season,
         )?)
+    }
+
+    fn due_on(&mut self, day: Date) -> Result<Vec<DueMatch>, BrokenSave> {
+        Ok(tournament_read::due_on(&mut self.connection, day)?)
+    }
+
+    fn next_match_day(&mut self, team: &TeamId) -> Result<Option<Date>, BrokenSave> {
+        Ok(tournament_read::next_match_day(&mut self.connection, team)?)
     }
 }
 

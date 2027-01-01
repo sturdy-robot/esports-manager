@@ -8,7 +8,7 @@ use domain::{Date, Key, Match, PlayerId, Region, Score, Team, TeamId, Tournament
 use serde::Serialize;
 use specta::Type;
 
-use crate::{GenreContent, Image, Svg};
+use crate::{DueMatch, GenreContent, Image, Svg};
 
 /// A career that the game keeps, such as in a file. Each method reads only what
 /// it returns, so a long career opens as fast as a new one.
@@ -19,6 +19,13 @@ pub trait Save {
     ///
     /// Returns an error if the save is damaged, as every method here does.
     fn now(&mut self) -> Result<Now, BrokenSave>;
+
+    /// What decides everything random in the career.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn seed(&mut self) -> Result<u64, BrokenSave>;
 
     /// One team and its logo.
     ///
@@ -66,6 +73,20 @@ pub trait Save {
         tournament: &TournamentId,
         split: &Key,
     ) -> Result<Vec<KeptMatch>, BrokenSave>;
+
+    /// The matches of one day, in every tournament, that nobody has played yet.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn due_on(&mut self, day: Date) -> Result<Vec<DueMatch>, BrokenSave>;
+
+    /// The day of the first match that a team hasn't played yet, if it has one.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn next_match_day(&mut self, team: &TeamId) -> Result<Option<Date>, BrokenSave>;
 }
 
 /// A tournament with what its pages show around it.
@@ -110,14 +131,15 @@ pub struct BrokenSave {
 pub(crate) mod fake {
     use std::collections::BTreeMap;
 
-    use domain::{Key, Name, PlayerId, Tag, Team, TeamId, TournamentId};
+    use domain::{Date, Key, Name, PlayerId, Tag, Team, TeamId, TournamentId};
 
     use super::{BrokenSave, KeptMatch, KeptTournament, Now, Save};
-    use crate::{GenreContent, Image, Svg};
+    use crate::{DueMatch, GenreContent, Image, Svg};
 
     /// A save with one team.
     pub(crate) struct OneTeam {
-        now: Now,
+        pub(crate) now: Now,
+        pub(crate) seed: u64,
         team: Team,
         logo: Option<Svg>,
         content: moba::Content,
@@ -128,6 +150,8 @@ pub(crate) mod fake {
         pub(crate) tournaments: BTreeMap<TournamentId, KeptTournament>,
         /// The matches of every split.
         pub(crate) matches: Vec<KeptMatch>,
+        /// What nobody has played yet. None, until a test adds some.
+        pub(crate) due: Vec<DueMatch>,
     }
 
     impl OneTeam {
@@ -144,6 +168,7 @@ pub(crate) mod fake {
                     today: "2027-02-10".parse().unwrap(),
                     team: "team:us".parse().unwrap(),
                 },
+                seed: 7,
                 team: Team {
                     name: Name::new("Us").unwrap(),
                     tag: Tag::new("US").unwrap(),
@@ -155,6 +180,7 @@ pub(crate) mod fake {
                 rivals: BTreeMap::new(),
                 tournaments: BTreeMap::new(),
                 matches: Vec::new(),
+                due: Vec::new(),
             }
         }
     }
@@ -162,6 +188,10 @@ pub(crate) mod fake {
     impl Save for OneTeam {
         fn now(&mut self) -> Result<Now, BrokenSave> {
             Ok(self.now.clone())
+        }
+
+        fn seed(&mut self) -> Result<u64, BrokenSave> {
+            Ok(self.seed)
         }
 
         fn team(&mut self, id: &TeamId) -> Result<(Team, Option<Svg>), BrokenSave> {
@@ -173,7 +203,7 @@ pub(crate) mod fake {
         }
 
         fn players_of(&mut self, team: &TeamId) -> Result<GenreContent, BrokenSave> {
-            assert_eq!(*team, self.now.team);
+            assert!(*team == self.now.team || self.rivals.contains_key(team));
             Ok(GenreContent::Moba(self.content.clone()))
         }
 
@@ -193,6 +223,17 @@ pub(crate) mod fake {
         fn matches(&mut self, _: &TournamentId, _: &Key) -> Result<Vec<KeptMatch>, BrokenSave> {
             Ok(self.matches.clone())
         }
+
+        fn due_on(&mut self, day: Date) -> Result<Vec<DueMatch>, BrokenSave> {
+            let due = self.due.iter().filter(|due| due.game.date == day);
+            Ok(due.cloned().collect())
+        }
+
+        fn next_match_day(&mut self, team: &TeamId) -> Result<Option<Date>, BrokenSave> {
+            let games = self.due.iter().map(|due| &due.game);
+            let own = games.filter(|game| [&game.teams.0, &game.teams.1].contains(&team));
+            Ok(own.map(|game| game.date).min())
+        }
     }
 
     /// A save that is damaged everywhere.
@@ -206,6 +247,10 @@ pub(crate) mod fake {
 
     impl Save for Broken {
         fn now(&mut self) -> Result<Now, BrokenSave> {
+            Err(broken())
+        }
+
+        fn seed(&mut self) -> Result<u64, BrokenSave> {
             Err(broken())
         }
 
@@ -230,6 +275,14 @@ pub(crate) mod fake {
         }
 
         fn matches(&mut self, _: &TournamentId, _: &Key) -> Result<Vec<KeptMatch>, BrokenSave> {
+            Err(broken())
+        }
+
+        fn due_on(&mut self, _: Date) -> Result<Vec<DueMatch>, BrokenSave> {
+            Err(broken())
+        }
+
+        fn next_match_day(&mut self, _: &TeamId) -> Result<Option<Date>, BrokenSave> {
             Err(broken())
         }
     }

@@ -54,6 +54,9 @@ The leagues, the international events and the year they fit into. The [research]
 - Each team comes first in half of its matches, or one more or less.
 - The draw doesn't change how many days a stage needs. The game can check the dates of later stages before anyone plays.
 
+- **The other matches of a day are played when it ends,** or together with the user's match.
+- When the user's team has no match ahead, **Continue** stops every Monday. It never moves more than a year at once.
+
 ### Who plays where
 
 - **Every stage lists where its teams come from,** in seed order. A source is a range of places, such as 1 to 4 of the regular season, or the champion of a split of another tournament.
@@ -212,6 +215,13 @@ Packages define tournaments, splits, stages, dates, places and points, with a na
 - **When** the season starts
 - **Then** the first split has its matches and their days
 - **And** the other two have none until the split before them ends
+
+### COMP-014: The same save has the same results
+
+- **Given** a career that goes back to its first day
+- **When** the same teams play the same matches with the same line-ups
+- **Then** every result is the same as before
+- **And** a mod that adds another tournament doesn't change them
 
 ## Open questions
 

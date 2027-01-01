@@ -72,7 +72,8 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 
 ### Saving
 
-- The game saves by itself every day, and keeps the last three of those saves.
+- The game saves by itself every day, and keeps the last three of those saves. A match that ends later that day goes into the save of the same day.
+- **Moving time forward never changes the save that the user loaded.** The next day is always a new save.
 - The user can save by hand at any time outside a match.
 - A new career starts with a save called "First day". The game never replaces it, so the user can always go back to the start.
 - A new save never replaces another file. If making one fails, nothing is left behind.

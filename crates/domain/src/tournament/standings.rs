@@ -19,6 +19,23 @@ impl Score {
         is_over.then_some(Self(first, second))
     }
 
+    /// Plays games until a team has won enough of them. `first_wins` plays one,
+    /// and says whether the team that comes first won it.
+    #[must_use]
+    pub fn play(best_of: BestOf, mut first_wins: impl FnMut() -> bool) -> Self {
+        let (mut first, mut second) = (0, 0);
+        loop {
+            if let Some(score) = Self::new(best_of, first, second) {
+                return score;
+            }
+            if first_wins() {
+                first += 1;
+            } else {
+                second += 1;
+            }
+        }
+    }
+
     /// The games of the team that comes first, and of the other one.
     #[must_use]
     pub const fn games(self) -> (u8, u8) {
@@ -170,6 +187,22 @@ mod tests {
                 format!("{name} {wins}-{losses} {:+}", line.game_difference)
             })
             .collect()
+    }
+
+    #[test]
+    fn a_match_ends_when_a_team_has_won_enough() {
+        for (games, winners, expected) in [
+            (1, "b", (0, 1)),
+            (3, "aa", (2, 0)),
+            (3, "abb", (1, 2)),
+            (5, "ababa", (3, 2)),
+        ] {
+            let mut winners = winners.chars();
+            let best_of = BestOf::new(games).unwrap();
+            let score = Score::play(best_of, || winners.next().unwrap() == 'a');
+            assert_eq!(score.games(), expected);
+            assert_eq!(winners.next(), None);
+        }
     }
 
     #[test]

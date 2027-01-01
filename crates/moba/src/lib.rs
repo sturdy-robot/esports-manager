@@ -7,11 +7,13 @@
 //! Rules that vary between games or seasons are package data, not code.
 
 mod content;
+mod game;
 mod player;
 mod role;
 mod skills;
 
 pub use content::{Content, LineUp, Member};
+pub use game::first_wins;
 pub use player::Player;
 pub use role::{Role, RoleId, RoleKind, Weights};
 pub use skills::Skills;
