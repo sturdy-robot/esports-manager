@@ -4,6 +4,10 @@
 
 //! The tables after the last migration.
 
+mod games;
+
+pub(crate) use games::{moba_game_players, moba_games};
+
 diesel::table! {
     packages (place) {
         place -> Integer,

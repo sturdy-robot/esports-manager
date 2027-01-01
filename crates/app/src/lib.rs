@@ -64,7 +64,7 @@ pub use own_match::{
 pub use photo::{BadPhoto, Measured, Part, Photo, cut_photo, measure, open_photo};
 pub use picture::{ChosenPicture, CoachPicture};
 pub use problem::{BadNews, BadPicture, Grammar, Place, Problem, Reason, Rule, ValueType};
-pub use results::{DueMatch, MatchId};
+pub use results::{DueMatch, MatchId, PlayedMatch};
 pub use round_robin::{
     LeadsTo, MatchDayView, MatchView, MorePlaces, RoundRobinView, TableGroup, TableLine,
 };

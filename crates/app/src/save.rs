@@ -11,10 +11,11 @@ use domain::{
     Date, Effect, Key, Match, Morale, Personality, PlayerId, Region, Score, Team, TeamId,
     Tournament, TournamentId, Trust,
 };
+use moba::GameRecord;
 use serde::Serialize;
 use specta::Type;
 
-use crate::{DueMatch, GenreContent, Image, KeptTalk, NewsChoices, Svg};
+use crate::{DueMatch, GenreContent, Image, KeptTalk, MatchId, NewsChoices, Svg};
 
 /// A career that the game keeps, such as in a file. Each method reads only what
 /// it returns, so a long career opens as fast as a new one.
@@ -98,6 +99,14 @@ pub trait Save {
     ///
     /// See [`Save::now`].
     fn last_results(&mut self, team: &TeamId, most: u8) -> Result<Vec<(Match, Score)>, BrokenSave>;
+
+    /// What happened in each game of a match, in order. It is empty before the
+    /// match is played.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn games(&mut self, id: &MatchId) -> Result<Vec<GameRecord>, BrokenSave>;
 
     /// Every tournament.
     ///

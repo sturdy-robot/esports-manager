@@ -6,14 +6,14 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use app::{
     BrokenSave, CoachPicture, DueMatch, FIRST_SEASON, GenreContent, Image, KeptMatch, KeptTalk,
-    KeptTournament, NewsChoices, Now, Save, Svg,
+    KeptTournament, MatchId, NewsChoices, Now, Save, Svg,
 };
 use diesel::prelude::*;
 use domain::{
     Background, Coach, Date, Effect, Key, Language, LanguageLevel, Match, Morale, Personality,
     PlayerId, Score, Team, TeamId, TournamentId, Trust,
 };
-use moba::{Player, Role, RoleId};
+use moba::{GameRecord, Player, Role, RoleId};
 
 use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
 use crate::genders;
@@ -24,7 +24,7 @@ use crate::schema::{
     background_effects, backgrounds, career, coach, coach_picture, moba_players, moba_roles,
     player_languages, player_pictures, players, stamp, teams,
 };
-use crate::{SaveError, SaveFile, Stamp, feelings, news, talks, tournament_read};
+use crate::{SaveError, SaveFile, Stamp, feelings, games, news, talks, tournament_read};
 
 impl Save for SaveFile {
     fn now(&mut self) -> Result<Now, BrokenSave> {
@@ -77,6 +77,10 @@ impl Save for SaveFile {
             team,
             most,
         )?)
+    }
+
+    fn games(&mut self, id: &MatchId) -> Result<Vec<GameRecord>, BrokenSave> {
+        Ok(games::read(&mut self.connection, id)?)
     }
 
     fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {

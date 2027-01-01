@@ -11,7 +11,7 @@ use domain::{BestOf, Match};
 
 use super::{content, key, player, world};
 use crate::save::fake::OneTeam;
-use crate::{DueMatch, KeptTalk, MatchId, NotMoved, NotSaved, Plan, Step, Timeline};
+use crate::{DueMatch, KeptTalk, MatchId, NotMoved, NotSaved, Plan, PlayedMatch, Step, Timeline};
 
 /// A career whose steps a test can look at.
 pub(crate) struct Career {
@@ -43,11 +43,13 @@ impl Career {
             return Ok(());
         }
         save.now.today = step.today;
-        for (id, score) in &step.results {
+        for PlayedMatch { id, score, games } in &step.results {
             let due = save.due.iter().find(|due| due.id == *id).unwrap();
-            save.results.insert(0, (due.game.clone(), *score));
+            let game = due.game.clone();
+            save.results.insert(0, (game, *score));
+            save.games.push((id.clone(), games.clone()));
         }
-        let is_over = |due: &DueMatch| step.results.iter().any(|(id, _)| *id == due.id);
+        let is_over = |due: &DueMatch| step.results.iter().any(|one| one.id == due.id);
         save.due.retain(|due| !is_over(due));
         save.morale.extend(step.morale.clone());
         save.trust.extend(step.trust.clone());
@@ -129,7 +131,7 @@ impl Career {
     /// The day after each step, and the numbers of the matches in it.
     pub(crate) fn days(&self) -> Vec<(String, Vec<u16>)> {
         let day = |step: &Step| {
-            let played = step.results.iter().map(|(id, _)| id.number);
+            let played = step.results.iter().map(|one| one.id.number);
             (step.today.to_string(), played.collect())
         };
         self.steps.borrow().iter().map(day).collect()

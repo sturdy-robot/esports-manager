@@ -130,7 +130,10 @@ struct Won<'a> {
 }
 
 impl<'a> Won<'a> {
-    fn new(DayResult { due, score, chance }: &'a DayResult) -> Option<Self> {
+    fn new(result: &'a DayResult) -> Option<Self> {
+        let DayResult {
+            due, score, chance, ..
+        } = result;
         let (first, second) = &due.game.teams;
         let (own, other) = score.games();
         let (winner, loser, games, chance) = match own.cmp(&other) {

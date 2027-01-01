@@ -6,11 +6,11 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Date, Morale, PlayerId, Score, Trust};
+use domain::{Date, Morale, PlayerId, Trust};
 use serde::Serialize;
 use specta::Type;
 
-use crate::{Article, BrokenSave, Ending, MatchId, NotSaved, Save, Talk};
+use crate::{Article, BrokenSave, Ending, NotSaved, PlayedMatch, Save, Talk};
 
 /// What one step changes in a career.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -18,7 +18,7 @@ pub struct Step {
     /// The day it is afterwards.
     pub today: Date,
     /// The matches that were played, and how they ended.
-    pub results: Vec<(MatchId, Score)>,
+    pub results: Vec<PlayedMatch>,
     /// The morale of each player whose morale changed.
     pub morale: BTreeMap<PlayerId, Morale>,
     /// The trust of each player whose trust in the coach changed.
