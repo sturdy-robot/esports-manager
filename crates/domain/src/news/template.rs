@@ -4,6 +4,8 @@
 
 use std::fmt;
 
+use crate::Forms;
+
 /// Something that only the game knows, and writes in the middle of a text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Fill {
@@ -28,6 +30,14 @@ impl Fill {
         Self::League,
         Self::Streak,
     ];
+
+    /// Whether it is a name, so that the words around it follow its gender.
+    const fn is_name(self) -> bool {
+        match self {
+            Self::Winner | Self::Loser | Self::League => true,
+            Self::Score | Self::Streak => false,
+        }
+    }
 }
 
 /// As a text has it, such as `{$winner}`.
@@ -50,6 +60,8 @@ pub enum Part {
     Text(String),
     /// Something to fill in.
     Fill(Fill),
+    /// A word that follows the gender of a name.
+    Form(Forms, Fill),
 }
 
 /// A text with gaps that the game fills in.
@@ -58,6 +70,9 @@ pub struct Template(Vec<Part>);
 
 impl Template {
     /// Reads a text such as `{$winner} win again`.
+    ///
+    /// A word that follows the gender of a name has all its forms: before the name,
+    /// as in `{o|a $winner}`, or without it, as in `{$winner: cansado|cansada}`.
     ///
     /// # Errors
     ///
@@ -74,8 +89,8 @@ impl Template {
             // A lone brace is its own mistake.
             let end = from.find('}').map_or(1, |end| end + 1);
             let (written, after) = from.split_at(end);
-            let fill = allowed.iter().find(|fill| fill.to_string() == written);
-            parts.push(Part::Fill(*fill.ok_or_else(|| written.to_owned())?));
+            let gap = read_gap(written, allowed).ok_or_else(|| written.to_owned())?;
+            parts.extend(gap);
             rest = after;
         }
         if !rest.is_empty() {
@@ -91,12 +106,39 @@ impl Template {
     }
 }
 
-/// As it was written.
+/// Reads what is between two braces, with them.
+fn read_gap(written: &str, allowed: &[Fill]) -> Option<Vec<Part>> {
+    let fill = |name: &str| {
+        let gap = format!("{{{name}}}");
+        allowed.iter().copied().find(|fill| fill.to_string() == gap)
+    };
+    let name = |text: &str| fill(text).filter(|fill| fill.is_name());
+    let inside = written.strip_prefix('{')?.strip_suffix('}')?;
+    if let Some(fill) = fill(inside) {
+        return Some(vec![Part::Fill(fill)]);
+    }
+    if let Some((of, forms)) = inside.split_once(": ") {
+        return Some(vec![Part::Form(Forms::new(forms)?, name(of)?)]);
+    }
+    let (forms, of) = inside.rsplit_once(' ')?;
+    let of = name(of)?;
+    Some(vec![
+        Part::Form(Forms::new(forms)?, of),
+        Part::Text(" ".to_owned()),
+        Part::Fill(of),
+    ])
+}
+
+/// In the form that [`Template::new`] reads.
 impl fmt::Display for Template {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.0.iter().try_for_each(|part| match part {
             Part::Text(text) => formatter.write_str(text),
             Part::Fill(fill) => fill.fmt(formatter),
+            Part::Form(forms, of) => {
+                let name = of.to_string();
+                write!(formatter, "{}: {forms}}}", name.trim_end_matches('}'))
+            }
         })
     }
 }
@@ -104,6 +146,7 @@ impl fmt::Display for Template {
 #[cfg(test)]
 mod tests {
     use super::{Fill, Part, Template};
+    use crate::Forms;
 
     #[test]
     fn a_text_has_words_and_gaps() {
@@ -121,6 +164,35 @@ mod tests {
         assert_eq!(template.to_string(), text);
         let plain = Template::new("No gaps", &[]).unwrap();
         assert_eq!(plain.parts(), [words("No gaps")]);
+    }
+
+    // spec: PKGE-032
+    #[test]
+    fn a_word_can_follow_the_gender_of_a_name() {
+        let template = Template::new("{O|A $winner}, {$loser: fora|longe}", &Fill::ALL).unwrap();
+        let form = |text, of| Part::Form(Forms::new(text).unwrap(), of);
+        let parts = [
+            form("O|A", Fill::Winner),
+            Part::Text(" ".to_owned()),
+            Part::Fill(Fill::Winner),
+            Part::Text(", ".to_owned()),
+            form("fora|longe", Fill::Loser),
+        ];
+        assert_eq!(template.parts(), parts);
+        // A save keeps the text, and reads the same thing back.
+        let again = Template::new(&template.to_string(), &Fill::ALL);
+        assert_eq!(again.unwrap(), template);
+    }
+
+    #[test]
+    fn only_a_name_has_a_gender() {
+        for name in ["winner", "loser", "league"] {
+            let text = format!("{{o|a ${name}}}");
+            assert!(Template::new(&text, &Fill::ALL).is_ok(), "{text}");
+        }
+        for text in ["{o|a $score}", "{$streak: seguido|seguida}"] {
+            assert_eq!(Template::new(text, &Fill::ALL), Err(text.to_owned()));
+        }
     }
 
     #[test]
@@ -141,6 +213,11 @@ mod tests {
             ("It ends {$winner", "{"),
             ("It ends }", "}"),
             ("{}", "{}"),
+            ("{o|a $loser}", "{o|a $loser}"),
+            ("{$loser: o|a}", "{$loser: o|a}"),
+            ("{o $winner}", "{o $winner}"),
+            ("{$winner: o}", "{$winner: o}"),
+            ("{o|a winner}", "{o|a winner}"),
         ];
         for (text, found) in cases {
             assert_eq!(Template::new(text, &allowed), Err(found.to_owned()));

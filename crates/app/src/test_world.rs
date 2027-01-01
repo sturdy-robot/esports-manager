@@ -62,6 +62,7 @@ fn team(text: &str) -> Team {
         tag: Tag::new("TM").unwrap(),
         region: "region:brazil".parse().unwrap(),
         colour: None,
+        genders: domain::WordGenders::default(),
     }
 }
 

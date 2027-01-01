@@ -66,11 +66,13 @@ pub(crate) struct Title {
 }
 
 impl TournamentRow {
-    /// The teams and the splits are not here, because each has its own row.
+    /// The genders, the teams and the splits are not here, because each has its
+    /// own row.
     pub(crate) fn new(id: &TournamentId, tournament: &Tournament, logo: Option<&Svg>) -> Self {
         let Tournament {
             name,
             full_name,
+            genders: _,
             region,
             teams: _,
             splits: _,

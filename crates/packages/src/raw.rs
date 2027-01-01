@@ -11,7 +11,8 @@ use std::fmt;
 
 use app::{PackageId, Version};
 use domain::{
-    About, Colour, Country, Date, Language, Name, RegionId, Skill, StartDates, Tag, TeamId, Trait,
+    About, Colour, Country, Date, Language, Locale, Name, RegionId, Skill, StartDates, Tag, TeamId,
+    Trait,
 };
 use moba::RoleId;
 use ron::value::RawValue;
@@ -164,6 +165,19 @@ pub(crate) struct Team {
     pub(crate) region: Checked<RegionId>,
     /// Its main colour, such as `"#e5203a"`. The pictures of the news use it.
     pub(crate) colour: Option<Checked<Colour>>,
+    /// The gender of its name in each language whose texts need one, such as
+    /// `{"pt-BR": Feminine}` for "a FURADA". Without it, texts use the first form.
+    pub(crate) gender: Option<Genders>,
+}
+
+/// The gender of a name, by language.
+pub(crate) type Genders = UniqueMap<Checked<Locale>, WordGender>;
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub(crate) enum WordGender {
+    Masculine,
+    Feminine,
+    Neuter,
 }
 
 /// In `roles`: a job in the line-up.

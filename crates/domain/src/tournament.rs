@@ -18,7 +18,7 @@ pub use standings::{Played, Score, Standing, standings};
 
 use jiff::civil::Date;
 
-use crate::{BestOf, Id, Keyed, Kind, Name, RegionId, TeamId};
+use crate::{BestOf, Id, Keyed, Kind, Name, RegionId, TeamId, WordGenders};
 
 /// Marks the id of a tournament.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -38,6 +38,8 @@ pub struct Tournament {
     pub name: Name,
     /// What the name stands for, if it is short for something.
     pub full_name: Option<Name>,
+    /// The gender of its name, for texts.
+    pub genders: WordGenders,
     /// Where it is played, if it belongs to one region.
     pub region: Option<RegionId>,
     /// The teams of its first season.

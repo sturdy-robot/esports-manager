@@ -12,8 +12,9 @@ use std::collections::BTreeMap;
 
 use app::{CoachPicture, GenreContent, Image, ImageFormat, Now, PackageInfo, Svg, World};
 use domain::{
-    About, Background, Coach, Country, Effect, GeneralSkills, Language, LanguageLevel, Name,
-    Person, PlayerId, Pronouns, Skill, StartDates, Tag, Team, TeamId,
+    About, Background, Coach, Country, Effect, GeneralSkills, Language, LanguageLevel, Locale,
+    Name, Person, PlayerId, Pronouns, Skill, StartDates, Tag, Team, TeamId, WordGender,
+    WordGenders,
 };
 use moba::{Player, Role, Skills, Weights};
 
@@ -118,6 +119,17 @@ fn pictures() -> BTreeMap<PlayerId, Image> {
         .collect()
 }
 
+/// Every gender for one team, and none for the others.
+fn genders(tag: &str) -> WordGenders {
+    let all = [
+        ("de", WordGender::Neuter),
+        ("es", WordGender::Masculine),
+        ("pt-BR", WordGender::Feminine),
+    ];
+    let named = all.map(|(code, gender)| (Locale::new(code).unwrap(), gender));
+    named.into_iter().filter(|_| tag == "US").collect()
+}
+
 /// One team with a logo and one without, and someone who has no team.
 pub(crate) fn world() -> World {
     let [ours, theirs]: [TeamId; 2] = ["team:us", "team:them"].map(|id| id.parse().unwrap());
@@ -126,6 +138,7 @@ pub(crate) fn world() -> World {
         tag: Tag::new(tag).unwrap(),
         region: "region:brazil".parse().unwrap(),
         colour: None,
+        genders: genders(tag),
     };
     let role = Role {
         name: name("Mid"),

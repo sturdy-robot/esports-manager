@@ -55,6 +55,11 @@ fn the_base_world_can_picture_every_kind_of_news() {
     let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
     let world = Folders(vec![base]).load().unwrap();
     assert!(world.teams.values().all(|team| team.colour.is_some()));
+    let teams = world.teams.values().map(|team| &team.genders);
+    let tournaments = world.tournaments.values().map(|one| &one.genders);
+    for genders in teams.chain(tournaments) {
+        assert!(genders.iter().any(|(code, _)| code.to_string() == "pt-BR"));
+    }
     let News {
         portals,
         portal_logos,

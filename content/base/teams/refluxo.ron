@@ -10,6 +10,7 @@
             logo: "teams/refluxo.svg",
             region: "region:brazil",
             colour: "#ff1050",
+            gender: {"pt-BR": Masculine},
         ),
     },
     players: {

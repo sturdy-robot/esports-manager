@@ -76,6 +76,7 @@ fn tournament(teams: [&str; 3], splits: Vec<(Key, Split)>) -> Tournament {
     Tournament {
         name: name("Cup"),
         full_name: None,
+        genders: domain::WordGenders::default(),
         region: None,
         teams: TeamList::new(teams.into()).unwrap(),
         splits: Keyed::new(splits).unwrap(),

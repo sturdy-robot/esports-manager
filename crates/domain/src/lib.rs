@@ -13,6 +13,7 @@ mod count;
 mod country;
 mod days;
 mod estimate;
+mod grammar;
 mod hash;
 mod id;
 mod keyed;
@@ -37,6 +38,7 @@ pub use count::{BestOf, Count};
 pub use country::Country;
 pub use days::days_later;
 pub use estimate::Estimate;
+pub use grammar::{Forms, WordGender, WordGenders};
 pub use hash::hash;
 pub use id::{Id, Kind, NotAnId};
 /// A day, with no time or time zone (ADR 0012).

@@ -10,6 +10,7 @@
             logo: "teams/red_canudos.svg",
             region: "region:brazil",
             colour: "#f21b39",
+            gender: {"pt-BR": Feminine},
         ),
     },
     players: {

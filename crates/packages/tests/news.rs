@@ -9,7 +9,7 @@
 mod disk;
 
 use app::{BadNews, BadPicture, Place, Problem, Reason, Rule, Svg};
-use domain::{Colour, Locale, MatchEvent, NewsKind, Occasion, Scene};
+use domain::{Colour, Locale, MatchEvent, NewsKind, Occasion, Scene, WordGender};
 
 use disk::{Disk, TEAM, needs_base, one, pixels};
 
@@ -79,7 +79,7 @@ fn a_package_says_what_the_news_is_made_of() {
         .map(|(code, _)| code.to_string())
         .collect();
     assert_eq!(languages, ["pt-BR", "en"]);
-    let text = story.text_in(&Locale::new("pt-BR").unwrap()).unwrap();
+    let text = story.texts.get(&Locale::new("pt-BR").unwrap()).unwrap();
     assert_eq!(text.headline.to_string(), "{$winner} de novo");
     assert_eq!(text.summary.to_string(), "Já são {$streak}.");
     let body: Vec<String> = text.body.iter().map(ToString::to_string).collect();
@@ -126,6 +126,54 @@ fn satire_needs_nothing_to_happen() {
 }
 
 // spec: PKGE-028
+// spec: PKGE-032
+#[test]
+fn a_team_has_a_gender_in_each_language() {
+    let with = |genders: &str| {
+        let team = TEAM.replace("tag:", &format!("gender: {{{genders}}}, tag:"));
+        Disk::with_base().write("base/teams/jacare.ron", one("team:jacare", &team))
+    };
+    let world = with("\"pt-BR\": Feminine, \"de\": Neuter, \"es\": Masculine").load(&["base"]);
+    let team = &world.unwrap().teams[&"team:jacare".parse().unwrap()];
+    let genders = team
+        .genders
+        .iter()
+        .map(|(code, gender)| (code.to_string(), gender));
+    let expected = [
+        ("de", WordGender::Neuter),
+        ("es", WordGender::Masculine),
+        ("pt-BR", WordGender::Feminine),
+    ];
+    let expected = expected.map(|(code, gender)| (code.to_owned(), gender));
+    assert_eq!(genders.collect::<Vec<_>>(), expected);
+
+    for wrong in ["\"brazil\": Feminine", "\"pt-BR\": Girly"] {
+        let problem = with(wrong).problem();
+        assert!(
+            problem
+                .field
+                .is_some_and(|field| field.starts_with("gender")),
+            "{wrong}"
+        );
+    }
+}
+
+// spec: PKGE-033
+#[test]
+fn a_story_can_follow_the_gender_of_a_name() {
+    let good = "{$winner} de novo";
+    for text in ["{O|A $winner} de novo", "{$winner: Cansado|Cansada}"] {
+        let news = NEWS.replace(good, text);
+        assert!(with(&news).load(&["base"]).is_ok(), "{text}");
+    }
+    for text in ["{o|a $score}", "{o $winner}"] {
+        let Reason::UnknownOption { found, .. } = wrong(good, text).reason else {
+            panic!("{text}");
+        };
+        assert_eq!(found, text);
+    }
+}
+
 #[test]
 fn a_team_has_a_main_colour() {
     let with_colour = |colour: &str| {

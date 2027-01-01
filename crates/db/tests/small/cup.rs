@@ -9,8 +9,9 @@ use std::collections::BTreeMap;
 
 use app::Svg;
 use domain::{
-    BestOf, Bracket, BracketMatch, Count, Entrants, Key, Keyed, Name, Places, Play, RoundRobin,
-    Side, Split, Stage, Stages, TeamId, TeamList, Tournament, TournamentId, Weekday, Weekdays,
+    BestOf, Bracket, BracketMatch, Count, Entrants, Key, Keyed, Locale, Name, Places, Play,
+    RoundRobin, Side, Split, Stage, Stages, TeamId, TeamList, Tournament, TournamentId, Weekday,
+    Weekdays, WordGender,
 };
 
 fn key(text: &str) -> Key {
@@ -117,6 +118,9 @@ fn league(teams: [TeamId; 2]) -> Tournament {
     Tournament {
         name: name("SML"),
         full_name: Some(name("Small League")),
+        genders: [(Locale::new("pt-BR").unwrap(), WordGender::Feminine)]
+            .into_iter()
+            .collect(),
         region: Some("region:brazil".parse().unwrap()),
         teams: TeamList::new(teams.into()).unwrap(),
         splits: Keyed::new(vec![split("Winter"), split("Summer")]).unwrap(),
@@ -128,6 +132,7 @@ fn event(teams: [TeamId; 2]) -> Tournament {
     Tournament {
         name: name("Event"),
         full_name: None,
+        genders: domain::WordGenders::default(),
         region: None,
         ..league(teams)
     }

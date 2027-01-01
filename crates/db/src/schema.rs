@@ -32,6 +32,14 @@ diesel::table! {
 }
 
 diesel::table! {
+    word_genders (thing, language) {
+        thing -> Text,
+        language -> Text,
+        gender -> Text,
+    }
+}
+
+diesel::table! {
     tournaments (id) {
         id -> Text,
         name -> Text,
