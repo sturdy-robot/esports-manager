@@ -12,7 +12,10 @@ use crate::{Count, Key, Keyed, Name};
 
 /// The stages of a split, in order. Every team a stage needs is there in time.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Stages(Keyed<Stage>);
+pub struct Stages {
+    stages: Keyed<Stage>,
+    spans: BTreeMap<Key, Span>,
+}
 
 /// A part of a split with its own table or bracket.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -99,11 +102,15 @@ pub enum BadStage {
     MatchTooEarly(Key),
 }
 
-/// What later stages need to know about one.
-struct Known {
-    teams: usize,
-    /// The last day with a match.
-    ends: Option<Date>,
+/// How many teams a stage has, and its first and last day with a match.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Span {
+    /// The teams that play in it.
+    pub teams: usize,
+    /// The first day.
+    pub starts: Date,
+    /// The last day.
+    pub ends: Date,
 }
 
 impl Stages {
@@ -113,54 +120,65 @@ impl Stages {
     ///
     /// Returns the first stage that can't be played, and why.
     pub fn new(teams: usize, stages: Keyed<Stage>) -> Result<Self, (Key, BadStage)> {
-        let mut before = BTreeMap::new();
+        let mut spans = BTreeMap::new();
         for (key, stage) in stages.iter() {
-            let known = check(teams, stage, &before).map_err(|reason| (key.clone(), reason))?;
-            before.insert(key, known);
+            let span = check(teams, stage, &spans).map_err(|reason| (key.clone(), reason))?;
+            spans.insert(key.clone(), span);
         }
-        Ok(Self(stages))
+        Ok(Self { stages, spans })
     }
 
     /// The stages, in order.
     #[must_use]
     pub const fn all(&self) -> &Keyed<Stage> {
-        &self.0
+        &self.stages
+    }
+
+    /// When a stage is played, and by how many teams.
+    #[must_use]
+    pub fn span(&self, stage: &Key) -> Option<Span> {
+        self.spans.get(stage).copied()
     }
 }
 
-fn check(teams: usize, stage: &Stage, before: &BTreeMap<&Key, Known>) -> Result<Known, BadStage> {
+fn check(teams: usize, stage: &Stage, before: &BTreeMap<Key, Span>) -> Result<Span, BadStage> {
     let (teams, sources) = match &stage.entrants {
         Entrants::Everyone => (teams, &[][..]),
         Entrants::From(sources) => (count(sources, before)?, sources.as_slice()),
     };
+    let wrong_count = BadStage::TeamCount {
+        found: teams,
+        most: Count::MOST,
+    };
     if !(2..=Count::MOST.into()).contains(&teams) {
-        return Err(BadStage::TeamCount {
-            found: teams,
-            most: Count::MOST,
-        });
+        return Err(wrong_count);
     }
     let days = match &stage.play {
         Play::RoundRobin(round_robin) => round_robin_days(round_robin, teams)?,
         Play::Bracket(bracket) => bracket.days(teams)?,
     };
-    let starts = days.iter().min();
+    let first_and_last = days.iter().min().zip(days.iter().max());
+    // Two teams always have a match.
+    let (&starts, &ends) = first_and_last.ok_or(wrong_count)?;
     for Places { stage, .. } in sources {
-        let ends = before.get(stage).and_then(|known| known.ends);
-        if let Some(ends) = ends
-            && Some(&ends) >= starts
+        if let Some(Span { ends, .. }) = before.get(stage)
+            && *ends >= starts
         {
             return Err(BadStage::TooEarly {
                 stage: stage.clone(),
-                ends,
+                ends: *ends,
             });
         }
     }
-    let ends = days.into_iter().max();
-    Ok(Known { teams, ends })
+    Ok(Span {
+        teams,
+        starts,
+        ends,
+    })
 }
 
 /// How many teams the sources give.
-fn count(sources: &[Places], before: &BTreeMap<&Key, Known>) -> Result<usize, BadStage> {
+fn count(sources: &[Places], before: &BTreeMap<Key, Span>) -> Result<usize, BadStage> {
     let mut taken = Vec::new();
     for Places { stage, from, to } in sources {
         let known = before.get(stage);
@@ -198,7 +216,7 @@ fn round_robin_days(round_robin: &RoundRobin, teams: usize) -> Result<Vec<Date>,
 mod tests {
     use jiff::civil::{Weekday, date};
 
-    use super::{BadStage, Entrants, Places, Play, Stage, Stages};
+    use super::{BadStage, Entrants, Places, Play, Span, Stage, Stages};
     use crate::tournament::bracket::tests::{Game, games, key, play_in, ranking};
     use crate::{BestOf, Count, Keyed, Name, RoundRobin, Weekdays};
 
@@ -257,6 +275,18 @@ mod tests {
             .map(|(key, _)| key.to_string())
             .collect();
         assert_eq!(order, ["regular", "play_in"]);
+        let span = |stage| {
+            let Span {
+                teams,
+                starts,
+                ends,
+            } = stages.span(&key(stage)).unwrap();
+            (teams, starts.to_string(), ends.to_string())
+        };
+        let expected = |teams, starts: &str, ends: &str| (teams, starts.into(), ends.into());
+        assert_eq!(span("regular"), expected(8, "2027-01-16", "2027-02-06"));
+        assert_eq!(span("play_in"), expected(4, "2027-02-07", "2027-02-10"));
+        assert_eq!(stages.span(&key("playoffs")), None);
     }
 
     // spec: COMP-010

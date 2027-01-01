@@ -5,12 +5,16 @@
 //! Leagues and events, and who plays whom on which day.
 
 mod bracket;
+mod leads;
 mod round_robin;
 mod stages;
+mod standings;
 
 pub use bracket::{Bracket, BracketMatch, Side};
+pub use leads::Lead;
 pub use round_robin::{MatchDay, RoundRobin, Weekdays};
-pub use stages::{BadStage, Entrants, Places, Play, Stage, Stages};
+pub use stages::{BadStage, Entrants, Places, Play, Span, Stage, Stages};
+pub use standings::{Played, Score, Standing, standings};
 
 use jiff::civil::Date;
 

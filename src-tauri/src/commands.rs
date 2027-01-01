@@ -6,7 +6,8 @@
 
 use app::{
     About, BadPhoto, BrokenSave, Career, Choices, NoWorld, NotSaved, NotStarted, Offer, Part,
-    Photo, Pictures, Settings, SettingsAtStart, SettingsStore, Squad,
+    Photo, Pictures, Settings, SettingsAtStart, SettingsStore, Squad, TournamentLine,
+    TournamentPage,
 };
 use data_folder::DataFolder;
 use db::Saves;
@@ -43,6 +44,34 @@ pub(crate) fn get_career(saves: State<'_, Saves>) -> Result<Option<Career>, Brok
 )]
 pub(crate) fn get_squad(saves: State<'_, Saves>) -> Result<Option<Squad>, BrokenSave> {
     saves.ask(app::squad)
+}
+
+/// Every tournament, or nothing outside a career.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn get_tournaments(
+    saves: State<'_, Saves>,
+) -> Result<Option<Vec<TournamentLine>>, BrokenSave> {
+    saves.ask(app::tournaments)
+}
+
+/// One tournament, or nothing if the career has none with this id. Without a
+/// split, it shows the one in progress or the next one.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its arguments by value"
+)]
+pub(crate) fn get_tournament(
+    saves: State<'_, Saves>,
+    id: String,
+    split: Option<String>,
+) -> Result<Option<TournamentPage>, BrokenSave> {
+    let page = saves.ask(|save| app::tournament_page(save, &id, split.as_deref()))?;
+    Ok(page.flatten())
 }
 
 /// The pictures of the user's own players, or nothing outside a career.
@@ -195,6 +224,36 @@ pub(crate) mod tests {
             let squad = super::get_squad(app.state()).unwrap().unwrap();
             assert_eq!(squad.starters.len(), 5);
         }
+    }
+
+    // spec: COMP-005
+    #[test]
+    fn a_new_career_has_a_league_with_a_calendar() {
+        let home = tempfile::tempdir().unwrap();
+        let app = app_in(home.path(), "../content/base");
+        let page = |split: Option<&str>| {
+            let split = split.map(ToOwned::to_owned);
+            super::get_tournament(app.state(), "tournament:cbloko".to_owned(), split).unwrap()
+        };
+        assert_eq!(super::get_tournaments(app.state()), Ok(None));
+        assert_eq!(page(None), None);
+
+        super::start_career(app.state(), app.state(), choices("team:furada")).unwrap();
+        let lines = super::get_tournaments(app.state()).unwrap().unwrap();
+        assert!(lines.iter().all(|line| line.is_yours && line.teams == 8));
+        let cup = page(None).unwrap();
+        assert_eq!(cup.split, lines[0].split.key);
+        let regular = cup.stages[0].round_robin.as_ref().unwrap();
+        // The best four go to the playoffs, and the others to the play-in.
+        let groups: Vec<(usize, u32)> = regular
+            .table
+            .iter()
+            .map(|group| (group.lines.len(), group.leads_to.as_ref().unwrap().skip))
+            .collect();
+        assert_eq!(groups, [(4, 2), (4, 0)]);
+        let matches: usize = regular.days.iter().map(|day| day.matches.len()).sum();
+        assert_eq!((regular.days.len(), matches), (7, 28));
+        assert_eq!(page(Some("split_2")).unwrap().split, "split_2");
     }
 
     /// spec: PLYR-013

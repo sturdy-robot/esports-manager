@@ -11,12 +11,15 @@ mod tamper;
 
 use std::fs;
 
-use app::{CoachPicture, FIRST_SEASON, GenreContent, Image, ImageFormat, Now, Save, first_draws};
+use app::{
+    CoachPicture, GenreContent, Image, ImageFormat, KeptMatch, KeptTournament, Now, Save,
+    first_draws,
+};
 use db::{SaveError, SaveFile};
 use diesel::dsl::{select, sql};
 use diesel::sql_types::Text;
 use diesel::{Connection, RunQueryDsl, SqliteConnection};
-use domain::{Effect, Key};
+use domain::{Effect, Key, Score};
 use helper::{STAMP, create, create_with, new_save};
 use small::{coach, drawn, now, world};
 use tamper::tamper;
@@ -109,12 +112,21 @@ fn a_save_gives_back_its_tournaments() {
     let mut save = SaveFile::open(&file).unwrap();
     let world = world();
     assert_eq!(world.tournaments.len(), 2);
+    let mut all = save.tournaments().unwrap();
     for (id, tournament) in world.tournaments {
-        let logo = world.tournament_logos.get(&id).cloned();
-        assert_eq!(save.tournament(&id).unwrap(), (tournament, logo));
+        let region = tournament.region.as_ref();
+        let kept = KeptTournament {
+            region: region.and_then(|region| world.regions.get(region).cloned()),
+            logo: world.tournament_logos.get(&id).cloned(),
+            tournament,
+        };
+        assert_eq!(kept.region.is_some(), id.to_string() == "tournament:league");
+        assert_eq!(all.remove(&id).as_ref(), Some(&kept));
+        assert_eq!(save.tournament(&id), Ok(Some(kept)));
     }
-    let problem = save.tournament(&"tournament:none".parse().unwrap());
-    assert!(matches!(problem, Err(SaveError::Refused(_))));
+    assert_eq!(all.len(), 0);
+    let none = save.tournament(&"tournament:none".parse().unwrap());
+    assert_eq!(none, Ok(None));
 }
 
 #[test]
@@ -127,20 +139,45 @@ fn a_save_gives_back_the_matches_of_one_split() {
         let expected: Vec<_> = draw
             .matches
             .into_iter()
-            .map(|one| (draw.stage.clone(), one))
+            .map(|game| KeptMatch {
+                stage: draw.stage.clone(),
+                game,
+                score: None,
+            })
             .collect();
         assert_eq!(expected.len(), 4);
-        let mut matches = |season| save.matches(&draw.tournament, &draw.split, season).unwrap();
-        assert_eq!(matches(FIRST_SEASON), expected);
-        assert_eq!(matches(FIRST_SEASON + 1), []);
+        let matches = save.matches(&draw.tournament, &draw.split).unwrap();
+        assert_eq!(matches, expected);
     }
     for (id, tournament) in world().tournaments {
         let later = tournament.splits.iter().skip(1);
         let later: Vec<_> = later
-            .map(|(split, _)| save.matches(&id, split, FIRST_SEASON).unwrap())
+            .map(|(split, _)| save.matches(&id, split).unwrap())
             .collect();
         assert_eq!(later, [[]]);
     }
+}
+
+#[test]
+fn a_save_gives_back_a_score() {
+    let (_home, file) = new_save();
+    let scores = || {
+        let mut save = SaveFile::open(&file).unwrap();
+        let split = Key::new("winter").unwrap();
+        let league = "tournament:league".parse().unwrap();
+        let matches = save.matches(&league, &split).unwrap();
+        let games = |one: &KeptMatch| one.score.map(Score::games);
+        matches.iter().map(games).collect::<Vec<_>>()
+    };
+    let first = "WHERE number = 1";
+    tamper(
+        &file,
+        &format!("UPDATE matches SET first_games = 1, second_games = 2 {first}"),
+    );
+    assert_eq!(scores(), [Some((1, 2)), None, None, None]);
+    // Another season has its own matches.
+    tamper(&file, &format!("UPDATE matches SET season = 2 {first}"));
+    assert_eq!(scores(), [None, None, None]);
 }
 
 /// If this fails, careers that players already have can't be opened.
@@ -497,6 +534,22 @@ const WRONG: &[(&str, &str)] = &[
         "`us` can't be the team of tournament:league/winter",
     ),
     (
+        "UPDATE matches SET first_games = 2, second_games = 2",
+        "`2-2` can't be the score of a match of tournament:league/winter",
+    ),
+    (
+        "UPDATE matches SET first_games = -1, second_games = 2",
+        "`-1-2` can't be the score of a match of tournament:league/winter",
+    ),
+    (
+        "UPDATE regions SET name = ''",
+        "`` can't be the name of the region of a tournament",
+    ),
+    (
+        "UPDATE tournaments SET id = 'event' WHERE id = 'tournament:event'",
+        "`event` can't be the tournament of the save",
+    ),
+    (
         "UPDATE teams SET name = ''",
         "`` can't be the name of team:us",
     ),
@@ -581,8 +634,9 @@ fn a_value_that_the_game_never_writes_is_named() {
             .and_then(|()| save.pictures_of(&team).map(drop))
             .and_then(|()| Ok(save.coach().map(drop)?))
             .and_then(|()| Ok(save.coach_picture().map(drop)?))
-            .and_then(|()| Ok(save.tournament(&league).map(drop)?))
-            .and_then(|()| Ok(save.matches(&league, &winter, FIRST_SEASON).map(drop)?));
+            .and_then(|()| save.tournament(&league).map(drop))
+            .and_then(|()| save.matches(&league, &winter).map(drop))
+            .and_then(|()| save.tournaments().map(drop));
         let problem = problem.unwrap_err();
         assert!(problem.detail.contains(detail), "{}", problem.detail);
     }

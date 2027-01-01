@@ -23,6 +23,8 @@ mod squad;
 mod start;
 #[cfg(test)]
 mod test_world;
+mod tournament_page;
+mod tournaments;
 mod version;
 mod world;
 
@@ -39,7 +41,7 @@ pub use offer::{
 pub use photo::{BadPhoto, Measured, Part, Photo, cut_photo, measure, open_photo};
 pub use picture::{ChosenPicture, CoachPicture};
 pub use problem::{BadPicture, Grammar, Place, Problem, Reason, Rule, ValueType};
-pub use save::{BrokenSave, Now, Save};
+pub use save::{BrokenSave, KeptMatch, KeptTournament, Now, Save};
 pub use save_files::{Imported, NotExported, NotImported, save_file_name};
 pub use saves::{
     KeptSave, NotRenamed, SaveName, SaveSummary, SaveTitle, SavedCareer, SavedGame, SavedGames,
@@ -51,6 +53,11 @@ pub use settings::{
 };
 pub use squad::{RoleSummary, Squad, SquadPlayer, squad};
 pub use start::{Careers, Choices, NotStarted, Pronouns, Start, start};
+pub use tournament_page::{
+    LeadsTo, MatchDayView, MatchView, MorePlaces, RoundRobinView, StageView, TableGroup, TableLine,
+    TournamentPage, tournament_page,
+};
+pub use tournaments::{Moment, SplitSummary, TournamentLine, TournamentSummary, tournaments};
 pub use version::{NotAVersion, Version};
 pub use world::{
     GenreContent, PackageId, PackageInfo, PackageKind, Svg, World, WorldSource, WorldSummary,

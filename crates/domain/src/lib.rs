@@ -37,8 +37,9 @@ pub use skill::{GeneralSkills, Skill};
 pub use start::StartDates;
 pub use team::{Region, RegionId, RegionKind, Tag, Team};
 pub use tournament::{
-    BadStage, Bracket, BracketMatch, Entrants, Match, MatchDay, Places, Play, RoundRobin, Side,
-    Split, Stage, Stages, TeamList, Tournament, TournamentId, TournamentKind, Weekdays,
+    BadStage, Bracket, BracketMatch, Entrants, Lead, Match, MatchDay, Places, Play, Played,
+    RoundRobin, Score, Side, Span, Split, Stage, Stages, Standing, TeamList, Tournament,
+    TournamentId, TournamentKind, Weekdays, standings,
 };
 
 /// Marks the id of a team.

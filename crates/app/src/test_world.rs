@@ -4,6 +4,8 @@
 
 //! A small world for tests: a strong team, a weak one and one without players.
 
+mod tournaments;
+
 use std::collections::BTreeMap;
 
 use domain::{
@@ -13,6 +15,8 @@ use domain::{
 use moba::{Content, Player, Role, Skills, Weights};
 
 use crate::{GenreContent, PackageInfo, World};
+
+pub(crate) use tournaments::{cup, key, knockout};
 
 fn name(text: &str) -> Name {
     Name::new(text).unwrap()

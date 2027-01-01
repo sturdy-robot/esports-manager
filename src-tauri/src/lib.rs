@@ -34,6 +34,8 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
             commands::get_offered_pictures,
             commands::get_settings,
             commands::get_squad,
+            commands::get_tournaments,
+            commands::get_tournament,
             commands::get_squad_pictures,
             commands::open_photo,
             commands::save_settings,

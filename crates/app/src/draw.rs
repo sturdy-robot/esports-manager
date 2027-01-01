@@ -63,88 +63,17 @@ fn open_to_all(stage: &Stage) -> Option<&RoundRobin> {
 mod tests {
     use std::collections::BTreeSet;
 
-    use domain::{
-        BestOf, Bracket, BracketMatch, Count, Entrants, Key, Keyed, Name, Places, Play, RoundRobin,
-        Side, Split, Stage, Stages, TeamId, TeamList, Tournament, Weekday, Weekdays,
-    };
-
     use super::first_draws;
     use crate::World;
-    use crate::test_world::world;
+    use crate::test_world::{cup, world};
 
-    fn key(text: &str) -> Key {
-        Key::new(text).unwrap()
-    }
-
-    fn stage(entrants: Entrants, play: Play) -> Stage {
-        Stage {
-            name: Name::new("Stage").unwrap(),
-            entrants,
-            play,
-        }
-    }
-
-    fn round_robin(starts: &str) -> Play {
-        Play::RoundRobin(RoundRobin {
-            starts: starts.parse().unwrap(),
-            days: Weekdays::new(vec![Weekday::Saturday]).unwrap(),
-            matches_a_day: Count::new(1).unwrap(),
-            times: Count::new(1).unwrap(),
-            best_of: BestOf::new(3).unwrap(),
-        })
-    }
-
-    fn final_match() -> Play {
-        let seed = |number| Side::Seed(Count::new(number).unwrap());
-        let last = key("last");
-        let one = BracketMatch {
-            date: "2027-03-20".parse().unwrap(),
-            best_of: BestOf::new(5).unwrap(),
-            sides: (seed(1), seed(2)),
-        };
-        Play::Bracket(Bracket {
-            matches: Keyed::new(vec![(last.clone(), one)]).unwrap(),
-            ranking: vec![Side::Winner(last.clone()), Side::Loser(last)],
-        })
-    }
-
-    /// Two splits, each with a stage for everyone, one for the best and a final.
-    fn cup() -> Tournament {
-        let teams = ["team:empty", "team:strong", "team:weak"];
-        let teams: Vec<TeamId> = teams.map(|id| id.parse().unwrap()).into();
-        let best = |stage| {
-            Entrants::From(vec![Places {
-                stage: key(stage),
-                from: Count::new(1).unwrap(),
-                to: Count::new(2).unwrap(),
-            }])
-        };
-        let split = |name| {
-            let stages = Keyed::new(vec![
-                (
-                    key("all"),
-                    stage(Entrants::Everyone, round_robin("2027-01-16")),
-                ),
-                (key("best"), stage(best("all"), round_robin("2027-03-06"))),
-                (key("final"), stage(best("best"), final_match())),
-            ]);
-            let split = Split {
-                name: Name::new("Split").unwrap(),
-                stages: Stages::new(3, stages.unwrap()).unwrap(),
-            };
-            (key(name), split)
-        };
-        Tournament {
-            name: Name::new("Cup").unwrap(),
-            full_name: None,
-            region: None,
-            teams: TeamList::new(teams).unwrap(),
-            splits: Keyed::new(vec![split("one"), split("two")]).unwrap(),
-        }
-    }
+    const TEAMS: [&str; 3] = ["team:empty", "team:strong", "team:weak"];
 
     fn with(ids: &[&str]) -> World {
-        let tournaments = ids.iter().map(|id| (id.parse().unwrap(), cup())).collect();
+        let tournaments = ids
+            .iter()
+            .map(|id| (id.parse().unwrap(), cup(TEAMS)))
+            .collect();
         World {
             tournaments,
             ..world()
