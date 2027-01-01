@@ -8,6 +8,7 @@ import {
   expectAllTranslated,
   expectNothingClipped,
   expectTouchSized,
+  openIn,
 } from "./checks";
 
 /** Names that come from the world, so no language changes them. */
@@ -53,17 +54,6 @@ async function openList(page: Page, answer = ""): Promise<void> {
 async function openLeague(page: Page): Promise<void> {
   await page.goto(`/${LEAGUE}`);
   await expect(title(page, "Lagoon League")).toBeVisible();
-}
-
-/** Opens a page in another language. */
-async function openIn(page: Page, language: string, address: string): Promise<void> {
-  await page.goto("/#/settings");
-  await page.getByRole("combobox").click();
-  await page.getByRole("option", { name: language }).click();
-  await page.evaluate((to) => {
-    window.location.hash = to;
-  }, address);
-  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 }
 
 /** The tournaments under a title, as a table or as a list. */

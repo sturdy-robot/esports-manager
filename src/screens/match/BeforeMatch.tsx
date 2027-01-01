@@ -47,7 +47,13 @@ export function BeforeMatch({ today: { game, rivals }, ...theme }: BeforeMatchPr
         </>
       }
     >
-      {play.error && <MoveNotice problem={play.error} onRetry={() => play.mutate()} />}
+      {play.error && (
+        <MoveNotice
+          title={l10n.getString("career-not-moved")}
+          problem={play.error}
+          onRetry={() => play.mutate()}
+        />
+      )}
       <div className="grid min-w-0 items-start gap-4 @4xl:grid-cols-2">
         <OwnLineUp />
         <LineUp

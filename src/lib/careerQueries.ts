@@ -5,9 +5,10 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 export const MATCHES = "matches";
+export const INBOX_MESSAGES = "inbox";
 
 /** What the pages of a career show, besides the career itself. */
-const PAGES = ["squad", "tournaments", MATCHES];
+const PAGES = ["squad", "tournaments", MATCHES, INBOX_MESSAGES];
 
 /** Forgets the career before this one, and waits for the new one. */
 export async function refreshCareer(client: QueryClient): Promise<void> {

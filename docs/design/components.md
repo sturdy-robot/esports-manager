@@ -104,7 +104,7 @@ In tables, lists and cards, `Morale`, `Form` and `Performance` show the icon alo
 | `BottomBar` | Up to five places, in a small window | The main button is above it. With very large text only the current place has its word | Native nav |
 | `TopBar` | The user's team, and what works on every page | Under the team: the day, and its place in the league once it has played. Home has the day as its title, so the bar leaves it out there | Native header |
 | `PlaceLink` | One place in either bar | A line marks the current one. A number says how many things there need the user | Native link |
-| `Tabs` | Parts of one thing | Wrap when labels are long | Radix Tabs |
+| `Tabs` | Parts of one thing | Wrap when labels are long. A tab can show how many things there need the user | Radix Tabs |
 | `Steps` | A task with a fixed order | Finished steps have a tick and go back. Later ones wait. In compact only the current one shows its name | Native ordered list |
 | `BackLink` | Leaving a detail page | Says where it goes | Native link |
 | `Menu` | Actions that don't fit | Never the only way to something important | Radix Dropdown Menu |
@@ -143,7 +143,9 @@ The pulse around the user's pick stops when the user prefers less motion.
 | Component | Use it for | Rules | Built on |
 |---|---|---|---|
 | `MessageList` | What waits for an answer | Grouped by the last day to answer, the soonest first. In a wide window a line marks the open one | Native list |
-| `Message` | One message | Who it is from, the last day, what they say, what the user needs to know, the answers, and what happens without one. Afterwards it shows what came of the answer | `Card`, `AnswerGroup`, `DelegateButton` |
+| `Message` | One message | Who it is from, the last day, what they say, what the user needs to know, the answers, and what happens without one. Afterwards it shows what came of the answer. In a small window it is a page of its own | `Card`, `AnswerGroup`, `DelegateButton` |
+
+`Known` says what the user has learned about a player, and how much they trust the user. It starts with "You don't know Pavio well yet".
 
 Leaving messages unanswered can't be undone, so it is a `Question`.
 

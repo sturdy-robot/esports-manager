@@ -179,6 +179,15 @@ const tournament = (id: string, name: string, full_name: string | null): Tournam
   logo: LOGO,
 });
 
+/** Another team of the league. */
+export function rival(id: string): TeamSummary {
+  const team = TEAMS.find((one) => one.id === id);
+  if (!team) {
+    throw new Error(`${id} isn't in the league`);
+  }
+  return team;
+}
+
 export const LAGOON = tournament("lagoon", "Lagoon League", null);
 
 const LINES: readonly TournamentLine[] = [

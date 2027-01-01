@@ -2,7 +2,11 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/** Moves the focus to the page's title, such as when what had it goes away. */
+/**
+ * Moves the focus to the page's title, such as when what had it goes away. On a
+ * page beside its list, the title is what the user opened there.
+ */
 export function focusTitle(): void {
-  document.querySelector("h1")?.focus();
+  const opened = document.querySelector<HTMLElement>("[data-opened]");
+  (opened ?? document.querySelector("h1"))?.focus();
 }

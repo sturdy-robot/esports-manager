@@ -11,6 +11,7 @@ import { OwnLineUp } from "../../components/OwnLineUp";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { useTournament } from "../../hooks/useTournaments";
 import { gameDay } from "../../lib/dates";
+import { NeedsYou } from "./NeedsYou";
 import { NextMatch } from "./NextMatch";
 
 /** Where the user's team stands today. */
@@ -29,11 +30,10 @@ export function Home({ career }: { readonly career: Career }) {
           <div className="min-w-0 @4xl:col-start-1 @4xl:row-start-1">
             <NextMatch career={career} />
           </div>
-          {league && (
-            <div className="min-w-0 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1">
-              <LeagueTable id={league} />
-            </div>
-          )}
+          <div className="flex min-w-0 flex-col gap-4 @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1">
+            <NeedsYou />
+            {league && <LeagueTable id={league} />}
+          </div>
           <div className="min-w-0 @4xl:col-start-1 @4xl:row-span-2 @4xl:row-start-2">
             <OwnLineUp />
           </div>
