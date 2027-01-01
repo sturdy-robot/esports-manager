@@ -197,7 +197,8 @@ fn reason(
     };
     let has_won = |(game, score): &(Match, Score)| {
         let (first, second) = score.games();
-        (first > second) == (game.teams.0 == *team)
+        let ours = if game.teams.0 == *team { first } else { second };
+        ours == first.max(second)
     };
     let (first, second) = last.0.teams.clone();
     let rival = if first == *team { second } else { first };
