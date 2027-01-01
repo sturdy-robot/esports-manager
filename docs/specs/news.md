@@ -66,6 +66,14 @@ How the world tells the user what happened. Things that need an answer never mix
 - An article keeps its excerpts, its scene and what happened. Its words follow the game's language, so they change when the user changes it. They also [follow the gender](packages.md#words-that-follow-a-name) of a team's name, as Portuguese needs.
 - The first version writes about matches, and satire. The other kinds of news come with what they are about, such as transfers and patches.
 
+### Regions and sides
+
+- **A portal belongs to a region, or to the whole world.** The user reads the portals of the region where they work now, and the worldwide ones. When they move to another region, its portals take over. Old articles stay as they were.
+- A portal writes mostly about its own region. It also reports the biggest news of the others, such as who won a league or a big upset.
+- **When a team of its region plays one from another region, the portal tells the match from its own team's side,** whether it won or lost. Between two teams of its region, or two from elsewhere, it takes no side.
+- **How a portal takes a result depends on what people expected, and that comes from how strong the teams are.** A win by the weaker team is a big moment. A win by the favourite is a normal day, and a defeat of the favourite is a bad one. No rule names a region. In the base world, Brazilian portals celebrate a win over a Korean team, and Korean portals are hard on a team that loses to a Brazilian one. In a mod where Brazil is the strongest region, it is the other way round.
+- The text follows the game's language, not the region's. Someone who plays in Korea with the game in English reads Korean portals in English.
+
 ### How an article is put together
 
 - **An article has a title, a summary and one to five paragraphs, and each is an excerpt of the same portal.** So each portal keeps its own voice.
@@ -244,4 +252,5 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 
 ## Open questions
 
-None.
+1. Today a harsh excerpt about the user's own team needs the **Harsher news** background. Should a portal also be harsh when the user's team was the favourite and lost to a team from another region? Recommended: yes, for any user, because that is what makes a strong region feel demanding.
+2. Regions get their own portals as their leagues are added. Until then, should the portals of the base world stay as they are? Recommended: Menos Esports, Bode Esports and Diário da Moita belong to Brazil, and The Frenemy and Comma Esports to the whole world.
