@@ -12,7 +12,7 @@ use crate::record::PlayerRecord;
 
 /// How often a player who can get each multi kill does, from the biggest. Out
 /// of a thousand.
-const MULTI_KILLS: [(u32, u32); 4] = [(5, 10), (4, 30), (3, 200), (2, 700)];
+const MULTI_KILLS: [(u32, u32); 4] = [(5, 6), (4, 25), (3, 60), (2, 450)];
 
 /// What a game means for a team.
 #[derive(Clone, Copy)]
@@ -65,11 +65,12 @@ impl<'a> Performer<'a> {
             weights.reflexes,
             weights.accuracy,
             weights.kiting,
+            weights.improvisation,
         ];
         let others = [
             weights.positioning,
-            weights.improvisation,
             weights.objective_control,
+            weights.game_sense,
         ];
         Self {
             id: member.id,
@@ -107,7 +108,7 @@ impl<'a> Performer<'a> {
         let points = 50
             + more(self.kills * 10, usual_kills) * 6 / 10
             + more(usual_deaths, self.deaths * 10) * 6 / 10
-            + more(took_part, 55) / 3
+            + more(took_part, 60) / 3
             + i64::from(self.swing) / 2
             + if has_won { 7 } else { -7 }
             + if self.deaths == 0 { 6 } else { 0 };
@@ -163,7 +164,7 @@ pub(super) fn fight(
         for one in killers.iter_mut() {
             if one.id == killer {
                 one.kills += 1;
-            } else if Chance::out_of_1000(400 + one.helps * 50).happens(random) {
+            } else if Chance::out_of_1000(500 + one.helps * 40).happens(random) {
                 one.assists += 1;
             }
         }
