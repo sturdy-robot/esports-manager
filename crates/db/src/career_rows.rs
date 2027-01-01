@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use app::Now;
+use app::{Now, SaveName};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 use domain::{About, Background, BackgroundId, Coach, Country, Effect};
@@ -136,16 +136,25 @@ pub(crate) struct StampRow {
     career: i64,
     seed: i64,
     made: i64,
+    kind: String,
+    name: Option<String>,
 }
 
+const FIRST_DAY: &str = "first_day";
+const AUTOMATIC: &str = "automatic";
+pub(crate) const NAMED: &str = "named";
+
 impl StampRow {
-    pub(crate) const fn new(stamp: Stamp) -> Self {
+    /// The save that a career begins with.
+    pub(crate) fn first_day(stamp: Stamp) -> Self {
         let Stamp { career, seed, made } = stamp;
         Self {
             id: 1,
             career: career.cast_signed(),
             seed: seed.cast_signed(),
             made,
+            kind: FIRST_DAY.to_owned(),
+            name: None,
         }
     }
 
@@ -154,6 +163,16 @@ impl StampRow {
             career: self.career.cast_unsigned(),
             seed: self.seed.cast_unsigned(),
             made: self.made,
+        }
+    }
+
+    pub(crate) fn save_name(&self) -> Result<SaveName, SaveError> {
+        let of = "the save";
+        match (self.kind.as_str(), &self.name) {
+            (FIRST_DAY, None) => Ok(SaveName::FirstDay),
+            (AUTOMATIC, None) => Ok(SaveName::Automatic),
+            (NAMED, Some(text)) => Ok(SaveName::Own(name(text, of)?)),
+            (kind, _) => Err(bad(kind, "kind", of)),
         }
     }
 }

@@ -79,7 +79,7 @@ fn career(connection: &mut SqliteConnection, beginning: Beginning<'_>) -> Result
         now,
     } = beginning;
     insert_into(stamp::table)
-        .values(StampRow::new(stamp))
+        .values(StampRow::first_day(stamp))
         .execute(connection)?;
     insert_into(coach::table)
         .values(CoachRow::new(coach))

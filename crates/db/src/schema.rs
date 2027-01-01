@@ -70,6 +70,8 @@ diesel::table! {
         career -> BigInt,
         seed -> BigInt,
         made -> BigInt,
+        kind -> Text,
+        name -> Nullable<Text>,
     }
 }
 

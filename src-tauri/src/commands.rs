@@ -139,7 +139,7 @@ pub(crate) fn save_settings(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::fs;
     use std::path::Path;
 
@@ -153,7 +153,7 @@ mod tests {
 
     use crate::new_game::{BaseWorld, stamp};
 
-    fn choices(team: &str) -> Choices {
+    pub(crate) fn choices(team: &str) -> Choices {
         Choices {
             team: team.to_owned(),
             start: Start::Roster,
@@ -166,7 +166,7 @@ mod tests {
     }
 
     /// The game with its saves in `home` and its world in `world`.
-    fn app_in(home: &Path, world: &'static str) -> App<MockRuntime> {
+    pub(crate) fn app_in(home: &Path, world: &'static str) -> App<MockRuntime> {
         let app = tauri::test::mock_app();
         app.manage(BaseWorld::at(world));
         app.manage(Saves::resume(home.to_owned(), stamp));
