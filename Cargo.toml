@@ -29,7 +29,7 @@ anyhow = "1.0"
 base64 = "0.23.1"
 cargo_metadata = "0.23.1"
 # Only `db` uses Diesel, and it compiles SQLite into the game (ADR 0004).
-diesel = { version = "2.4", default-features = false, features = ["32-column-tables", "sqlite"] }
+diesel = { version = "2.4", default-features = false, features = ["32-column-tables", "returning_clauses_for_sqlite_3_35", "sqlite"] }
 diesel_migrations = { version = "2.4", default-features = false, features = ["sqlite"] }
 clap = { version = "4.6", features = ["derive"] }
 fluent-bundle = "0.16.0"
@@ -39,6 +39,9 @@ getrandom = { version = "0.4", features = ["std"] }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
 # No time zones (ADR 0012).
 jiff = { version = "1.1", default-features = false, features = ["std"] }
+# Only what game code receives (ADR 0013). A save's results depend on both.
+rand = { version = "0.10.5", default-features = false }
+rand_chacha = { version = "0.10.1", default-features = false }
 regex = "1.12"
 roxmltree = "0.21"
 ron = "0.12.3"

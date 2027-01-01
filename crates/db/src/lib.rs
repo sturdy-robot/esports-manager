@@ -4,6 +4,7 @@
 
 //! Stores each save in one `SQLite` file (ADR 0004).
 
+mod bracket_rows;
 mod career_rows;
 mod error;
 mod exchange;
@@ -15,6 +16,9 @@ mod rows;
 mod saves;
 mod schema;
 mod summary;
+mod tournament_read;
+mod tournament_rows;
+mod tournament_write;
 mod write;
 
 pub use error::SaveError;

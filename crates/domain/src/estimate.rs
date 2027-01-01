@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use crate::hash;
+
 /// What someone from outside knows about a number from 1 to 99: that it is one
 /// of these. Both ends are included.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,19 +62,11 @@ impl Estimate {
     }
 }
 
-/// FNV-1a. Rust's own hashes may change with its version, and then every
-/// estimate would move.
-fn hash(text: &str) -> u64 {
-    text.bytes().fold(0xcbf2_9ce4_8422_2325, |hash, byte| {
-        (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
-    })
-}
-
 #[cfg(test)]
 mod tests {
     use std::collections::BTreeSet;
 
-    use super::{Estimate, hash};
+    use super::Estimate;
 
     fn people() -> impl Iterator<Item = String> {
         (0..50).map(|number| format!("ovr player:p{number}"))
@@ -123,12 +117,5 @@ mod tests {
         for times in places {
             assert!((900..1100).contains(&times), "{places:?}");
         }
-    }
-
-    /// If this fails, every estimate in every career has moved.
-    #[test]
-    fn the_hash_never_changes() {
-        assert_eq!(hash(""), 0xcbf2_9ce4_8422_2325);
-        assert_eq!(hash("ovr player:pavio"), 0x7768_e532_548f_4d5a);
     }
 }

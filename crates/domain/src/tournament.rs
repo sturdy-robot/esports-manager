@@ -12,7 +12,9 @@ pub use bracket::{Bracket, BracketMatch, Side};
 pub use round_robin::{MatchDay, RoundRobin, Weekdays};
 pub use stages::{BadStage, Entrants, Places, Play, Stage, Stages};
 
-use crate::{Id, Keyed, Kind, Name, RegionId, TeamId};
+use jiff::civil::Date;
+
+use crate::{BestOf, Id, Keyed, Kind, Name, RegionId, TeamId};
 
 /// Marks the id of a tournament.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -47,6 +49,17 @@ pub struct Split {
     pub name: Name,
     /// What is played in it.
     pub stages: Stages,
+}
+
+/// Two teams that will play each other.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Match {
+    /// The day.
+    pub date: Date,
+    /// How long it is.
+    pub best_of: BestOf,
+    /// Who plays. The first one comes first everywhere.
+    pub teams: (TeamId, TeamId),
 }
 
 /// Teams in an order that matters. None is there twice.

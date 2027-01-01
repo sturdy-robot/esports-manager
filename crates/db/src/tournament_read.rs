@@ -1,0 +1,215 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+use app::Svg;
+use diesel::SqliteConnection;
+use diesel::prelude::*;
+use domain::{
+    Bracket, Entrants, Key, Keyed, Match, Places, Play, RoundRobin, Side, Split, Stage, Stages,
+    TeamId, TeamList, Tournament, TournamentId, Weekday, Weekdays,
+};
+
+use crate::bracket_rows::{BracketMatchRow, BracketPlaceRow};
+use crate::rows::{bad, id, name};
+use crate::schema::{
+    bracket_matches, bracket_places, matches, round_robin_days, round_robins, splits,
+    stage_sources, stages, tournament_teams, tournaments,
+};
+use crate::tournament_rows::{
+    MatchRow, RoundRobinRow, SourceRow, SplitRow, StageKind, StageRow, Title, TournamentRow,
+    WeekdayRow, key,
+};
+use crate::{SaveError, SaveFile};
+
+impl SaveFile {
+    /// One tournament and its logo.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the save is damaged, or has no such tournament.
+    pub fn tournament(
+        &mut self,
+        id: &TournamentId,
+    ) -> Result<(Tournament, Option<Svg>), SaveError> {
+        tournament(&mut self.connection, id)
+    }
+
+    /// The matches of a split in one season that are known, with their stages.
+    /// They are in the order of the stages, and then of each stage's own.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the save is damaged.
+    pub fn matches(
+        &mut self,
+        tournament: &TournamentId,
+        split: &Key,
+        season: u16,
+    ) -> Result<Vec<(Key, Match)>, SaveError> {
+        let of = format!("{tournament}/{split}");
+        let rows: Vec<(String, MatchRow)> = matches::table
+            .inner_join(stages::table.inner_join(splits::table))
+            .filter(splits::tournament.eq(tournament.to_string()))
+            .filter(splits::key.eq(split.to_string()))
+            .filter(matches::season.eq(i32::from(season)))
+            .order((stages::place, matches::number))
+            .select((stages::key, MatchRow::as_select()))
+            .load(&mut self.connection)?;
+        rows.iter()
+            .map(|(stage, row)| Ok((key(stage, &of)?, row.read(&of)?)))
+            .collect()
+    }
+}
+
+fn tournament(
+    connection: &mut SqliteConnection,
+    id: &TournamentId,
+) -> Result<(Tournament, Option<Svg>), SaveError> {
+    let of = id.to_string();
+    let row: TournamentRow = tournaments::table
+        .find(&of)
+        .select(TournamentRow::as_select())
+        .first(connection)?;
+    let Title {
+        name,
+        full_name,
+        region,
+        logo,
+    } = row.read()?;
+    let teams = teams(connection, &of)?;
+    let rows: Vec<SplitRow> = splits::table
+        .filter(splits::tournament.eq(&of))
+        .order(splits::place)
+        .select(SplitRow::as_select())
+        .load(connection)?;
+    let splits = rows
+        .iter()
+        .map(|row| split(connection, row, teams.as_slice().len(), &of))
+        .collect::<Result<_, _>>()?;
+    let tournament = Tournament {
+        name,
+        full_name,
+        region,
+        teams,
+        splits: keyed(splits, "splits", &of)?,
+    };
+    Ok((tournament, logo))
+}
+
+fn keyed<T>(things: Vec<(Key, T)>, what: &'static str, of: &str) -> Result<Keyed<T>, SaveError> {
+    // The tables refuse a key that is there twice.
+    Keyed::new(things).map_err(|_| bad("nothing", what, of))
+}
+
+fn teams(connection: &mut SqliteConnection, tournament: &str) -> Result<TeamList, SaveError> {
+    let rows: Vec<String> = tournament_teams::table
+        .filter(tournament_teams::tournament.eq(tournament))
+        .order(tournament_teams::place)
+        .select(tournament_teams::team)
+        .load(connection)?;
+    let teams = rows
+        .iter()
+        .map(|team| id(team, "team", tournament))
+        .collect::<Result<Vec<TeamId>, _>>()?;
+    TeamList::new(teams).map_err(|team| bad(&team, "second place", tournament))
+}
+
+fn split(
+    connection: &mut SqliteConnection,
+    row: &SplitRow,
+    teams: usize,
+    tournament: &str,
+) -> Result<(Key, Split), SaveError> {
+    let of = format!("{tournament}/{}", row.key);
+    let rows: Vec<StageRow> = stages::table
+        .filter(stages::split.eq(row.id))
+        .order(stages::place)
+        .select(StageRow::as_select())
+        .load(connection)?;
+    let stages = rows
+        .iter()
+        .map(|row| stage(connection, row, &of))
+        .collect::<Result<_, _>>()?;
+    let stages = Stages::new(teams, keyed(stages, "stages", &of)?);
+    let split = Split {
+        name: name(&row.name, &of)?,
+        stages: stages.map_err(|(stage, _)| bad(&stage, "stage", &of))?,
+    };
+    Ok((key(&row.key, tournament)?, split))
+}
+
+fn stage(
+    connection: &mut SqliteConnection,
+    row: &StageRow,
+    split: &str,
+) -> Result<(Key, Stage), SaveError> {
+    let of = format!("{split}/{}", row.key);
+    let sources: Vec<SourceRow> = stage_sources::table
+        .filter(stage_sources::stage.eq(row.id))
+        .order(stage_sources::place)
+        .select(SourceRow::as_select())
+        .load(connection)?;
+    let sources = sources
+        .iter()
+        .map(|source| source.read(&of))
+        .collect::<Result<Vec<Places>, _>>()?;
+    let stage = Stage {
+        name: name(&row.name, &of)?,
+        entrants: if sources.is_empty() {
+            Entrants::Everyone
+        } else {
+            Entrants::From(sources)
+        },
+        play: match row.kind(&of)? {
+            StageKind::RoundRobin => Play::RoundRobin(round_robin(connection, row.id, &of)?),
+            StageKind::Bracket => Play::Bracket(bracket(connection, row.id, &of)?),
+        },
+    };
+    Ok((key(&row.key, split)?, stage))
+}
+
+fn round_robin(
+    connection: &mut SqliteConnection,
+    stage: i32,
+    of: &str,
+) -> Result<RoundRobin, SaveError> {
+    let days: Vec<WeekdayRow> = round_robin_days::table
+        .filter(round_robin_days::stage.eq(stage))
+        .select(WeekdayRow::as_select())
+        .load(connection)?;
+    let days = days
+        .iter()
+        .map(|day| day.read(of))
+        .collect::<Result<Vec<Weekday>, _>>()?;
+    let days = Weekdays::new(days).ok_or_else(|| bad("nothing", "days of the week", of))?;
+    let row: RoundRobinRow = round_robins::table
+        .find(stage)
+        .select(RoundRobinRow::as_select())
+        .first(connection)?;
+    row.read(days, of)
+}
+
+fn bracket(connection: &mut SqliteConnection, stage: i32, of: &str) -> Result<Bracket, SaveError> {
+    let rows: Vec<BracketMatchRow> = bracket_matches::table
+        .filter(bracket_matches::stage.eq(stage))
+        .order(bracket_matches::place)
+        .select(BracketMatchRow::as_select())
+        .load(connection)?;
+    let matches = rows
+        .iter()
+        .map(|row| row.read(of))
+        .collect::<Result<_, _>>()?;
+    let places: Vec<BracketPlaceRow> = bracket_places::table
+        .filter(bracket_places::stage.eq(stage))
+        .order(bracket_places::place)
+        .select(BracketPlaceRow::as_select())
+        .load(connection)?;
+    Ok(Bracket {
+        matches: keyed(matches, "matches", of)?,
+        ranking: places
+            .iter()
+            .map(|row| row.read(of))
+            .collect::<Result<Vec<Side>, _>>()?,
+    })
+}

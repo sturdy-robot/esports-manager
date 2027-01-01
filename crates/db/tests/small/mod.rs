@@ -5,6 +5,8 @@
 //! A small world where every value of a player is different, so two columns
 //! that change places can't go unnoticed.
 
+mod cup;
+
 use std::collections::BTreeMap;
 
 use app::{CoachPicture, GenreContent, Image, ImageFormat, Now, PackageInfo, Svg, World};
@@ -159,11 +161,11 @@ pub(crate) fn world() -> World {
         )]),
         teams: BTreeMap::from([
             (ours.clone(), team("Us", "US")),
-            (theirs, team("Them", "THM")),
+            (theirs.clone(), team("Them", "THM")),
         ]),
-        logos: BTreeMap::from([(ours, Svg("<svg/>".to_owned()))]),
-        tournaments: BTreeMap::new(),
-        tournament_logos: BTreeMap::new(),
+        logos: BTreeMap::from([(ours.clone(), Svg("<svg/>".to_owned()))]),
+        tournaments: cup::both(&ours, &theirs),
+        tournament_logos: cup::logos(),
         pictures: pictures(),
         genre: GenreContent::Moba(moba::Content {
             roles: BTreeMap::from([("role:mid".parse().unwrap(), role)]),

@@ -11,12 +11,12 @@ mod tamper;
 
 use std::fs;
 
-use app::{CoachPicture, GenreContent, Image, ImageFormat, Now, Save};
+use app::{CoachPicture, FIRST_SEASON, GenreContent, Image, ImageFormat, Now, Save, first_draws};
 use db::{SaveError, SaveFile};
 use diesel::dsl::{select, sql};
 use diesel::sql_types::Text;
 use diesel::{Connection, RunQueryDsl, SqliteConnection};
-use domain::Effect;
+use domain::{Effect, Key};
 use helper::{STAMP, create, create_with, new_save};
 use small::{coach, drawn, now, world};
 use tamper::tamper;
@@ -25,7 +25,7 @@ use tamper::tamper;
 mod helper {
     use std::path::{Path, PathBuf};
 
-    use app::{CoachPicture, Now};
+    use app::{CoachPicture, Now, first_draws};
     use db::{Beginning, SaveError, SaveFile, Stamp};
     use tempfile::TempDir;
 
@@ -47,13 +47,15 @@ mod helper {
         picture: &CoachPicture,
         now: &Now,
     ) -> Result<SaveFile, SaveError> {
+        let world = world();
         let beginning = Beginning {
             stamp: STAMP,
             coach: &coach(),
             picture,
             now,
+            draws: &first_draws(&world, STAMP.seed),
         };
-        SaveFile::create(file, &world(), beginning)
+        SaveFile::create(file, &world, beginning)
     }
 
     pub(crate) fn new_save() -> (TempDir, PathBuf) {
@@ -99,6 +101,65 @@ fn a_save_gives_back_its_coach_and_its_stamp() {
     assert_eq!(kept, coach());
     let expected = world().backgrounds.remove(&kept.background);
     assert_eq!(Some(background), expected);
+}
+
+#[test]
+fn a_save_gives_back_its_tournaments() {
+    let (_home, file) = new_save();
+    let mut save = SaveFile::open(&file).unwrap();
+    let world = world();
+    assert_eq!(world.tournaments.len(), 2);
+    for (id, tournament) in world.tournaments {
+        let logo = world.tournament_logos.get(&id).cloned();
+        assert_eq!(save.tournament(&id).unwrap(), (tournament, logo));
+    }
+    let problem = save.tournament(&"tournament:none".parse().unwrap());
+    assert!(matches!(problem, Err(SaveError::Refused(_))));
+}
+
+#[test]
+fn a_save_gives_back_the_matches_of_one_split() {
+    let (_home, file) = new_save();
+    let mut save = SaveFile::open(&file).unwrap();
+    let draws = first_draws(&world(), STAMP.seed);
+    assert_eq!(draws.len(), 4);
+    for draw in draws {
+        let expected: Vec<_> = draw
+            .matches
+            .into_iter()
+            .map(|one| (draw.stage.clone(), one))
+            .collect();
+        assert_eq!(expected.len(), 4);
+        let mut matches = |season| save.matches(&draw.tournament, &draw.split, season).unwrap();
+        assert_eq!(matches(FIRST_SEASON), expected);
+        assert_eq!(matches(FIRST_SEASON + 1), []);
+    }
+}
+
+/// If this fails, careers that players already have can't be opened.
+#[test]
+fn the_words_for_sides_kinds_and_days_never_change() {
+    let (_home, file) = new_save();
+    let mut connection = SqliteConnection::establish(file.to_str().unwrap()).unwrap();
+    for (query, kept) in [
+        (
+            "SELECT group_concat(first_side || ' ' || second_side, ', ' ORDER BY stage, place) FROM bracket_matches WHERE stage = 2",
+            "seed:1 seed:2, winner:first loser:first",
+        ),
+        (
+            "SELECT group_concat(kind, ', ' ORDER BY id) FROM stages WHERE split = 1",
+            "round_robin, bracket, bracket",
+        ),
+        (
+            "SELECT group_concat(weekday, ', ' ORDER BY weekday) FROM round_robin_days WHERE stage = 1",
+            "6, 7",
+        ),
+    ] {
+        let text: String = select(sql::<Text>(&format!("({query})")))
+            .get_result(&mut connection)
+            .unwrap();
+        assert_eq!(text, kept);
+    }
 }
 
 // spec: GAME-012
@@ -297,6 +358,138 @@ const WRONG: &[(&str, &str)] = &[
         "`us` can't be the team of the career",
     ),
     (
+        "UPDATE tournaments SET name = ''",
+        "`` can't be the name of tournament:league",
+    ),
+    (
+        "UPDATE tournaments SET full_name = ' '",
+        "` ` can't be the name of tournament:league",
+    ),
+    (
+        "UPDATE tournaments SET region = 'brazil'",
+        "`brazil` can't be the region of tournament:league",
+    ),
+    (
+        "UPDATE tournament_teams SET team = 'us' WHERE place = 1",
+        "`us` can't be the team of tournament:league",
+    ),
+    (
+        "DELETE FROM splits",
+        "`nothing` can't be the splits of tournament:league",
+    ),
+    (
+        "UPDATE splits SET key = 'The Winter' WHERE place = 1",
+        "`The Winter` can't be the key of tournament:league",
+    ),
+    (
+        "UPDATE splits SET name = ''",
+        "`` can't be the name of tournament:league/winter",
+    ),
+    (
+        "DELETE FROM stages",
+        "`nothing` can't be the stages of tournament:league/winter",
+    ),
+    (
+        "UPDATE stages SET key = 'The Finals' WHERE key = 'finals'",
+        "`The Finals` can't be the key of tournament:league/winter",
+    ),
+    (
+        "UPDATE stages SET name = '' WHERE key = 'finals'",
+        "`` can't be the name of tournament:league/winter/finals",
+    ),
+    (
+        "UPDATE stages SET kind = 'swiss' WHERE key = 'finals'",
+        "`swiss` can't be the kind of tournament:league/winter/finals",
+    ),
+    (
+        "UPDATE stage_sources SET source = 'Regular'",
+        "`Regular` can't be the key of tournament:league/winter/playoffs",
+    ),
+    (
+        "UPDATE stage_sources SET source = 'nowhere'",
+        "`playoffs` can't be the stage of tournament:league/winter",
+    ),
+    (
+        "UPDATE stage_sources SET best = 0",
+        "`0` can't be the best place of tournament:league/winter/playoffs",
+    ),
+    (
+        "UPDATE stage_sources SET worst = 65",
+        "`65` can't be the worst place of tournament:league/winter/playoffs",
+    ),
+    (
+        "DELETE FROM round_robin_days",
+        "`nothing` can't be the days of the week of tournament:league/winter/regular",
+    ),
+    (
+        "UPDATE round_robin_days SET weekday = 8 WHERE weekday = 7",
+        "`8` can't be the day of the week of tournament:league/winter/regular",
+    ),
+    (
+        "UPDATE round_robin_days SET weekday = 300 WHERE weekday = 7",
+        "`300` can't be the day of the week of tournament:league/winter/regular",
+    ),
+    (
+        "UPDATE round_robins SET starts = '2027-02-30'",
+        "`2027-02-30` can't be the date of tournament:league/winter/regular",
+    ),
+    (
+        "UPDATE round_robins SET matches_a_day = 0",
+        "`0` can't be the number of matches in a day of tournament:league/winter/regular",
+    ),
+    (
+        "UPDATE round_robins SET times = 0",
+        "`0` can't be the number of meetings of tournament:league/winter/regular",
+    ),
+    (
+        "UPDATE round_robins SET best_of = 2",
+        "`2` can't be the length of a match of tournament:league/winter/regular",
+    ),
+    (
+        "DELETE FROM bracket_matches",
+        "`nothing` can't be the matches of tournament:league/winter/playoffs",
+    ),
+    (
+        "UPDATE bracket_matches SET key = 'The First' WHERE key = 'first'",
+        "`The First` can't be the key of tournament:league/winter/playoffs",
+    ),
+    (
+        "UPDATE bracket_matches SET date = 'soon'",
+        "`soon` can't be the date of tournament:league/winter/playoffs",
+    ),
+    (
+        "UPDATE bracket_matches SET best_of = 9",
+        "`9` can't be the length of a match of tournament:league/winter/playoffs",
+    ),
+    (
+        "UPDATE bracket_matches SET first_side = 'seed:0'",
+        "`seed:0` can't be the side of tournament:league/winter/playoffs",
+    ),
+    (
+        "UPDATE bracket_matches SET second_side = 'first'",
+        "`first` can't be the side of tournament:league/winter/playoffs",
+    ),
+    (
+        "UPDATE bracket_places SET side = 'winner:The First'",
+        "`winner:The First` can't be the side of tournament:league/winter/playoffs",
+    ),
+    (
+        "UPDATE matches SET date = 'soon'",
+        "`soon` can't be the date of tournament:league/winter",
+    ),
+    (
+        "UPDATE matches SET best_of = 4",
+        "`4` can't be the length of a match of tournament:league/winter",
+    ),
+    (
+        "UPDATE matches SET first_team = 'us'",
+        "`us` can't be the team of tournament:league/winter",
+    ),
+    (
+        "UPDATE matches SET second_team = 'us'",
+        "`us` can't be the team of tournament:league/winter",
+    ),
+    (
         "UPDATE teams SET name = ''",
         "`` can't be the name of team:us",
     ),
@@ -371,6 +564,8 @@ fn a_value_that_the_game_never_writes_is_named() {
         tamper(&file, change);
         let mut save = SaveFile::open(&file).unwrap();
         let team = team.parse().unwrap();
+        let league = "tournament:league".parse().unwrap();
+        let winter = Key::new("winter").unwrap();
         let problem = save
             .now()
             .map(drop)
@@ -378,7 +573,9 @@ fn a_value_that_the_game_never_writes_is_named() {
             .and_then(|()| save.players_of(&team).map(drop))
             .and_then(|()| save.pictures_of(&team).map(drop))
             .and_then(|()| Ok(save.coach().map(drop)?))
-            .and_then(|()| Ok(save.coach_picture().map(drop)?));
+            .and_then(|()| Ok(save.coach_picture().map(drop)?))
+            .and_then(|()| Ok(save.tournament(&league).map(drop)?))
+            .and_then(|()| Ok(save.matches(&league, &winter, FIRST_SEASON).map(drop)?));
         let problem = problem.unwrap_err();
         assert!(problem.detail.contains(detail), "{}", problem.detail);
     }
