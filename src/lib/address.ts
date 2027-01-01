@@ -2,7 +2,17 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+/** The first page of a career. */
+export const HOME = "#/home";
+export const SQUAD = "#/squad";
+/** Today's match, before and after it. */
+export const MATCH = "#/match";
 export const TOURNAMENTS = "#/tournaments";
+
+/** Opens a page, or the main menu without an address. */
+export function open(address: string): void {
+  window.location.hash = address;
+}
 
 /** The page of one tournament, such as `#/tournaments/tournament:cbloko`. */
 export function tournamentAddress(id: string): string {

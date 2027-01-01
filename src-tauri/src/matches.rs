@@ -1,0 +1,113 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! The commands that move time and show the matches of the user's team.
+
+use app::{BrokenSave, MatchToday, NotMoved, OwnMatch, Pictures};
+use db::Saves;
+use tauri::State;
+
+/// The next match of the user's team, if its calendar has one.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn get_next_match(saves: State<'_, Saves>) -> Result<Option<OwnMatch>, BrokenSave> {
+    Ok(saves.ask(app::next_match)?.flatten())
+}
+
+/// Today's match of the user's team, if there is one.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn get_match_today(saves: State<'_, Saves>) -> Result<Option<MatchToday>, BrokenSave> {
+    Ok(saves.ask(app::match_today)?.flatten())
+}
+
+/// The pictures of the players that the user's team meets today, or nothing
+/// outside a career.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn get_rival_pictures(saves: State<'_, Saves>) -> Result<Option<Pictures>, BrokenSave> {
+    saves.ask(app::rival_pictures)
+}
+
+/// Moves time forward to the next thing that needs the user.
+// Each day writes a file, and `async` keeps the window alive.
+#[tauri::command(async)]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn go_on(saves: State<'_, Saves>) -> Result<(), NotMoved> {
+    app::go_on(saves.inner())
+}
+
+/// Plays today's match of the user's team, and the others of the day.
+#[tauri::command(async)]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn play_match(saves: State<'_, Saves>) -> Result<(), NotMoved> {
+    app::play_match(saves.inner())
+}
+
+#[cfg(test)]
+mod tests {
+    use app::{Choices, Start};
+    use tauri::Manager;
+
+    use crate::commands;
+    use crate::commands::tests::{app_in, choices};
+
+    // spec: LOOP-001
+    // spec: MTCH-007
+    #[test]
+    fn a_new_career_reaches_its_first_match_and_plays_it() {
+        let home = tempfile::tempdir().unwrap();
+        let app = app_in(home.path(), "../content/base");
+        assert_eq!(super::go_on(app.state()), Ok(()));
+        assert_eq!(super::get_next_match(app.state()), Ok(None));
+        assert_eq!(super::get_match_today(app.state()), Ok(None));
+        assert_eq!(super::get_rival_pictures(app.state()), Ok(None));
+        let start = Choices {
+            start: Start::Season,
+            ..choices("team:maen")
+        };
+        commands::start_career(app.state(), app.state(), start).unwrap();
+        let next = super::get_next_match(app.state()).unwrap().unwrap();
+        assert_eq!(super::get_match_today(app.state()), Ok(None));
+
+        super::go_on(app.state()).unwrap();
+        let career = commands::get_career(app.state()).unwrap().unwrap();
+        assert_eq!(
+            (career.today, career.has_match_today),
+            (next.day.clone(), true)
+        );
+        let today = super::get_match_today(app.state()).unwrap().unwrap();
+        assert_eq!((&today.game, today.rivals.len()), (&next, 5));
+        let pictures = super::get_rival_pictures(app.state()).unwrap().unwrap();
+        assert!(
+            today
+                .rivals
+                .iter()
+                .all(|one| pictures.contains_key(&one.id))
+        );
+
+        super::play_match(app.state()).unwrap();
+        let career = commands::get_career(app.state()).unwrap().unwrap();
+        assert!(!career.has_match_today && career.league.unwrap().place.is_some());
+        let over = super::get_match_today(app.state()).unwrap().unwrap();
+        assert!(over.game.score.is_some());
+        let next = super::get_next_match(app.state()).unwrap().unwrap();
+        assert_ne!(next.day, over.game.day);
+    }
+}

@@ -16,7 +16,11 @@ import { TEAM } from "./team";
 
 const LOGO = TEAM.logo ?? null;
 
-const TODAY = "2027-02-10";
+/** The day of a career, and whether its matches are over. */
+export interface Moment {
+  readonly today: string;
+  readonly isPlayed: boolean;
+}
 
 const TEAMS: readonly TeamSummary[] = [
   TEAM,
@@ -64,7 +68,7 @@ const DAYS: readonly (readonly [string, readonly (readonly [number, number])[]])
     ],
   ],
   [
-    TODAY,
+    "2027-02-10",
     [
       [0, 5],
       [4, 7],
@@ -85,34 +89,42 @@ const DAYS: readonly (readonly [string, readonly (readonly [number, number])[]])
 
 const idOf = (place: number) => TEAMS[place]?.id ?? "";
 
-const days: readonly MatchDayView[] = DAYS.map(([day, pairs], index) => ({
-  number: index + 1,
-  day,
-  matches: pairs.map(([winner, loser], order) => {
-    // The winner isn't always the team that comes first.
-    const isSwapped = order % 2 === 1;
-    return {
-      first: idOf(isSwapped ? loser : winner),
-      second: idOf(isSwapped ? winner : loser),
-      hour: 13 + order,
-      score: day < TODAY ? (isSwapped ? [0, 1] : [1, 0]) : null,
-    };
-  }),
-}));
+/** The days on which every team plays. */
+export const MATCH_DAYS: readonly string[] = DAYS.map(([day]) => day);
 
-function lines(): readonly TableLine[] {
-  const played = DAYS.filter(([day]) => day < TODAY).flatMap(([, pairs]) => pairs);
+const isOver = (day: string, { today, isPlayed }: Moment) =>
+  isPlayed ? day <= today : day < today;
+
+function days(moment: Moment): MatchDayView[] {
+  return DAYS.map(([day, pairs], index) => ({
+    number: index + 1,
+    day,
+    matches: pairs.map(([winner, loser], order) => {
+      // The winner isn't always the team that comes first.
+      const isSwapped = order % 2 === 1;
+      return {
+        first: idOf(isSwapped ? loser : winner),
+        second: idOf(isSwapped ? winner : loser),
+        hour: 13 + order,
+        score: isOver(day, moment) ? (isSwapped ? [0, 1] : [1, 0]) : null,
+      };
+    }),
+  }));
+}
+
+function lines(moment: Moment): readonly TableLine[] {
+  const played = DAYS.filter(([day]) => isOver(day, moment)).flatMap(([, pairs]) => pairs);
   return TEAMS.map(({ id }, team) => {
     const last = played.filter((pair) => pair.includes(team)).map(([winner]) => winner === team);
     const won = last.filter(Boolean).length;
-    return { team: id, won, lost: last.length - won, last };
+    return { team: id, won, lost: last.length - won, last: last.slice(-5) };
   })
     .sort((a, b) => b.won - a.won)
     .map((line, index) => ({ place: index + 1, ...line }));
 }
 
-function roundRobin(): RoundRobinView {
-  const table = lines();
+function roundRobin(moment: Moment): RoundRobinView {
+  const table = lines(moment);
   return {
     best_of: 1,
     table: [
@@ -123,18 +135,18 @@ function roundRobin(): RoundRobinView {
       },
       { leads_to: null, lines: table.slice(7) },
     ],
-    days: [...days],
+    days: days(moment),
   };
 }
 
-const STAGES: readonly StageView[] = [
+const stages = (moment: Moment): StageView[] => [
   {
     key: "regular",
     name: "Regular season",
     starts: "2027-01-16",
     ends: "2027-02-13",
     every_team: true,
-    round_robin: roundRobin(),
+    round_robin: roundRobin(moment),
   },
   {
     key: "play_in",
@@ -167,7 +179,7 @@ const tournament = (id: string, name: string, full_name: string | null): Tournam
   logo: LOGO,
 });
 
-const LAGOON = tournament("lagoon", "Lagoon League", null);
+export const LAGOON = tournament("lagoon", "Lagoon League", null);
 
 const LINES: readonly TournamentLine[] = [
   {
@@ -222,8 +234,24 @@ export function answerTournaments(wanted: string | null): readonly TournamentLin
   }
 }
 
+/** The page of the user's league, on a day of its first split. */
+export function tournamentPage(moment: Moment): TournamentPage {
+  return {
+    tournament: LAGOON,
+    region: "Brazil",
+    teams: Object.fromEntries(TEAMS.map((team) => [team.id, team])),
+    yours: TEAM.id,
+    today: moment.today,
+    splits: [...SPLITS],
+    split: CUP.key,
+    stages: stages(moment),
+    stage: "regular",
+  };
+}
+
 /** Only the first tournament has a page. */
 export function answerTournament(
+  page: TournamentPage,
   wanted: string | null,
   args: { readonly id: string; readonly split: string | null },
 ): TournamentPage | null {
@@ -233,16 +261,7 @@ export function answerTournament(
   if (args.id !== LAGOON.id) {
     return null;
   }
-  const isCup = args.split !== SPLIT_1.key;
-  return {
-    tournament: LAGOON,
-    region: "Brazil",
-    teams: Object.fromEntries(TEAMS.map((team) => [team.id, team])),
-    yours: TEAM.id,
-    today: TODAY,
-    splits: [...SPLITS],
-    split: isCup ? CUP.key : SPLIT_1.key,
-    stages: isCup ? [...STAGES] : STAGES.map(withoutCalendar),
-    stage: "regular",
-  };
+  return args.split === SPLIT_1.key
+    ? { ...page, split: SPLIT_1.key, stages: page.stages.map(withoutCalendar) }
+    : page;
 }

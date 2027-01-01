@@ -49,17 +49,24 @@ export function Result({ result, showWord = false }: ResultProps) {
 interface LastFiveProps {
   /** Up to five, from the oldest to the newest. */
   readonly results: readonly MatchResult[];
+  /** Outside a table, large text may need two lines. */
+  readonly canWrap?: boolean;
 }
 
 /** A team's last matches. One stop for the keyboard and for screen readers. */
-export function LastFive({ results }: LastFiveProps) {
+export function LastFive({ results, canWrap = false }: LastFiveProps) {
   const { l10n } = useLocalization();
   const names = results.map((result) => textOf(l10n, result).name).join(", ");
   const name = l10n.getString("last-matches", { results: names });
   return (
     <NameTip name={name}>
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard must reach the name too (SETT-006) */}
-      <span role="img" aria-label={name} tabIndex={0} className="inline-flex select-none gap-1">
+      <span
+        role="img"
+        aria-label={name}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard must reach the name too (SETT-006)
+        tabIndex={0}
+        className={`inline-flex select-none gap-1 ${canWrap ? "flex-wrap" : ""}`}
+      >
         {results.map((result, place) => (
           <span
             // biome-ignore lint/suspicious/noArrayIndexKey: a match has no other identity here, and its place is what it means

@@ -114,7 +114,7 @@ test("the list says what happens in each tournament", async ({ page }) => {
 
 test("a tournament opens from the list, and goes back", async ({ page }) => {
   await openList(page);
-  await page.getByRole("link", { name: "Lagoon League" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Lagoon League" }).click();
   await expect(title(page, "Lagoon League")).toBeFocused();
   // The place in the bar stays the current one.
   const place = page.locator('nav a[href="#/tournaments"]');

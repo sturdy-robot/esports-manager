@@ -4,10 +4,10 @@
 
 import { useLocalization } from "@fluent/react";
 import type { MatchDayView, MatchView, TeamSummary, TournamentPage } from "../../bindings";
-import { Card } from "../../components/ui/Card";
-import { Crest } from "../../components/ui/Crest";
-import { MARKED } from "../../components/ui/marked";
 import { gameDay } from "../../lib/dates";
+import { Card } from "../ui/Card";
+import { Crest } from "../ui/Crest";
+import { MARKED } from "../ui/marked";
 
 interface MatchDayProps {
   readonly day: MatchDayView;

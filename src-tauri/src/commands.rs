@@ -5,9 +5,9 @@
 //! Each command calls one use case. No game rules live here (ADR 0001).
 
 use app::{
-    About, BadPhoto, BrokenSave, Career, Choices, MatchToday, NoWorld, NotMoved, NotSaved,
-    NotStarted, Offer, OwnMatch, Part, Photo, Pictures, Settings, SettingsAtStart, SettingsStore,
-    Squad, TournamentLine, TournamentPage,
+    About, BadPhoto, BrokenSave, Career, Choices, NoWorld, NotSaved, NotStarted, Offer, Part,
+    Photo, Pictures, Settings, SettingsAtStart, SettingsStore, Squad, TournamentLine,
+    TournamentPage,
 };
 use data_folder::DataFolder;
 use db::Saves;
@@ -72,58 +72,6 @@ pub(crate) fn get_tournament(
 ) -> Result<Option<TournamentPage>, BrokenSave> {
     let page = saves.ask(|save| app::tournament_page(save, &id, split.as_deref()))?;
     Ok(page.flatten())
-}
-
-/// The next match of the user's team, if its calendar has one.
-#[tauri::command]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "Tauri passes its state by value"
-)]
-pub(crate) fn get_next_match(saves: State<'_, Saves>) -> Result<Option<OwnMatch>, BrokenSave> {
-    Ok(saves.ask(app::next_match)?.flatten())
-}
-
-/// Today's match of the user's team, if there is one.
-#[tauri::command]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "Tauri passes its state by value"
-)]
-pub(crate) fn get_match_today(saves: State<'_, Saves>) -> Result<Option<MatchToday>, BrokenSave> {
-    Ok(saves.ask(app::match_today)?.flatten())
-}
-
-/// The pictures of the players that the user's team meets today, or nothing
-/// outside a career.
-#[tauri::command]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "Tauri passes its state by value"
-)]
-pub(crate) fn get_rival_pictures(saves: State<'_, Saves>) -> Result<Option<Pictures>, BrokenSave> {
-    saves.ask(app::rival_pictures)
-}
-
-/// Moves time forward to the next thing that needs the user.
-// Each day writes a file, and `async` keeps the window alive.
-#[tauri::command(async)]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "Tauri passes its state by value"
-)]
-pub(crate) fn go_on(saves: State<'_, Saves>) -> Result<(), NotMoved> {
-    app::go_on(saves.inner())
-}
-
-/// Plays today's match of the user's team, and the others of the day.
-#[tauri::command(async)]
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "Tauri passes its state by value"
-)]
-pub(crate) fn play_match(saves: State<'_, Saves>) -> Result<(), NotMoved> {
-    app::play_match(saves.inner())
 }
 
 /// The pictures of the user's own players, or nothing outside a career.
@@ -306,49 +254,6 @@ pub(crate) mod tests {
         let matches: usize = regular.days.iter().map(|day| day.matches.len()).sum();
         assert_eq!((regular.days.len(), matches), (7, 28));
         assert_eq!(page(Some("split_2")).unwrap().split, "split_2");
-    }
-
-    // spec: LOOP-001
-    // spec: MTCH-007
-    #[test]
-    fn a_new_career_reaches_its_first_match_and_plays_it() {
-        let home = tempfile::tempdir().unwrap();
-        let app = app_in(home.path(), "../content/base");
-        assert_eq!(super::go_on(app.state()), Ok(()));
-        assert_eq!(super::get_next_match(app.state()), Ok(None));
-        assert_eq!(super::get_match_today(app.state()), Ok(None));
-        assert_eq!(super::get_rival_pictures(app.state()), Ok(None));
-        let start = Choices {
-            start: Start::Season,
-            ..choices("team:maen")
-        };
-        super::start_career(app.state(), app.state(), start).unwrap();
-        let next = super::get_next_match(app.state()).unwrap().unwrap();
-        assert_eq!(super::get_match_today(app.state()), Ok(None));
-
-        super::go_on(app.state()).unwrap();
-        let career = super::get_career(app.state()).unwrap().unwrap();
-        assert_eq!(
-            (career.today, career.has_match_today),
-            (next.day.clone(), true)
-        );
-        let today = super::get_match_today(app.state()).unwrap().unwrap();
-        assert_eq!((&today.game, today.rivals.len()), (&next, 5));
-        let pictures = super::get_rival_pictures(app.state()).unwrap().unwrap();
-        assert!(
-            today
-                .rivals
-                .iter()
-                .all(|one| pictures.contains_key(&one.id))
-        );
-
-        super::play_match(app.state()).unwrap();
-        let career = super::get_career(app.state()).unwrap().unwrap();
-        assert!(!career.has_match_today && career.league.unwrap().place.is_some());
-        let over = super::get_match_today(app.state()).unwrap().unwrap();
-        assert!(over.game.score.is_some());
-        let next = super::get_next_match(app.state()).unwrap().unwrap();
-        assert_ne!(next.day, over.game.day);
     }
 
     /// spec: PLYR-013

@@ -6,6 +6,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/geist/wght.css";
 import { App } from "./App";
+import { LowWindow } from "./components/LowWindow";
 import "./styles/index.css";
 
 if (import.meta.env.MODE === "e2e") {
@@ -32,5 +33,6 @@ const Page = await pageToShow();
 createRoot(root).render(
   <StrictMode>
     <Page />
+    <LowWindow />
   </StrictMode>,
 );

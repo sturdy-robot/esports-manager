@@ -7,8 +7,8 @@
 @import "tailwindcss";
 @import "./tokens.css";
 
-/* Too low for bars that stay, such as a page at 400%. Everything scrolls. */
-@custom-variant short (@media (max-height: 24rem));
+/* Too low for bars that stay, such as with very large text. Everything scrolls. LowWindow.tsx decides. */
+@custom-variant short (&:where([data-low] *));
 
 /* The window without the parts a phone's notch or buttons cover. */
 @utility h-window {
@@ -33,6 +33,8 @@
   --text-name--line-height: 1.75rem;
   --text-page: 1.625rem;
   --text-page--line-height: 2rem;
+  --text-score: 2.75rem;
+  --text-score--line-height: 3rem;
 
   --color-base-surface: var(--surface-base);
   --color-sunken: var(--surface-sunken);

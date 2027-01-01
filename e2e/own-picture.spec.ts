@@ -68,7 +68,7 @@ test("the coach gets the part of a photo that the user chose", async ({ page }) 
   await button(page, "Next").click();
   await expect(page.locator("main img[src^=data]").first()).toBeVisible();
   await button(page, "Start").click();
-  await expect(page.getByRole("heading", { name: "Squad" })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1, name: /February/ })).toBeFocused();
   const started = await page.evaluate(() => sessionStorage.getItem("started"));
   const choices = JSON.parse(started ?? "{}");
   expect(choices.picture).toEqual({ own: expect.stringMatching(/^data:image/) });

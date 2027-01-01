@@ -7,6 +7,8 @@ const SIZES = {
   row: "size-7",
   small: "size-8",
   normal: "size-10",
+  /** In a match, beside a larger name. */
+  match: "size-12",
   large: "size-18",
   /** Beside the title of its own page. */
   title: "size-11 md:size-16",

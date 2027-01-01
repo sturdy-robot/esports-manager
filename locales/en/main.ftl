@@ -582,3 +582,51 @@ match-best-of = Best of { $games }
 match-score = { $first } – { $second }
 # $hour is from 0 to 23
 match-time = { $hour }:00
+
+# The bars of a career
+career-place = { place-ordinal } in <league>{ $league }</league>
+career-continue = Continue
+# While time moves to the next day that needs the user
+career-moving = Moving on
+career-play-match = Play match
+career-not-moved = The game couldn't save the next day.
+career-damaged = This save is damaged. Load another one. { $detail }
+
+# Home and the day of a match
+# $place is a number, such as 1
+place-ordinal =
+    { $place ->
+        [one] { $place }st
+        [two] { $place }nd
+        [few] { $place }rd
+       *[other] { $place }th
+    }
+standings = Standings
+next-match = Next match
+next-match-none = No match ahead
+next-match-none-help = Until there is one, time stops every Monday.
+matches-failed = The game couldn't read your matches
+matches-failed-help = Your save didn't change. Try again.
+# $hour is from 0 to 23
+match-today-at = Today, { $hour }:00
+match-at = { DATETIME($day, weekday: "short", day: "numeric", month: "short") }, { $hour }:00
+match-title = Match
+# Read before the title of a match's page
+match-teams = { $us } against { $them }.
+match-leave = Back to Home
+match-leave-help = You can go back to Home until the match starts.
+match-rivals = What you know about { $team }
+match-play = Play
+match-playing = Playing
+match-won = You won!
+match-lost = You lost
+match-day-of = Match day { $number }, { $league }
+# Read in place of the large score
+match-final = { $us } { $ours }, { $them } { $theirs }
+match-changes = What changed
+# $now and $before are places, such as "4th"
+match-place-up = { $now }, up from { $before }
+match-place-down = { $now }, down from { $before }
+match-place-same = Still { $now }
+match-record = { $won } won and { $lost } lost
+match-to-home = Back to Home

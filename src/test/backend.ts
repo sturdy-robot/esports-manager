@@ -22,7 +22,7 @@ import type {
 import { OFFER } from "./offer";
 import { largePicture, PICTURE, photo } from "./picture";
 import { SavesStandIn } from "./saves";
-import { TEAM } from "./team";
+import { TimeStandIn } from "./time";
 import { answerTournament, answerTournaments } from "./tournaments";
 
 const about: About = { version: "1.2.3" };
@@ -30,11 +30,6 @@ const about: About = { version: "1.2.3" };
 function player(nickname: string, role: RoleSummary, age: number, ovr: number): SquadPlayer {
   return { id: `player:${nickname.toLowerCase()}`, nickname, role, age, ovr };
 }
-
-const career: Career = {
-  team: TEAM,
-  today: "2027-02-10",
-};
 
 const MID = { id: "role:mid", name: "Mid" };
 
@@ -51,14 +46,18 @@ const squad: Squad = {
 /** A page asks for another answer in its address, such as `/?squad=none`. */
 const wanted = (what: string) => new URLSearchParams(window.location.search).get(what);
 
+const time = new TimeStandIn(wanted("day"), wanted("move"));
+
 function answerCareer(): Career | null {
   switch (wanted("career")) {
     case "none":
-      return isStarted ? career : null;
+      return isStarted ? time.career() : null;
     case "broken":
       throw new Error("the save is broken");
+    case "free-agent":
+      return { ...time.career(), league: null };
     default:
-      return career;
+      return time.career();
   }
 }
 
@@ -200,6 +199,24 @@ function answerSaves(command: string, args: unknown): unknown {
   }
 }
 
+function answerNextMatch() {
+  switch (wanted("matches")) {
+    case "broken":
+      throw new Error("the matches are broken");
+    case "none":
+      return null;
+    default:
+      return time.next();
+  }
+}
+
+function answerMatchToday() {
+  if (wanted("matches") === "broken") {
+    throw new Error("the matches are broken");
+  }
+  return time.today();
+}
+
 /** Stands in for the Rust side in browser tests. */
 export function answerCommands(): void {
   mockWindows("main");
@@ -227,6 +244,16 @@ export function answerCommands(): void {
         return answerSettings();
       case "save_settings":
         return answerSave();
+      case "get_next_match":
+        return answerNextMatch();
+      case "get_match_today":
+        return answerMatchToday();
+      case "go_on":
+        return time.goOn();
+      case "play_match":
+        return time.play();
+      case "get_rival_pictures":
+        return { "player:zeca": PICTURE };
       case "get_squad_pictures":
       case "get_offered_pictures":
         return answerPictures();
@@ -236,6 +263,7 @@ export function answerCommands(): void {
         return answerTournaments(wanted("tournaments"));
       case "get_tournament":
         return answerTournament(
+          time.page(),
           wanted("tournaments"),
           args as { id: string; split: string | null },
         );
