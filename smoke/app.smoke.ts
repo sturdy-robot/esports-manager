@@ -210,7 +210,7 @@ async function playFirstMatch(app: WebdriverIO.Browser, team: string): Promise<s
 /** spec: NEWS-011. The match is in the news, in words from the real world. */
 async function checkNews(app: WebdriverIO.Browser, team: string): Promise<void> {
   await app.$("nav").$("a*=News").click();
-  const article = await app.$(`main article*=${team}`).getElement();
+  const article = await app.$("main").$(`article*=${team}`).getElement();
   await article.waitForDisplayed({ timeout: 20_000 });
   const words = (await article.getText()).replace(/\s+/g, " ");
   if (words.includes("{$")) {

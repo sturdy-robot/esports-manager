@@ -61,6 +61,7 @@ fn about(streak: Option<u32>) -> Article {
             winner: "team:them".parse().unwrap(),
             loser: "team:us".parse().unwrap(),
             games: (2, 1),
+            is_winner_second: true,
             streak,
         }),
     }

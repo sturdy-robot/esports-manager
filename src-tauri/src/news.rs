@@ -74,7 +74,7 @@ mod tests {
             .iter()
             .filter_map(|card| card.result.as_ref().map(|result| (card, result)))
             .filter(|(_, result)| {
-                let teams = [&result.winner.id, &result.loser.id];
+                let teams = [&result.first.team.id, &result.second.team.id];
                 teams.iter().any(|id| **id == "team:maen")
             })
             .collect();

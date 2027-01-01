@@ -40,13 +40,13 @@ How the world tells the user what happened. Things that need an answer never mix
 | Comma Esports | World news and patches |
 | Diário da Moita | Satire |
 
-- **Every article has a picture:** a drawn scene, with the logos and the score, one logo or a person's picture on top. The scene takes the main colours of the teams in the story, so the same one looks different each time. The winner is always on the left.
+- **Every article has a picture:** a drawn scene, with the logos and the score, one logo or a person's picture on top. The scene takes the main colours of the teams in the story, so the same one looks different each time. The teams and the score are in the order of the match, as everywhere else in the game. The words start with the winner's score.
 - Each scene is for one kind of news: results, transfers, rumours, patches, awards, interviews, satire, or the community. A scene can also be for one event, such as a comeback, and the game prefers it when that happens.
 - Between scenes that fit equally, the game takes the one it used longest ago. An article keeps its scene for good.
 
 ### Which articles appear
 
-- When the user's team has played, one article is about that match. A day with other matches in the user's league also gets one about the most surprising of them, the one whose winner had the lowest chance. The game never shows that chance. Both come out with the results, and have the date of the match.
+- When the user's team has played, one article is about that match. A day with other matches in the user's league also gets one about the most surprising of them, the one whose winner had the lowest chance. The game never shows that chance. Both come out with the results, and have the date of the match. The user's match leads.
 - Each day also has a 1 in 7 chance of a satirical article.
 - **An article tells a story that fits what happened.** What can happen in a match:
 

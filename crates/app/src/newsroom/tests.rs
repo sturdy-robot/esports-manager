@@ -101,19 +101,21 @@ fn the_users_match_gets_an_article() {
     };
     assert_eq!(article.day, today());
     assert_eq!(article.story.to_string(), "story:close");
-    let about = AboutMatch {
+    let mut about = AboutMatch {
         tournament: "tournament:cup".parse().unwrap(),
         winner: "team:strong".parse().unwrap(),
         loser: "team:us".parse().unwrap(),
         games: (2, 1),
+        is_winner_second: false,
         streak: None,
     };
-    assert_eq!(article.about, Some(about));
+    assert_eq!(article.about.as_ref(), Some(&about));
 
-    // The same match, written the other way around.
+    // The same match, listed the other way around.
+    about.is_winner_second = true;
     let won = result("us", "strong", (1, 2), 400);
     let other_way = written(&mut save(&[]), &[won]);
-    assert_eq!(other_way[0].about, article.about);
+    assert_eq!(other_way[0].about, Some(about));
     assert_eq!(other_way[0].story, article.story);
 }
 
@@ -134,7 +136,8 @@ fn only_the_most_surprising_other_match_gets_an_article() {
     let [one, _, upset] = others;
     let ours = result("us", "weak", (1, 0), 600);
     let both = told(&mut save(&[]), &[one, ours, upset]);
-    assert_eq!(both, ["story:win", "story:upset"]);
+    // The last one is the newest, so it leads the news.
+    assert_eq!(both, ["story:upset", "story:win"]);
 }
 
 #[test]
@@ -187,7 +190,7 @@ fn a_leader_has_played_three_matches() {
     // Today's other match counts too. With it, strong has the same record, and
     // it won against us.
     let passed = [won.clone(), result("strong", "weak", (1, 0), 600)];
-    assert_eq!(told(&mut save(&before), &passed)[0], "story:win");
+    assert_eq!(told(&mut save(&before), &passed)[1], "story:win");
 
     let mut elsewhere = save(&before);
     elsewhere.tournaments.clear();

@@ -115,6 +115,7 @@ pub(crate) struct ArticleRow {
     loser: Option<String>,
     won: Option<i32>,
     lost: Option<i32>,
+    winner_second: Option<i32>,
     streak: Option<i32>,
 }
 
@@ -138,6 +139,7 @@ impl ArticleRow {
             loser: about.map(|about| about.loser.to_string()),
             won: about.map(|about| about.games.0.into()),
             lost: about.map(|about| about.games.1.into()),
+            winner_second: about.map(|about| about.is_winner_second.into()),
             streak: streak.map(|streak| i32::try_from(streak).unwrap_or(i32::MAX)),
         }
     }
@@ -158,12 +160,13 @@ impl ArticleRow {
 
     fn about(&self, of: &str) -> Result<Option<AboutMatch>, SaveError> {
         // The table has all of these or none.
-        let (Some(tournament), Some(winner), Some(loser), Some(won), Some(lost)) = (
+        let (Some(tournament), Some(winner), Some(loser), Some(won), Some(lost), Some(second)) = (
             &self.tournament,
             &self.winner,
             &self.loser,
             self.won,
             self.lost,
+            self.winner_second,
         ) else {
             return Ok(None);
         };
@@ -174,6 +177,7 @@ impl ArticleRow {
             winner: id(winner, "winner", of)?,
             loser: id(loser, "loser", of)?,
             games: (games(won)?, games(lost)?),
+            is_winner_second: second != 0,
             streak: streak.transpose()?,
         }))
     }
