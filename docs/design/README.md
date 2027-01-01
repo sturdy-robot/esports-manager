@@ -120,7 +120,7 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 | Match | Play, pause, to the end, fight, tower, dragon, Baron, gold, ban, swap |
 | Performance | Terrible, bad, good, awesome, excellent, perfect |
 | Views | List, cards, tiers |
-| Signals | Warning, good to know, locked |
+| Signals | Warning, good to know, locked, last day to answer |
 
 ## Layout
 

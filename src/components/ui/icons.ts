@@ -59,6 +59,7 @@ export const ICONS = {
   "be-direct": "M4 5 H20 V16 H11 L7 20 V16 H4 Z M12 8 V11 M12 13.4 V13.6",
   "demand-more": "M6 12 L12 6 L18 12 M6 18 L12 12 L18 18",
   // Actions
+  clock: "M12 3.5 A8.5 8.5 0 1 1 12 20.5 A8.5 8.5 0 1 1 12 3.5 M12 7.5 V12.5 L15 14.5",
   continue: TO_THE_RIGHT,
   talk: "M4 5 H20 V16 H11 L7 20 V16 H4 Z",
   contract: "M6 3.5 H15 L19 7.5 V20.5 H6 Z M9.5 11 H15.5 M9.5 15 H15.5",

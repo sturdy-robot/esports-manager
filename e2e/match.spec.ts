@@ -8,6 +8,7 @@ import {
   expectAllTranslated,
   expectNothingClipped,
   expectTouchSized,
+  openIn,
 } from "./checks";
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
@@ -206,18 +207,6 @@ test("a team without a league or players still has a Home", async ({ page }) => 
   await expect(card(page, "Starters")).toContainText("No players yet");
   await expect(card(page, "Standings")).toHaveCount(0);
 });
-
-/** Opens a page in another language, on a day of the career. */
-async function openIn(page: Page, language: string, address: string): Promise<void> {
-  await page.goto(`/${address.split("#")[0]}#/settings`);
-  await page.getByRole("combobox").click();
-  await page.getByRole("option", { name: language }).click();
-  await page.evaluate((next) => {
-    window.location.hash = next;
-  }, address.split("#")[1] ?? "");
-  await expect(page.getByRole("combobox")).toHaveCount(0);
-  await expect(page.locator("h1")).toBeVisible();
-}
 
 const ADDRESSES = ["#/home", "?day=free#/home", "?day=over#/home", "#/match", "?day=played#/match"];
 

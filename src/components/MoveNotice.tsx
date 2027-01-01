@@ -8,6 +8,8 @@ import { focusTitle } from "../lib/focus";
 import { Banner } from "./ui/Banner";
 
 interface MoveNoticeProps {
+  /** What didn't happen. */
+  readonly title: string;
   readonly problem: NotMoved;
   readonly onRetry: () => void;
 }
@@ -23,13 +25,13 @@ function helpFor(l10n: ReactLocalization, problem: NotMoved): string {
   }
 }
 
-/** Why the day didn't end. Everything before it is safe. */
-export function MoveNotice({ problem, onRetry }: MoveNoticeProps) {
+/** Why the save didn't change. Everything before it is safe. */
+export function MoveNotice({ title, problem, onRetry }: MoveNoticeProps) {
   const { l10n } = useLocalization();
   return (
     <Banner
       kind="error"
-      title={l10n.getString("career-not-moved")}
+      title={title}
       help={helpFor(l10n, problem)}
       action={{
         label: l10n.getString("state-retry"),

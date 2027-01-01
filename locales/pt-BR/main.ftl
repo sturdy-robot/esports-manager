@@ -211,7 +211,11 @@ place-group-team = Equipe
 place-group-market = Mercado
 place-group-scene = Cenário
 # Read after a place's name, such as "Inbox, 3 need you"
-place-waiting = { $count } precisam de você
+place-waiting =
+    { $count ->
+        [one] { $count } espera por você
+       *[other] { $count } esperam por você
+    }
 
 settings-display = Tela
 settings-leave = Menu inicial
@@ -634,3 +638,174 @@ match-record = { $won ->
        *[other] { $lost } derrotas
     }
 match-to-home = Voltar ao início
+
+# A caixa de entrada
+# Lido quando uma mensagem chega
+inbox-waiting =
+    { $count ->
+        [one] Uma mensagem espera por você
+       *[other] { $count } mensagens esperam por você
+    }
+inbox-open = Pendentes
+inbox-answered = Respondidas
+inbox-none = Ninguém precisa de você hoje
+inbox-none-help = Continuar avança até alguém precisar.
+inbox-none-answered = Nenhuma resposta ainda
+inbox-none-answered-help = O resultado de cada mensagem vai aparecer aqui.
+inbox-failed = Não foi possível abrir a caixa de entrada
+inbox-failed-help = Seu último jogo salvo está a salvo, e nenhuma mensagem se perdeu.
+message-wants-to-talk = { $player } quer conversar
+# O assunto da conversa. $rival é o outro time da última partida
+message-topic =
+    { $topic ->
+        [losing-streak] Derrotas seguidas
+       *[surprise-win] A vitória sobre { $rival }
+    }
+# O que a pessoa diz. $wording é 0, 1 ou 2, para não ser sempre igual
+message-opening =
+    { $topic ->
+        [losing-streak]
+            { $wording ->
+                [0] “Perder de novo doeu. Acho que a culpa foi minha.”
+                [1] “Mais uma derrota. Não consigo parar de pensar nisso.”
+               *[2] “Não sei o que está acontecendo com a gente. São sempre os mesmos erros.”
+            }
+       *[surprise-win]
+            { $wording ->
+                [0] “Depois de { $rival }, acho que dá para ganhar de qualquer um.”
+                [1] “Ganhamos de { $rival }! Ainda não caiu a ficha.”
+               *[2] “Você viu isso? Ninguém achava que a gente ia ganhar de { $rival }.”
+            }
+    }
+message-due-today = Responda hoje
+message-due-by = Responda até { DATETIME($day, weekday: "long") }
+# $words é uma lista, como "Tem cabeça quente e trabalha duro"
+message-known = { $words }.
+message-unknown = Você ainda não conhece { $player } bem.
+message-trust =
+    { $trust ->
+        [none] Não confia em você.
+        [doubts] Tem dúvidas sobre você.
+        [some] Confia um pouco em você.
+        [good] Confia em você.
+       *[full] Confia totalmente em você.
+    }
+player-description =
+    { $description ->
+        [ambitious] tem ambição
+        [easy-going] leva tudo numa boa
+        [loyal] veste a camisa
+        [restless] não para em time nenhum
+        [hot-headed] tem cabeça quente
+        [calm] mantém a calma
+        [hard-working] trabalha duro
+        [laid-back] vai no seu próprio ritmo
+        [proud] se acha demais
+        [modest] tem modéstia
+        [team-player] pensa no time
+       *[reserved] fala pouco
+    }
+message-unanswered = Se você não responder, { $player } vai achar que você não liga.
+answer-listen = Ouvir
+answer-encourage = Incentivar
+answer-be-direct = Ir direto ao ponto
+answer-demand-more = Exigir mais
+answer-saving = Conversando
+answer-not-saved = Não foi possível salvar sua resposta.
+# O resultado da conversa
+message-outcome =
+    { $outcome ->
+        [great] { $player } está muito melhor
+        [good] { $player } gostou da conversa
+        [cold] { $player } não se convenceu
+        [bad] { $player } ficou com raiva de você
+       *[ignored] { $player } acha que você não liga
+    }
+message-you =
+    { $approach ->
+        [listen] Você ouviu
+        [encourage] Você incentivou
+        [be-direct] Você foi direto ao ponto
+        [demand-more] Você exigiu mais
+       *[none] Você não respondeu
+    }
+message-reply =
+    { $approach ->
+        [listen]
+            { $outcome ->
+                [great] “Valeu por me ouvir. Tirei um peso das costas.”
+                [good] “Só de falar já ajudou.”
+                [cold] “É isso? Você não vai dizer nada?”
+               *[bad] “Eu queria sua ajuda, e você ficou só olhando.”
+            }
+        [encourage]
+            { $outcome ->
+                [great] “Eu precisava ouvir isso. Pode contar comigo.”
+                [good] “Valeu, coach. Ajudou.”
+                [cold] “Valeu, mas isso não muda nada.”
+               *[bad] “Não preciso de elogio vazio.”
+            }
+        [be-direct]
+            { $outcome ->
+                [great] “É verdade. Ainda bem que alguém falou.”
+                [good] “Justo. Vou trabalhar nisso.”
+                [cold] “Dava para falar com mais jeito.”
+               *[bad] “Vim conversar, e você me ataca?”
+            }
+       *[demand-more]
+            { $outcome ->
+                [great] “Boa. Eu também quero mais. Bora!”
+                [good] “Beleza. Dá para melhorar.”
+                [cold] “Já estou fazendo o que posso.”
+               *[bad] “Para você nunca está bom, né?”
+            }
+    }
+message-trust-title = Confiança
+message-trust-change =
+    { $outcome ->
+        [great] Confia mais em você do que antes
+        [good] Confia mais em você do que antes
+       *[other] Confia menos em você do que antes
+    }
+message-left =
+    { $count ->
+        [0] Nenhuma mensagem restante.
+        [one] Falta uma mensagem.
+       *[other] Faltam { $count } mensagens.
+    }
+message-next = Próxima mensagem
+message-from = De
+message-about = Assunto
+message-answer = Sua resposta
+message-when = Quando
+message-outcome-title = O que aconteceu
+message-day = { DATETIME($day, weekday: "short", day: "numeric", month: "short") }
+message-answered =
+    { $approach ->
+        [listen] Ouviu
+        [encourage] Incentivou
+        [be-direct] Foi direto ao ponto
+        [demand-more] Exigiu mais
+       *[none] Sem resposta
+    }
+message-result =
+    { $outcome ->
+        [great] Ficou muito melhor
+        [good] Gostou da conversa
+        [cold] Não se convenceu
+        [bad] Ficou com raiva de você
+       *[ignored] Achou que você não liga
+    }
+# Continuar, com mensagens no último dia
+leave-question =
+    { $count ->
+        [one] Deixar uma mensagem sem resposta?
+       *[other] Deixar { $count } mensagens sem resposta?
+    }
+leave-effect = { $player } vai achar que você não liga.
+leave-help = Depois não dá mais para responder.
+leave-answer =
+    { $count ->
+        [one] Responder
+       *[other] Responder todas
+    }

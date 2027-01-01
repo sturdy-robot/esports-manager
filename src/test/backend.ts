@@ -5,6 +5,7 @@
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type {
   About,
+  Approach,
   BadPhoto,
   Career,
   Choices,
@@ -20,6 +21,7 @@ import type {
   Squad,
   SquadPlayer,
 } from "../bindings";
+import { InboxStandIn } from "./inbox";
 import { OFFER } from "./offer";
 import { largePicture, PICTURE, photo } from "./picture";
 import { SavesStandIn } from "./saves";
@@ -53,6 +55,7 @@ const squad: Squad = {
 const wanted = (what: string) => new URLSearchParams(window.location.search).get(what);
 
 const time = new TimeStandIn(wanted("day"), wanted("move"));
+const inbox = new InboxStandIn(wanted("inbox"));
 
 function answerCareer(): Career | null {
   switch (wanted("career")) {
@@ -254,8 +257,14 @@ export function answerCommands(): void {
         return answerNextMatch();
       case "get_match_today":
         return answerMatchToday();
+      case "get_inbox":
+        return inbox.list();
+      case "answer_message": {
+        const { number, approach } = args as { number: number; approach: Approach };
+        return inbox.answer(number, approach);
+      }
       case "go_on":
-        return time.goOn();
+        return inbox.goOn((args as { left: number[] }).left, () => time.goOn());
       case "play_match":
         return time.play();
       case "get_rival_pictures":

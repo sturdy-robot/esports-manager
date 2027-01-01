@@ -211,7 +211,11 @@ place-group-team = Team
 place-group-market = Market
 place-group-scene = Scene
 # Read after a place's name, such as "Inbox, 3 need you"
-place-waiting = { $count } need you
+place-waiting =
+    { $count ->
+        [one] { $count } needs you
+       *[other] { $count } need you
+    }
 
 settings-display = Display
 settings-leave = Main menu
@@ -631,3 +635,174 @@ match-place-down = { $now }, down from { $before }
 match-place-same = Still { $now }
 match-record = { $won } won and { $lost } lost
 match-to-home = Back to Home
+
+# The inbox
+# Read when a message arrives
+inbox-waiting =
+    { $count ->
+        [one] One message needs you
+       *[other] { $count } messages need you
+    }
+inbox-open = Needs you
+inbox-answered = Answered
+inbox-none = Nobody needs you today
+inbox-none-help = Continue moves on until someone does.
+inbox-none-answered = No answers yet
+inbox-none-answered-help = What came of each message will be here.
+inbox-failed = The inbox couldn't open
+inbox-failed-help = Your last save is safe, and no message is lost.
+message-wants-to-talk = { $player } wants to talk
+# What the talk is about. $rival is the other team of the last match
+message-topic =
+    { $topic ->
+        [losing-streak] Losses in a row
+       *[surprise-win] The win over { $rival }
+    }
+# What the player says. $wording is 0, 1 or 2, so they don't always say the same
+message-opening =
+    { $topic ->
+        [losing-streak]
+            { $wording ->
+                [0] “Losing again hurt. I think it was my fault.”
+                [1] “Another loss. I can't stop thinking about it.”
+               *[2] “I don't know what's wrong with us. It's always the same mistakes.”
+            }
+       *[surprise-win]
+            { $wording ->
+                [0] “After { $rival }, I think we can beat anyone.”
+                [1] “We beat { $rival }! It still hasn't sunk in.”
+               *[2] “Did you see that? Nobody thought we'd beat { $rival }.”
+            }
+    }
+message-due-today = Answer today
+message-due-by = Answer by { DATETIME($day, weekday: "long") }
+# $words is a list, such as "Hot-headed, hard-working"
+message-known = { $words }.
+message-unknown = You don't know { $player } well yet.
+message-trust =
+    { $trust ->
+        [none] Doesn't trust you.
+        [doubts] Has doubts about you.
+        [some] Trusts you a little.
+        [good] Trusts you.
+       *[full] Trusts you completely.
+    }
+player-description =
+    { $description ->
+        [ambitious] ambitious
+        [easy-going] easy-going
+        [loyal] loyal
+        [restless] restless
+        [hot-headed] hot-headed
+        [calm] calm
+        [hard-working] hard-working
+        [laid-back] laid-back
+        [proud] proud
+        [modest] modest
+        [team-player] a team player
+       *[reserved] reserved
+    }
+message-unanswered = If you don't answer, { $player } will feel ignored.
+answer-listen = Listen
+answer-encourage = Encourage
+answer-be-direct = Be direct
+answer-demand-more = Demand more
+answer-saving = Talking
+answer-not-saved = The game couldn't save your answer.
+# What came of the talk
+message-outcome =
+    { $outcome ->
+        [great] { $player } feels much better
+        [good] { $player } feels heard
+        [cold] { $player } isn't convinced
+        [bad] { $player } is upset with you
+       *[ignored] { $player } feels ignored
+    }
+message-you =
+    { $approach ->
+        [listen] You listened
+        [encourage] You encouraged
+        [be-direct] You were direct
+        [demand-more] You demanded more
+       *[none] You didn't answer
+    }
+message-reply =
+    { $approach ->
+        [listen]
+            { $outcome ->
+                [great] “Thanks for letting me talk. I feel a lot lighter.”
+                [good] “It helped just to say it out loud.”
+                [cold] “That's it? You have nothing to say?”
+               *[bad] “I wanted your help, and you just sat there.”
+            }
+        [encourage]
+            { $outcome ->
+                [great] “I needed to hear that. Count on me.”
+                [good] “Thanks, coach. That helped.”
+                [cold] “That's nice of you, but it doesn't change anything.”
+               *[bad] “I don't need you to flatter me.”
+            }
+        [be-direct]
+            { $outcome ->
+                [great] “You're right. I'm glad someone finally said it.”
+                [good] “Fair enough. I'll work on it.”
+                [cold] “You could have put that more nicely.”
+               *[bad] “I came here to talk, and you attack me?”
+            }
+       *[demand-more]
+            { $outcome ->
+                [great] “Good. I want more too. Let's go!”
+                [good] “All right. I can do better.”
+                [cold] “I'm already doing what I can.”
+               *[bad] “Nothing is ever enough for you, is it?”
+            }
+    }
+message-trust-title = Trust
+message-trust-change =
+    { $outcome ->
+        [great] Trusts you more than before
+        [good] Trusts you more than before
+       *[other] Trusts you less than before
+    }
+message-left =
+    { $count ->
+        [0] No messages left.
+        [one] One message left.
+       *[other] { $count } messages left.
+    }
+message-next = Next message
+message-from = From
+message-about = About
+message-answer = Your answer
+message-when = When
+message-outcome-title = What came of it
+message-day = { DATETIME($day, weekday: "short", day: "numeric", month: "short") }
+message-answered =
+    { $approach ->
+        [listen] Listened
+        [encourage] Encouraged
+        [be-direct] Was direct
+        [demand-more] Demanded more
+       *[none] No answer
+    }
+message-result =
+    { $outcome ->
+        [great] Felt much better
+        [good] Felt heard
+        [cold] Wasn't convinced
+        [bad] Got upset with you
+       *[ignored] Felt ignored
+    }
+# Continue, with messages on their last day
+leave-question =
+    { $count ->
+        [one] Leave a message unanswered?
+       *[other] Leave { $count } messages unanswered?
+    }
+leave-effect = { $player } will feel ignored.
+leave-help = You can't answer later.
+leave-answer =
+    { $count ->
+        [one] Answer it
+       *[other] Answer them
+    }

@@ -75,3 +75,19 @@ export async function expectTouchSized(page: Page): Promise<void> {
   );
   expect(small).toEqual([]);
 }
+
+/**
+ * Opens a page in another language. What comes before the `#` of the address
+ * asks the stand-in for a career, such as `?day=free#/home`.
+ */
+export async function openIn(page: Page, language: string, address: string): Promise<void> {
+  const [career = "", place = ""] = address.split("#");
+  await page.goto(`/${career}#/settings`);
+  await page.getByRole("combobox").click();
+  await page.getByRole("option", { name: language }).click();
+  await page.evaluate((next) => {
+    window.location.hash = next;
+  }, place);
+  await expect(page.getByRole("combobox")).toHaveCount(0);
+  await expect(page.locator("h1")).toBeVisible();
+}
