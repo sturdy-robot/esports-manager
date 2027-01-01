@@ -254,7 +254,8 @@ test("a save goes to a file that is named after the career", async ({ page }) =>
   await open(page);
   await save(page, /Before FURADA/).click();
   await button(page, "Export").click();
-  await expect(page.getByText(/^Exported “.Rafa\.sqlite.”\.$/)).toBeVisible();
+  // It is at the top, and the button can be far below it.
+  await expect(page.getByText(/^Exported “.Rafa\.sqlite.”\.$/)).toBeInViewport();
   const exported = await page.evaluate(() => sessionStorage.getItem("exported"));
   expect(exported).toMatch(/^before: .Rafa Moraes., .Jacaré Esports., .29 January 2027.$/);
   await expect(button(page, "Export")).toBeFocused();
