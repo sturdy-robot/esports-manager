@@ -41,6 +41,22 @@ test("a dialog closes with Escape, and not with a press outside", async ({ page 
   await expect(page.getByRole("button", { name })).toBeFocused();
 });
 
+for (const colorScheme of ["dark", "light"] as const) {
+  test(`a question starts on its safe answer in the ${colorScheme} theme`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    const release = page.getByRole("button", { name: "Release" });
+    await release.click();
+    const question = page.getByRole("alertdialog", { name: "Release Tijolo?" });
+    await expect(question).toHaveAccessibleDescription(/You can't undo this/);
+    await expect(question.getByRole("button", { name: "Keep it" })).toBeFocused();
+    await expectAccessible(page, "[role=alertdialog]");
+    await expectTouchSized(page);
+    await page.keyboard.press("Enter");
+    await expect(question).toBeHidden();
+    await expect(release).toBeFocused();
+  });
+}
+
 test("every text is translated and longer text fits", async ({ page }) => {
   await page.getByRole("combobox", { name: "Language" }).click();
   await page.getByRole("option", { name: "Pseudo" }).click();

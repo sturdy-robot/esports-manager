@@ -5,7 +5,7 @@
 /** Starts the real desktop app and checks that React and Rust can talk. */
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -174,6 +174,33 @@ async function checkRestart(chosen: string, team: string): Promise<void> {
   });
 }
 
+/** spec: GAME-019, and a damaged save in the folder of the real app. */
+async function checkLoadGame(team: string): Promise<void> {
+  const broken = join(data, "saves", "00000000000000ff-5.sqlite");
+  writeFileSync(broken, "Half a save.");
+  await withGame(async (app) => {
+    await app.$("button*=Load game").click();
+    await app.$("h1=Load game").waitForDisplayed({ timeout: 20_000 });
+
+    await app.$("button*=Can't be read").click();
+    await app.$("button*=Copy the details").click();
+    await app.$("p=Copied.").waitForDisplayed();
+    await app.$("button*=Delete").click();
+    await app.$("[role=alertdialog]").$("button*=Delete").click();
+    await app.waitUntil(() => !existsSync(broken));
+    console.log("a damaged save says why, and can be deleted");
+
+    await app.$("button*=Rename").click();
+    await app.$("[role=dialog] input").setValue("Before the derby");
+    await app.$("[role=dialog]").$("button*=Rename").click();
+    await app.$("button*=Before the derby").waitForDisplayed();
+    await app.$("footer").$("button*=Load").click();
+    await app.$("h1=Squad").waitForDisplayed({ timeout: 20_000 });
+    await checkSquad(app, team);
+    console.log("a renamed save loads");
+  });
+}
+
 /** Only the real app shows that the page may close its window. */
 async function checkQuit(): Promise<void> {
   const app = await openGame();
@@ -255,6 +282,7 @@ try {
     chosen = await chooseOtherTheme(app);
   });
   await checkRestart(chosen, team);
+  await checkLoadGame(team);
   await checkQuit();
   checkFolders();
 } finally {

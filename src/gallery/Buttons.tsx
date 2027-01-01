@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Banner } from "../components/ui/Banner";
 import { Button } from "../components/ui/Button";
 import { IconButton } from "../components/ui/IconButton";
+import { Questions } from "./Questions";
 
 export function Buttons() {
   const { l10n } = useLocalization();
@@ -28,12 +29,7 @@ export function Buttons() {
       />
       <Button icon="review" label={l10n.getString("gallery-review")} onPress={press} />
       <Button kind="quiet" icon="skip" label={l10n.getString("gallery-skip")} onPress={press} />
-      <Button
-        kind="danger"
-        icon="release"
-        label={l10n.getString("gallery-release")}
-        onPress={press}
-      />
+      <Questions />
       <Button
         icon="contract"
         label={l10n.getString("gallery-prepare")}

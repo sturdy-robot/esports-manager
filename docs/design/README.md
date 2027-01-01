@@ -241,7 +241,11 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ### Load game
 
 ![Load game](mockups/load-dark.webp)
+![A damaged save](mockups/load-damaged-light.webp)
+![Naming a save](mockups/load-rename-dark.webp)
+![Deleting a career](mockups/load-delete-dark.webp)
 ![Load game on a phone](mockups/load-compact-dark.webp)
+![Deleting a save on a phone](mockups/load-delete-compact-dark.webp)
 
 ### Settings
 
