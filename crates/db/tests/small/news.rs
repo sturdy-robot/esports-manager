@@ -11,19 +11,21 @@ use domain::{
     Keyed, Locale, MatchEvent, Name, NewsKind, Occasion, Portal, Scene, Story, StoryText, Template,
 };
 
-fn text(words: &str, when: Occasion) -> StoryText {
+/// `end` is the last paragraph, and different in each language.
+fn text(words: &str, end: &str, when: Occasion) -> StoryText {
     let template = || Template::new(words, when.fills()).unwrap();
     StoryText {
         headline: template(),
         summary: template(),
-        body: vec![template(), Template::new("The end.", &[]).unwrap()],
+        body: vec![template(), Template::new(end, &[]).unwrap()],
     }
 }
 
 /// One story and one scene for each event, a scene for each kind, and a joke.
 pub(crate) fn news() -> News {
     let story = |id: String, when: Occasion, words: &str| {
-        let texts = ["pt-BR", "en"].map(|code| (Locale::new(code).unwrap(), text(words, when)));
+        let texts =
+            ["pt-BR", "en"].map(|code| (Locale::new(code).unwrap(), text(words, code, when)));
         let story = Story {
             portal: "portal:all".parse().unwrap(),
             when,
