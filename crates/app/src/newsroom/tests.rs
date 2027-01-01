@@ -5,7 +5,9 @@
 use std::collections::BTreeMap;
 use std::slice::from_ref;
 
-use domain::{BestOf, Chance, Date, Effect, Match, MatchEvent, NewsKind, Occasion, Scene, Score};
+use domain::{
+    BestOf, Chance, Date, Effect, Match, MatchEvent, NewsKind, Occasion, Scene, Score, days_later,
+};
 
 use super::{AboutMatch, Article, NewsChoices, about_matches, at_night};
 use crate::results::DayResult;
@@ -245,19 +247,25 @@ fn nobody_is_harsh_by_accident() {
 
 #[test]
 fn articles_of_one_day_take_turns() {
-    let mut save = save(&[]);
-    save.news.last_article = 4;
     let day = [
         result("us", "weak", (1, 0), 600),
         result("strong", "weak", (1, 0), 600),
     ];
-    let articles = written(&mut save, &day);
-    let scenes: Vec<String> = articles
-        .iter()
-        .filter_map(|one| one.scene.as_ref().map(ToString::to_string))
-        .collect();
-    assert_eq!(scenes.len(), 2);
-    assert_ne!(scenes[0], scenes[1]);
+    // The last article had the arena, so the first one today has the desk. Then
+    // the arena is the older of the two.
+    for days in 1..9 {
+        let date = days_later(today(), days);
+        let mut save = save(&[]);
+        save.news.last_article = 4;
+        let arena = save.news.scenes.get_mut(&"scene:arena".parse().unwrap());
+        arena.unwrap().1 = Some(4);
+        let articles = about_matches(&mut save, date, &day).unwrap();
+        let scenes: Vec<String> = articles
+            .iter()
+            .filter_map(|one| one.scene.as_ref().map(ToString::to_string))
+            .collect();
+        assert_eq!(scenes, ["scene:desk", "scene:arena"]);
+    }
 }
 
 #[test]
