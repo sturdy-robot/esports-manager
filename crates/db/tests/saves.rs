@@ -122,7 +122,7 @@ fn a_save_gives_back_the_matches_of_one_split() {
     let (_home, file) = new_save();
     let mut save = SaveFile::open(&file).unwrap();
     let draws = first_draws(&world(), STAMP.seed);
-    assert_eq!(draws.len(), 4);
+    assert_eq!(draws.len(), 2);
     for draw in draws {
         let expected: Vec<_> = draw
             .matches
@@ -133,6 +133,13 @@ fn a_save_gives_back_the_matches_of_one_split() {
         let mut matches = |season| save.matches(&draw.tournament, &draw.split, season).unwrap();
         assert_eq!(matches(FIRST_SEASON), expected);
         assert_eq!(matches(FIRST_SEASON + 1), []);
+    }
+    for (id, tournament) in world().tournaments {
+        let later = tournament.splits.iter().skip(1);
+        let later: Vec<_> = later
+            .map(|(split, _)| save.matches(&id, split, FIRST_SEASON).unwrap())
+            .collect();
+        assert_eq!(later, [[]]);
     }
 }
 

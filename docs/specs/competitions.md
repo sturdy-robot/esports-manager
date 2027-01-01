@@ -46,7 +46,9 @@ The leagues, the international events and the year they fit into. The [research]
 ### Match days
 
 - **In a round robin, every team plays every other team,** once for each time the package asks for. The package also gives the first day, the days of the week, and how many matches a day has.
-- The game draws the order of the teams at random as soon as it knows them. A stage for every team is drawn when the season starts, so its calendar is public from then on. The same save always gives the same draw.
+- The game draws the order of the teams at random. The same save always gives the same draw.
+- **Everyone knows the calendar of the current split, and nobody knows the next one.** A split's calendar comes out when the split before it ends. The first one comes out when the season starts.
+- A stage whose teams come from another stage is drawn when that stage ends.
 - Matches are played round by round. A day takes the next matches in that order, and skips one if either team already plays that day. So no team plays twice in a day, even when a round doesn't fit whole days.
 - Each team comes first in half of its matches, or one more or less.
 - The draw doesn't change how many days a stage needs. The game can check the dates of later stages before anyone plays.
@@ -193,9 +195,16 @@ Packages define tournaments, splits, stages, dates, places and points, with a na
 ### COMP-012: The same save has the same draw
 
 - **Given** two careers that start from the same world with the same seed
-- **When** the season starts
+- **When** a split's calendar comes out
 - **Then** every stage has the same matches on the same days in both
 - **And** a mod that adds another tournament doesn't change them
+
+### COMP-013: The next split stays unknown
+
+- **Given** a league with three splits
+- **When** the season starts
+- **Then** the first split has its matches and their days
+- **And** the other two have none until the split before them ends
 
 ## Open questions
 
