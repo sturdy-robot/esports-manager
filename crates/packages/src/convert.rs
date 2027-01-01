@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 
 use app::{BadPicture, Image, ImageFormat, PackageId, PackageInfo, Reason, Svg, Version};
-use domain::{Effect, GeneralSkills, LanguageLevel, Person, Pronouns, StartDates};
+use domain::{Effect, GeneralSkills, LanguageLevel, Person, Personality, Pronouns, StartDates};
 
 use crate::checked::{Checked, UniqueMap};
 use crate::picture::{Picture, Pictures};
@@ -143,7 +143,7 @@ pub(crate) fn role(role: raw::Role) -> Result<moba::Role, Reason> {
 pub(crate) fn player(
     player: raw::Player,
     pictures: &Pictures,
-) -> Result<(moba::Player, Option<Image>), Reason> {
+) -> Result<(moba::Player, PlayerExtras), Reason> {
     let raw::Player {
         nickname: Checked(nickname),
         full_name,
@@ -155,6 +155,7 @@ pub(crate) fn player(
         team,
         role: Checked(role),
         skills: written,
+        personality: written_personality,
     } = player;
     let languages = languages
         .into_iter()
@@ -177,7 +178,36 @@ pub(crate) fn player(
         role,
         skills: skills(written, |Checked(skill)| skill),
     };
-    Ok((player, picture))
+    let extras = PlayerExtras {
+        picture,
+        personality: written_personality.as_ref().map(personality),
+    };
+    Ok((player, extras))
+}
+
+/// What a package can say about a player, and doesn't have to.
+pub(crate) struct PlayerExtras {
+    pub(crate) picture: Option<Image>,
+    pub(crate) personality: Option<Personality>,
+}
+
+fn personality(personality: &raw::Personality) -> Personality {
+    let raw::Personality {
+        ambition: Checked(ambition),
+        loyalty: Checked(loyalty),
+        temper: Checked(temper),
+        work_ethic: Checked(work_ethic),
+        ego: Checked(ego),
+        sociability: Checked(sociability),
+    } = personality;
+    Personality {
+        ambition: *ambition,
+        loyalty: *loyalty,
+        temper: *temper,
+        work_ethic: *work_ethic,
+        ego: *ego,
+        sociability: *sociability,
+    }
 }
 
 fn image(picture: &Picture) -> Image {

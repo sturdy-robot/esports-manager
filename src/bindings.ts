@@ -45,8 +45,15 @@ export const commands = {
 	 * outside a career.
 	 */
 	getRivalPictures: (options?: InvokeOptions) => __TAURI_INVOKE<{ [key in string]: string } | null>("get_rival_pictures", undefined, options),
-	/** Moves time forward to the next thing that needs the user. */
-	goOn: (options?: InvokeOptions) => __TAURI_INVOKE<null>("go_on", undefined, options),
+	/** The user's messages, or nothing outside a career. */
+	getInbox: (options?: InvokeOptions) => __TAURI_INVOKE<Inbox | null>("get_inbox", undefined, options),
+	/** Answers a message. One that is over stays as it is. */
+	answerMessage: (number: number, approach: Approach, options?: InvokeOptions) => __TAURI_INVOKE<null>("answer_message", { number, approach }, options),
+	/**
+	 * Moves time forward to the next thing that needs the user. `left` has the
+	 * numbers of the messages that the user leaves unanswered.
+	 */
+	goOn: (left: number[], options?: InvokeOptions) => __TAURI_INVOKE<null>("go_on", { left }, options),
 	/** Plays today's match of the user's team, and the others of the day. */
 	playMatch: (options?: InvokeOptions) => __TAURI_INVOKE<null>("play_match", undefined, options),
 	/** The pictures of the user's own players, or nothing outside a career. */
@@ -127,6 +134,17 @@ export type About = {
 	/**  The version of this build, such as `0.1.0`. */
 	version: string,
 };
+
+/**  How the user talks to a player. */
+export type Approach = 
+/**  Lets them speak. */
+"listen" | 
+/**  Lifts them up. */
+"encourage" | 
+/**  Says what is wrong. */
+"be-direct" | 
+/**  Asks for more. */
+"demand-more";
 
 /**  What a coach can have done before. */
 export type BackgroundOffer = {
@@ -216,6 +234,33 @@ export type ChosenPicture =
 /**  The address from [`crate::cut_photo`]. */
 ({ own: string }) & { drawn?: never };
 
+/**  Something that the user learned about a player. */
+export type Description = 
+/**  Wants to get far. */
+"ambitious" | 
+/**  Takes things as they come. */
+"easy-going" | 
+/**  Wants to stay. */
+"loyal" | 
+/**  Looks around for other teams. */
+"restless" | 
+/**  Gets angry quickly. */
+"hot-headed" | 
+/**  Hardly ever gets angry. */
+"calm" | 
+/**  Works without being told. */
+"hard-working" | 
+/**  Works only when told. */
+"laid-back" | 
+/**  Thinks a lot of themselves. */
+"proud" | 
+/**  Thinks little of themselves. */
+"modest" | 
+/**  Likes being with others. */
+"team-player" | 
+/**  Likes being alone. */
+"reserved";
+
 /**  Something small that a background changes. */
 export type Effect = 
 /**  The coach sees the close ranges of [`HiddenOvr`]. */
@@ -288,6 +333,14 @@ export type Imported = {
 	is_new: boolean,
 };
 
+/**  The user's messages. */
+export type Inbox = {
+	/**  The ones that wait for an answer. The one that ends first comes first. */
+	open: Message[],
+	/**  The ones that are over. The newest comes first. */
+	over: Message[],
+};
+
 /**  The stage that some places lead to. */
 export type LeadsTo = {
 	/**  What people call it. */
@@ -342,6 +395,54 @@ export type MatchView = {
 	hour: number,
 	/**  How many games each won, if it is over. */
 	score?: [number, number] | null,
+};
+
+/**  A player who wants to talk. */
+export type Message = {
+	/**  Names it in this career. The first one is 1. */
+	number: number,
+	/**  Who it is from. */
+	player: MessagePlayer,
+	/**  What it is about. */
+	topic: Topic,
+	/**  Which of the wordings of the topic the player uses, from 0 to 2. */
+	wording: number,
+	/**  The other team of the last match. */
+	rival: TeamSummary,
+	/**  The day it arrived. */
+	asked: string,
+	/**  The last day to answer. */
+	last_day: string,
+	/**  Whether that is today. */
+	is_last_day: boolean,
+	/**  How it ended, if it did. */
+	ending?: MessageEnding | null,
+};
+
+/**  What came of a message. */
+export type MessageEnding = {
+	/**  The day it ended. */
+	day: string,
+	/**  What the user did. Nothing means that they never answered. */
+	approach?: Approach | null,
+	/**  What came of it. */
+	outcome: Outcome,
+};
+
+/**  Who a message is from, as the user knows them today. */
+export type MessagePlayer = {
+	/**  Their id, such as `player:pavio`. */
+	id: string,
+	/**  The name everyone knows them by. */
+	nickname: string,
+	/**  The role they play. */
+	role: RoleSummary,
+	/**  How they feel. */
+	morale: MoraleStep,
+	/**  How much they trust the user. */
+	trust: TrustStep,
+	/**  What the user has learned about them. Each talk teaches one of these. */
+	known: Description[],
 };
 
 /**  What happens in a tournament on one day. */
@@ -482,6 +583,19 @@ export type Offer = {
 	/**  Every region that has a team. */
 	regions: RegionOffer[],
 };
+
+/**  How a talk ended, from the best to the worst. */
+export type Outcome = 
+/**  It was what they needed. */
+"great" | 
+/**  It helped. */
+"good" | 
+/**  It didn't help. */
+"cold" | 
+/**  It made things worse. */
+"bad" | 
+/**  The user never answered. */
+"ignored";
 
 /**  How every OVR shows its colour. */
 export type OvrLook = 
@@ -816,6 +930,13 @@ export type ThemeChoice =
 /**  Always dark. */
 "dark";
 
+/**  What a player wants to talk about. */
+export type Topic = 
+/**  The team keeps losing. */
+"losing-streak" | 
+/**  The team beat a much better one. */
+"surprise-win";
+
 /**  One tournament in the list of all of them. */
 export type TournamentLine = {
 	/**  The tournament. */
@@ -865,6 +986,19 @@ export type TournamentSummary = {
 	/**  Its logo, as the text of an SVG picture. Not every tournament has one. */
 	logo?: string | null,
 };
+
+/**  How much a player trusts the user, from the least to the most. */
+export type TrustStep = 
+/**  Not at all. */
+"none" | 
+/**  Hardly. */
+"doubts" | 
+/**  As much as anyone at first. */
+"some" | 
+/**  More than at first. */
+"good" | 
+/**  Completely. */
+"full";
 
 /**  A save that says too little to know its career. */
 export type UnreadableSave = {

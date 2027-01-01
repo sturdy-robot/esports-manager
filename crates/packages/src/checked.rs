@@ -15,7 +15,7 @@ use std::marker::PhantomData;
 use app::{PackageId, Reason, Rule, Version};
 use domain::{
     About, BackgroundId, BestOf, Count, Country, Date, Key, Language, Name, PlayerId, RegionId,
-    Skill, StartDates, Tag, TeamId, TournamentId,
+    Skill, StartDates, Tag, TeamId, TournamentId, Trait,
 };
 use moba::RoleId;
 use serde::de::{Deserialize, Deserializer, Error, MapAccess, Unexpected, Visitor};
@@ -104,6 +104,14 @@ fn refuse<E: Error>(found: &str, rule: &str) -> E {
 }
 
 impl Check for Skill {
+    type Written = i64;
+    const RULE: Rule = SKILL;
+    fn check(written: &i64) -> Option<Self> {
+        Self::new(*written)
+    }
+}
+
+impl Check for Trait {
     type Written = i64;
     const RULE: Rule = SKILL;
     fn check(written: &i64) -> Option<Self> {

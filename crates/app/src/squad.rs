@@ -22,7 +22,7 @@ pub struct Squad {
 }
 
 /// What every mention of a role needs.
-#[derive(Debug, PartialEq, Eq, Serialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 pub struct RoleSummary {
     /// Its id, such as `role:mid`.
     pub id: String,

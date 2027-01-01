@@ -39,6 +39,14 @@
                 objective_control: 73,
                 game_sense: 79,
             ),
+            personality: (
+                ambition: 1,
+                loyalty: 2,
+                temper: 3,
+                work_ethic: 97,
+                ego: 98,
+                sociability: 99,
+            ),
         ),
         "player:cipo": (
             nickname: "Cipó",

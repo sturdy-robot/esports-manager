@@ -11,6 +11,7 @@ mod small;
 #[cfg(test)]
 mod tamper;
 
+use std::collections::BTreeMap;
 use std::fs;
 
 use app::{KeptSave, NotSaved, Save, SaveName, SavedPackage};
@@ -37,6 +38,7 @@ fn folder_with(careers: &[u64]) -> tempfile::TempDir {
             picture: &drawn(),
             now: &now(),
             draws: &[],
+            characters: &BTreeMap::new(),
         };
         let file = home.path().join(name(*career));
         SaveFile::create(&file, &world(), beginning).unwrap();

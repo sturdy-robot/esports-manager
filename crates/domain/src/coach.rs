@@ -100,7 +100,14 @@ impl Effect {
     /// Whether the game already has what it changes.
     #[must_use]
     pub const fn is_built(self) -> bool {
-        matches!(self, Self::CloseRivalRanges)
+        matches!(
+            self,
+            Self::CloseRivalRanges
+                | Self::MoreTrust
+                | Self::BetterFirstTalks
+                | Self::LessTrust
+                | Self::LessTrustFromVeterans
+        )
     }
 }
 
@@ -143,6 +150,13 @@ mod tests {
     #[test]
     fn only_the_narrow_ranges_are_built() {
         let built = Effect::ALL.into_iter().filter(|effect| effect.is_built());
-        assert!(built.eq([Effect::CloseRivalRanges]));
+        let expected = [
+            Effect::CloseRivalRanges,
+            Effect::MoreTrust,
+            Effect::BetterFirstTalks,
+            Effect::LessTrust,
+            Effect::LessTrustFromVeterans,
+        ];
+        assert!(built.eq(expected));
     }
 }

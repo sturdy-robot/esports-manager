@@ -1,0 +1,244 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! What a 1on1 changes. It never depends on luck, so the user can learn how to
+//! talk to each player.
+
+use crate::{Morale, Personality, Trait, Trust};
+
+/// What a player wants to talk about.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Topic {
+    /// The team keeps losing.
+    LosingStreak,
+    /// The team beat a much better one.
+    SurpriseWin,
+}
+
+/// How the coach talks to a player.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Approach {
+    /// Lets them speak.
+    Listen,
+    /// Lifts them up.
+    Encourage,
+    /// Says what is wrong.
+    BeDirect,
+    /// Asks for more.
+    DemandMore,
+}
+
+/// How a talk ended, from the best to the worst.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Outcome {
+    /// It was what they needed.
+    Great,
+    /// It helped.
+    Good,
+    /// It didn't help.
+    Cold,
+    /// It made things worse.
+    Bad,
+    /// The coach never answered.
+    Ignored,
+}
+
+/// The one that the coach talks to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Listener {
+    /// What they are like.
+    pub personality: Personality,
+    /// How much they believe in the coach.
+    pub trust: Trust,
+}
+
+/// What a coach gains in a talk that goes a little better.
+const LITTLE_BETTER: i32 = 40;
+const GREAT: i32 = 75;
+const BAD: i32 = -75;
+
+impl Approach {
+    /// How a talk ends. `is_better` is for a coach whose talks go a little better.
+    #[must_use]
+    pub fn outcome(self, topic: Topic, listener: Listener, is_better: bool) -> Outcome {
+        let Listener { personality, trust } = listener;
+        let (likes, dislikes) = self.sides(personality);
+        let fits = 2 * (i32::from(u8::from(likes)) - i32::from(u8::from(dislikes)));
+        let trusts = i32::from(u8::from(trust)) - i32::from(u8::from(Trust::START));
+        let bonus = if is_better { LITTLE_BETTER } else { 0 };
+        match fits + trusts + bonus + self.at_such_a_time(topic) {
+            GREAT.. => Outcome::Great,
+            0.. => Outcome::Good,
+            BAD.. => Outcome::Cold,
+            _ => Outcome::Bad,
+        }
+    }
+
+    /// Who likes to be talked to this way, and who doesn't.
+    fn sides(self, personality: Personality) -> (Trait, Trait) {
+        match self {
+            Self::Listen => (personality.sociability, personality.ambition),
+            Self::Encourage => (personality.ego, personality.work_ethic),
+            Self::BeDirect => (personality.work_ethic, personality.temper),
+            Self::DemandMore => (personality.ambition, personality.ego),
+        }
+    }
+
+    fn at_such_a_time(self, topic: Topic) -> i32 {
+        match (topic, self) {
+            (_, Self::Encourage) | (Topic::LosingStreak, Self::Listen) => 25,
+            (Topic::LosingStreak, Self::BeDirect)
+            | (Topic::SurpriseWin, Self::Listen | Self::DemandMore) => 0,
+            (Topic::SurpriseWin, Self::BeDirect) => -25,
+            (Topic::LosingStreak, Self::DemandMore) => -50,
+        }
+    }
+}
+
+impl Outcome {
+    /// The player's morale after the talk.
+    #[must_use]
+    pub fn morale(self, before: Morale) -> Morale {
+        before.plus(match self {
+            Self::Great => 20,
+            Self::Good => 10,
+            Self::Cold => -5,
+            Self::Bad => -15,
+            Self::Ignored => -10,
+        })
+    }
+
+    /// Their trust in the coach after the talk.
+    #[must_use]
+    pub fn trust(self, before: Trust) -> Trust {
+        before.plus(match self {
+            Self::Great => 8,
+            Self::Good => 4,
+            Self::Cold => -3,
+            Self::Bad => -8,
+            Self::Ignored => -10,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{Approach, Listener, Outcome, Topic};
+    use crate::{Morale, Personality, Trait, Trust};
+
+    const APPROACHES: [Approach; 4] = [
+        Approach::Listen,
+        Approach::Encourage,
+        Approach::BeDirect,
+        Approach::DemandMore,
+    ];
+
+    fn listener(trust: i64, change: impl FnOnce(&mut Personality)) -> Listener {
+        let middle = Trait::new(50).unwrap();
+        let mut personality = Personality {
+            ambition: middle,
+            loyalty: middle,
+            temper: middle,
+            work_ethic: middle,
+            ego: middle,
+            sociability: middle,
+        };
+        change(&mut personality);
+        Listener {
+            personality,
+            trust: Trust::new(trust).unwrap(),
+        }
+    }
+
+    fn all(topic: Topic, listener: Listener) -> [Outcome; 4] {
+        APPROACHES.map(|approach| approach.outcome(topic, listener, false))
+    }
+
+    #[test]
+    fn the_situation_counts() {
+        let someone = listener(50, |_| ());
+        let (good, cold) = (Outcome::Good, Outcome::Cold);
+        assert_eq!(all(Topic::LosingStreak, someone), [good, good, good, cold]);
+        assert_eq!(all(Topic::SurpriseWin, someone), [good, good, cold, good]);
+    }
+
+    // spec: TALK-008
+    #[test]
+    fn the_right_approach_depends_on_the_person() {
+        let high = Trait::new(90).unwrap();
+        let low = Trait::new(10).unwrap();
+        let hungry = listener(50, |one| {
+            one.ambition = high;
+            one.ego = low;
+        });
+        let proud = listener(50, |one| {
+            one.ambition = low;
+            one.ego = high;
+        });
+        let losing = |one| all(Topic::LosingStreak, one);
+        let [listens, encouraged, direct, demanded] = losing(hungry);
+        assert_eq!((listens, encouraged), (Outcome::Cold, Outcome::Cold));
+        assert_eq!((direct, demanded), (Outcome::Good, Outcome::Great));
+        let expected = [Outcome::Great, Outcome::Great, Outcome::Good, Outcome::Bad];
+        assert_eq!(losing(proud), expected);
+    }
+
+    #[test]
+    fn hard_work_and_temper_change_how_someone_takes_criticism() {
+        let (high, low) = (Trait::new(90).unwrap(), Trait::new(10).unwrap());
+        let direct = |one| Approach::BeDirect.outcome(Topic::LosingStreak, one, false);
+        assert_eq!(
+            direct(listener(50, |one| one.work_ethic = high)),
+            Outcome::Great
+        );
+        assert_eq!(direct(listener(50, |one| one.temper = high)), Outcome::Bad);
+        assert_eq!(direct(listener(50, |one| one.temper = low)), Outcome::Great);
+        let listen = listener(50, |one| one.sociability = low);
+        assert_eq!(
+            Approach::Listen.outcome(Topic::SurpriseWin, listen, false),
+            Outcome::Bad
+        );
+    }
+
+    #[test]
+    fn trust_makes_any_approach_better() {
+        let demand = |trust, is_better| {
+            let one = listener(trust, |_| ());
+            Approach::DemandMore.outcome(Topic::LosingStreak, one, is_better)
+        };
+        let outcomes = [0, 24, 25, 99, 100].map(|trust| demand(trust, false));
+        let (good, cold, bad) = (Outcome::Good, Outcome::Cold, Outcome::Bad);
+        assert_eq!(outcomes, [bad, bad, cold, cold, good]);
+        // A coach whose talks go better needs less of it.
+        assert_eq!((demand(59, true), demand(60, true)), (cold, good));
+    }
+
+    #[test]
+    fn a_great_talk_is_just_over_the_line() {
+        let encourage = |ego| {
+            let one = listener(50, |one| one.ego = Trait::new(ego).unwrap());
+            Approach::Encourage.outcome(Topic::SurpriseWin, one, false)
+        };
+        assert_eq!(
+            (encourage(74), encourage(75)),
+            (Outcome::Good, Outcome::Great)
+        );
+    }
+
+    #[test]
+    fn every_outcome_changes_something() {
+        let outcomes = [
+            Outcome::Great,
+            Outcome::Good,
+            Outcome::Cold,
+            Outcome::Bad,
+            Outcome::Ignored,
+        ];
+        let after = outcomes.map(|outcome| {
+            let morale = outcome.morale(Morale::OKAY);
+            (u8::from(morale), u8::from(outcome.trust(Trust::START)))
+        });
+        assert_eq!(after, [(70, 58), (60, 54), (45, 47), (35, 42), (40, 40)]);
+    }
+}

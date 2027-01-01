@@ -6,59 +6,110 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Chance, Morale, PlayerId};
+use domain::{Chance, Date, Morale, Outcome, PlayerId, Trust};
 use moba::LineUp;
 
-use crate::{BrokenSave, Save};
+use crate::{BrokenSave, Save, Step};
 
-/// The morale of every player, and what the day changed.
+/// The morale and the trust of every player, and what the day changed.
 pub(crate) struct Feelings {
-    before: BTreeMap<PlayerId, Morale>,
-    now: BTreeMap<PlayerId, Morale>,
+    morale: Changing<Morale>,
+    trust: Changing<Trust>,
+}
+
+/// Something that each player has. Someone who isn't listed has the usual value.
+struct Changing<T> {
+    usual: T,
+    before: BTreeMap<PlayerId, T>,
+    now: BTreeMap<PlayerId, T>,
+}
+
+impl<T: Copy + PartialEq> Changing<T> {
+    fn new(usual: T, before: BTreeMap<PlayerId, T>) -> Self {
+        Self {
+            usual,
+            now: before.clone(),
+            before,
+        }
+    }
+
+    fn now(&self, player: &PlayerId) -> T {
+        self.now.get(player).copied().unwrap_or(self.usual)
+    }
+
+    fn change(&mut self, player: &PlayerId, change: impl FnOnce(T) -> T) {
+        self.now.insert(player.clone(), change(self.now(player)));
+    }
+
+    fn change_all(&mut self, change: impl Fn(T) -> T) {
+        for value in self.now.values_mut() {
+            *value = change(*value);
+        }
+    }
+
+    /// Everyone whose value isn't what it was.
+    fn changed(self) -> BTreeMap<PlayerId, T> {
+        let Self {
+            usual,
+            before,
+            mut now,
+        } = self;
+        now.retain(|player, value| before.get(player).unwrap_or(&usual) != value);
+        now
+    }
 }
 
 impl Feelings {
     pub(crate) fn read(save: &mut dyn Save) -> Result<Self, BrokenSave> {
-        let before = save.morale()?;
         Ok(Self {
-            now: before.clone(),
-            before,
+            morale: Changing::new(Morale::OKAY, save.morale()?),
+            trust: Changing::new(Trust::START, save.trust()?),
         })
     }
 
     /// The morale with which a player began the day.
     pub(crate) fn this_morning(&self, player: &PlayerId) -> Morale {
-        morale_of(&self.before, player)
+        morale_of(&self.morale.before, player)
+    }
+
+    pub(crate) fn trust_of(&self, player: &PlayerId) -> Trust {
+        self.trust.now(player)
     }
 
     /// What a match changes for everyone in both teams. `chance` is how often
     /// the winners win a game.
     pub(crate) fn after_match(&mut self, won: &LineUp<'_>, lost: &LineUp<'_>, chance: Chance) {
         for member in won.members() {
-            self.change(member.id, |morale| morale.after_win(chance));
+            let after = |morale: Morale| morale.after_win(chance);
+            self.morale.change(member.id, after);
         }
         for member in lost.members() {
-            self.change(member.id, |morale| morale.after_loss(chance.against()));
+            let after = |morale: Morale| morale.after_loss(chance.against());
+            self.morale.change(member.id, after);
         }
     }
 
-    fn change(&mut self, player: &PlayerId, change: impl FnOnce(Morale) -> Morale) {
-        let morale = change(morale_of(&self.now, player));
-        self.now.insert(player.clone(), morale);
+    /// What a talk with the coach changes.
+    pub(crate) fn after_talk(&mut self, player: &PlayerId, outcome: Outcome) {
+        self.morale.change(player, |morale| outcome.morale(morale));
+        self.trust.change(player, |trust| outcome.trust(trust));
     }
 
     /// The night before the next day.
-    pub(crate) fn sleep(&mut self) {
-        for morale in self.now.values_mut() {
-            *morale = morale.next_day();
+    pub(crate) fn sleep(&mut self, tomorrow: Date) {
+        self.morale.change_all(Morale::next_day);
+        if tomorrow.day() == 1 {
+            self.trust.change_all(Trust::next_month);
         }
     }
 
-    /// Everyone whose morale isn't what it was.
-    pub(crate) fn changed(self) -> BTreeMap<PlayerId, Morale> {
-        let Self { before, mut now } = self;
-        now.retain(|player, morale| morale_of(&before, player) != *morale);
-        now
+    /// A step to this day that changes only how the players feel.
+    pub(crate) fn step(self, today: Date) -> Step {
+        Step {
+            morale: self.morale.changed(),
+            trust: self.trust.changed(),
+            ..Step::on(today)
+        }
     }
 }
 

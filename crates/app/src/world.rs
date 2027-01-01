@@ -5,8 +5,8 @@
 use std::collections::BTreeMap;
 
 use domain::{
-    Background, BackgroundId, Id, Kind, Name, PlayerId, Region, RegionId, StartDates, Team, TeamId,
-    Tournament, TournamentId,
+    Background, BackgroundId, Id, Kind, Name, Personality, PlayerId, Region, RegionId, StartDates,
+    Team, TeamId, Tournament, TournamentId,
 };
 
 use crate::{Image, Problem, Version};
@@ -58,6 +58,8 @@ pub struct World {
     pub tournament_logos: BTreeMap<TournamentId, Svg>,
     /// The pictures of the players that have one.
     pub pictures: BTreeMap<PlayerId, Image>,
+    /// What the players are like of whom a package says it.
+    pub personalities: BTreeMap<PlayerId, Personality>,
     /// What belongs to the genre (ADR 0002).
     pub genre: GenreContent,
 }
@@ -112,6 +114,7 @@ pub fn validate(source: &impl WorldSource) -> Result<WorldSummary, Vec<Problem>>
         tournaments,
         tournament_logos: _,
         pictures: _,
+        personalities: _,
         genre: GenreContent::Moba(moba),
     } = source.load()?;
     Ok(WorldSummary {

@@ -57,6 +57,7 @@ mod helper {
             picture,
             now,
             draws: &first_draws(&world, STAMP.seed),
+            characters: &std::collections::BTreeMap::new(),
         };
         SaveFile::create(file, &world, beginning)
     }

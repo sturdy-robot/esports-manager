@@ -80,6 +80,25 @@ fn a_player_can_leave_out_their_pronouns() {
     assert_eq!(pronouns, expected);
 }
 
+// spec: PLYR-016
+#[test]
+fn a_package_can_say_what_a_player_is_like() {
+    let sample = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/sample");
+    let world = Folders(vec![sample]).load().unwrap();
+    let like = world.personalities[&"player:tijolo".parse().unwrap()];
+    let values = [
+        like.ambition,
+        like.loyalty,
+        like.temper,
+        like.work_ethic,
+        like.ego,
+        like.sociability,
+    ];
+    assert_eq!(values.map(u8::from), [1, 2, 3, 97, 98, 99]);
+    // Nobody else says it.
+    assert_eq!(world.personalities.len(), 1);
+}
+
 // spec: PKGE-002
 #[test]
 fn a_skill_outside_its_limits_says_where_it_is() {

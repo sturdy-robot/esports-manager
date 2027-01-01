@@ -51,37 +51,42 @@ impl Morale {
         }
     }
 
+    /// The morale with some points more or less. It never leaves the limits.
+    #[must_use]
+    pub fn plus(self, points: i8) -> Self {
+        Self(self.0.saturating_add_signed(points).min(Self::MOST))
+    }
+
     /// The morale after their team won a match. A win that was likely changes
     /// little.
     #[must_use]
     pub fn after_win(self, chance: Chance) -> Self {
-        let gained = self.0.saturating_add(swing(chance.against()));
-        Self(gained.min(Self::MOST))
+        self.plus(swing(chance.against()))
     }
 
     /// The morale after their team lost a match. They lose as much as the winners
     /// gain.
     #[must_use]
     pub fn after_loss(self, chance: Chance) -> Self {
-        Self(self.0.saturating_sub(swing(chance)))
+        self.plus(-swing(chance))
     }
 
     /// The morale on the next day, one point closer to okay.
     #[must_use]
     pub fn next_day(self) -> Self {
         let Self(okay) = Self::OKAY;
-        Self(match self.0 {
-            points if points < okay => points + 1,
-            points if points > okay => points - 1,
-            points => points,
+        self.plus(match self.0 {
+            points if points < okay => 1,
+            points if points > okay => -1,
+            _ => 0,
         })
     }
 }
 
 /// The points that a result moves, from how often the losers would have won.
-fn swing(losers: Chance) -> u8 {
+fn swing(losers: Chance) -> i8 {
     let points = (Morale::SWING * losers.times() + Chance::ALWAYS / 2) / Chance::ALWAYS;
-    u8::try_from(points).unwrap_or(Morale::MOST)
+    i8::try_from(points).unwrap_or(i8::MAX)
 }
 
 impl From<Morale> for u8 {

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::fs;
 use std::io::{self, ErrorKind};
@@ -9,7 +10,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use app::{
-    BrokenSave, Careers, CoachPicture, KeptSave, NotSaved, Now, World, check_save, first_draws,
+    BrokenSave, Careers, CoachPicture, KeptSave, NotSaved, Now, World, check_save,
+    first_characters, first_draws,
 };
 use domain::{Coach, Name};
 
@@ -166,12 +168,16 @@ impl Saves {
         fs::create_dir_all(&self.folder).map_err(not_created)?;
         let stamp = (self.stamp)().map_err(not_created)?;
         let file = self.folder.join(file_name(stamp, 1));
+        let none = BTreeSet::new();
+        let background = world.backgrounds.get(&coach.background);
+        let effects = background.map_or(&none, |background| &background.effects);
         let beginning = Beginning {
             stamp,
             coach,
             picture,
             now,
             draws: &first_draws(world, stamp.seed),
+            characters: &first_characters(world, effects, now, stamp.seed),
         };
         let save = SaveFile::create(&file, world, beginning)?;
         Ok(Open { file, save })

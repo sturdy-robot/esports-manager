@@ -330,11 +330,10 @@ mod tests {
         assert_eq!(offer.largest_photo, 20);
         assert_eq!(offer.season_start, "2027-01-04");
         assert_eq!(offer.roster_start, "2026-11-16");
-        // The one that helps is also the one that is built.
         let effect = |effect, is_plus| EffectOffer {
             effect,
             is_plus,
-            is_built: is_plus,
+            is_built: true,
         };
         let analyst = BackgroundOffer {
             id: "background:analyst".to_owned(),

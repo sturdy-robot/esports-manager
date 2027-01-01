@@ -11,6 +11,7 @@ mod small;
 #[cfg(test)]
 mod tamper;
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -37,6 +38,7 @@ fn game_and_outside() -> (TempDir, Saves, TempDir) {
         picture: &drawn(),
         now: &now(),
         draws: &[],
+        characters: &BTreeMap::new(),
     };
     SaveFile::create(&home.path().join(ID), &world(), beginning).unwrap();
     let saves = resume(home.path());

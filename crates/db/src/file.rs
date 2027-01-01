@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::io::{self, ErrorKind, Read};
 use std::path::Path;
@@ -13,7 +14,7 @@ use diesel::sql_types::Integer;
 use diesel::sqlite::Sqlite;
 use diesel::{Connection, ConnectionError, RunQueryDsl, SqliteConnection, dsl, select};
 use diesel_migrations::{EmbeddedMigrations, MigrationHarness, embed_migrations};
-use domain::Coach;
+use domain::{Coach, Listener, PlayerId};
 
 use crate::{SaveError, write};
 
@@ -51,6 +52,8 @@ pub struct Beginning<'a> {
     pub now: &'a Now,
     /// The matches of the first season that are known.
     pub draws: &'a [Drawn],
+    /// What each player is like, and how much they trust the coach.
+    pub characters: &'a BTreeMap<PlayerId, Listener>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

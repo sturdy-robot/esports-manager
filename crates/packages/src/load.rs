@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use app::{
-    GenreContent, Image, PackageId, PackageInfo, Problem, Reason, Svg, Version, World, WorldSource,
+    GenreContent, PackageId, PackageInfo, Problem, Reason, Svg, Version, World, WorldSource,
 };
 use domain::{
     Background, BackgroundId, BackgroundKind, Id, Kind, PlayerKind, Region, RegionKind, StartDates,
@@ -18,6 +18,7 @@ use moba::{Player, Role, RoleKind};
 use serde::Deserialize;
 
 use crate::checked::{Check, Checked, Pairs};
+use crate::convert::PlayerExtras;
 use crate::files::{self, PackageFiles, SourceFile};
 use crate::picture::Pictures;
 use crate::piece::Piece;
@@ -82,7 +83,7 @@ struct Draft<'a> {
     teams: Entries<'a, TeamKind, (Team, Option<Svg>)>,
     tournaments: Entries<'a, TournamentKind, (Tournament, Option<Svg>)>,
     roles: Entries<'a, RoleKind, Role>,
-    players: Entries<'a, PlayerKind, (Player, Option<Image>)>,
+    players: Entries<'a, PlayerKind, (Player, PlayerExtras)>,
 }
 
 impl<'a> Draft<'a> {
@@ -284,8 +285,14 @@ impl<'a> Draft<'a> {
         }
         let mut pictures = BTreeMap::new();
         let mut players = BTreeMap::new();
-        for (id, (player, picture)) in values(self.players) {
+        let mut personalities = BTreeMap::new();
+        for (id, (player, extras)) in values(self.players) {
+            let PlayerExtras {
+                picture,
+                personality,
+            } = extras;
             pictures.extend(picture.map(|picture| (id.clone(), picture)));
+            personalities.extend(personality.map(|personality| (id.clone(), personality)));
             players.insert(id, player);
         }
         Ok(World {
@@ -298,6 +305,7 @@ impl<'a> Draft<'a> {
             tournaments,
             tournament_logos,
             pictures,
+            personalities,
             genre: GenreContent::Moba(moba::Content {
                 roles: values(self.roles),
                 players,

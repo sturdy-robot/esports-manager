@@ -6,11 +6,11 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Date, Morale, PlayerId, Score};
+use domain::{Date, Morale, PlayerId, Score, Trust};
 use serde::Serialize;
 use specta::Type;
 
-use crate::{BrokenSave, MatchId, NotSaved, Save};
+use crate::{BrokenSave, Ending, MatchId, NotSaved, Save, Talk};
 
 /// What one step changes in a career.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -21,6 +21,27 @@ pub struct Step {
     pub results: Vec<(MatchId, Score)>,
     /// The morale of each player whose morale changed.
     pub morale: BTreeMap<PlayerId, Morale>,
+    /// The trust of each player whose trust in the coach changed.
+    pub trust: BTreeMap<PlayerId, Trust>,
+    /// Someone who asks for a talk. It comes after all the others.
+    pub asked: Option<Talk>,
+    /// The talks that ended, by their numbers.
+    pub endings: Vec<(u32, Ending)>,
+}
+
+impl Step {
+    /// A step to this day that changes nothing else.
+    #[must_use]
+    pub fn on(today: Date) -> Self {
+        Self {
+            today,
+            results: Vec::new(),
+            morale: BTreeMap::new(),
+            trust: BTreeMap::new(),
+            asked: None,
+            endings: Vec::new(),
+        }
+    }
 }
 
 /// Decides the next step from a save, or that there is none.

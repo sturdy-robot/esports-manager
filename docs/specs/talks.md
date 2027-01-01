@@ -153,6 +153,12 @@ The [design language](../design/README.md#match-day) has the pictures of both te
 - **When** the team loses its fourth match in a row
 - **Then** nobody asks to talk about it
 
+### TALK-012: The first talks of a former assistant coach
+
+- **Given** a former assistant coach who has answered two players
+- **When** they answer a third with an approach that would just miss
+- **Then** the talk is good, and the same answer to a fourth player is cold
+
 ## Open questions
 
 None.

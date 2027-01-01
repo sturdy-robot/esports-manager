@@ -7,6 +7,7 @@
 #[cfg(test)]
 mod small;
 
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::{fs, io};
 
@@ -79,6 +80,7 @@ fn the_game_resumes_the_save_that_was_made_last() {
                 picture: &drawn(),
                 now: &now(),
                 draws: &[],
+                characters: &BTreeMap::new(),
             };
             SaveFile::create(&path, &world(), beginning).unwrap();
         }

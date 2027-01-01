@@ -4,6 +4,7 @@
 
 //! A small world for tests: a strong team, a weak one and one without players.
 
+pub(crate) mod career;
 pub(crate) mod played_cup;
 mod tournaments;
 
@@ -100,6 +101,7 @@ pub(crate) fn world() -> World {
         tournaments: BTreeMap::new(),
         tournament_logos: BTreeMap::new(),
         pictures: BTreeMap::new(),
+        personalities: BTreeMap::new(),
         genre: GenreContent::Moba(content(players)),
     }
 }

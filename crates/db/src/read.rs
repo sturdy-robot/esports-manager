@@ -5,13 +5,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use app::{
-    BrokenSave, CoachPicture, DueMatch, FIRST_SEASON, GenreContent, Image, KeptMatch,
+    BrokenSave, CoachPicture, DueMatch, FIRST_SEASON, GenreContent, Image, KeptMatch, KeptTalk,
     KeptTournament, Now, Save, Svg,
 };
 use diesel::prelude::*;
 use domain::{
-    Background, Coach, Date, Effect, Key, Language, LanguageLevel, Morale, PlayerId, Team, TeamId,
-    TournamentId,
+    Background, Coach, Date, Effect, Key, Language, LanguageLevel, Match, Morale, Personality,
+    PlayerId, Score, Team, TeamId, TournamentId, Trust,
 };
 use moba::{Player, Role, RoleId};
 
@@ -23,7 +23,7 @@ use crate::schema::{
     background_effects, backgrounds, career, coach, coach_picture, moba_players, moba_roles,
     player_languages, player_pictures, players, stamp, teams,
 };
-use crate::{SaveError, SaveFile, Stamp, morale, tournament_read};
+use crate::{SaveError, SaveFile, Stamp, feelings, talks, tournament_read};
 
 impl Save for SaveFile {
     fn now(&mut self) -> Result<Now, BrokenSave> {
@@ -55,7 +55,27 @@ impl Save for SaveFile {
     }
 
     fn morale(&mut self) -> Result<BTreeMap<PlayerId, Morale>, BrokenSave> {
-        Ok(morale::read(&mut self.connection)?)
+        Ok(feelings::morale(&mut self.connection)?)
+    }
+
+    fn trust(&mut self) -> Result<BTreeMap<PlayerId, Trust>, BrokenSave> {
+        Ok(feelings::trust(&mut self.connection)?)
+    }
+
+    fn personality(&mut self, player: &PlayerId) -> Result<Personality, BrokenSave> {
+        Ok(feelings::personality(&mut self.connection, player)?)
+    }
+
+    fn talks(&mut self) -> Result<Vec<KeptTalk>, BrokenSave> {
+        Ok(talks::read(&mut self.connection)?)
+    }
+
+    fn last_results(&mut self, team: &TeamId, most: u8) -> Result<Vec<(Match, Score)>, BrokenSave> {
+        Ok(tournament_read::last_results(
+            &mut self.connection,
+            team,
+            most,
+        )?)
     }
 
     fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {
