@@ -76,13 +76,14 @@ How the files of a world are laid out, and what the game says when one of them i
 
 ## Moddable data
 
-This version reads regions, teams, players, roles, backgrounds, tournaments, portals, scenes and stories. Points, teams from other tournaments and next season's teams come with the events that need them. Champions, mastery tiers and translations come next, each with the screen that uses it.
+This version reads regions, teams, players, roles, backgrounds, tournaments, portals, scenes, excerpts and stories. Points, teams from other tournaments and next season's teams come with the events that need them. Champions, mastery tiers and translations come next, each with the screen that uses it.
 
 - **Region:** its name. New Game groups the teams by region.
 - **Team:** name, a tag of two to four capital letters or digits, its region, a main colour such as `"#e5203a"`, and a logo if it has one. News scenes use the colour, and a team without one gets grey. `gender` says how texts refer to the name in each language that needs it. See [below](#words-that-follow-a-name). A square logo looks best. It must read well at 24 pixels, on dark and on light.
 - **Portal:** its name, logo, and the kinds of news it writes.
 - **Scene:** its picture, the kind of news it is for, and the event if it is only for one. The kinds are in the [news spec](news.md#articles).
-- **Story:** its portal, the event it is about, and its text in each language. See [below](#stories).
+- **Excerpt:** its portal, its part of an article, when it fits, and its text in each language. See [below](#excerpts).
+- **Story:** its portal and its text in each language. See [below](#stories).
 - **Player:** nickname, a full name if they have one (`full_name: "Rafael Moraes"`), birth date (`"2006-03-14"`), a picture if they have one (`"players/pavio.webp"`), how people refer to them (`She`, `He` or `They`), country (`"BR"`, or `"GB-ENG"` for England), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. A player whose file has no `pronouns` gets They. The personality is optional: `personality: (ambition: 80, loyalty: 50, temper: 30, work_ethic: 65, ego: 50, sociability: 40)`, where each value goes from 1 to 99. Without it, each career draws its own. The base package never sets it, because it would say something about a real person.
 - **Role:** its name, its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
 - **Background:** its name, and what it means for a new coach in one line of up to 160 characters. `effects` lists what it changes, from the ones that the game knows. Pluses are `CloseRivalRanges`, `CloseSoloQueueRanges`, `MoreTrust`, `BetterFirstTalks`, `BetterTeamTalks`, `PatientBoard`, `GainFans`. Minuses are `LessTrust`, `LessTrustFromVeterans`, `FewerOffers`, `HarsherNews`, `ImpatientBoard`, `LoseFans`. A mod can't set how strong an effect is.
@@ -133,20 +134,63 @@ tournaments: {
 - A source in another tournament names it: `Places(tournament: "tournament:cbloko", split: "cup", from: 1, to: 1)`. Without `stage`, it means the final places of the split.
 - Promotion is a list for the next season: `next_season: [Places(split: "split_2", from: 1, to: 7), Places(tournament: "tournament:desafinante", split: "split_2", from: 1, to: 1)]`.
 
+### Excerpts
+
+The [news spec](news.md#how-an-article-is-put-together) says how the game puts them together, and when each event fits.
+
+```ron
+excerpts: {
+  "excerpt:menos_pigeon": (
+    portal: "portal:menos",
+    part: Aside,
+    text: {
+      "en": "A round pigeon watched the whole match from the roof.",
+      "pt-BR": "Um pombo redondo assistiu à partida inteira do telhado.",
+    },
+  ),
+  "excerpt:menos_pigeon_leaves": (
+    portal: "portal:menos",
+    part: Ending,
+    after: "excerpt:menos_pigeon",
+    text: {"en": "The pigeon left without giving an interview.", "pt-BR": "..."},
+  ),
+  "excerpt:menos_relieved": (
+    portal: "portal:menos",
+    part: Summary,
+    unless: [WinningStreak, Sweep],
+    text: {"en": "{$winner} looked relieved enough not to complain.", "pt-BR": "..."},
+  ),
+},
+```
+
+- `part` is `Title`, `Summary`, `Opening`, `Result`, `Detail`, `Aside` or `Ending`.
+- `when` is the event it needs. Without it, the excerpt fits any match. A `Detail` always has one.
+- `unless` lists the events that it doesn't go with.
+- `after` is only for an `Ending`. It names an opening, a detail or an aside of the same portal, and the ending needs it in the same article.
+- `harsh: true` is for one that is hard on the loser.
+- A title has at most 100 characters, a summary 160, and a paragraph 500. A name to fill in counts as it is written. Words with several forms count as the longest one.
+- A name between `{$` and `}` is filled in by the game: `winner`, `loser`, `score` and `league`. An excerpt about a streak can also use `streak`.
+- **Words between braces with `/` are alternatives, such as `{beat/get past/see off}`.** The game picks one for each article and keeps it, so one title can read in several ways. Each language can have its own number of them.
+- A `Result` has to name `winner`, `loser` and `score`.
+- Team names in a paragraph become links with the team's logo.
+- After a name that ends with `!`, `?` or `.`, the game leaves out a full stop.
+- A portal only has excerpts if it writes `Results`.
+- **A portal with excerpts has at least one title, one summary and one result that fit any match,** so it can always write about one. They have no `when`, `unless` or `harsh`.
+- **All excerpts of a portal have at least one language in common,** so an article never mixes two.
+
 ### Stories
 
-The [news spec](news.md#which-articles-appear) says when each event fits.
+A satirical article is one whole story.
 
 ```ron
 stories: {
-  "story:sweep_again": (
-    portal: "portal:menos",
-    when: Sweep,
+  "story:duck_signs": (
+    portal: "portal:moita",
     text: {
       "en": (
-        headline: "{$winner} win again, and nobody is surprised",
-        summary: "It was {$score}, and it felt shorter.",
-        body: ["{$winner} beat {$loser} in the {$league}.", ...],
+        headline: "Duck signs for two seasons",
+        summary: "Its salary is bread.",
+        body: ["The duck arrived by bus.", ...],
       ),
       "pt-BR": (...),
     },
@@ -154,13 +198,10 @@ stories: {
 },
 ```
 
-- `when` is an event of the news spec, or `Anytime` for satire. A story for a match can be `harsh: true`.
-- A name between `{$` and `}` is filled in by the game. A story for a match can use `winner`, `loser`, `score` and `league`. One about a streak can also use `streak`. Satire has none of them.
-- Team names in the body become links with the team's logo.
-- After a name that ends with `!`, `?` or `.`, the game leaves out a full stop.
+- A story names nothing from the game, so it has no words in braces except alternatives.
 - A headline has at most 100 characters, a summary 160, and a body from one to five paragraphs of at most 500.
 - **The game shows a story in the user's language, or else in English, or else in the first language of the file.**
-- A portal only tells stories of the kinds of news it writes. Matches are results, and `Anytime` is satire.
+- A portal only has stories if it writes `Satire`.
 
 ### Words that follow a name
 
@@ -366,15 +407,15 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **When** a transfer happens in a career with that mod
 - **Then** its article can show that scene, in the teams' colours
 
-### PKGE-030: A story with an unknown name
+### PKGE-030: An excerpt with an unknown name
 
-- **Given** a story for a win whose headline has `{$winer}`
+- **Given** an excerpt with `{$winer}`
 - **When** the game reads the package
-- **Then** the problem has the file, the line and the names that the story can use
+- **Then** the problem has the file, the line and the names that the excerpt can use
 
-### PKGE-031: A story for another kind of portal
+### PKGE-031: An excerpt for another kind of portal
 
-- **Given** a satirical story whose portal only writes results
+- **Given** an excerpt of a portal that only writes satire
 - **When** the game reads the package
 - **Then** the problem names the portal and the kinds it writes
 
@@ -389,6 +430,30 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a text with `{o|a $score}`
 - **When** the game reads the package
 - **Then** the problem has the file, the line and the gaps that the text can use
+
+### PKGE-034: A joke that continues another portal's
+
+- **Given** an ending of Menos Esports that comes after an aside of Comma Esports
+- **When** the game reads the package
+- **Then** the problem has the file, the line and the excerpt it names
+
+### PKGE-035: A result without the score
+
+- **Given** a `Result` excerpt that doesn't use `{$score}`
+- **When** the game reads the package
+- **Then** the problem says which names are missing, and in which language
+
+### PKGE-036: A portal that can't write about every match
+
+- **Given** a portal whose only title is about an upset
+- **When** the game reads the world
+- **Then** the problem names the portal and the part that is missing
+
+### PKGE-037: A portal without a common language
+
+- **Given** a portal with an excerpt only in Korean, and others only in English
+- **When** the game reads the world
+- **Then** the problem names the portal
 
 ## Open questions
 

@@ -48,22 +48,47 @@ How the world tells the user what happened. Things that need an answer never mix
 
 - When the user's team has played, one article is about that match. A day with other matches in the user's league also gets one about the most surprising of them, the one whose winner had the lowest chance. The game never shows that chance. Both come out with the results, and have the date of the match. The user's match leads.
 - Each day also has a 1 in 7 chance of a satirical article.
-- **An article tells a story that fits what happened.** What can happen in a match:
+- An article about a match is [put together from excerpts](#how-an-article-is-put-together). A satirical one is a story written as a whole, because its joke needs a build-up.
+- **An excerpt fits when something happened in the match.** What can happen, from the rarest to the most common:
 
 | Event | When it fits |
 |---|---|
-| `Win` | Any match |
-| `Sweep` | The winner lost no game, in a match of more than one game |
-| `Close` | The last possible game decided it, in a match of more than one game |
 | `Upset` | The winner had a chance below 35% |
 | `WinningStreak` | The winner has won at least three matches in a row |
 | `LosingStreak` | The loser has lost at least three matches in a row |
 | `Leader` | The winner is first in the table after all matches of the day, in a stage with a table, and has played at least three matches in it |
+| `Bottom` | The loser is last in that table, and has played at least three matches in it |
+| `Close` | The last possible game decided it, in a match of more than one game |
+| `Revenge` | The loser had won the last match between the two, in any tournament of this career |
+| `WonAgain` | The winner had also won that match |
+| `Sweep` | The winner lost no game, in a match of more than one game |
 
-- The game prefers the stories of a rarer event: `Upset`, then the streaks, `Leader`, `Close`, `Sweep` and `Win`. Of the stories that fit equally, it takes the one it used longest ago.
-- A story can be **harsh** on the loser. A user whose background has **harsher news** gets a harsh story when their team loses and one fits, during their first season. Nobody else gets one about their own team.
-- An article keeps its story, its scene and what happened. Its words follow the game's language, so they change when the user changes it. They also [follow the gender](packages.md#words-that-follow-a-name) of a team's name, as Portuguese needs.
+- An article keeps its excerpts, its scene and what happened. Its words follow the game's language, so they change when the user changes it. They also [follow the gender](packages.md#words-that-follow-a-name) of a team's name, as Portuguese needs.
 - The first version writes about matches, and satire. The other kinds of news come with what they are about, such as transfers and patches.
+
+### How an article is put together
+
+- **An article has a title, a summary and one to five paragraphs, and each is an excerpt of the same portal.** So each portal keeps its own voice.
+- Every paragraph has one job:
+
+| Part | What it does | How many |
+|---|---|---|
+| `Opening` | Gets the reader in | None or one, always first |
+| `Result` | Says who beat whom, and the score | Always one |
+| `Detail` | Tells one thing that happened, and what it means | Up to two |
+| `Aside` | Wanders off for a moment | None or one |
+| `Ending` | Stops | None or one, always last |
+
+- No article has more than five paragraphs, so the longest shapes leave one out. A part that nothing fits is left out too.
+- Articles have different shapes. Some start with the result and some with an aside, and some stop without an ending. At most half of the shapes have an aside, so the same kind of joke doesn't get old.
+- **The title is about something that happened.** An upset always comes first. Next come a streak, the top or the bottom of the table, a close match and a revenge, which take turns, because some of them last for weeks. Everything else gets a title that fits any match, or one about a sweep or another win over the same team.
+- A paragraph also tells what the title is about, if the portal has one for it. The article's scene follows the title.
+- **Each thing is told once.** After a paragraph about a streak, no other one is about that streak. The summary never repeats the title's event.
+- An excerpt can say what it doesn't go with. "They looked relieved" isn't for a team with five wins in a row.
+- **A joke can continue.** An ending can come after another excerpt, and then it only appears in an article that has the first. If the article has an ending and this one fits, the joke always continues.
+- Of the excerpts that fit, the game takes the one it used longest ago. Portals that can write about the match take turns in the same way.
+- An excerpt can be **harsh** on the loser. A user whose background has **harsher news** gets the harsh ones first when their team loses, during their first season. Nobody else gets one about their own team.
+- An article is in one language. If one of its excerpts isn't in the user's language, all of it is in English, or else in the first language that all of them have.
 
 ### Ownership
 
@@ -71,7 +96,7 @@ How the world tells the user what happened. Things that need an answer never mix
 
 ## Moddable data
 
-Packages define news stories and when they appear, in each language. They also define portals and scenes. The [packages spec](packages.md#stories) has the format, so a mod can add all three.
+Packages define excerpts, with when each one fits, and satirical stories, in each language. They also define portals and scenes. The [packages spec](packages.md#excerpts) has the format, so a mod can add all four.
 
 ## Screens
 
@@ -151,35 +176,71 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 - **When** the day ends
 - **Then** the news has one article about the third match, and none about the other two
 
-### NEWS-013: Stories take turns
+### NEWS-013: Excerpts take turns
 
-- **Given** four stories for the same event, and four matches where nothing else fits better
+- **Given** four openings that fit the same matches, and four of those matches
 - **When** their articles appear
-- **Then** each one tells a different story
+- **Then** no opening appears twice
 
-### NEWS-014: A harsh story needs the background
+### NEWS-014: A harsh excerpt needs the background
 
 - **Given** two users whose teams lost the same way, and only one has the **Harsher news** background
 - **When** the articles appear
-- **Then** only that user's article can be harsh
+- **Then** only that user's article can have a harsh excerpt
 
 ### NEWS-015: An article follows the language
 
 - **Given** an article the user has read in English
 - **When** they change the game to Portuguese
-- **Then** the same story appears in Portuguese
+- **Then** the same excerpts appear in Portuguese
 
-### NEWS-016: A story without the user's language
+### NEWS-016: An article is in one language
 
-- **Given** a story from a mod, written only in Korean and English
+- **Given** an article with one excerpt from a mod that is only in English
 - **When** a user plays in Portuguese
-- **Then** the article appears in English
+- **Then** the whole article appears in English
 
 ### NEWS-017: Portuguese has the right article
 
 - **Given** FURADA beat Refluxo, and a story with `{O|A $winner} venceu {o|a $loser}`
 - **When** its article appears in Portuguese
 - **Then** it says "A FURADA venceu o Refluxo"
+
+### NEWS-018: An upset leads
+
+- **Given** a team with a chance of 20% wins its third match in a row
+- **When** the article appears
+- **Then** the title is about the upset, and one paragraph is too
+
+### NEWS-019: A thing is told once
+
+- **Given** a team wins its fifth match in a row, and the portal has an opening, a detail and a title about a winning streak
+- **When** the article appears
+- **Then** at most one of its paragraphs is about the streak
+
+### NEWS-020: A joke has its start
+
+- **Given** an ending that comes after an aside
+- **When** an article doesn't have that aside
+- **Then** it never has that ending
+
+### NEWS-021: An excerpt stays out of a match it doesn't suit
+
+- **Given** a summary for any win, except in a winning streak
+- **When** a team wins its fourth match in a row
+- **Then** the article never has that summary
+
+### NEWS-022: A match always has its result
+
+- **Given** any match that gets an article
+- **When** the user opens it
+- **Then** exactly one paragraph says who won, who lost and the score
+
+### NEWS-023: A long streak doesn't always lead
+
+- **Given** a team first in the table that wins its fourth, fifth and sixth match in a row, and a portal with titles about the streak and about the table
+- **When** the articles appear
+- **Then** the titles take turns between the two
 
 ## Open questions
 
