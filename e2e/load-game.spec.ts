@@ -308,7 +308,7 @@ for (const [files, name, text] of [
   ["not_a_save", "Import", /“.final\.sqlite.” isn't a save of this game/],
   ["newer", "Import", /newer version of the game\. Update the game/],
   ["other_version", "Import", /from another version of the game/],
-  ["damaged", "Import", /can't read “.final\.sqlite.”\. .`0` can't be the skill/],
+  ["damaged", "Import", /^`0` can't be the skill of player:pavio$/],
   ["full", "Import", /disk is full, so the game imported nothing/],
   ["refused", "Import", /couldn't copy “.final\.sqlite.”/],
 ] as const) {

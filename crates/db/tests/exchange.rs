@@ -5,15 +5,16 @@
 //! Saves that leave the game or come from another device.
 
 #[cfg(test)]
+mod folder;
+#[cfg(test)]
 mod small;
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use app::{BrokenSave, Imported, NotExported, NotImported};
+use app::{Imported, NotExported, NotImported};
 use db::{Beginning, SaveFile, Saves, Stamp};
-use diesel::connection::SimpleConnection;
-use diesel::{Connection, SqliteConnection};
+use folder::{in_progress, resume, tamper};
 use small::{coach, drawn, now, world};
 use tempfile::TempDir;
 
@@ -36,22 +37,6 @@ fn game_and_outside() -> (TempDir, Saves, TempDir) {
     SaveFile::create(&home.path().join(ID), &world(), beginning).unwrap();
     let saves = resume(home.path());
     (home, saves, outside)
-}
-
-fn resume(folder: &Path) -> Saves {
-    Saves::resume(folder.to_owned(), || Err(std::io::Error::other("no time")))
-}
-
-fn in_progress(saves: &Saves) -> Result<Option<u64>, BrokenSave> {
-    saves.ask(|save| Ok(save.stamp()?.career))
-}
-
-#[cfg(test)]
-fn tamper(file: &Path, sql: &str) {
-    let mut connection = SqliteConnection::establish(file.to_str().unwrap()).unwrap();
-    connection
-        .batch_execute(&format!("PRAGMA foreign_keys = OFF; {sql}"))
-        .unwrap();
 }
 
 #[cfg(test)]
@@ -113,6 +98,30 @@ fn a_good_copy_comes_back_beside_a_damaged_save() {
     assert_eq!(saves.list().unwrap().len(), 2);
     saves.load(second).unwrap();
     assert_eq!(saves.import(&file), Ok(imported(second, false)));
+}
+
+#[test]
+fn an_import_leaves_the_career_in_progress() {
+    let (_home, saves, outside) = game_and_outside();
+    let file = outside.path().join("a.sqlite");
+    saves.export(ID, &file).unwrap();
+    assert_eq!(saves.import(&file), Ok(imported(ID, false)));
+    assert_eq!(in_progress(&saves), Ok(Some(7)));
+
+    // The same file as another, newer career.
+    tamper(&file, "UPDATE stamp SET career = 8, made = 9");
+    let save = "0000000000000008-9.sqlite".to_owned();
+    let career = "0000000000000008".to_owned();
+    let is_new = true;
+    assert_eq!(
+        saves.import(&file),
+        Ok(Imported {
+            career,
+            save,
+            is_new
+        })
+    );
+    assert_eq!(in_progress(&saves), Ok(Some(7)));
 }
 
 #[test]

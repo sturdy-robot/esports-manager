@@ -5,16 +5,16 @@
 //! What the user can do with the saves they have.
 
 #[cfg(test)]
+mod folder;
+#[cfg(test)]
 mod small;
 
 use std::fs;
-use std::path::Path;
 
-use app::{BrokenSave, KeptSave, NotSaved, Save, SaveName, SavedPackage};
+use app::{KeptSave, NotSaved, Save, SaveName, SavedPackage};
 use db::{Beginning, SaveFile, Saves, Stamp};
-use diesel::connection::SimpleConnection;
-use diesel::{Connection, SqliteConnection};
 use domain::Name;
+use folder::{in_progress, resume, tamper};
 use small::{coach, drawn, now, world};
 
 const FIRST: &str = "1.sqlite";
@@ -42,22 +42,6 @@ fn folder_with(careers: &[u64]) -> tempfile::TempDir {
 
 fn name(career: u64) -> String {
     format!("{career}.sqlite")
-}
-
-fn resume(folder: &Path) -> Saves {
-    Saves::resume(folder.to_owned(), || Err(std::io::Error::other("no time")))
-}
-
-fn in_progress(saves: &Saves) -> Result<Option<u64>, BrokenSave> {
-    saves.ask(|save| Ok(save.stamp()?.career))
-}
-
-#[cfg(test)]
-fn tamper(file: &Path, sql: &str) {
-    let mut connection = SqliteConnection::establish(file.to_str().unwrap()).unwrap();
-    connection
-        .batch_execute(&format!("PRAGMA foreign_keys = OFF; {sql}"))
-        .unwrap();
 }
 
 #[cfg(test)]
