@@ -143,6 +143,7 @@ test("everything works with the keyboard", async ({ page }) => {
 
 test("nothing changes when the user leaves the dialog", async ({ page }) => {
   await choose(page, "a photo");
+  await expect(dialog(page)).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog(page)).toBeHidden();
   await choose(page, "a tall photo");
