@@ -71,6 +71,8 @@
   --color-result-drawn: var(--result-drawn);
   --color-result-lost: var(--result-lost);
   --color-on-result: var(--on-result);
+  --color-scene: var(--scene-base);
+  --color-on-scene: var(--on-scene);
   --color-photo-line: var(--photo-line);
   --color-photo-edge: var(--photo-edge);
   --color-photo-focus: var(--photo-focus);

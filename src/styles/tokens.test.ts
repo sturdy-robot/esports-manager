@@ -30,6 +30,7 @@ const FIXED_PAIRS = [
   ["--on-result", "--result-lost", 4.5],
   ["--surface-base", "--meter-fill", 3],
   ["--meter-fill", "--meter-track", 3],
+  ["--on-scene", "--scene-base", 7],
   ["--photo-line", "--photo-edge", 3],
   ["--photo-focus", "--photo-edge", 3],
 ] as const;

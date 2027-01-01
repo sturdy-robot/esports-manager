@@ -819,3 +819,22 @@ leave-answer =
         [one] Responder
        *[other] Responder todas
     }
+
+# As notícias
+article-read = Ler a matéria
+# $when is today, yesterday or older
+article-day =
+    { $when ->
+        [today] Hoje
+        [yesterday] Ontem
+       *[older] { DATETIME($day, day: "numeric", month: "long") }
+    }
+article-date = { DATETIME($day, weekday: "long", day: "numeric", month: "long") }
+article-more = Mais de { $portal }
+article-unknown = Esta matéria não está aqui
+article-unknown-help = Ela pode ser de outra carreira. Volte para as notícias.
+news-older = Mostrar notícias mais antigas
+news-none = Nenhuma notícia ainda
+news-none-help = As primeiras matérias chegam com as primeiras partidas.
+news-failed = Não foi possível abrir as notícias
+news-failed-help = Seu último save está seguro. Tente de novo.

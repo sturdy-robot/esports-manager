@@ -34,6 +34,13 @@ function dayName(when: Date, now: Date, before: Date): "today" | "yesterday" | "
   }
 }
 
+/** How a game day looks from today, for a message with `$when` and `$day`. */
+export function newsDay(day: string, today: string) {
+  const days = (new Date(today).getTime() - new Date(day).getTime()) / 86_400_000;
+  const when = days === 0 ? "today" : days === 1 ? "yesterday" : "older";
+  return { when, day: gameDay(day) };
+}
+
 /** The first and the last day of something, for a message with `$first` and `$last`. */
 export function dayRange({ starts, ends }: { readonly starts: string; readonly ends: string }) {
   return { first: gameDay(starts), last: gameDay(ends) };

@@ -55,6 +55,10 @@
   --result-lost: light-dark(#ee6a62, #ee6a62);
   --on-result: light-dark(#14161a, #14161a);
 
+  /* A scene is dark in both themes, and so is what shows before it. */
+  --scene-base: light-dark(#16191d, #16191d);
+  --on-scene: light-dark(#ffffff, #ffffff);
+
   /* Over a photo, which has the same colours in both themes. */
   --photo-line: light-dark(#ffffff, #ffffff);
   --photo-edge: light-dark(#0e1012, #0e1012);

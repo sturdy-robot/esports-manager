@@ -13,6 +13,8 @@ export interface Place {
   readonly icon: IconName;
   /** Its address, such as `#/squad`. */
   readonly href: string;
+  /** The addresses of other pages that open from it. */
+  readonly holds?: readonly string[];
   /** How many things there need the user. */
   readonly waiting?: number;
 }

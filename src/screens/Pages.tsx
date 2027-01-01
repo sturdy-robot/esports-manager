@@ -12,11 +12,14 @@ import { useAddress } from "../hooks/useAddress";
 import { useCareer } from "../hooks/useCareer";
 import { useTitleFocus } from "../hooks/useTitleFocus";
 import {
+  articleIn,
   HOME,
   INBOX,
   isIn,
   MATCH,
+  MORE,
   messageIn,
+  NEWS,
   open,
   SQUAD,
   TOURNAMENTS,
@@ -27,8 +30,11 @@ import { Home } from "./home/Home";
 import { Inbox } from "./inbox/Inbox";
 import { LoadGame } from "./load-game/LoadGame";
 import { MainMenu } from "./MainMenu";
+import { More } from "./More";
 import { Match } from "./match/Match";
 import { NewGame } from "./new-game/NewGame";
+import { Article } from "./news/Article";
+import { News } from "./news/News";
 import { Settings, type SettingsInUse } from "./Settings";
 import { Squad } from "./Squad";
 import { Tournament } from "./tournaments/Tournament";
@@ -49,12 +55,20 @@ function careerPageAt(address: string, career: Career): ReactNode {
   if (tournament !== undefined) {
     return <Tournament id={tournament} />;
   }
+  const article = articleIn(address);
+  if (article !== undefined) {
+    return <Article number={article} />;
+  }
   if (isIn(INBOX, address)) {
     return <Inbox number={messageIn(address)} />;
   }
   switch (address) {
     case HOME:
       return <Home career={career} />;
+    case MORE:
+      return <More />;
+    case NEWS:
+      return <News />;
     case SQUAD:
       return <Squad />;
     case TOURNAMENTS:

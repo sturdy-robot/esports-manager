@@ -21,7 +21,9 @@ export function BottomBar({ places, current, showWords }: BottomBarProps) {
     <nav aria-label={l10n.getString("bars-main")} className="bg-sunken px-1">
       <ul className="flex">
         {places.map((place) => {
-          const isCurrent = isIn(place.href, current);
+          const isCurrent = [place.href, ...(place.holds ?? [])].some((href) =>
+            isIn(href, current),
+          );
           return (
             <li
               key={place.href}
