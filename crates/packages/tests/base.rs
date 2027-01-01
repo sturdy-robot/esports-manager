@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 
 use app::{GenreContent, Key, News, Svg, WorldSource};
-use domain::{NewsKind, Play, Scene};
+use domain::{MatchEvent, NewsKind, Occasion, Play, Scene};
 use packages::Folders;
 
 const ROLES: [&str; 5] = ["top", "jungle", "mid", "bot", "support"];
@@ -59,7 +59,7 @@ fn the_base_world_can_picture_every_kind_of_news() {
         portals,
         portal_logos,
         scenes,
-        stories: _,
+        stories,
     } = world.news;
     assert_eq!((portals.len(), portal_logos.len()), (5, 5));
     for kind in NewsKind::ALL {
@@ -72,4 +72,21 @@ fn the_base_world_can_picture_every_kind_of_news() {
             assert!(drawing.contains(colour), "{id} has no {colour}");
         }
     }
+    for story in stories.values() {
+        let languages: Vec<String> = story
+            .texts
+            .iter()
+            .map(|(code, _)| code.to_string())
+            .collect();
+        assert_eq!(languages, ["en", "pt-BR"]);
+    }
+    let fitting = |when| stories.values().filter(|story| story.when == when).count();
+    for event in MatchEvent::ALL {
+        let is_harsh = false;
+        assert!(
+            fitting(Occasion::Match { event, is_harsh }) > 1,
+            "{event:?}"
+        );
+    }
+    assert!(fitting(Occasion::Anytime) > 1);
 }

@@ -157,6 +157,7 @@ stories: {
 - `when` is an event of the news spec, or `Anytime` for satire. A story for a match can be `harsh: true`.
 - A name between `{$` and `}` is filled in by the game. A story for a match can use `winner`, `loser`, `score` and `league`. One about a streak can also use `streak`. Satire has none of them.
 - Team names in the body become links with the team's logo.
+- After a name that ends with `!`, the game leaves out a full stop.
 - A headline has at most 100 characters, a summary 160, and a body from one to five paragraphs of at most 500.
 - **The game shows a story in the user's language, or else in English, or else in the first language of the file.**
 - A portal only tells stories of the kinds of news it writes. Matches are results, and `Anytime` is satire.

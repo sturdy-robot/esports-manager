@@ -270,25 +270,39 @@ impl Telling {
     }
 
     fn plain(&self, template: &Template) -> String {
-        let words = self.words(template).into_iter();
-        words
-            .map(|word| match word {
-                Word::Text(text) => text,
-                Word::Team(team) => team.name,
-                Word::Tournament(tournament) => tournament.name,
-            })
-            .collect()
+        self.words(template).iter().map(Word::text).collect()
     }
 
     fn words(&self, template: &Template) -> Vec<Word> {
-        let parts = template.parts().iter();
-        parts
-            .filter_map(|part| match part {
-                Part::Text(text) => Some(Word::Text(text.clone())),
+        let mut words: Vec<Word> = Vec::new();
+        for part in template.parts() {
+            let word = match part {
+                Part::Text(text) => {
+                    let ends = words.last().is_some_and(Word::ends_a_sentence);
+                    let text = text.strip_prefix('.').filter(|_| ends).unwrap_or(text);
+                    Some(Word::Text(text.to_owned()))
+                }
                 // Only a story about a match has gaps.
-                Part::Fill(fill) => self.about.as_ref()?.word(*fill),
-            })
-            .collect()
+                Part::Fill(fill) => self.about.as_ref().and_then(|about| about.word(*fill)),
+            };
+            words.extend(word.filter(|word| !word.text().is_empty()));
+        }
+        words
+    }
+}
+
+impl Word {
+    fn text(&self) -> &str {
+        match self {
+            Self::Text(text) => text,
+            Self::Team(team) => &team.name,
+            Self::Tournament(tournament) => &tournament.name,
+        }
+    }
+
+    /// Some names end with a mark of their own, and "Boom!." looks wrong.
+    fn ends_a_sentence(&self) -> bool {
+        self.text().ends_with(['!', '?', '.'])
     }
 }
 

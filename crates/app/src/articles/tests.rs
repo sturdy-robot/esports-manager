@@ -224,6 +224,21 @@ fn teams_and_leagues_in_an_article_are_links() {
     assert_eq!(words, expected);
 }
 
+#[test]
+fn a_name_can_end_its_sentence() {
+    let mut save = save(1);
+    let strong = save.rivals.get_mut(&"team:strong".parse().unwrap());
+    strong.unwrap().name = Name::new("Boom!").unwrap();
+    let words = ["{$winner}. {$winner}, {$winner}", "{$league}.", "x"];
+    let when = save.archive.0.stories[&"story:streak".parse().unwrap()].when;
+    let told = story("portal:results", when, &[("en", words)]);
+    let id = "story:streak".parse().unwrap();
+    save.archive.0.stories.insert(id, told);
+    let card = article(&mut save, 1, "en").unwrap().unwrap().card;
+    assert_eq!(card.headline, "Boom! Boom!, Boom!");
+    assert_eq!(card.summary, "Cup.");
+}
+
 // spec: NEWS-015
 #[test]
 fn an_article_follows_the_language() {
