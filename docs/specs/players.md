@@ -52,11 +52,24 @@ What a player is good at, who they are, how they feel today, and how that change
 - Every person has six personality values: ambition, loyalty, temper, work ethic, ego and sociability.
 - They don't count towards OVR.
 - The user never sees the numbers. They see descriptions such as "hot-headed" or "team player", and learn them by working with the person.
+- A package can set a person's values. For everyone else, each new career draws them by chance, so the same player can be someone else in another career. Most values are near the middle, and few are extreme.
+- Each talk with a player teaches the user one description, the strongest first. A value between 31 and 69 has none.
+
+  | Value | 70 or more | 30 or less |
+  |---|---|---|
+  | Ambition | Ambitious | Easy-going |
+  | Loyalty | Loyal | Restless |
+  | Temper | Hot-headed | Calm |
+  | Work ethic | Hard-working | Laid-back |
+  | Ego | Proud | Modest |
+  | Sociability | Team player | Reserved |
 
 ### Relationships and synergy
 
 - A player has a relationship with each teammate and with the user. Friction hurts teamwork.
 - Sharing a language helps two players build synergy.
+- **Trust in the user** goes from 0 to 100 and starts at 50. The user sees it in words. The coach's [background](new-game.md#backgrounds) can move the start by 10.
+- On the first day of each month, trust moves one point towards 50. So the background's effect fades during the first season.
 - Trust in the user follows the user to their next job.
 - Champions in a draft have synergy with each other too. The draft spec will define it.
 
@@ -65,7 +78,10 @@ What a player is good at, who they are, how they feel today, and how that change
 - **Stamina** affects how the player performs, and rest restores it.
 - **Free solo queue** restores a little stamina and morale, and gives a little practice.
 - **Assigned champion practice** in solo queue costs stamina, but less than a scrim, and earns experience with that champion.
-- **Morale** is how the player feels about the team and their situation.
+- **Morale** is how the player feels about the team and their situation. It goes from 0 to 100 and starts at 50. The user sees five steps of 20 points: very low, low, okay, high and very high.
+- A result changes the morale of every player in both teams. A win that was likely changes little, and a surprise changes a lot. Between equal teams it is 8 points up or down, and the most is 15.
+- Each day, morale moves one point towards 50.
+- **Each step above or below okay adds or takes 1 OVR point** in a match. The OVR that the user sees stays the same.
 - **Burnout** builds over weeks of low stamina. It takes far longer to recover from, and can force a break.
 - **Form** rises with good recent matches. It drops when the player sits out or performs badly, for example after a bad matchup or in a team with bad synergy.
 
@@ -197,6 +213,36 @@ The [design language](../design/README.md#pictures) has the pictures of the Squa
 - **Given** a package whose player has a picture
 - **When** the user looks at the player's team in New Game, or opens the squad
 - **Then** the picture is beside the player's name
+
+### PLYR-015: Personality is different in each career
+
+- **Given** a player whose package says nothing about their personality
+- **When** two careers start with different seeds
+- **Then** the player has other values in each, and the same seed gives the same values again
+
+### PLYR-016: A mod sets a personality
+
+- **Given** a player whose package sets their personality
+- **When** a career starts
+- **Then** the player has those values
+
+### PLYR-017: A surprise moves morale more
+
+- **Given** a strong team and a weak team, all with morale at 50
+- **When** the weak team wins
+- **Then** its players gain more morale than the strong team's would have for a win, and the strong team's lose as much
+
+### PLYR-018: Morale returns to okay
+
+- **Given** a player with morale at 58, and no match or talk ahead
+- **When** eight days pass
+- **Then** their morale is 50, and it stays there
+
+### PLYR-019: Morale counts in a match
+
+- **Given** two teams with the same OVR, one where every player has very high morale and one where every player has very low morale
+- **When** they play many games
+- **Then** the first team wins about 62% of them, and the morale of a single player changes the odds too
 
 ### PLYR-014: A player's full name
 
