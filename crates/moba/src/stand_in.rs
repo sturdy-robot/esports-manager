@@ -12,7 +12,7 @@ mod performer;
 use domain::{BestOf, Chance, Morale, PlayerId};
 use rand::{Rng, RngExt};
 
-use crate::record::{BadCall, GameRecord, Plan, TeamRecord};
+use crate::record::{Attempt, BadCall, GameRecord, Lead, TeamRecord};
 use crate::{LineUp, Member};
 use performer::{Moment, Performer};
 
@@ -119,17 +119,25 @@ fn play(
     performer::finish(&mut losers, &winners, random);
 
     let most = minutes * 3;
-    let lead = random.random_range(most / 2..=most) * 100;
-    let other_lead = if has_come_back {
-        random.random_range(50..=90) * 100
-    } else {
-        random.random_range(0..=30) * 100
+    let lead = Lead {
+        gold: random.random_range(most / 2..=most) * 100,
+        minute: random.random_range(minutes * 3 / 4..=minutes),
     };
+    let hundreds = if has_come_back {
+        random.random_range(50..=90)
+    } else {
+        random.random_range(0..=30)
+    };
+    let other_lead = (hundreds > 0).then(|| Lead {
+        gold: hundreds * 100,
+        minute: random.random_range(minutes / 4..=minutes * 2 / 3),
+    });
+    let bad_call = other_lead.and_then(|lead| bad_call(calling(losing), lead, random));
     Story {
         minutes,
         teams: (
             TeamRecord {
-                lead,
+                lead: Some(lead),
                 players: performer::lines(&winners, &losers, true),
             },
             TeamRecord {
@@ -137,7 +145,7 @@ fn play(
                 players: performer::lines(&losers, &winners, false),
             },
         ),
-        bad_call: bad_call(losing, other_lead, minutes, random),
+        bad_call,
     }
 }
 
@@ -170,9 +178,19 @@ fn perform<'a>(
         .collect()
 }
 
-/// A favourite takes less time. The winner who wasn't one needs as long as
-/// between equal teams.
+/// How long a game takes.
 fn minutes(chance: Chance, has_come_back: bool, random: &mut impl Rng) -> u32 {
+    let rolls: u32 = (0..3).map(|_| random.random_range(0..=8)).sum();
+    let longer = if has_come_back { 4 } else { 0 };
+    // The rolls are 12 on average.
+    (usual_minutes(chance) + rolls + longer)
+        .saturating_sub(12)
+        .max(LEAST_MINUTES)
+}
+
+/// How long a game takes on average. A favourite takes less time. A winner who
+/// wasn't one needs as long as between equal teams.
+fn usual_minutes(chance: Chance) -> u32 {
     // The match spec has 33, 29 and 25 minutes for 50%, 80% and 95%.
     let ahead = chance.times().saturating_sub(500);
     let sooner = if ahead <= 300 {
@@ -180,37 +198,33 @@ fn minutes(chance: Chance, has_come_back: bool, random: &mut impl Rng) -> u32 {
     } else {
         4 + (ahead - 300) * 4 / 150
     };
-    let rolls: u32 = (0..3).map(|_| random.random_range(0..=8)).sum();
-    let longer = if has_come_back { 4 } else { 0 };
-    (EVEN_MINUTES + rolls + longer)
-        .saturating_sub(12 + sooner)
-        .max(LEAST_MINUTES)
+    EVEN_MINUTES - sooner
 }
 
-/// The best caller of a team speaks for it. The worse they are, the more often
-/// a decision loses a game that was going well.
-fn bad_call(
-    losing: &LineUp<'_>,
-    lead: u32,
-    minutes: u32,
-    random: &mut impl Rng,
-) -> Option<BadCall> {
-    let calling = losing.starters.iter().map(|member| {
+/// How well a team decides together. Its best caller speaks for it.
+fn calling(team: &LineUp<'_>) -> u32 {
+    let calling = team.starters.iter().map(|member| {
         let skills = &member.player.skills;
         u32::midpoint(
             u32::from(skills.general.communication),
             u32::from(skills.game_sense),
         )
     });
-    let worse = 100 - calling.max().unwrap_or(0);
-    if lead < WINNING || !Chance::out_of_1000(worse * 7).happens(random) {
+    calling.max().unwrap_or(0)
+}
+
+/// The worse a team decides, the more often a decision loses a game that was
+/// going well. It comes soon after the team was the furthest ahead.
+fn bad_call(calling: u32, lead: Lead, random: &mut impl Rng) -> Option<BadCall> {
+    let times = 100_u32.saturating_sub(calling) * 7;
+    if lead.gold < WINNING || !Chance::out_of_1000(times).happens(random) {
         return None;
     }
-    let plan = Plan::ALL.get(random.random_range(0..Plan::ALL.len()))?;
+    let attempt = Attempt::ALL.get(random.random_range(0..Attempt::ALL.len()))?;
     Some(BadCall {
-        minute: random.random_range(minutes / 2..=minutes - 2),
-        plan: *plan,
-        gold: lead + random.random_range(5..=20) * 100,
+        minute: lead.minute + random.random_range(1..=3),
+        attempt: *attempt,
+        gold: lead.gold + random.random_range(5..=20) * 100,
     })
 }
 

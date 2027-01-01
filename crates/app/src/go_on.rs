@@ -114,7 +114,7 @@ mod tests {
     use crate::save::fake::OneTeam;
     use crate::test_world::career::{Career, career, id};
     use crate::test_world::content;
-    use crate::{DueMatch, NotMoved, Save};
+    use crate::{DueMatch, GameRecords, NotMoved, Save};
 
     // spec: LOOP-001
     #[test]
@@ -259,11 +259,12 @@ mod tests {
         play_match(&career).unwrap();
         let steps = career.steps.borrow();
         let one = &steps[0].results[0];
-        let won = one.games.iter().filter(|game| game.has_first_won).count();
-        let lost = one.games.len() - won;
+        let GameRecords::Moba(games) = &one.games;
+        let won = games.iter().filter(|game| game.has_first_won).count();
+        let lost = games.len() - won;
         let (first, second) = one.score.games();
         assert_eq!((won, lost), (first.into(), second.into()));
-        let players = &one.games[0].teams.0.players;
+        let players = &games[0].teams.0.players;
         assert_eq!(players[0].player.to_string(), "player:ana");
         let mut save = career.save.borrow_mut();
         assert_eq!(Save::games(&mut *save, &one.id).unwrap(), one.games);

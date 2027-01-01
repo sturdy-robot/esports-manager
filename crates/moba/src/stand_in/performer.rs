@@ -22,6 +22,20 @@ pub(super) struct Moment {
     pub(super) decides_all: bool,
 }
 
+impl Moment {
+    /// How much better someone plays because of it.
+    fn change(self, mentality: u32, is_tilted: bool) -> i32 {
+        let result = if self.has_won { 6 } else { -6 };
+        let tilt = if is_tilted { -14 } else { 0 };
+        let pressure = if self.decides_all {
+            i32::try_from(70_u32.saturating_sub(mentality) / 3).unwrap_or(0)
+        } else {
+            0
+        };
+        result + tilt - pressure
+    }
+}
+
 /// A player during one game.
 pub(super) struct Performer<'a> {
     id: &'a PlayerId,
@@ -48,15 +62,8 @@ impl<'a> Performer<'a> {
         random: &mut impl Rng,
     ) -> Self {
         let luck: i32 = (0..3).map(|_| random.random_range(-9..=9)).sum();
-        let result = if moment.has_won { 6 } else { -6 };
-        let tilt = if is_tilted { -14 } else { 0 };
-        let mentality = u32::from(member.player.skills.general.mentality);
-        let pressure = if moment.decides_all {
-            -i32::try_from(70_u32.saturating_sub(mentality) / 3).unwrap_or(0)
-        } else {
-            0
-        };
-        let change = morale + luck + result + tilt + pressure;
+        let mentality = member.player.skills.general.mentality.into();
+        let change = morale + luck + moment.change(mentality, is_tilted);
         let weights = member.role.weights.skills();
         let sum = |weights: &[u8]| weights.iter().copied().map(u32::from).sum::<u32>();
         let mechanics = [
@@ -96,8 +103,9 @@ impl<'a> Performer<'a> {
         400 + missing * missing / 4
     }
 
-    /// Compares what they did with what their role usually does.
-    fn mark(&self, team: &[Self], others: &[Self], has_won: bool) -> Mark {
+    /// Compares what they did with what their role usually does. 50 is as
+    /// expected.
+    fn points(&self, team: &[Self], others: &[Self], has_won: bool) -> i64 {
         let (ours, theirs) = (kills(team), kills(others));
         let hunts: u32 = team.iter().map(|one| one.hunts).sum();
         let size = u32::try_from(team.len()).unwrap_or(u32::MAX);
@@ -105,21 +113,23 @@ impl<'a> Performer<'a> {
         let usual_deaths = theirs * 10 / size.max(1);
         let took_part = (self.kills + self.assists) * 100 / ours.max(1);
         let more = |did: u32, usual: u32| i64::from(did) - i64::from(usual);
-        let points = 50
-            + more(self.kills * 10, usual_kills) * 6 / 10
+        50 + more(self.kills * 10, usual_kills) * 6 / 10
             + more(usual_deaths, self.deaths * 10) * 6 / 10
             + more(took_part, 60) / 3
             + i64::from(self.swing) / 2
             + if has_won { 7 } else { -7 }
-            + if self.deaths == 0 { 6 } else { 0 };
-        match points {
-            ..18 => Mark::Terrible,
-            18..36 => Mark::Bad,
-            36..64 => Mark::Good,
-            64..82 => Mark::Awesome,
-            82..104 => Mark::Excellent,
-            104.. => Mark::Perfect,
-        }
+            + if self.deaths == 0 { 6 } else { 0 }
+    }
+}
+
+const fn mark(points: i64) -> Mark {
+    match points {
+        ..18 => Mark::Terrible,
+        18..36 => Mark::Bad,
+        36..64 => Mark::Good,
+        64..90 => Mark::Awesome,
+        90..115 => Mark::Excellent,
+        115.. => Mark::Perfect,
     }
 }
 
@@ -177,12 +187,16 @@ pub(super) fn finish(team: &mut [Performer<'_>], others: &[Performer<'_>], rando
     let died = others.iter().filter(|one| one.deaths > 0).count();
     let died = u32::try_from(died).unwrap_or(u32::MAX);
     for one in team {
-        let most = one.kills.min(died);
-        let found = MULTI_KILLS
-            .into_iter()
-            .find(|(size, times)| *size <= most && Chance::out_of_1000(*times).happens(random));
-        one.multi_kill = found.map(|(size, _)| size);
+        one.multi_kill = multi_kill(one.kills.min(died), random);
     }
+}
+
+/// The most kills in a row of someone who could have got this many.
+fn multi_kill(most: u32, random: &mut impl Rng) -> Option<u32> {
+    let mut sizes = MULTI_KILLS.into_iter().filter(|(size, _)| *size <= most);
+    sizes
+        .find(|(_, times)| Chance::out_of_1000(*times).happens(random))
+        .map(|(size, _)| size)
 }
 
 /// What the record keeps of a team.
@@ -197,7 +211,10 @@ pub(super) fn lines(
         deaths: one.deaths,
         assists: one.assists,
         multi_kill: one.multi_kill,
-        mark: one.mark(team, others, has_won),
+        mark: mark(one.points(team, others, has_won)),
     };
     team.iter().map(line).collect()
 }
+
+#[cfg(test)]
+mod tests;

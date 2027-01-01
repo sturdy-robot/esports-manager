@@ -8,8 +8,8 @@ use domain::{BestOf, Chance, Mark, Morale, Name, PlayerId, Skill};
 use rand_chacha::ChaCha8Rng;
 use rand_chacha::rand_core::SeedableRng;
 
-use super::Series;
-use crate::record::GameRecord;
+use super::{Series, bad_call, calling, usual_minutes};
+use crate::record::{Attempt, BadCall, GameRecord, Lead};
 use crate::test_player::player;
 use crate::{LineUp, Member, Player, Role, Skills, Weights};
 
@@ -192,7 +192,7 @@ fn the_best_marks_are_rare() {
     }
     // Out of 20,000 marks.
     let share = Mark::ALL.map(|mark| counts.get(&mark).copied().unwrap_or(0) / 200);
-    let limits = [1..=6, 10..=20, 40..=60, 15..=30, 4..=10, 0..=1];
+    let limits = [1..=6, 10..=20, 40..=60, 15..=30, 2..=5, 0..=1];
     for (share, limits) in share.iter().zip(limits) {
         assert!(limits.contains(share), "{share} {limits:?}");
     }
@@ -221,7 +221,9 @@ fn remarkable_things_are_rare() {
     let found = [
         of_1000(&games, |game| multi(game, 5)),
         of_1000(&games, |game| multi(game, 4)),
-        of_1000(&games, |game| game.teams.1.lead >= 5000),
+        of_1000(&games, |game| {
+            game.teams.1.lead.is_some_and(|lead| lead.gold >= 5000)
+        }),
         of_1000(&games, |game| game.bad_call.is_some()),
         of_1000(&games, |game| game.kills() > game.minutes),
         of_1000(&games, |game| game.kills() * 3 < game.minutes),
@@ -234,18 +236,63 @@ fn remarkable_things_are_rare() {
 }
 
 #[test]
+fn a_favourite_ends_the_game_sooner() {
+    let usual = |times| usual_minutes(Chance::out_of_1000(times));
+    let minutes = [0, 500, 575, 800, 838, 950, 1000].map(usual);
+    assert_eq!(minutes, [33, 33, 32, 29, 28, 25, 24]);
+}
+
+// spec: MTCH-014
+#[test]
 fn a_bad_call_needs_a_lead_and_a_weak_caller() {
-    let count = |skill| {
-        of_1000(&teams(70, skill).play(4000, 1, 500, &[true]), |game| {
-            let Some(call) = game.bad_call else {
-                return false;
-            };
-            assert!(game.teams.1.lead >= 2000 && call.gold > game.teams.1.lead);
-            assert!(call.minute < game.minutes);
-            true
-        })
+    let calls = |calling, gold| -> Vec<BadCall> {
+        let lead = Lead { gold, minute: 20 };
+        let call = |seed| bad_call(calling, lead, &mut ChaCha8Rng::seed_from_u64(seed));
+        (0..1000).filter_map(call).collect()
     };
-    assert!(count(30) > 2 * count(85));
+    assert_eq!(calls(30, 1900), []);
+    assert_eq!(calls(100, 9000), []);
+    let weak = calls(30, 2000);
+    assert!((440..=540).contains(&weak.len()), "{}", weak.len());
+    assert!((110..=170).contains(&calls(80, 2000).len()));
+    for call in &weak {
+        assert!((21..=23).contains(&call.minute), "{call:?}");
+        assert!((2500..=4000).contains(&call.gold), "{call:?}");
+    }
+    let has = |attempt| weak.iter().any(|call| call.attempt == attempt);
+    assert!(Attempt::ALL.into_iter().all(has));
+}
+
+#[test]
+fn the_best_caller_speaks_for_the_team() {
+    let mut teams = teams(40, 70);
+    assert_eq!(calling(&teams.line_up(&teams.players.0)), 40);
+    let caller = &mut teams.players.0.get_mut(1).unwrap().1.skills;
+    caller.general.communication = skill(90);
+    caller.game_sense = skill(70);
+    assert_eq!(calling(&teams.line_up(&teams.players.0)), 80);
+}
+
+#[test]
+fn a_game_is_told_in_its_own_time() {
+    for game in teams(70, 30).play(2000, 1, 500, &[true]).iter().flatten() {
+        let (winner, loser) = (game.teams.0.lead.unwrap(), game.teams.1.lead);
+        assert!(winner.minute <= game.minutes && winner.minute * 4 + 4 > game.minutes * 3);
+        let most = game.minutes * 300;
+        assert!(
+            winner.gold <= most && winner.gold * 2 + 200 > most,
+            "{winner:?}"
+        );
+        if let Some(lead) = loser {
+            assert!(
+                lead.gold > 0 && lead.minute * 3 <= game.minutes * 2,
+                "{lead:?}"
+            );
+        }
+        if let Some(call) = game.bad_call {
+            assert!(call.minute > loser.unwrap().minute && call.minute < game.minutes);
+        }
+    }
 }
 
 #[test]

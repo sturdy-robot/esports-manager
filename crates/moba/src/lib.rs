@@ -19,7 +19,7 @@ mod test_player;
 pub use content::{Content, LineUp, Member};
 pub use game::Strength;
 pub use player::Player;
-pub use record::{BadCall, GameRecord, Plan, PlayerRecord, TeamRecord};
+pub use record::{Attempt, BadCall, GameRecord, Lead, PlayerRecord, TeamRecord};
 pub use role::{Role, RoleId, RoleKind, Weights};
 pub use skills::Skills;
 pub use stand_in::Series;

@@ -12,10 +12,10 @@ mod tamper;
 use std::io;
 use std::path::Path;
 
-use app::{Careers, MatchId, Now, PlayedMatch, Save, Step, Timeline};
+use app::{Careers, GameRecords, MatchId, Now, PlayedMatch, Save, Step, Timeline};
 use db::{Saves, Stamp};
 use domain::{BestOf, Key, Mark, Score};
-use moba::{BadCall, GameRecord, Plan, PlayerRecord, TeamRecord};
+use moba::{Attempt, BadCall, GameRecord, Lead, PlayerRecord, TeamRecord};
 use small::{coach, drawn, now, world};
 use tamper::tamper;
 
@@ -63,17 +63,20 @@ fn player(id: &str, kills: u32, multi_kill: Option<u32>, mark: Mark) -> PlayerRe
 #[cfg(test)]
 /// Two games. The second has everything that a game can have.
 fn games() -> Vec<GameRecord> {
-    let team = |lead, players: Vec<PlayerRecord>| TeamRecord { lead, players };
+    let team = |lead: Option<(u32, u32)>, players: Vec<PlayerRecord>| TeamRecord {
+        lead: lead.map(|(gold, minute)| Lead { gold, minute }),
+        players,
+    };
     let call = BadCall {
         minute: 31,
-        plan: Plan::Objective,
+        attempt: Attempt::Objective,
         gold: 6500,
     };
     vec![
         GameRecord {
             minutes: 24,
             has_first_won: true,
-            teams: (team(9000, Vec::new()), team(300, Vec::new())),
+            teams: (team(Some((9000, 23)), Vec::new()), team(None, Vec::new())),
             bad_call: None,
         },
         GameRecord {
@@ -81,13 +84,16 @@ fn games() -> Vec<GameRecord> {
             has_first_won: false,
             teams: (
                 team(
-                    5200,
+                    Some((5200, 29)),
                     vec![
                         player("player:b", 3, Some(2), Mark::Terrible),
                         player("player:a", 0, None, Mark::Bad),
                     ],
                 ),
-                team(7100, vec![player("player:c", 9, Some(5), Mark::Perfect)]),
+                team(
+                    Some((7100, 40)),
+                    vec![player("player:c", 9, Some(5), Mark::Perfect)],
+                ),
             ),
             bad_call: Some(call),
         },
@@ -100,7 +106,7 @@ fn keep(saves: &Saves, games: &[GameRecord]) {
         results: vec![PlayedMatch {
             id: first_match(),
             score: Score::new(BestOf::new(3).unwrap(), 2, 1).unwrap(),
-            games: games.to_vec(),
+            games: GameRecords::Moba(games.to_vec()),
         }],
         ..Step::on("2027-01-16".parse().unwrap())
     }];
@@ -112,7 +118,10 @@ fn keep(saves: &Saves, games: &[GameRecord]) {
 fn a_save_keeps_what_happened_in_each_game() {
     let home = tempfile::tempdir().unwrap();
     let saves = career(home.path());
-    let read = |id: MatchId| saves.ask(|save| save.games(&id)).unwrap().unwrap();
+    let read = |id: MatchId| {
+        let GameRecords::Moba(games) = saves.ask(|save| save.games(&id)).unwrap().unwrap();
+        games
+    };
     assert_eq!(read(first_match()), []);
     keep(&saves, &games());
     assert_eq!(read(first_match()), games());
@@ -139,10 +148,10 @@ fn every_plan_and_mark_comes_back() {
     let home = tempfile::tempdir().unwrap();
     let saves = career(home.path());
     let mut all = Vec::new();
-    for plan in Plan::ALL {
+    for attempt in Attempt::ALL {
         for mark in Mark::ALL {
             let mut game = games().remove(1);
-            game.bad_call.as_mut().unwrap().plan = plan;
+            game.bad_call.as_mut().unwrap().attempt = attempt;
             game.teams
                 .0
                 .players
@@ -153,7 +162,7 @@ fn every_plan_and_mark_comes_back() {
     }
     keep(&saves, &all);
     let read = saves.ask(|save| save.games(&first_match()));
-    assert_eq!(read.unwrap().unwrap(), all);
+    assert_eq!(read.unwrap().unwrap(), GameRecords::Moba(all));
 }
 
 #[test]
@@ -169,14 +178,14 @@ fn a_damaged_game_is_named() {
             "minutes",
         ),
         (
-            "moba_games SET second_lead = -1",
-            "moba_games SET second_lead = 0",
+            "moba_games SET second_lead = -1 WHERE number = 2",
+            "moba_games SET second_lead = 0 WHERE number = 2",
             "lead",
         ),
         (
-            "moba_games SET call_plan = 'nap' WHERE number = 2",
-            "moba_games SET call_plan = 'base' WHERE number = 2",
-            "plan",
+            "moba_games SET call_attempt = 'nap' WHERE number = 2",
+            "moba_games SET call_attempt = 'base' WHERE number = 2",
+            "attempt",
         ),
         (
             "moba_game_players SET deaths = -1",

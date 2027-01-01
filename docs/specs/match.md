@@ -60,7 +60,7 @@ How a MOBA game plays out once the draft is over. Every result has a cause that 
 | The mark | Each player |
 | The turning point: the minute, what was decided, such as a Baron attempt, and how much gold it cost | A game that the leading team lost |
 
-- The **best player** of a match is the one of the winning team with the best marks. The **worst** is the one of the losing team with the worst. If two are equal, the kills, deaths and assists decide.
+- The mark for a match is the average of its games. The **best player** of a match is the one of the winning team with the best marks. The **worst** is the one of the losing team with the worst. If two are equal, the kills, deaths and assists decide.
 - The record keeps the games of a series in order.
 - **A turning point has a cause.** It is more likely in a team with weak shotcalling. Players with low mentality get worse in matches that decide a lot, and those with low tilt resistance get worse after a game that went wrong.
 - The numbers add up: the kills of one team are the deaths of the other.
@@ -176,6 +176,18 @@ The [design language](../design/README.md#match-day) has the pictures. Every scr
 - **Given** any game
 - **When** its record is made
 - **Then** the kills of each team are as many as the deaths of the other, and no player has more kills in one multi kill than in the whole game
+
+### MTCH-013: The best and the worst player
+
+- **Given** two players of the winning team with equal marks for the match
+- **When** the game names the best player
+- **Then** it is the one with the most kills and assists left after taking away the deaths
+
+### MTCH-014: A bad call has a cause
+
+- **Given** a team that lost a game in which it was ahead
+- **When** the record of the game is made
+- **Then** it can have a bad call soon after the team's biggest lead, and the worse the team's best caller is, the more often it has one
 
 ## Open questions
 

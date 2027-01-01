@@ -11,11 +11,10 @@ use domain::{
     TournamentId, Trait, Trust,
 };
 
-use moba::GameRecord;
-
 use super::{BrokenSave, KeptMatch, KeptTournament, Now, Save};
 use crate::{
-    DueMatch, GenreContent, Image, KeptArticle, KeptTalk, MatchId, News, NewsChoices, Svg,
+    DueMatch, GameRecords, GenreContent, Image, KeptArticle, KeptTalk, MatchId, News, NewsChoices,
+    Svg,
 };
 
 /// Ambition, loyalty, temper, work ethic, ego and sociability.
@@ -55,7 +54,7 @@ pub(crate) struct OneTeam {
     pub(crate) talks: Vec<KeptTalk>,
     /// The results of every team. The newest comes first.
     pub(crate) results: Vec<(Match, Score)>,
-    pub(crate) games: Vec<(MatchId, Vec<GameRecord>)>,
+    pub(crate) games: Vec<(MatchId, GameRecords)>,
     pub(crate) tournaments: BTreeMap<TournamentId, KeptTournament>,
     /// The matches of every split.
     pub(crate) matches: Vec<KeptMatch>,
@@ -173,9 +172,9 @@ impl Save for OneTeam {
         Ok(results.take(most.into()).cloned().collect())
     }
 
-    fn games(&mut self, id: &MatchId) -> Result<Vec<GameRecord>, BrokenSave> {
+    fn games(&mut self, id: &MatchId) -> Result<GameRecords, BrokenSave> {
         let of = self.games.iter().find(|(of, _)| of == id);
-        Ok(of.map_or_else(Vec::new, |(_, games)| games.clone()))
+        Ok(of.map_or(GameRecords::Moba(Vec::new()), |(_, games)| games.clone()))
     }
 
     fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {
@@ -259,7 +258,7 @@ impl Save for Broken {
         Err(broken())
     }
 
-    fn games(&mut self, _: &MatchId) -> Result<Vec<GameRecord>, BrokenSave> {
+    fn games(&mut self, _: &MatchId) -> Result<GameRecords, BrokenSave> {
         Err(broken())
     }
 

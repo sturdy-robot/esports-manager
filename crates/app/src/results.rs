@@ -50,6 +50,13 @@ pub struct DueMatch {
     pub game: Match,
 }
 
+/// What happened in each game of a match, in order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum GameRecords {
+    /// The games of a MOBA.
+    Moba(Vec<GameRecord>),
+}
+
 /// How a match ended, and how its games went.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PlayedMatch {
@@ -58,7 +65,7 @@ pub struct PlayedMatch {
     /// The games of each team.
     pub score: Score,
     /// What happened in each game, in order.
-    pub games: Vec<GameRecord>,
+    pub games: GameRecords,
 }
 
 /// A match that was played today.
@@ -71,7 +78,7 @@ pub(crate) struct DayResult {
     /// The chance that the first team had.
     pub(crate) chance: Chance,
     /// What happened in each game, in order.
-    pub(crate) games: Vec<GameRecord>,
+    pub(crate) games: GameRecords,
 }
 
 impl From<DayResult> for PlayedMatch {
@@ -123,7 +130,8 @@ pub(crate) fn play_all(
             first_wins: &first_wins,
         };
         let morale = |player: &PlayerId| feelings.this_morning(player);
-        let games = series.records(morale, &mut stream(seed, &format!("record:{id}")));
+        let mut random = stream(seed, &format!("record:{id}"));
+        let games = GameRecords::Moba(series.records(morale, &mut random));
         // Another stream, so how the players feel never changes the games.
         let mut moods = stream(seed, &format!("morale:{id}"));
         let (won, lost) = score.games();
