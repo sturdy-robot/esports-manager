@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+<title>Jersey</title>
 <rect x="0" y="0" width="800" height="400" fill="#121518"/>
 <rect x="-10" y="0" width="96" height="318" fill="#1b1f23" stroke="#0b0d0f" stroke-width="4"/><rect x="24" y="26" width="28" height="4" fill="#3a4148"/><rect x="24" y="36" width="28" height="4" fill="#3a4148"/><rect x="70" y="150" width="6" height="24" fill="#4a525b"/>
 <rect x="92" y="0" width="96" height="318" fill="#1b1f23" stroke="#0b0d0f" stroke-width="4"/><rect x="126" y="26" width="28" height="4" fill="#3a4148"/><rect x="126" y="36" width="28" height="4" fill="#3a4148"/><rect x="172" y="150" width="6" height="24" fill="#4a525b"/>

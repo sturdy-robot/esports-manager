@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+<title>Patch</title>
 <rect width="800" height="400" fill="#30363c"/>
 <path fill="#3e454c" d="M0 0h321L0 350zM800 5v395H535z"/>
 <path fill="var(--a)" fill-opacity=".33" d="M0 0h297L0 233z"/>

@@ -320,3 +320,16 @@ fn the_news_changes_nothing_else() {
         assert_eq!(one.asked, other.asked);
     }
 }
+
+#[test]
+fn time_that_runs_brings_jokes() {
+    let career = career(&["2027-04-10 us weak"]);
+    career.save.borrow_mut().news = choices();
+    go_on(&career, &[]).unwrap();
+    let steps = career.steps.into_inner();
+    assert_eq!(steps.len(), 59);
+    let jokes = steps.iter().flat_map(|step| &step.articles);
+    let stories: Vec<String> = jokes.map(|one| one.story.to_string()).collect();
+    assert!((3..=16).contains(&stories.len()), "{stories:?}");
+    assert!(stories.iter().all(|story| story == "story:joke"));
+}

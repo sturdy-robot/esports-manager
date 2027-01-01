@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+<title>Phone</title>
 <rect width="800" height="400" fill="#191d21"/>
 <path fill="#1d2227" d="M0 0H800V74L0 235Z"/>
 <path fill="#14171a" d="M0 0H800V29L0 164ZM0 323L800 214V400H0Z"/>

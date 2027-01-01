@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+<title>Medal</title>
 <rect width="800" height="400" fill="#171b1f"/>
 <path fill="#1c2126" d="M0 0H800V93L0 256Z"/>
 <path fill="#262c32" d="M0 0H800V30L0 129Z"/>

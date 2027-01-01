@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+<title>Airport</title>
 <path fill="#191d22" d="M0 0H800V400H0Z"/>
 <path fill="#242a31" d="M0 0H400L195 111 0 225ZM800 0H507L800 191Z"/>
 <path fill="#393f47" d="M0 38L264 0 0 177ZM800 110L612 209V93L800 20Z"/>

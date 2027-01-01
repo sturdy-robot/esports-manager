@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+<title>Lab</title>
 <rect x="0" y="0" width="800" height="400" fill="#121518"/>
 <polygon points="200,100 600,100 600,296 200,296" fill="#15181b"/>
 <polygon points="200,100 480,100 200,240" fill="#1b1f22"/>

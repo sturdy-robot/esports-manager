@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>The Frenemy</title>
   <path fill="#380f36" d="M32 7C19-2 0 7 0 27Q0 38 8 46L3 61Q25 58 32 51Q39 58 61 61L56 46Q64 38 64 27C64 7 45-2 32 7Z"/>
   <path fill="#ff6697" d="M27 10V22L30 29L27 31V43Q27 48 22 50L11 55L14 44C-5 30 7 2 27 10Z"/>
   <path fill="#ffead6" d="M37 10V22L34 29L37 31V43Q37 48 42 50L53 55L50 44C69 30 57 2 37 10Z"/>

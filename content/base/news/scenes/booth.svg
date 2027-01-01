@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+<title>Booth</title>
 <rect x="0" y="0" width="800" height="400" fill="#0e1012"/>
 <polygon points="60,40 740,40 700,270 100,270" fill="#181c20"/>
 <polygon points="60,40 230,40 170,270 100,270" fill="var(--a)" fill-opacity="0.32"/>

@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+<title>Watchparty</title>
 <path fill="#30363d" d="M0 0H800V400H0Z"/>
 <path fill="#22272d" d="M0 0H97V340H0ZM0 0H800V51L96 14Z"/>
 <path fill="var(--a)" fill-opacity=".17" d="M97 0H288L145 71V310H97Z"/>
