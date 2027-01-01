@@ -140,4 +140,32 @@ mod tests {
         let next = super::get_next_match(app.state()).unwrap().unwrap();
         assert_ne!(next.day, over.game.day);
     }
+
+    // spec: NEWS-001
+    #[test]
+    fn a_player_asks_for_a_talk_and_gets_an_answer() {
+        let home = tempfile::tempdir().unwrap();
+        let app = app_in(home.path(), "../content/base");
+        let start = Choices {
+            start: Start::Season,
+            ..choices("team:katapum")
+        };
+        commands::start_career(app.state(), app.state(), start).unwrap();
+        // One of the weakest teams soon has something to talk about.
+        let asked = (0..40).find_map(|_| {
+            let career = commands::get_career(app.state()).unwrap().unwrap();
+            if career.has_match_today {
+                super::play_match(app.state()).unwrap();
+            } else {
+                super::go_on(app.state(), Vec::new()).unwrap();
+            }
+            super::get_inbox(app.state()).unwrap().unwrap().open.pop()
+        });
+        let number = asked.unwrap().number;
+        super::answer_message(app.state(), number, app::Approach::Listen).unwrap();
+        let inbox = super::get_inbox(app.state()).unwrap().unwrap();
+        assert_eq!((inbox.open.len(), inbox.over.len()), (0, 1));
+        let ending = inbox.over[0].ending.as_ref().unwrap();
+        assert_eq!(ending.approach, Some(app::Approach::Listen));
+    }
 }

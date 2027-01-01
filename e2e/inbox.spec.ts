@@ -110,10 +110,10 @@ test("the last answer leaves an empty inbox", async ({ page }) => {
 test("the answered messages say what came of each", async ({ page }) => {
   await page.goto("/?inbox=many#/inbox");
   await page.getByRole("tab", { name: "Answered" }).click();
-  const list = isCompact(page)
-    ? page.getByRole("list", { name: "Answered" })
-    : page.getByRole("table");
-  const rows = list.getByRole(isCompact(page) ? "listitem" : "row");
+  // The table measures its own space, so only one of these is there.
+  const table = page.getByRole("table", { name: "Answered" });
+  const list = page.getByRole("list", { name: "Answered" });
+  const rows = table.getByRole("row").or(list.getByRole("listitem"));
   await expect(rows.filter({ hasText: "Pavio" })).toContainText(/Listened/);
   await expect(rows.filter({ hasText: "Pavio" })).toContainText("Felt heard");
   await expect(rows.filter({ hasText: "Tijolo" })).toContainText("No answer");
