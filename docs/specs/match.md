@@ -45,7 +45,7 @@ How a MOBA game plays out once the draft is over. Every result has a cause that 
   | 10 | 80% |
   | 20 | 95% |
 
-- Until the engine is there, this table alone decides each game, with the average OVR of each team. Between two lines, the chance grows evenly. Over a lead of 20 it stays at 95%.
+- Until the engine is there, this table alone decides each game, with the average OVR of each team's starters after their [morale](players.md#condition) counts. That average isn't rounded, so one player's morale counts too. Between two lines, the chance grows evenly. Over a lead of 20 it stays at 95%.
 
 ### How long games last
 

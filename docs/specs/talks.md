@@ -22,6 +22,27 @@ How the user talks to players and what comes of it. Two Openfoot Manager bugs sh
 - The user sees the reaction in words, not numbers.
 - A talk must change something in matches, practice or contract talks. A test proves each effect.
 
+- **Each approach suits some people and annoys others:**
+
+  | Approach | Works better with | Works worse with |
+  |---|---|---|
+  | Listen | Team players | Ambitious people |
+  | Encourage | Proud people | Hard-working people |
+  | Be direct | Hard-working people | Hot-headed people |
+  | Demand more | Ambitious people | Proud people |
+
+- The situation counts too. After losses, listening and encouraging are safer, and demanding more is a risk. After a surprise win, being direct is a risk.
+- A player who trusts the user takes any approach better.
+- **A talk has one of four outcomes.** It never depends on luck, so the user can learn how to talk to each player:
+
+  | Outcome | Morale | Trust |
+  |---|---|---|
+  | Great | +20 | +8 |
+  | Good | +10 | +4 |
+  | Cold | −5 | −3 |
+  | Bad | −15 | −8 |
+  | No answer | −10 | −10 |
+
 - The user can delegate a 1on1 to the assistant. The player then trusts the assistant more, not the user.
 
 ### Team talks
@@ -40,7 +61,10 @@ How the user talks to players and what comes of it. Two Openfoot Manager bugs sh
 
 ### Players who come to the user
 
-- A player can start a talk about playing time, a teammate, exhaustion, money or leaving.
+- A player can start a talk about playing time, a teammate, exhaustion, money or leaving. They can also talk about results: after three losses in a row, or after a win over a team with at least 5 OVR more.
+- **The first version has only the two topics about results.** The others come with what they need, such as contracts. The button that leaves a talk to the assistant comes with the staff.
+- A talk about results arrives in the [inbox](news.md) on the day after the match, from one of the starters. The user has three days to answer, and that day is the first.
+- At most one player asks to talk in seven days.
 - Ignoring them is an answer, and has its own effect.
 - The user can settle a conflict between two players.
 
@@ -55,7 +79,7 @@ How the user talks to players and what comes of it. Two Openfoot Manager bugs sh
 
 ## Moddable data
 
-Packages define topics, the approaches of the final team talk and the lines people say, in each language.
+Packages define topics, the approaches of the final team talk and the lines people say, in each language. The two topics about results are part of the game until packages can have translations, as the game's own roles are.
 
 ## Screens
 
@@ -104,6 +128,30 @@ The [design language](../design/README.md#match-day) has the pictures of both te
 - **Given** a match that has ended
 - **When** the user has the final team talk
 - **Then** morale can change, and the result, the standings and the fans stay the same
+
+### TALK-008: The right approach depends on the person
+
+- **Given** two players who bring up the same losses, one ambitious and modest, the other easy-going and proud
+- **When** the user demands more of both
+- **Then** the first one reacts better than the second
+
+### TALK-009: Three losses in a row
+
+- **Given** the user's team has lost its last three matches, the last one today, and nobody has asked to talk in the last seven days
+- **When** the next day comes
+- **Then** one of its starters asks to talk about it, and time stops
+
+### TALK-010: A surprise win
+
+- **Given** the user's team beat a team with 5 OVR more today, and nobody has asked to talk in the last seven days
+- **When** the next day comes
+- **Then** one of its starters asks to talk about it
+
+### TALK-011: Not again in the same week
+
+- **Given** a player asked to talk three days ago
+- **When** the team loses its fourth match in a row
+- **Then** nobody asks to talk about it
 
 ## Open questions
 
