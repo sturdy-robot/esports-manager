@@ -63,29 +63,19 @@ How the world tells the user what happened. Things that need an answer never mix
 
 ### How an article is put together
 
-- **An article has a title, a summary and one to five paragraphs, and each is an excerpt of the same portal.** So each portal keeps its own voice.
-- Every paragraph has one job:
-
-| Part | What it does | How many |
-|---|---|---|
-| `Opening` | Gets the reader in | None or one, always first |
-| `Result` | Says who beat whom, and the score | Always one |
-| `Detail` | Tells one thing that happened, and what it means | Up to two |
-| `Aside` | Wanders off for a moment | None or one |
-| `Ending` | Stops | None or one, always last |
-
-- No article has more than five paragraphs, so the longest shapes leave one out. A part that nothing fits is left out too.
-- Articles have different shapes. Some start with the result and some with an aside, and some stop without an ending. At most half of the shapes have an aside, so the same kind of joke doesn't get old.
-- **The title, the scene and the first paragraph after the result are about the match's storyline.** Without one, the article is about an ordinary match, and it may say that it was ordinary or boring.
-- A paragraph about the table or the next match comes after those.
+- **An article has a title, a summary and up to four paragraphs, and each is an excerpt of the same portal.** So each portal keeps its own voice.
+- The first paragraph says who beat whom, and the score. Up to three more follow, each about something that happened or what it means for a team.
+- **The title, the scene and the first paragraph that can tell it are about the match's storyline.** Without one, the article is about an ordinary match, and it may say that it was ordinary or boring.
+- Next come other storylines and how players did. The table and the next match come last.
 - **Most paragraphs put two or three facts together,** such as a comeback and the player who led it. A row of single facts reads like a list.
-- An article can praise or criticise how someone played. It never goes beyond the match.
 - **Each fact is told once.** After a paragraph about a streak, no other one is about that streak. The summary never repeats the title.
-- An excerpt can say what it doesn't go with. "They looked relieved" isn't for a team with five wins in a row.
-- **A joke can continue.** An ending can come after another excerpt, and then it only appears in an article that has the first. If the article has an ending and this one fits, the joke always continues.
+- **An excerpt fits only when everything it names exists.** One with a next opponent stays out of a team's last match, and one with a place in the table stays out of a bracket.
+- An excerpt can say which facts it doesn't go with.
 - Of the excerpts that fit, the game takes the one it used longest ago. Portals that can write about the match take turns in the same way.
+- An article can praise or criticise how someone played. It never goes beyond the match.
 - An excerpt can be **harsh** on the loser. A user whose background has **harsher news** gets the harsh ones first when their team loses, during their first season. Nobody else gets one about their own team.
 - An article is in one language. If one of its excerpts isn't in the user's language, all of it is in English, or else in the first language that all of them have.
+- Every text follows the [writing rules](../writing/news.md).
 
 ### Ownership
 
@@ -215,11 +205,11 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 - **When** the article appears
 - **Then** at most one of its paragraphs is about the streak
 
-### NEWS-020: A joke has its start
+### NEWS-020: Nothing is named that isn't there
 
-- **Given** an ending that comes after an aside
-- **When** an article doesn't have that aside
-- **Then** it never has that ending
+- **Given** a team whose stage ends with this match, and a paragraph with its next opponent
+- **When** the article appears
+- **Then** it doesn't have that paragraph
 
 ### NEWS-021: An excerpt stays out of a match it doesn't suit
 
@@ -232,12 +222,6 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 - **Given** any match that gets an article
 - **When** the user opens it
 - **Then** exactly one paragraph says who won, who lost and the score
-
-### NEWS-023: A long streak doesn't always lead
-
-- **Given** a team first in the table that wins its fourth, fifth and sixth match in a row, and a portal with titles about the streak and about the table
-- **When** the articles appear
-- **Then** the titles take turns between the two
 
 ## Open questions
 
