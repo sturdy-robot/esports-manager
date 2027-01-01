@@ -29,8 +29,10 @@ pub(crate) fn save(tournament: Tournament, games: &[Game<'_>]) -> OneTeam {
         (id.parse().unwrap(), team)
     };
     let best_of = BestOf::new(1).unwrap();
-    let matches = games.iter().map(|(day, first, second, score)| KeptMatch {
+    let numbered = (1..).zip(games);
+    let matches = numbered.map(|(number, (day, first, second, score))| KeptMatch {
         stage: key("all"),
+        number,
         game: Match {
             date: day.parse().unwrap(),
             best_of,
@@ -48,7 +50,7 @@ pub(crate) fn save(tournament: Tournament, games: &[Game<'_>]) -> OneTeam {
     let mut save = OneTeam::us(None, content([])).on("2027-01-23");
     save.tournaments = BTreeMap::from([("tournament:cup".parse().unwrap(), kept)]);
     save.rivals = BTreeMap::from([rival("team:strong"), rival("team:weak")]);
-    save.matches = matches.collect();
+    save.matches = BTreeMap::from([(key("one"), matches.collect())]);
     save
 }
 

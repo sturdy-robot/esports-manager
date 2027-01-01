@@ -137,20 +137,20 @@ fn a_save_gives_back_the_matches_of_one_split() {
     let (_home, file) = new_save();
     let mut save = SaveFile::open(&file).unwrap();
     let draws = first_draws(&world(), STAMP.seed);
-    assert_eq!(draws.len(), 2);
-    for draw in draws {
-        let expected: Vec<_> = draw
-            .matches
-            .into_iter()
-            .map(|game| KeptMatch {
-                stage: draw.stage.clone(),
-                game,
+    assert_eq!(draws.len(), 8);
+    for (id, tournament) in world().tournaments {
+        let (split, _) = tournament.splits.iter().next().unwrap();
+        let own = draws.iter().filter(|one| one.id.tournament == id);
+        let expected: Vec<_> = own
+            .map(|one| KeptMatch {
+                stage: one.id.stage.clone(),
+                number: one.id.number,
+                game: one.game.clone(),
                 score: None,
             })
             .collect();
         assert_eq!(expected.len(), 4);
-        let matches = save.matches(&draw.tournament, &draw.split).unwrap();
-        assert_eq!(matches, expected);
+        assert_eq!(save.matches(&id, split).unwrap(), expected);
     }
     for (id, tournament) in world().tournaments {
         let later = tournament.splits.iter().skip(1);

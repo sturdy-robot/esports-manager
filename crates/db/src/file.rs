@@ -7,7 +7,7 @@ use std::fs;
 use std::io::{self, ErrorKind, Read};
 use std::path::Path;
 
-use app::{CoachPicture, Drawn, Now, World};
+use app::{CoachPicture, DueMatch, Now, World};
 use diesel::connection::SimpleConnection;
 use diesel::migration::{Migration, MigrationSource};
 use diesel::sql_types::Integer;
@@ -51,7 +51,7 @@ pub struct Beginning<'a> {
     /// The day and the team.
     pub now: &'a Now,
     /// The matches of the first season that are known.
-    pub draws: &'a [Drawn],
+    pub draws: &'a [DueMatch],
     /// What each player is like, and how much they trust the coach.
     pub characters: &'a BTreeMap<PlayerId, Listener>,
 }

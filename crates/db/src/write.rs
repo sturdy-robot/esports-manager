@@ -17,7 +17,7 @@ use crate::schema::{
     background_effects, backgrounds, career, coach, coach_picture, moba_players, moba_roles,
     packages, player_languages, player_pictures, players, regions, stamp, teams,
 };
-use crate::tournament_write::{drawn, tournament};
+use crate::tournament_write::{due, tournament};
 use crate::{Beginning, SaveError, news};
 
 /// Fills an empty save. What points at something comes after it.
@@ -108,8 +108,8 @@ fn career(connection: &mut SqliteConnection, beginning: Beginning<'_>) -> Result
     insert_into(career::table)
         .values(CareerRow::new(now))
         .execute(connection)?;
-    for draw in draws {
-        drawn(connection, draw)?;
+    for one in draws {
+        due(connection, one)?;
     }
     Ok(())
 }

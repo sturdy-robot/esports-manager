@@ -10,13 +10,15 @@ use domain::{Date, Morale, PlayerId, Trust};
 use serde::Serialize;
 use specta::Type;
 
-use crate::{Article, BrokenSave, Ending, NotSaved, PlayedMatch, Save, Talk};
+use crate::{Article, BrokenSave, DueMatch, Ending, NotSaved, PlayedMatch, Save, Talk};
 
 /// What one step changes in a career.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Step {
     /// The day it is afterwards.
     pub today: Date,
+    /// The matches that became known. Some of them can also be in `results`.
+    pub new_matches: Vec<DueMatch>,
     /// The matches that were played, and how they ended.
     pub results: Vec<PlayedMatch>,
     /// The morale of each player whose morale changed.
@@ -37,6 +39,7 @@ impl Step {
     pub fn on(today: Date) -> Self {
         Self {
             today,
+            new_matches: Vec::new(),
             results: Vec::new(),
             morale: BTreeMap::new(),
             trust: BTreeMap::new(),

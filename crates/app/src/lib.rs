@@ -49,7 +49,7 @@ pub use career::{Career, OwnLeague, TeamSummary, career};
 pub use characters::first_characters;
 /// Part of [`Reason`], for those that explain it.
 pub use domain::{BadStage, Key, Side};
-pub use draw::{Drawn, FIRST_SEASON, first_draws};
+pub use draw::{FIRST_SEASON, first_draws};
 pub use go_on::{go_on, play_match};
 pub use image::{Image, ImageFormat, Pictures, offered_pictures, squad_pictures};
 pub use inbox::{Inbox, Message, MessageEnding, MessagePlayer, inbox};

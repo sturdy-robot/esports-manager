@@ -22,12 +22,16 @@ fn seed(number: i64) -> Side {
 }
 
 fn round_robin(starts: &str) -> Play {
+    meetings(starts, 1, 3)
+}
+
+fn meetings(starts: &str, times: i64, best_of: i64) -> Play {
     Play::RoundRobin(RoundRobin {
         starts: starts.parse().unwrap(),
         days: Weekdays::new(vec![Weekday::Saturday]).unwrap(),
         matches_a_day: Count::new(1).unwrap(),
-        times: Count::new(1).unwrap(),
-        best_of: BestOf::new(3).unwrap(),
+        times: Count::new(times).unwrap(),
+        best_of: BestOf::new(best_of).unwrap(),
     })
 }
 
@@ -100,6 +104,13 @@ pub(crate) fn cup(teams: [&str; 3]) -> Tournament {
         half("Two", ["2027-07-17", "2027-09-04", "2027-09-18"]),
     ];
     tournament(teams, splits)
+}
+
+/// A single table, in which everyone meets this many times.
+pub(crate) fn league(teams: [&str; 3], times: i64, best_of: i64) -> Tournament {
+    let play = meetings("2027-01-16", times, best_of);
+    let stages = vec![stage("All", Entrants::Everyone, play)];
+    tournament(teams, vec![split("One", stages)])
 }
 
 /// The best team of the first stage waits in the final.

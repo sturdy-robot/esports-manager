@@ -14,7 +14,7 @@ use crate::results::{DayResult, GameRecords};
 use crate::save::fake::OneTeam;
 use crate::test_world::career::{career, id};
 use crate::test_world::played_cup::{self, Game, TEAMS};
-use crate::test_world::{cup, key};
+use crate::test_world::{key, league};
 use crate::{DueMatch, go_on, play_match};
 
 const TODAY: &str = "2027-01-23";
@@ -52,8 +52,8 @@ fn name(event: MatchEvent) -> String {
 
 /// Our team and two others in a cup. The matches before today are in `games`.
 fn save(games: &[Game<'_>]) -> OneTeam {
-    let mut save = played_cup::save(cup(TEAMS), games);
-    let past = save.matches.iter().rev();
+    let mut save = played_cup::save(league(TEAMS, 2, 1), games);
+    let past = save.matches.values().flatten().rev();
     save.results = past
         .filter_map(|one| Some((one.game.clone(), one.score?)))
         .collect();
@@ -192,7 +192,8 @@ fn a_leader_has_played_three_matches() {
 
     // Today's other match counts too. With it, strong has the same record, and
     // it won against us.
-    let passed = [won.clone(), result("strong", "weak", (1, 0), 600)];
+    let mut passed = [won.clone(), result("strong", "weak", (1, 0), 600)];
+    passed[1].due.id.number = 10;
     assert_eq!(told(&mut save(&before), &passed)[1], "story:win");
 
     let mut elsewhere = save(&before);

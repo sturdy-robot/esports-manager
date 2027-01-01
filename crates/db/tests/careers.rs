@@ -58,11 +58,15 @@ fn a_new_career_has_a_calendar() {
     let draws = first_draws(&world(), 7);
     let first = &draws[0];
     let kept = saves
-        .ask(|save| save.matches(&first.tournament, &first.split))
+        .ask(|save| save.matches(&first.id.tournament, &first.id.split))
         .unwrap()
         .unwrap();
     let kept: Vec<_> = kept.into_iter().map(|one| one.game).collect();
-    assert_eq!(kept, first.matches);
+    let of_first = draws
+        .iter()
+        .filter(|one| one.id.tournament == first.id.tournament);
+    let expected: Vec<_> = of_first.map(|one| one.game.clone()).collect();
+    assert_eq!(kept, expected);
 }
 
 /// The numbers are when each career was made, in the order of the files' names.

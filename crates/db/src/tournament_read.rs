@@ -50,19 +50,24 @@ pub(crate) fn matches(
     season: u16,
 ) -> Result<Vec<KeptMatch>, SaveError> {
     let of = format!("{tournament}/{split}");
-    let rows: Vec<(String, MatchRow)> = matches::table
+    let rows: Vec<(String, NumberRow, MatchRow)> = matches::table
         .inner_join(stages::table.inner_join(splits::table))
         .filter(splits::tournament.eq(tournament.to_string()))
         .filter(splits::key.eq(split.to_string()))
         .filter(matches::season.eq(i32::from(season)))
         .order((stages::place, matches::number))
-        .select((stages::key, MatchRow::as_select()))
+        .select((stages::key, NumberRow::as_select(), MatchRow::as_select()))
         .load(connection)?;
     rows.iter()
-        .map(|(stage, row)| {
+        .map(|(stage, number, row)| {
+            let (_, number) = number.read(&of)?;
             let (game, score) = row.read(&of)?;
-            let stage = key(stage, &of)?;
-            Ok(KeptMatch { stage, game, score })
+            Ok(KeptMatch {
+                stage: key(stage, &of)?,
+                number,
+                game,
+                score,
+            })
         })
         .collect()
 }

@@ -4,11 +4,12 @@
 
 //! Time moves forward, one day after the other.
 
-use domain::Weekday;
+use domain::{Date, Weekday};
 
+use crate::draw::plays;
 use crate::feelings::Feelings;
 use crate::newsroom;
-use crate::results::{play_all, plays_on};
+use crate::results::{DayOfMatches, play_day, plays_on};
 use crate::talks::{last_chances, leave_unanswered, someone_waits, who_asks};
 use crate::{BrokenSave, NotMoved, Now, Save, Step, Timeline};
 
@@ -61,12 +62,23 @@ pub fn play_match(career: &impl Timeline) -> Result<(), NotMoved> {
         }
         has_played = true;
         let mut feelings = Feelings::read(save)?;
-        let results = play_all(save, today, &mut feelings)?;
-        Ok(Some(Step {
-            articles: newsroom::about_matches(save, today, &results)?,
-            results: results.into_iter().map(Into::into).collect(),
-            ..feelings.step(today)
-        }))
+        let day = play_day(save, today, &team, &mut feelings)?;
+        Ok(Some(after_matches(save, today, day, feelings)?))
+    })
+}
+
+/// What changes when matches are over and the day goes on.
+fn after_matches(
+    save: &mut dyn Save,
+    today: Date,
+    DayOfMatches { results, new }: DayOfMatches,
+    feelings: Feelings,
+) -> Result<Step, BrokenSave> {
+    Ok(Step {
+        articles: newsroom::about_matches(save, today, &results)?,
+        new_matches: new,
+        results: results.into_iter().map(Into::into).collect(),
+        ..feelings.step(today)
     })
 }
 
@@ -81,11 +93,17 @@ fn next_day(save: &mut dyn Save) -> Result<Option<Step>, BrokenSave> {
         return Ok(None);
     };
     let mut feelings = Feelings::read(save)?;
-    let results = play_all(save, today, &mut feelings)?;
+    let day = play_day(save, today, &team, &mut feelings)?;
+    // A tie that their own game decides. The day goes on until it is played.
+    if plays(&day.new, &team, today) {
+        return Ok(Some(after_matches(save, today, day, feelings)?));
+    }
+    let DayOfMatches { results, new } = day;
     let endings = leave_unanswered(save, today, &mut feelings)?;
     feelings.sleep(tomorrow);
     Ok(Some(Step {
         articles: newsroom::at_night(save, today, &results)?,
+        new_matches: new,
         results: results.into_iter().map(Into::into).collect(),
         asked: who_asks(save, today, tomorrow)?,
         endings,

@@ -11,7 +11,9 @@ use domain::{BestOf, Match};
 
 use super::{content, key, player, world};
 use crate::save::fake::OneTeam;
-use crate::{DueMatch, KeptTalk, MatchId, NotMoved, NotSaved, Plan, PlayedMatch, Step, Timeline};
+use crate::{
+    DueMatch, KeptMatch, KeptTalk, MatchId, NotMoved, NotSaved, Plan, PlayedMatch, Step, Timeline,
+};
 
 /// A career whose steps a test can look at.
 pub(crate) struct Career {
@@ -43,7 +45,22 @@ impl Career {
             return Ok(());
         }
         save.now.today = step.today;
+        save.due.extend(step.new_matches.clone());
+        for one in &step.new_matches {
+            let split = save.matches.entry(one.id.split.clone()).or_default();
+            split.push(KeptMatch {
+                stage: one.id.stage.clone(),
+                number: one.id.number,
+                game: one.game.clone(),
+                score: None,
+            });
+        }
         for PlayedMatch { id, score, games } in &step.results {
+            let kept = save.matches.get_mut(&id.split).into_iter().flatten();
+            let mut kept = kept.filter(|one| one.stage == id.stage && one.number == id.number);
+            if let Some(kept) = kept.next() {
+                kept.score = Some(*score);
+            }
             let due = save.due.iter().find(|due| due.id == *id).unwrap();
             let game = due.game.clone();
             save.results.insert(0, (game, *score));

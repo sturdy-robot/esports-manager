@@ -86,6 +86,12 @@ impl Standing {
 /// stage is over.
 #[must_use]
 pub fn standings(teams: &[TeamId], played: &[Played]) -> Vec<Standing> {
+    levels(teams, played).concat()
+}
+
+/// The table in groups, from the first place down. Nothing separates the teams
+/// of one group.
+pub(super) fn levels(teams: &[TeamId], played: &[Played]) -> Vec<Vec<Standing>> {
     let mut table: Vec<Standing> = teams.iter().map(|team| standing(team, played)).collect();
     let record = |line: &Standing| (Reverse(line.wins()), line.losses());
     table.sort_by_key(record);
@@ -123,19 +129,22 @@ fn games_of(team: &TeamId, played: &Played) -> Option<(u8, u8)> {
     }
 }
 
-fn untie(tied: &[Standing], played: &[Played]) -> Vec<Standing> {
+fn untie(tied: &[Standing], played: &[Played]) -> Vec<Vec<Standing>> {
     let is_tied = |team: &TeamId| tied.iter().any(|line| line.team == *team);
     let between: Vec<Played> = played
         .iter()
         .filter(|one| is_tied(&one.teams.0) && is_tied(&one.teams.1))
         .cloned()
         .collect();
-    let mut tied = tied.to_vec();
-    tied.sort_by_cached_key(|line| {
+    let rank = |line: &Standing| {
         let won = standing(&line.team, &between).wins();
         Reverse((won, line.game_difference))
-    });
-    tied
+    };
+    let mut tied = tied.to_vec();
+    tied.sort_by_cached_key(rank);
+    tied.chunk_by(|one, other| rank(one) == rank(other))
+        .map(<[Standing]>::to_vec)
+        .collect()
 }
 
 #[cfg(test)]
