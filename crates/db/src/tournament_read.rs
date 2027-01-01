@@ -2,75 +2,86 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use app::Svg;
+use std::collections::BTreeMap;
+
+use app::{KeptMatch, KeptTournament};
 use diesel::SqliteConnection;
 use diesel::prelude::*;
 use domain::{
-    Bracket, Entrants, Key, Keyed, Match, Places, Play, RoundRobin, Side, Split, Stage, Stages,
+    Bracket, Entrants, Key, Keyed, Places, Play, Region, RoundRobin, Side, Split, Stage, Stages,
     TeamId, TeamList, Tournament, TournamentId, Weekday, Weekdays,
 };
 
+use crate::SaveError;
 use crate::bracket_rows::{BracketMatchRow, BracketPlaceRow};
 use crate::rows::{bad, id, name};
 use crate::schema::{
-    bracket_matches, bracket_places, matches, round_robin_days, round_robins, splits,
+    bracket_matches, bracket_places, matches, regions, round_robin_days, round_robins, splits,
     stage_sources, stages, tournament_teams, tournaments,
 };
 use crate::tournament_rows::{
     MatchRow, RoundRobinRow, SourceRow, SplitRow, StageKind, StageRow, Title, TournamentRow,
     WeekdayRow, key,
 };
-use crate::{SaveError, SaveFile};
 
-impl SaveFile {
-    /// One tournament and its logo.
-    ///
-    /// # Errors
-    ///
-    /// Returns an error if the save is damaged, or has no such tournament.
-    pub fn tournament(
-        &mut self,
-        id: &TournamentId,
-    ) -> Result<(Tournament, Option<Svg>), SaveError> {
-        tournament(&mut self.connection, id)
+/// Every tournament.
+pub(crate) fn tournaments(
+    connection: &mut SqliteConnection,
+) -> Result<BTreeMap<TournamentId, KeptTournament>, SaveError> {
+    let ids: Vec<String> = tournaments::table
+        .select(tournaments::id)
+        .load(connection)?;
+    let mut all = BTreeMap::new();
+    for text in &ids {
+        let id = id(text, "tournament", "the save")?;
+        if let Some(kept) = tournament(connection, &id)? {
+            all.insert(id, kept);
+        }
     }
-
-    /// The matches of a split in one season that are known, with their stages.
-    /// They are in the order of the stages, and then of each stage's own.
-    ///
-    /// # Errors
-    ///
-    /// Returns an error if the save is damaged.
-    pub fn matches(
-        &mut self,
-        tournament: &TournamentId,
-        split: &Key,
-        season: u16,
-    ) -> Result<Vec<(Key, Match)>, SaveError> {
-        let of = format!("{tournament}/{split}");
-        let rows: Vec<(String, MatchRow)> = matches::table
-            .inner_join(stages::table.inner_join(splits::table))
-            .filter(splits::tournament.eq(tournament.to_string()))
-            .filter(splits::key.eq(split.to_string()))
-            .filter(matches::season.eq(i32::from(season)))
-            .order((stages::place, matches::number))
-            .select((stages::key, MatchRow::as_select()))
-            .load(&mut self.connection)?;
-        rows.iter()
-            .map(|(stage, row)| Ok((key(stage, &of)?, row.read(&of)?)))
-            .collect()
-    }
+    Ok(all)
 }
 
-fn tournament(
+/// The matches of a split in one season.
+pub(crate) fn matches(
+    connection: &mut SqliteConnection,
+    tournament: &TournamentId,
+    split: &Key,
+    season: u16,
+) -> Result<Vec<KeptMatch>, SaveError> {
+    let of = format!("{tournament}/{split}");
+    let rows: Vec<(String, MatchRow)> = matches::table
+        .inner_join(stages::table.inner_join(splits::table))
+        .filter(splits::tournament.eq(tournament.to_string()))
+        .filter(splits::key.eq(split.to_string()))
+        .filter(matches::season.eq(i32::from(season)))
+        .order((stages::place, matches::number))
+        .select((stages::key, MatchRow::as_select()))
+        .load(connection)?;
+    rows.iter()
+        .map(|(stage, row)| {
+            let (game, score) = row.read(&of)?;
+            let stage = key(stage, &of)?;
+            Ok(KeptMatch { stage, game, score })
+        })
+        .collect()
+}
+
+/// One tournament, or nothing if the save doesn't have it.
+pub(crate) fn tournament(
     connection: &mut SqliteConnection,
     id: &TournamentId,
-) -> Result<(Tournament, Option<Svg>), SaveError> {
+) -> Result<Option<KeptTournament>, SaveError> {
     let of = id.to_string();
-    let row: TournamentRow = tournaments::table
-        .find(&of)
-        .select(TournamentRow::as_select())
-        .first(connection)?;
+    let row: Option<(TournamentRow, Option<String>)> = tournaments::table
+        .left_join(regions::table)
+        .filter(tournaments::id.eq(&of))
+        .select((TournamentRow::as_select(), regions::name.nullable()))
+        .first(connection)
+        .optional()?;
+    let Some((row, region_name)) = row else {
+        return Ok(None);
+    };
+    let region_name = region_name.map(|text| name(&text, "the region of a tournament"));
     let Title {
         name,
         full_name,
@@ -94,7 +105,11 @@ fn tournament(
         teams,
         splits: keyed(splits, "splits", &of)?,
     };
-    Ok((tournament, logo))
+    Ok(Some(KeptTournament {
+        tournament,
+        region: region_name.transpose()?.map(|name| Region { name }),
+        logo,
+    }))
 }
 
 fn keyed<T>(things: Vec<(Key, T)>, what: &'static str, of: &str) -> Result<Keyed<T>, SaveError> {

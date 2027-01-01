@@ -120,7 +120,11 @@ CREATE TABLE matches (
     best_of INTEGER NOT NULL,
     first_team TEXT NOT NULL REFERENCES teams (id),
     second_team TEXT NOT NULL REFERENCES teams (id),
-    UNIQUE (stage, season, number)
+    first_games INTEGER,
+    second_games INTEGER,
+    UNIQUE (stage, season, number),
+    -- A match that isn't over has neither.
+    CHECK ((first_games IS NULL) = (second_games IS NULL))
 ) STRICT;
 
 -- What a coach can have done before.

@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Date, PlayerId, Team, TeamId};
+use domain::{Date, Key, Match, PlayerId, Region, Score, Team, TeamId, Tournament, TournamentId};
 use serde::Serialize;
 use specta::Type;
 
@@ -40,6 +40,54 @@ pub trait Save {
     ///
     /// See [`Save::now`].
     fn pictures_of(&mut self, team: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave>;
+
+    /// Every tournament.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave>;
+
+    /// One tournament, or nothing if the save doesn't have it.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn tournament(&mut self, id: &TournamentId) -> Result<Option<KeptTournament>, BrokenSave>;
+
+    /// The matches of a split in this season whose teams are known. They are in
+    /// the order of the stages, and then of each stage's own.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn matches(
+        &mut self,
+        tournament: &TournamentId,
+        split: &Key,
+    ) -> Result<Vec<KeptMatch>, BrokenSave>;
+}
+
+/// A tournament with what its pages show around it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KeptTournament {
+    /// The tournament.
+    pub tournament: Tournament,
+    /// Where it is played, if it belongs to one region.
+    pub region: Option<Region>,
+    /// Its logo. Not every tournament has one.
+    pub logo: Option<Svg>,
+}
+
+/// A match of a stage.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KeptMatch {
+    /// The stage.
+    pub stage: Key,
+    /// Who plays, and when.
+    pub game: Match,
+    /// How it ended, if it is over.
+    pub score: Option<Score>,
 }
 
 /// Where a career is.
@@ -62,9 +110,9 @@ pub struct BrokenSave {
 pub(crate) mod fake {
     use std::collections::BTreeMap;
 
-    use domain::{Name, PlayerId, Tag, Team, TeamId};
+    use domain::{Key, Name, PlayerId, Tag, Team, TeamId, TournamentId};
 
-    use super::{BrokenSave, Now, Save};
+    use super::{BrokenSave, KeptMatch, KeptTournament, Now, Save};
     use crate::{GenreContent, Image, Svg};
 
     /// A save with one team.
@@ -75,9 +123,20 @@ pub(crate) mod fake {
         content: moba::Content,
         /// None, until a test adds some.
         pub(crate) pictures: BTreeMap<PlayerId, Image>,
+        /// The teams that it plays against. None, until a test adds some.
+        pub(crate) rivals: BTreeMap<TeamId, Team>,
+        pub(crate) tournaments: BTreeMap<TournamentId, KeptTournament>,
+        /// The matches of every split.
+        pub(crate) matches: Vec<KeptMatch>,
     }
 
     impl OneTeam {
+        pub(crate) fn on(self, today: &str) -> Self {
+            let today = today.parse().unwrap();
+            let now = Now { today, ..self.now };
+            Self { now, ..self }
+        }
+
         /// The user's team, on the day in the approved pictures.
         pub(crate) fn us(logo: Option<Svg>, content: moba::Content) -> Self {
             Self {
@@ -93,6 +152,9 @@ pub(crate) mod fake {
                 logo,
                 content,
                 pictures: BTreeMap::new(),
+                rivals: BTreeMap::new(),
+                tournaments: BTreeMap::new(),
+                matches: Vec::new(),
             }
         }
     }
@@ -103,6 +165,9 @@ pub(crate) mod fake {
         }
 
         fn team(&mut self, id: &TeamId) -> Result<(Team, Option<Svg>), BrokenSave> {
+            if let Some(rival) = self.rivals.get(id) {
+                return Ok((rival.clone(), None));
+            }
             assert_eq!(*id, self.now.team);
             Ok((self.team.clone(), self.logo.clone()))
         }
@@ -115,6 +180,18 @@ pub(crate) mod fake {
         fn pictures_of(&mut self, team: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave> {
             assert_eq!(*team, self.now.team);
             Ok(self.pictures.clone())
+        }
+
+        fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {
+            Ok(self.tournaments.clone())
+        }
+
+        fn tournament(&mut self, id: &TournamentId) -> Result<Option<KeptTournament>, BrokenSave> {
+            Ok(self.tournaments.get(id).cloned())
+        }
+
+        fn matches(&mut self, _: &TournamentId, _: &Key) -> Result<Vec<KeptMatch>, BrokenSave> {
+            Ok(self.matches.clone())
         }
     }
 
@@ -141,6 +218,18 @@ pub(crate) mod fake {
         }
 
         fn pictures_of(&mut self, _: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave> {
+            Err(broken())
+        }
+
+        fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {
+            Err(broken())
+        }
+
+        fn tournament(&mut self, _: &TournamentId) -> Result<Option<KeptTournament>, BrokenSave> {
+            Err(broken())
+        }
+
+        fn matches(&mut self, _: &TournamentId, _: &Key) -> Result<Vec<KeptMatch>, BrokenSave> {
             Err(broken())
         }
     }

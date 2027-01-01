@@ -4,9 +4,14 @@
 
 use std::collections::BTreeMap;
 
-use app::{BrokenSave, CoachPicture, GenreContent, Image, Now, Save, Svg};
+use app::{
+    BrokenSave, CoachPicture, FIRST_SEASON, GenreContent, Image, KeptMatch, KeptTournament, Now,
+    Save, Svg,
+};
 use diesel::prelude::*;
-use domain::{Background, Coach, Language, LanguageLevel, PlayerId, Team, TeamId};
+use domain::{
+    Background, Coach, Key, Language, LanguageLevel, PlayerId, Team, TeamId, TournamentId,
+};
 use moba::{Player, Role, RoleId};
 
 use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
@@ -17,7 +22,7 @@ use crate::schema::{
     background_effects, backgrounds, career, coach, coach_picture, moba_players, moba_roles,
     player_languages, player_pictures, players, stamp, teams,
 };
-use crate::{SaveError, SaveFile, Stamp};
+use crate::{SaveError, SaveFile, Stamp, tournament_read};
 
 impl Save for SaveFile {
     fn now(&mut self) -> Result<Now, BrokenSave> {
@@ -37,6 +42,29 @@ impl Save for SaveFile {
 
     fn pictures_of(&mut self, team: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave> {
         Ok(pictures_of(&mut self.connection, team)?)
+    }
+
+    fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {
+        Ok(tournament_read::tournaments(&mut self.connection)?)
+    }
+
+    fn tournament(&mut self, id: &TournamentId) -> Result<Option<KeptTournament>, BrokenSave> {
+        Ok(tournament_read::tournament(&mut self.connection, id)?)
+    }
+
+    fn matches(
+        &mut self,
+        tournament: &TournamentId,
+        split: &Key,
+    ) -> Result<Vec<KeptMatch>, BrokenSave> {
+        // No career has a second season yet.
+        let season = FIRST_SEASON;
+        Ok(tournament_read::matches(
+            &mut self.connection,
+            tournament,
+            split,
+            season,
+        )?)
     }
 }
 

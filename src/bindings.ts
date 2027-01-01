@@ -29,6 +29,13 @@ export const commands = {
 	getSettings: (options?: InvokeOptions) => __TAURI_INVOKE<SettingsAtStart>("get_settings", undefined, options),
 	/** The user's own team, or nothing outside a career. */
 	getSquad: (options?: InvokeOptions) => __TAURI_INVOKE<Squad | null>("get_squad", undefined, options),
+	/** Every tournament, or nothing outside a career. */
+	getTournaments: (options?: InvokeOptions) => __TAURI_INVOKE<TournamentLine[] | null>("get_tournaments", undefined, options),
+	/**
+	 * One tournament, or nothing if the career has none with this id. Without a
+	 * split, it shows the one in progress or the next one.
+	 */
+	getTournament: (id: string, split: string | null, options?: InvokeOptions) => __TAURI_INVOKE<TournamentPage | null>("get_tournament", { id, split }, options),
 	/** The pictures of the user's own players, or nothing outside a career. */
 	getSquadPictures: (options?: InvokeOptions) => __TAURI_INVOKE<{ [key in string]: string } | null>("get_squad_pictures", undefined, options),
 	/**
@@ -264,6 +271,63 @@ export type Imported = {
 	is_new: boolean,
 };
 
+/**  The stage that some places lead to. */
+export type LeadsTo = {
+	/**  What people call it. */
+	stage: string,
+	/**  How many of these teams, from the first one, skip its first round. */
+	skip: number,
+	/**  Where its best teams go, unless it is the last stage. */
+	more?: MorePlaces | null,
+};
+
+/**  The matches of one day. */
+export type MatchDayView = {
+	/**  Which match day it is, from 1. */
+	number: number,
+	/**  The day. */
+	day: string,
+	/**  Its matches, in order. */
+	matches: MatchView[],
+};
+
+/**  One match. */
+export type MatchView = {
+	/**  The id of the team that comes first. */
+	first: string,
+	/**  The id of the other team. */
+	second: string,
+	/**  The hour it starts, such as 13. */
+	hour: number,
+	/**  How many games each won, if it is over. */
+	score?: [number, number] | null,
+};
+
+/**  What happens in a tournament on one day. */
+export type Moment = 
+/**  The next split hasn't started. */
+{ kind: "starts"; 
+/**  Its first day. */
+day: string } | 
+/**  Teams play a round robin today. */
+{ kind: "match_day"; 
+/**  Which match day it is, from 1. */
+number: number } | 
+/**  A stage is in progress or comes next. */
+{ kind: "stage"; 
+/**  What people call it. */
+name: string } | 
+/**  The season is over. */
+{ kind: "over" };
+
+/**  Places in a later stage that teams can still win. */
+export type MorePlaces = {
+	/**  How many. */
+	count: number,
+	/**  What people call the later stage. */
+	stage: string,
+};
+
 /**  No browser opened, so the user has to go to the address themselves. */
 export type NoBrowser = {
 	address: string,
@@ -434,6 +498,19 @@ export type RoleSummary = {
 	name: string,
 };
 
+/**  A round robin. */
+export type RoundRobinView = {
+	/**  How long each match is. */
+	best_of: number,
+	/**
+	 *  The table, from the first place down. Places that lead to the same stage
+	 *  are together.
+	 */
+	table: TableGroup[],
+	/**  The match days, in order. There are none until the teams are known. */
+	days: MatchDayView[],
+};
+
 /**  What a save is called. The page translates the names that the game gives. */
 export type SaveTitle = 
 /**  See [`SaveName::FirstDay`]. */
@@ -503,6 +580,18 @@ export type SettingsAtStart = {
 	broken?: BrokenSettings | null,
 };
 
+/**  A part of a tournament's year. */
+export type SplitSummary = {
+	/**  Its key, such as `cup`. */
+	key: string,
+	/**  What people call it. */
+	name: string,
+	/**  Its first day, such as `2027-01-16`. */
+	starts: string,
+	/**  Its last day. */
+	ends: string,
+};
+
 /**  The user's own team, as the Squad screen shows it. */
 export type Squad = {
 	/**  One player for each role that has any, in the order of the roles. */
@@ -527,6 +616,20 @@ export type SquadPlayer = {
 	ovr: number,
 };
 
+/**  A stage of a split. */
+export type StageView = {
+	/**  Its key, such as `regular`. */
+	key: string,
+	/**  What people call it. */
+	name: string,
+	/**  Its first day. */
+	starts: string,
+	/**  Its last day. */
+	ends: string,
+	/**  The table and the matches of a round robin. A bracket has none. */
+	round_robin?: RoundRobinView | null,
+};
+
 /**  When a career begins. */
 export type Start = 
 /**  Just before the first match. */
@@ -544,6 +647,28 @@ export type StarterOffer = {
 	role: RoleSummary,
 	/**  How good they may be. */
 	ovr: HiddenOvr,
+};
+
+/**  Places that lead to the same stage. */
+export type TableGroup = {
+	/**  The stage, or nothing if the split is over for these teams. */
+	leads_to?: LeadsTo | null,
+	/**  The places, in order. */
+	lines: TableLine[],
+};
+
+/**  One team in a table. */
+export type TableLine = {
+	/**  The place, from 1. */
+	place: number,
+	/**  The team's id. */
+	team: string,
+	/**  How many matches it won. */
+	won: number,
+	/**  How many matches it lost. */
+	lost: number,
+	/**  Whether it won each of its last five matches, from the oldest. */
+	last: boolean[],
 };
 
 /**  A team that needs a coach. */
@@ -574,6 +699,56 @@ export type ThemeChoice =
 "light" | 
 /**  Always dark. */
 "dark";
+
+/**  One tournament in the list of all of them. */
+export type TournamentLine = {
+	/**  The tournament. */
+	tournament: TournamentSummary,
+	/**  The name of its region. An international event has none. */
+	region?: string | null,
+	/**  How many teams it has. */
+	teams: number,
+	/**  Whether the user's team plays in it. */
+	is_yours: boolean,
+	/**  What happens in it today. */
+	now: Moment,
+	/**  The split in progress, or the next one. */
+	split: SplitSummary,
+};
+
+/**  One tournament, as its page shows it. It has the stages of one split. */
+export type TournamentPage = {
+	/**  The tournament. */
+	tournament: TournamentSummary,
+	/**  The name of its region. An international event has none. */
+	region?: string | null,
+	/**  Every team, by its id. */
+	teams: { [key in string]: TeamSummary },
+	/**  The id of the user's team, which may play somewhere else. */
+	yours: string,
+	/**  The day it is in the game. */
+	today: string,
+	/**  The parts of its year, in order. */
+	splits: SplitSummary[],
+	/**  The key of the split that the page shows. */
+	split: string,
+	/**  The stages of that split, in order. */
+	stages: StageView[],
+	/**  The key of the stage in progress, or of the next one. */
+	stage: string,
+};
+
+/**  What every mention of a tournament needs. */
+export type TournamentSummary = {
+	/**  Its id, such as `tournament:cbloko`. */
+	id: string,
+	/**  What people call it. */
+	name: string,
+	/**  What the name stands for, if it is short for something. */
+	full_name?: string | null,
+	/**  Its logo, as the text of an SVG picture. Not every tournament has one. */
+	logo?: string | null,
+};
 
 /**  A save that says too little to know its career. */
 export type UnreadableSave = {

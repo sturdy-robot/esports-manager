@@ -8,7 +8,7 @@ use app::Svg;
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 use domain::{
-    BestOf, Count, Date, Key, Match, Name, Places, Play, RegionId, RoundRobin, Split, Stage,
+    BestOf, Count, Date, Key, Match, Name, Places, Play, RegionId, RoundRobin, Score, Split, Stage,
     Tournament, TournamentId, Weekday, Weekdays,
 };
 
@@ -33,6 +33,13 @@ pub(crate) fn count(number: i32, what: &'static str, of: &str) -> Result<Count, 
 
 pub(crate) fn best_of(games: i32, of: &str) -> Result<BestOf, SaveError> {
     BestOf::new(games.into()).ok_or_else(|| bad(&games, "length of a match", of))
+}
+
+fn score(best_of: BestOf, (first, second): (i32, i32), of: &str) -> Result<Score, SaveError> {
+    let games = u8::try_from(first).ok().zip(u8::try_from(second).ok());
+    games
+        .and_then(|(first, second)| Score::new(best_of, first, second))
+        .ok_or_else(|| bad(&format!("{first}-{second}"), "score of a match", of))
 }
 
 fn number(count: Count) -> i32 {
@@ -133,6 +140,7 @@ const BRACKET: &str = "bracket";
 /// How a stage is played, before its own tables are read.
 pub(crate) enum StageKind {
     RoundRobin,
+
     Bracket,
 }
 
@@ -321,17 +329,24 @@ pub(crate) struct MatchRow {
     best_of: i32,
     first_team: String,
     second_team: String,
+    first_games: Option<i32>,
+    second_games: Option<i32>,
 }
 
 impl MatchRow {
-    pub(crate) fn read(&self, of: &str) -> Result<Match, SaveError> {
-        Ok(Match {
+    pub(crate) fn read(&self, of: &str) -> Result<(Match, Option<Score>), SaveError> {
+        let game = Match {
             date: date(&self.date, of)?,
             best_of: best_of(self.best_of, of)?,
             teams: (
                 id(&self.first_team, "team", of)?,
                 id(&self.second_team, "team", of)?,
             ),
-        })
+        };
+        let score = self
+            .first_games
+            .zip(self.second_games)
+            .map(|games| score(game.best_of, games, of));
+        Ok((game, score.transpose()?))
     }
 }

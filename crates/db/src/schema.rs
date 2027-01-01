@@ -126,6 +126,8 @@ diesel::table! {
         best_of -> Integer,
         first_team -> Text,
         second_team -> Text,
+        first_games -> Nullable<Integer>,
+        second_games -> Nullable<Integer>,
     }
 }
 
@@ -250,6 +252,8 @@ skill_table! {
     }
 }
 
+diesel::joinable!(tournaments -> regions (region));
+diesel::allow_tables_to_appear_in_same_query!(tournaments, regions);
 diesel::joinable!(stages -> splits (split));
 diesel::joinable!(matches -> stages (stage));
 diesel::allow_tables_to_appear_in_same_query!(splits, stages, matches);
