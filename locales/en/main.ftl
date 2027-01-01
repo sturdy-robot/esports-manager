@@ -484,7 +484,6 @@ save-import-already = You already have “{ $name }” from { $coach }'s career.
 save-import-not-a-save = “{ $file }” isn't a save of this game.
 save-import-newer = “{ $file }” comes from a newer version of the game. Update the game, then import it again.
 save-import-other-version = “{ $file }” comes from another version of the game, so this one can't read it.
-# $detail is in English
-save-import-damaged = The game can't read “{ $file }”. { $detail }
+save-import-damaged = The game can't read “{ $file }”.
 save-import-full = The disk is full, so the game imported nothing.
 save-import-refused = The game couldn't copy “{ $file }”. Check that it can write to its data folder.

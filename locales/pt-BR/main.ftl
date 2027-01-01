@@ -486,7 +486,6 @@ save-import-already = Você já tem “{ $name }” da carreira de { $coach }. E
 save-import-not-a-save = “{ $file }” não é um jogo salvo deste jogo.
 save-import-newer = “{ $file }” vem de uma versão mais nova do jogo. Atualize o jogo e importe de novo.
 save-import-other-version = “{ $file }” vem de outra versão do jogo, então esta não consegue ler.
-# $detail is in English
-save-import-damaged = O jogo não consegue ler “{ $file }”. { $detail }
+save-import-damaged = O jogo não consegue ler “{ $file }”.
 save-import-full = O disco está cheio, então o jogo não importou nada.
 save-import-refused = O jogo não conseguiu copiar “{ $file }”. Confira se ele pode gravar na pasta de dados.

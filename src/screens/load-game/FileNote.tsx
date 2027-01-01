@@ -40,6 +40,7 @@ export function FileNote({ news, games }: FileNoteProps) {
 interface Words {
   readonly kind: "done" | "error";
   readonly text: string;
+  readonly detail?: string;
 }
 
 function wordsOf(l10n: ReactLocalization, news: FileNews, games: SavedGames): Words | undefined {
@@ -60,7 +61,12 @@ function importWords(
 ): Words | undefined {
   const { file, result } = answer;
   if ("failed" in result) {
-    return { kind: "error", text: importProblem(l10n, result.failed, file) };
+    const reason = result.failed;
+    return {
+      kind: "error",
+      text: importProblem(l10n, reason, file),
+      ...(typeof reason === "object" && reason.damaged),
+    };
   }
   const career = games.careers.find(({ id }) => id === result.done.career);
   const save = career?.saves.find(({ id }) => id === result.done.save);
@@ -101,6 +107,6 @@ function importProblem(l10n: ReactLocalization, reason: NotImported, file: strin
     case "refused":
       return l10n.getString("save-import-refused", { file });
     default:
-      return l10n.getString("save-import-damaged", { file, detail: reason.damaged.detail });
+      return l10n.getString("save-import-damaged", { file });
   }
 }
