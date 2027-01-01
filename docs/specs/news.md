@@ -49,33 +49,7 @@ How the world tells the user what happened. Things that need an answer never mix
 - When the user's team has played, one article is about that match. A day with other matches in the user's league also gets one about the most surprising of them, the one whose winner had the lowest chance. The game never shows that chance. Both come out with the results, and have the date of the match. The user's match leads.
 - Each day also has a 1 in 7 chance of a satirical article.
 - An article about a match is [put together from excerpts](#how-an-article-is-put-together). A satirical one is a story written as a whole, because its joke needs a build-up.
-- **An excerpt fits when something happened in the match.** What can happen, from the rarest to the most common:
-
-| Event | When it fits |
-|---|---|
-| `Upset` | The winner had a chance below 35% |
-| `WinningStreak` | The winner has won at least three matches in a row |
-| `LosingStreak` | The loser has lost at least three matches in a row |
-| `Leader` | The winner is first in the table after all matches of the day, in a stage with a table, and has played at least three matches in it |
-| `Bottom` | The loser is last in that table, and has played at least three matches in it |
-| `Close` | The last possible game decided it, in a match of more than one game |
-| `Revenge` | The loser had won the last match between the two, in any tournament of this career |
-| `WonAgain` | The winner had also won that match |
-| `Sweep` | The winner lost no game, in a match of more than one game |
-
-It can also fit what happened inside the games, from their [record](match.md#what-a-game-leaves-behind):
-
-| Event | When it fits |
-|---|---|
-| `Pentakill`, `QuadraKill` | A player got one |
-| `Comeback` | The winner of the last game had been behind by at least 5,000 gold |
-| `BestPlayer` | The best player of the match has the mark "excellent" or "perfect" |
-| `Deathless` | The best player didn't die in the whole match |
-| `BadDay` | The worst player of the match has the mark "terrible" |
-| `Quick`, `Long` | The longest game took less than 25 minutes, or more than 42 |
-| `Bloody`, `Quiet` | A game had more than one kill a minute, or fewer than one every three minutes |
-| `Ordinary` | None of these, and no upset |
-
+- **An article tells what was remarkable in the match.** The [storylines spec](storylines.md) lists the situations it can tell, such as an unbeaten team that loses to the last one, and the facts behind them.
 - An article keeps its excerpts, its scene and what happened. Its words follow the game's language, so they change when the user changes it. They also [follow the gender](packages.md#words-that-follow-a-name) of a team's name, as Portuguese needs.
 - The first version writes about matches, and satire. The other kinds of news come with what they are about, such as transfers and patches.
 
@@ -102,11 +76,11 @@ It can also fit what happened inside the games, from their [record](match.md#wha
 
 - No article has more than five paragraphs, so the longest shapes leave one out. A part that nothing fits is left out too.
 - Articles have different shapes. Some start with the result and some with an aside, and some stop without an ending. At most half of the shapes have an aside, so the same kind of joke doesn't get old.
-- **The title is about something that happened.** An upset always comes first. Next come a streak, the top or the bottom of the table, a close match and a revenge, which take turns, because some of them last for weeks. Everything else gets a title that fits any match, or one about a sweep or another win over the same team.
-- A paragraph also tells what the title is about, if the portal has one for it. The article's scene follows the title.
-- **A match with something remarkable in it gets a paragraph about that.** One about the table or the next match comes after it. An ordinary match may be called ordinary, or boring.
+- **The title, the scene and the first paragraph after the result are about the match's storyline.** Without one, the article is about an ordinary match, and it may say that it was ordinary or boring.
+- A paragraph about the table or the next match comes after those.
+- **Most paragraphs put two or three facts together,** such as a comeback and the player who led it. A row of single facts reads like a list.
 - An article can praise or criticise how someone played. It never goes beyond the match.
-- **Each thing is told once.** After a paragraph about a streak, no other one is about that streak. The summary never repeats the title's event.
+- **Each fact is told once.** After a paragraph about a streak, no other one is about that streak. The summary never repeats the title.
 - An excerpt can say what it doesn't go with. "They looked relieved" isn't for a team with five wins in a row.
 - **A joke can continue.** An ending can come after another excerpt, and then it only appears in an article that has the first. If the article has an ending and this one fits, the joke always continues.
 - Of the excerpts that fit, the game takes the one it used longest ago. Portals that can write about the match take turns in the same way.
@@ -229,7 +203,7 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 - **When** its article appears in Portuguese
 - **Then** it says "A FURADA venceu o Refluxo"
 
-### NEWS-018: An upset leads
+### NEWS-018: The storyline leads
 
 - **Given** a team with a chance of 20% wins its third match in a row
 - **When** the article appears

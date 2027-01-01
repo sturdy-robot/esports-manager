@@ -76,7 +76,7 @@ How the files of a world are laid out, and what the game says when one of them i
 
 ## Moddable data
 
-This version reads regions, teams, players, roles, backgrounds, tournaments, portals, scenes, excerpts and stories. Points, teams from other tournaments and next season's teams come with the events that need them. Champions, mastery tiers and translations come next, each with the screen that uses it.
+This version reads regions, teams, players, roles, backgrounds, tournaments, portals, scenes, storylines, excerpts and stories. Points, teams from other tournaments and next season's teams come with the events that need them. Champions, mastery tiers and translations come next, each with the screen that uses it.
 
 - **Region:** its name. New Game groups the teams by region.
 - **Team:** name, a tag of two to four capital letters or digits, its region, a main colour such as `"#e5203a"`, and a logo if it has one. News scenes use the colour, and a team without one gets grey. `gender` says how texts refer to the name in each language that needs it. See [below](#words-that-follow-a-name). A square logo looks best. It must read well at 24 pixels, on dark and on light.
@@ -136,7 +136,7 @@ tournaments: {
 
 ### Excerpts
 
-The [news spec](news.md#how-an-article-is-put-together) says how the game puts them together, and when each event fits.
+The [news spec](news.md#how-an-article-is-put-together) says how the game puts them together, and the [storylines spec](storylines.md) has every fact.
 
 ```ron
 excerpts: {
@@ -157,26 +157,26 @@ excerpts: {
   "excerpt:menos_relieved": (
     portal: "portal:menos",
     part: Summary,
-    unless: [WinningStreak, Sweep],
+    unless: [WinnerWon(3), Sweep],
     text: {"en": "{$winner} looked relieved enough not to complain.", "pt-BR": "..."},
   ),
 },
 ```
 
 - `part` is `Title`, `Summary`, `Opening`, `Result`, `Detail`, `Aside` or `Ending`.
-- `when` is the event it needs. Without it, the excerpt fits any match. A `Detail` always has one.
-- `unless` lists the events that it doesn't go with.
+- `storyline` names the [storyline](storylines.md) it tells. Otherwise `when` lists the facts it needs, and without either it fits any match. A `Detail` always has one of them.
+- `unless` lists the facts that it doesn't go with.
 - `after` is only for an `Ending`. It names an opening, a detail or an aside of the same portal, and the ending needs it in the same article.
 - `side` is `Won` or `Lost`, for a match in which a team of the portal's region played one from another region and won, or lost. Without it, the excerpt takes no side.
 - `harsh: true` is for one that is hard on the loser.
 - A title has at most 100 characters, a summary 160, and a paragraph 500. A name to fill in counts as it is written. Words with several forms count as the longest one.
-- A name between `{$` and `}` is filled in by the game: `winner`, `loser`, `score` and `league`. It can also use the place, record and next opponent of each team. An excerpt about a streak can use `streak`, and one about a player or a game has the names and numbers of its event, such as the player's nickname, role and kills.
+- A name between `{$` and `}` is filled in by the game: `winner`, `loser`, `score` and `league`. It can also use the place, record and next opponent of each team. An excerpt about a streak can use `streak`, and one about a player or a game has the names and numbers of its fact, such as the player's nickname, role and kills.
 - **Words between braces with `/` are alternatives, such as `{beat/get past/see off}`.** The game picks one for each article and keeps it, so one title can read in several ways. Each language can have its own number of them.
 - A `Result` has to name `winner`, `loser` and `score`.
 - Team names in a paragraph become links with the team's logo.
 - After a name that ends with `!`, `?` or `.`, the game leaves out a full stop.
 - A portal only has excerpts if it writes `Results`.
-- **A portal with excerpts has at least one title, one summary and one result that fit any match,** so it can always write about one. They have no `when`, `unless` or `harsh`.
+- **A portal with excerpts has at least one title, one summary and one result that fit any match,** so it can always write about one. They have no `storyline`, `when`, `unless` or `harsh`.
 - **All excerpts of a portal have at least one language in common,** so an article never mixes two.
 
 ### Stories
