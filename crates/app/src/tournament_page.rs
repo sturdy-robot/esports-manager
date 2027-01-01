@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Entrants, Key, Play, Split, Stage, TeamId, TournamentId};
+use domain::{Date, Entrants, Key, Play, Split, Stage, TeamId, TournamentId};
 use serde::Serialize;
 use specta::Type;
 
@@ -66,11 +66,22 @@ pub fn tournament_page(
     id: &str,
     split: Option<&str>,
 ) -> Result<Option<TournamentPage>, BrokenSave> {
-    let Ok(id) = id.parse::<TournamentId>() else {
-        return Ok(None);
-    };
+    match id.parse() {
+        Ok(id) => page_before(save, &id, split, None),
+        Err(_) => Ok(None),
+    }
+}
+
+/// Shows one tournament. Results from a day on can be hidden, to see how it was
+/// before.
+pub(crate) fn page_before(
+    save: &mut impl Save,
+    id: &TournamentId,
+    split: Option<&str>,
+    hidden_from: Option<Date>,
+) -> Result<Option<TournamentPage>, BrokenSave> {
     let now = save.now()?;
-    let Some(kept) = save.tournament(&id)? else {
+    let Some(kept) = save.tournament(id)? else {
         return Ok(None);
     };
     let splits = &kept.tournament.splits;
@@ -81,7 +92,11 @@ pub fn tournament_page(
     let Some((key, split)) = chosen else {
         return Ok(None);
     };
-    let matches = save.matches(&id, key)?;
+    let mut matches = save.matches(id, key)?;
+    if let Some(day) = hidden_from {
+        let hidden = matches.iter_mut().filter(|one| one.game.date >= day);
+        hidden.for_each(|one| one.score = None);
+    }
     let mut teams = BTreeMap::new();
     for team in kept.tournament.teams.as_slice() {
         let (data, logo) = save.team(team)?;
@@ -89,12 +104,20 @@ pub fn tournament_page(
         teams.insert(team.to_string(), summary);
     }
     let shown = Shown {
-        id: &id,
+        id,
         key,
         split,
         matches: &matches,
     };
     Ok(shown.page(&kept, teams, &now))
+}
+
+impl TournamentPage {
+    /// The place of the user's team in the stage that the page opens with.
+    pub(crate) fn own_place(&self) -> Option<u32> {
+        let stage = self.stages.iter().find(|stage| stage.key == self.stage)?;
+        stage.round_robin.as_ref()?.place(&self.yours)
+    }
 }
 
 /// The split that the page shows.

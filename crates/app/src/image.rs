@@ -93,7 +93,9 @@ pub fn offered_pictures(world: &World, team: &str) -> Pictures {
     addresses(theirs)
 }
 
-fn addresses<'a>(images: impl IntoIterator<Item = (&'a PlayerId, &'a Image)>) -> Pictures {
+pub(crate) fn addresses<'a>(
+    images: impl IntoIterator<Item = (&'a PlayerId, &'a Image)>,
+) -> Pictures {
     images
         .into_iter()
         .map(|(id, image)| (id.to_string(), image.address()))

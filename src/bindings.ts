@@ -36,6 +36,19 @@ export const commands = {
 	 * split, it shows the one in progress or the next one.
 	 */
 	getTournament: (id: string, split: string | null, options?: InvokeOptions) => __TAURI_INVOKE<TournamentPage | null>("get_tournament", { id, split }, options),
+	/** The next match of the user's team, if its calendar has one. */
+	getNextMatch: (options?: InvokeOptions) => __TAURI_INVOKE<OwnMatch | null>("get_next_match", undefined, options),
+	/** Today's match of the user's team, if there is one. */
+	getMatchToday: (options?: InvokeOptions) => __TAURI_INVOKE<MatchToday | null>("get_match_today", undefined, options),
+	/**
+	 * The pictures of the players that the user's team meets today, or nothing
+	 * outside a career.
+	 */
+	getRivalPictures: (options?: InvokeOptions) => __TAURI_INVOKE<{ [key in string]: string } | null>("get_rival_pictures", undefined, options),
+	/** Moves time forward to the next thing that needs the user. */
+	goOn: (options?: InvokeOptions) => __TAURI_INVOKE<null>("go_on", undefined, options),
+	/** Plays today's match of the user's team, and the others of the day. */
+	playMatch: (options?: InvokeOptions) => __TAURI_INVOKE<null>("play_match", undefined, options),
 	/** The pictures of the user's own players, or nothing outside a career. */
 	getSquadPictures: (options?: InvokeOptions) => __TAURI_INVOKE<{ [key in string]: string } | null>("get_squad_pictures", undefined, options),
 	/**
@@ -172,6 +185,10 @@ export type Career = {
 	team: TeamSummary,
 	/**  The day it is in the game, such as `2027-02-10`. */
 	today: string,
+	/**  Whether the team still has to play today. Until then, time doesn't move. */
+	has_match_today: boolean,
+	/**  The league that the team plays in, if it has one. */
+	league?: OwnLeague | null,
 };
 
 /**  What the user chose in New Game. */
@@ -291,6 +308,30 @@ export type MatchDayView = {
 	matches: MatchView[],
 };
 
+/**  A team in a match, and how it is doing in the tournament. */
+export type MatchSide = {
+	/**  The team. */
+	team: TeamSummary,
+	/**  Its place in the table. Before the first match, it has none. */
+	place?: number | null,
+	/**  How many matches it won. */
+	won: number,
+	/**  How many matches it lost. */
+	lost: number,
+	/**  Whether it won each of its last five matches, from the oldest. */
+	last: boolean[],
+};
+
+/**  Today's match of the user's team, before or after it is played. */
+export type MatchToday = {
+	/**  The match, with each team as it is now. */
+	game: OwnMatch,
+	/**  The place of the user's team when the day started. */
+	place_before?: number | null,
+	/**  The other team's starters, in the order of the roles. */
+	rivals: Rival[],
+};
+
 /**  One match. */
 export type MatchView = {
 	/**  The id of the team that comes first. */
@@ -366,6 +407,18 @@ export type NotImported =
 /**  The system didn't let the game read the file or write the copy. */
 "refused";
 
+/**  Why time stopped early. The days before the problem are kept. */
+export type NotMoved = 
+/**  The save can't be read. */
+{ damaged: {
+	/**  What is wrong, in English, for a bug report. */
+	detail: string,
+} } | 
+/**  The disk has no space left. */
+"full" | 
+/**  The save couldn't be written for another reason. */
+"refused";
+
 /**  Why a save kept its old name. */
 export type NotRenamed = 
 /**  The name is empty or too long. */
@@ -432,6 +485,37 @@ export type OvrRange = {
 	most: number,
 };
 
+/**  The league of the user's team. */
+export type OwnLeague = {
+	/**  The league. */
+	tournament: TournamentSummary,
+	/**
+	 *  The place of the team in the stage in progress. Before the first match,
+	 *  and in a stage without a table, it has none.
+	 */
+	place?: number | null,
+};
+
+/**  A match of the user's team. */
+export type OwnMatch = {
+	/**  Where it counts. */
+	tournament: TournamentSummary,
+	/**  Which match day it is, from 1. */
+	match_day: number,
+	/**  The day, such as `2027-01-31`. */
+	day: string,
+	/**  The hour it starts, such as 13. */
+	hour: number,
+	/**  How long it is. */
+	best_of: number,
+	/**  The user's team. */
+	us: MatchSide,
+	/**  The other team. */
+	them: MatchSide,
+	/**  How many games each won, the user's team first, if it is over. */
+	score?: [number, number] | null,
+};
+
 /**  A package of the world. */
 export type PackageOffer = {
 	/**  Its id, such as `package:base`. */
@@ -488,6 +572,18 @@ export type RegionOffer = {
 	name: string,
 	/**  The best team comes first. */
 	teams: TeamOffer[],
+};
+
+/**  A player of another team. */
+export type Rival = {
+	/**  Their id, such as `player:pavio`. */
+	id: string,
+	/**  The name everyone knows them by. */
+	nickname: string,
+	/**  The role they play. */
+	role: RoleSummary,
+	/**  How good they may be, as far as the user knows. */
+	ovr: OvrRange,
 };
 
 /**  What every mention of a role needs. */

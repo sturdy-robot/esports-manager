@@ -2,9 +2,11 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use domain::{Date, Key, Match, PlayerId, Region, Score, Team, TeamId, Tournament, TournamentId};
+use domain::{
+    Date, Effect, Key, Match, PlayerId, Region, Score, Team, TeamId, Tournament, TournamentId,
+};
 use serde::Serialize;
 use specta::Type;
 
@@ -26,6 +28,13 @@ pub trait Save {
     ///
     /// See [`Save::now`].
     fn seed(&mut self) -> Result<u64, BrokenSave>;
+
+    /// What the background of the user's coach changes.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn effects(&mut self) -> Result<BTreeSet<Effect>, BrokenSave>;
 
     /// One team and its logo.
     ///
@@ -129,9 +138,9 @@ pub struct BrokenSave {
 
 #[cfg(test)]
 pub(crate) mod fake {
-    use std::collections::BTreeMap;
+    use std::collections::{BTreeMap, BTreeSet};
 
-    use domain::{Date, Key, Name, PlayerId, Tag, Team, TeamId, TournamentId};
+    use domain::{Date, Effect, Key, Name, PlayerId, Tag, Team, TeamId, TournamentId};
 
     use super::{BrokenSave, KeptMatch, KeptTournament, Now, Save};
     use crate::{DueMatch, GenreContent, Image, Svg};
@@ -140,11 +149,15 @@ pub(crate) mod fake {
     pub(crate) struct OneTeam {
         pub(crate) now: Now,
         pub(crate) seed: u64,
+        /// None, until a test adds some.
+        pub(crate) effects: BTreeSet<Effect>,
         team: Team,
         logo: Option<Svg>,
         content: moba::Content,
         /// None, until a test adds some.
         pub(crate) pictures: BTreeMap<PlayerId, Image>,
+        /// The pictures of every other team.
+        pub(crate) rival_pictures: BTreeMap<PlayerId, Image>,
         /// The teams that it plays against. None, until a test adds some.
         pub(crate) rivals: BTreeMap<TeamId, Team>,
         pub(crate) tournaments: BTreeMap<TournamentId, KeptTournament>,
@@ -161,6 +174,10 @@ pub(crate) mod fake {
             Self { now, ..self }
         }
 
+        pub(crate) fn with(self, content: moba::Content) -> Self {
+            Self { content, ..self }
+        }
+
         /// The user's team, on the day in the approved pictures.
         pub(crate) fn us(logo: Option<Svg>, content: moba::Content) -> Self {
             Self {
@@ -169,6 +186,7 @@ pub(crate) mod fake {
                     team: "team:us".parse().unwrap(),
                 },
                 seed: 7,
+                effects: BTreeSet::new(),
                 team: Team {
                     name: Name::new("Us").unwrap(),
                     tag: Tag::new("US").unwrap(),
@@ -177,6 +195,7 @@ pub(crate) mod fake {
                 logo,
                 content,
                 pictures: BTreeMap::new(),
+                rival_pictures: BTreeMap::new(),
                 rivals: BTreeMap::new(),
                 tournaments: BTreeMap::new(),
                 matches: Vec::new(),
@@ -194,6 +213,10 @@ pub(crate) mod fake {
             Ok(self.seed)
         }
 
+        fn effects(&mut self) -> Result<BTreeSet<Effect>, BrokenSave> {
+            Ok(self.effects.clone())
+        }
+
         fn team(&mut self, id: &TeamId) -> Result<(Team, Option<Svg>), BrokenSave> {
             if let Some(rival) = self.rivals.get(id) {
                 return Ok((rival.clone(), None));
@@ -208,8 +231,13 @@ pub(crate) mod fake {
         }
 
         fn pictures_of(&mut self, team: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave> {
-            assert_eq!(*team, self.now.team);
-            Ok(self.pictures.clone())
+            let is_ours = *team == self.now.team;
+            let pictures = if is_ours {
+                &self.pictures
+            } else {
+                &self.rival_pictures
+            };
+            Ok(pictures.clone())
         }
 
         fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {
@@ -251,6 +279,10 @@ pub(crate) mod fake {
         }
 
         fn seed(&mut self) -> Result<u64, BrokenSave> {
+            Err(broken())
+        }
+
+        fn effects(&mut self) -> Result<BTreeSet<Effect>, BrokenSave> {
             Err(broken())
         }
 
