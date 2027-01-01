@@ -112,7 +112,7 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 | MOBA roles | Top, jungle, mid, bot, support |
 | Champion classes | Mage, tank, marksman, enchanter, fighter, assassin |
 | Mastery | Novice, practiced, proficient, expert, master, signature |
-| Places | Home, inbox, news, squad, practice plan, staff, talent, transfers, leagues, finances, meta, champions, help, settings |
+| Places | Home, inbox, news, squad, practice plan, staff, talent, transfers, tournaments, finances, meta, champions, help, settings |
 | Game | Resume, load, save, automatic save, world, import, export, delete, no team, leave, report a bug |
 | Answers | Listen, encourage, be direct, demand more |
 | Actions | Continue, talk, contract, edit, skip, release, compare, filter, add, done, close, retry, more |

@@ -39,6 +39,17 @@ Most playoffs have 6 teams, double elimination and Bo5. LPL playoffs have 8 team
 
 The first version of our game has no league based on the LCP. Without it, Worlds has exactly the 16 teams that the Swiss stage needs, and no play-in.
 
+## The Brazilian league in detail
+
+Added on 2026-12-31, from the same page.
+
+- The three parts of its year are called CBLOL Cup, Split 1 and Split 2.
+- In the cup, the first four go to the playoffs. Places 5 to 8 play for two more: 5th against 6th for one, 7th against 8th to stay in, and then the loser of the first against the winner of the second for the other. The first two matches are Bo3 and the last is Bo5.
+- In the two splits there is no play-in, and the first six go to the playoffs.
+- Playoffs are a double elimination bracket for six. The first two start in the second round, and the first place chooses its opponent.
+- The cup's champion goes to First Stand, and the champion of Split 1 to MSI. Both finalists of Split 2 go to Worlds.
+- One of the eight teams is a guest, and has to defend its place against second-division teams.
+
 ## What the sources leave open
 
 - The pages don't say how long the LCK's third-split play-in matches are, or how the LPL's second chance stage works in the third split.
