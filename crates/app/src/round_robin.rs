@@ -112,6 +112,22 @@ impl RoundRobinView {
             days: match_days(matches),
         }
     }
+
+    /// How a team is doing.
+    pub(crate) fn line(&self, team: &str) -> Option<&TableLine> {
+        self.lines().find(|line| line.team == team)
+    }
+
+    /// The place of a team. Before the first result, the order means nothing.
+    pub(crate) fn place(&self, team: &str) -> Option<u32> {
+        let has_begun = self.lines().any(|line| !line.last.is_empty());
+        let line = self.line(team)?;
+        has_begun.then_some(line.place)
+    }
+
+    fn lines(&self) -> impl Iterator<Item = &TableLine> {
+        self.table.iter().flat_map(|group| &group.lines)
+    }
 }
 
 fn table(

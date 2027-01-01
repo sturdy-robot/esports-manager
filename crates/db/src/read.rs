@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use app::{
     BrokenSave, CoachPicture, DueMatch, FIRST_SEASON, GenreContent, Image, KeptMatch,
@@ -10,7 +10,8 @@ use app::{
 };
 use diesel::prelude::*;
 use domain::{
-    Background, Coach, Date, Key, Language, LanguageLevel, PlayerId, Team, TeamId, TournamentId,
+    Background, Coach, Date, Effect, Key, Language, LanguageLevel, PlayerId, Team, TeamId,
+    TournamentId,
 };
 use moba::{Player, Role, RoleId};
 
@@ -31,6 +32,11 @@ impl Save for SaveFile {
 
     fn seed(&mut self) -> Result<u64, BrokenSave> {
         Ok(self.stamp()?.seed)
+    }
+
+    fn effects(&mut self) -> Result<BTreeSet<Effect>, BrokenSave> {
+        let (_, background) = self.coach()?;
+        Ok(background.effects)
     }
 
     fn team(&mut self, id: &TeamId) -> Result<(Team, Option<Svg>), BrokenSave> {

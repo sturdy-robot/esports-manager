@@ -12,6 +12,7 @@ mod draw;
 mod go_on;
 mod image;
 mod offer;
+mod own_match;
 mod photo;
 mod picture;
 mod problem;
@@ -32,7 +33,7 @@ mod version;
 mod world;
 
 pub use about::{About, about};
-pub use career::{Career, TeamSummary, career};
+pub use career::{Career, OwnLeague, TeamSummary, career};
 /// Part of [`Reason`], for those that explain it.
 pub use domain::{BadStage, Key, Side};
 pub use draw::{Drawn, FIRST_SEASON, first_draws};
@@ -41,6 +42,9 @@ pub use image::{Image, ImageFormat, Pictures, offered_pictures, squad_pictures};
 pub use offer::{
     BackgroundOffer, Effect, EffectOffer, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer,
     RegionOffer, StarterOffer, TeamOffer, offer,
+};
+pub use own_match::{
+    MatchSide, MatchToday, OwnMatch, Rival, match_today, next_match, rival_pictures,
 };
 pub use photo::{BadPhoto, Measured, Part, Photo, cut_photo, measure, open_photo};
 pub use picture::{ChosenPicture, CoachPicture};

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use std::cmp::Reverse;
+use std::collections::BTreeSet;
 
 use domain::{Country, Estimate, Name, RegionId};
 use moba::Member;
@@ -178,7 +179,16 @@ pub struct HiddenOvr {
 }
 
 impl HiddenOvr {
-    fn new(ovr: u32, id: &str) -> Self {
+    /// What a coach with these effects knows.
+    pub(crate) fn known_with(self, effects: &BTreeSet<domain::Effect>) -> OvrRange {
+        if effects.contains(&domain::Effect::CloseRivalRanges) {
+            self.close
+        } else {
+            self.usual
+        }
+    }
+
+    pub(crate) fn new(ovr: u32, id: &str) -> Self {
         let whose = format!("ovr {id}");
         Self {
             usual: Estimate::first(ovr, &whose).into(),

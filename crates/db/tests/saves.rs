@@ -104,6 +104,7 @@ fn a_save_gives_back_its_coach_and_its_stamp() {
     let (kept, background) = save.coach().unwrap();
     assert_eq!(kept, coach());
     let expected = world().backgrounds.remove(&kept.background);
+    assert_eq!(save.effects(), Ok(background.effects.clone()));
     assert_eq!(Some(background), expected);
 }
 

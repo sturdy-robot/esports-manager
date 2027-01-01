@@ -9,7 +9,7 @@ use specta::Type;
 use crate::{BrokenSave, KeptTournament, Now, Save, Svg};
 
 /// What every mention of a tournament needs.
-#[derive(Debug, PartialEq, Eq, Serialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 pub struct TournamentSummary {
     /// Its id, such as `tournament:cbloko`.
     pub id: String,
