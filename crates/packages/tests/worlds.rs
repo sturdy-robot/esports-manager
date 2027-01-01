@@ -204,9 +204,16 @@ fn a_misspelled_list_shows_the_real_ones() {
         .write("base/players/pavio.ron", text)
         .problem();
     assert_eq!(problem.place, Some(at(1, 2)));
-    let known = ["regions", "teams", "roles", "players", "backgrounds"]
-        .map(str::to_owned)
-        .to_vec();
+    let known = [
+        "regions",
+        "teams",
+        "roles",
+        "players",
+        "backgrounds",
+        "tournaments",
+    ]
+    .map(str::to_owned)
+    .to_vec();
     let found = "player".to_owned();
     assert_eq!(problem.reason, Reason::UnknownField { found, known });
 }

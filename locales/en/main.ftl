@@ -82,6 +82,9 @@ world-size =
     }, { $players ->
         [one] { $players } player
        *[other] { $players } players
+    }, { $tournaments ->
+        [one] { $tournaments } tournament
+       *[other] { $tournaments } tournaments
     }
 world-good = No problems found.
 world-problems =
@@ -117,6 +120,10 @@ problem-name = Write a name of 1 to { $most } characters, with no space at eithe
 problem-about = Write 1 to { $most } characters in one line, with no space at either end.
 problem-tag = { $found } isn't a tag. Write two to four capital letters or digits, such as JAC.
 problem-skill = A skill goes from { $least } to { $most }, and this is { $found }.
+problem-count = Write a whole number from { $least } to { $most } here. This is { $found }.
+problem-best-of = A match has 1, 3, 5 or { $most } games at most, and this is { $found }.
+problem-tournament-id = { $found } isn't a tournament's id. Write it like tournament:cbloko.
+problem-key = { $found } can't be used here. Write only lowercase letters, digits and _, such as split_1.
 problem-date = { $found } isn't a date. Write the year, month and day, such as 2006-03-14.
 problem-start-dates = The roster date has to come before the season date, and { $found } doesn't.
 problem-country = { $found } isn't a country in the game. Write its ISO code, such as BR. For the United Kingdom, write GB-ENG, GB-SCT, GB-WLS or GB-NIR.
@@ -135,6 +142,18 @@ problem-logo-not-svg = A logo must be an SVG picture, and { $path } isn't one.
 problem-not-square = This picture is { $width } × { $height } pixels. It must be square.
 problem-large-picture = This picture is { $side } × { $side } pixels. The most is { $most } × { $most }.
 problem-big-picture = This picture is too big. The most is { $most } KB.
+problem-empty = There must be something here.
+problem-weekdays = Write each weekday once, and at least one, such as [Saturday, Sunday].
+problem-team-count = This stage has { $found } teams. It needs from 2 to { $most }.
+problem-no-such-stage = No stage before this one is called { $stage }.
+problem-no-such-places = { $stage } has places 1 to { $most }. Write two of them, with the best one in from.
+problem-place-twice = Place { $place } of { $stage } is in this list twice.
+problem-starts-on-free-day = The first day isn't one of the weekdays in days.
+problem-too-early = { $stage } ends on { $ends }, and this stage has to start after that.
+problem-no-such-side = { $side } isn't here. Use a seed that this stage has, or a match that comes before.
+problem-side-twice = { $side } is used twice, so a team would be in two places.
+problem-side-unused = Nothing says where { $side } goes. Use it in a match or in ranking.
+problem-match-too-early = The match { $match } must be on a later day than the matches that decide its teams.
 problem-no-weights = Give at least one skill a weight above 0.
 problem-no-start = Nothing in this world says when a career starts. Write it here, such as start: (season: "2027-01-04", roster: "2026-11-16").
 problem-no-background = This world has no background for the user's coach. A package needs at least one, in backgrounds.

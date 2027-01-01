@@ -1,0 +1,136 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// The Brazilian league. The first two seeds of its playoffs start in the second
+// round, and a team that loses there plays on in the lower bracket.
+(
+    tournaments: {
+        "tournament:cbloko": (
+            name: "CBLOKO",
+            logo: "tournaments/cbloko.svg",
+            region: "region:brazil",
+            teams: [
+                "team:furada",
+                "team:kade_stars",
+                "team:katapum",
+                "team:las_grandes",
+                "team:lowd",
+                "team:maen",
+                "team:red_canudos",
+                "team:refluxo",
+            ],
+            splits: {
+                "cup": (
+                    name: "CBLOKO Cup",
+                    stages: {
+                        "regular": RoundRobin(
+                            name: "Regular season",
+                            starts: "2027-01-16",
+                            days: [Saturday, Sunday],
+                            matches_a_day: 4,
+                            times: 1,
+                            best_of: 1,
+                        ),
+                        "play_in": Bracket(
+                            name: "Play-in",
+                            teams: [Places(stage: "regular", from: 5, to: 8)],
+                            matches: {
+                                "first": (date: "2027-02-07", best_of: 3, sides: (Seed(1), Seed(2))),
+                                "second": (date: "2027-02-07", best_of: 3, sides: (Seed(3), Seed(4))),
+                                "last": (date: "2027-02-10", best_of: 5, sides: (Loser("first"), Winner("second"))),
+                            },
+                            ranking: [Winner("first"), Winner("last"), Loser("last"), Loser("second")],
+                        ),
+                        "playoffs": Bracket(
+                            name: "Playoffs",
+                            teams: [Places(stage: "regular", from: 1, to: 4), Places(stage: "play_in", from: 1, to: 2)],
+                            matches: {
+                                "upper_1": (date: "2027-02-13", best_of: 3, sides: (Seed(4), Seed(5))),
+                                "upper_2": (date: "2027-02-13", best_of: 3, sides: (Seed(3), Seed(6))),
+                                "upper_3": (date: "2027-02-14", best_of: 5, sides: (Seed(1), Winner("upper_1"))),
+                                "upper_4": (date: "2027-02-14", best_of: 5, sides: (Seed(2), Winner("upper_2"))),
+                                "lower_1": (date: "2027-02-14", best_of: 3, sides: (Loser("upper_1"), Loser("upper_2"))),
+                                "upper_final": (date: "2027-02-20", best_of: 5, sides: (Winner("upper_3"), Winner("upper_4"))),
+                                "lower_2": (date: "2027-02-20", best_of: 5, sides: (Loser("upper_3"), Winner("lower_1"))),
+                                "lower_3": (date: "2027-02-21", best_of: 5, sides: (Loser("upper_4"), Winner("lower_2"))),
+                                "lower_final": (date: "2027-02-27", best_of: 5, sides: (Loser("upper_final"), Winner("lower_3"))),
+                                "final": (date: "2027-02-28", best_of: 5, sides: (Winner("upper_final"), Winner("lower_final"))),
+                            },
+                            ranking: [
+                                Winner("final"), Loser("final"), Loser("lower_final"),
+                                Loser("lower_3"), Loser("lower_2"), Loser("lower_1"),
+                            ],
+                        ),
+                    },
+                ),
+                "split_1": (
+                    name: "Split 1",
+                    stages: {
+                        "regular": RoundRobin(
+                            name: "Regular season",
+                            starts: "2027-03-27",
+                            days: [Saturday, Sunday],
+                            matches_a_day: 2,
+                            times: 1,
+                            best_of: 3,
+                        ),
+                        "playoffs": Bracket(
+                            name: "Playoffs",
+                            teams: [Places(stage: "regular", from: 1, to: 6)],
+                            matches: {
+                                "upper_1": (date: "2027-05-15", best_of: 3, sides: (Seed(4), Seed(5))),
+                                "upper_2": (date: "2027-05-15", best_of: 3, sides: (Seed(3), Seed(6))),
+                                "upper_3": (date: "2027-05-16", best_of: 5, sides: (Seed(1), Winner("upper_1"))),
+                                "upper_4": (date: "2027-05-16", best_of: 5, sides: (Seed(2), Winner("upper_2"))),
+                                "lower_1": (date: "2027-05-16", best_of: 3, sides: (Loser("upper_1"), Loser("upper_2"))),
+                                "upper_final": (date: "2027-05-22", best_of: 5, sides: (Winner("upper_3"), Winner("upper_4"))),
+                                "lower_2": (date: "2027-05-22", best_of: 5, sides: (Loser("upper_3"), Winner("lower_1"))),
+                                "lower_3": (date: "2027-05-23", best_of: 5, sides: (Loser("upper_4"), Winner("lower_2"))),
+                                "lower_final": (date: "2027-05-30", best_of: 5, sides: (Loser("upper_final"), Winner("lower_3"))),
+                                "final": (date: "2027-06-05", best_of: 5, sides: (Winner("upper_final"), Winner("lower_final"))),
+                            },
+                            ranking: [
+                                Winner("final"), Loser("final"), Loser("lower_final"),
+                                Loser("lower_3"), Loser("lower_2"), Loser("lower_1"),
+                            ],
+                        ),
+                    },
+                ),
+                "split_2": (
+                    name: "Split 2",
+                    stages: {
+                        "regular": RoundRobin(
+                            name: "Regular season",
+                            starts: "2027-07-24",
+                            days: [Saturday, Sunday],
+                            matches_a_day: 2,
+                            times: 1,
+                            best_of: 3,
+                        ),
+                        "playoffs": Bracket(
+                            name: "Playoffs",
+                            teams: [Places(stage: "regular", from: 1, to: 6)],
+                            matches: {
+                                "upper_1": (date: "2027-09-11", best_of: 3, sides: (Seed(4), Seed(5))),
+                                "upper_2": (date: "2027-09-11", best_of: 3, sides: (Seed(3), Seed(6))),
+                                "upper_3": (date: "2027-09-12", best_of: 5, sides: (Seed(1), Winner("upper_1"))),
+                                "upper_4": (date: "2027-09-12", best_of: 5, sides: (Seed(2), Winner("upper_2"))),
+                                "lower_1": (date: "2027-09-12", best_of: 3, sides: (Loser("upper_1"), Loser("upper_2"))),
+                                "upper_final": (date: "2027-09-18", best_of: 5, sides: (Winner("upper_3"), Winner("upper_4"))),
+                                "lower_2": (date: "2027-09-18", best_of: 5, sides: (Loser("upper_3"), Winner("lower_1"))),
+                                "lower_3": (date: "2027-09-19", best_of: 5, sides: (Loser("upper_4"), Winner("lower_2"))),
+                                "lower_final": (date: "2027-10-03", best_of: 5, sides: (Loser("upper_final"), Winner("lower_3"))),
+                                "final": (date: "2027-10-09", best_of: 5, sides: (Winner("upper_final"), Winner("lower_final"))),
+                            },
+                            ranking: [
+                                Winner("final"), Loser("final"), Loser("lower_final"),
+                                Loser("lower_3"), Loser("lower_2"), Loser("lower_1"),
+                            ],
+                        ),
+                    },
+                ),
+            },
+        ),
+    },
+)

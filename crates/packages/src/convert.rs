@@ -98,6 +98,18 @@ fn find<'a>(pictures: &'a Pictures, path: &str) -> Result<Option<&'a Picture>, R
     found.ok_or_else(|| Reason::Picture(BadPicture::Missing(path.to_owned())))
 }
 
+/// The logo in the file with this path.
+pub(crate) fn logo(path: Option<String>, pictures: &Pictures) -> Result<Option<Svg>, Reason> {
+    let Some(path) = path else {
+        return Ok(None);
+    };
+    match find(pictures, &path)? {
+        Some(Picture::Shapes(logo)) => Ok(Some(logo.clone())),
+        Some(Picture::Pixels(_)) => Err(Reason::Picture(BadPicture::LogoNotSvg(path))),
+        None => Ok(None),
+    }
+}
+
 /// A team, and its logo if it has one.
 pub(crate) fn team(
     team: raw::Team,
@@ -109,14 +121,7 @@ pub(crate) fn team(
         logo,
         region: Checked(region),
     } = team;
-    let logo = match logo {
-        Some(path) => match find(pictures, &path)? {
-            Some(Picture::Shapes(logo)) => Some(logo.clone()),
-            Some(Picture::Pixels(_)) => return Err(Reason::Picture(BadPicture::LogoNotSvg(path))),
-            None => None,
-        },
-        None => None,
-    };
+    let logo = self::logo(logo, pictures)?;
     Ok((domain::Team { name, tag, region }, logo))
 }
 

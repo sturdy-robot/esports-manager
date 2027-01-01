@@ -7,26 +7,37 @@
 //! Pure Rust with no IO, and no word that belongs to one genre (ADR 0002).
 
 mod coach;
+mod count;
 mod country;
 mod estimate;
 mod id;
+mod keyed;
 mod line;
 mod person;
 mod skill;
 mod start;
 mod team;
+mod tournament;
 
 pub use coach::{Background, BackgroundId, BackgroundKind, Coach, Effect, PictureId, PictureKind};
+pub use count::{BestOf, Count};
 pub use country::Country;
 pub use estimate::Estimate;
 pub use id::{Id, Kind, NotAnId};
 /// A day, with no time or time zone (ADR 0012).
 pub use jiff::civil::Date;
+/// A day of the week.
+pub use jiff::civil::Weekday;
+pub use keyed::{Key, Keyed, NotKeyed};
 pub use line::{About, Line, Name};
 pub use person::{Language, LanguageLevel, Person, Pronouns};
 pub use skill::{GeneralSkills, Skill};
 pub use start::StartDates;
 pub use team::{Region, RegionId, RegionKind, Tag, Team};
+pub use tournament::{
+    BadStage, Bracket, BracketMatch, Entrants, MatchDay, Places, Play, RoundRobin, Side, Split,
+    Stage, Stages, TeamList, Tournament, TournamentId, TournamentKind, Weekdays,
+};
 
 /// Marks the id of a team.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

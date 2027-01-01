@@ -77,6 +77,14 @@ impl<'a> Piece<'a> {
         }
     }
 
+    /// A problem with one of its fields.
+    pub(crate) fn problem_in(self, field: &str, reason: Reason) -> Problem {
+        Problem {
+            field: Some(field.to_owned()),
+            ..self.problem(reason)
+        }
+    }
+
     /// One problem for each line that has this id. RON forgets where a value was,
     /// but an id can't be mistaken for anything else.
     pub(crate) fn mentions(self, field: Option<&str>, id: &str, reason: &Reason) -> Vec<Problem> {

@@ -6,7 +6,8 @@
 
 use std::path::PathBuf;
 
-use app::{GenreContent, WorldSource};
+use app::{GenreContent, Key, WorldSource};
+use domain::Play;
 use packages::Folders;
 
 const ROLES: [&str; 5] = ["top", "jungle", "mid", "bot", "support"];
@@ -26,4 +27,25 @@ fn every_team_of_the_base_world_can_play_and_has_a_logo() {
         assert!(world.logos.contains_key(team), "{team} has no logo");
         assert_eq!(roles, ROLES.map(|role| format!("role:{role}")), "{team}");
     }
+}
+
+#[test]
+fn the_base_world_has_its_first_league() {
+    let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+    let world = Folders(vec![base]).load().unwrap();
+    let id = "tournament:cbloko".parse().unwrap();
+    let league = &world.tournaments[&id];
+    assert!(world.tournament_logos.contains_key(&id));
+    assert_eq!(league.teams.as_slice().len(), 8);
+    // The last day of each regular season, from the real calendar of 2026.
+    let ends = ["cup", "split_1", "split_2"].map(|split| {
+        let split = league.splits.get(&Key::new(split).unwrap()).unwrap();
+        let (_, regular) = split.stages.all().iter().next().unwrap();
+        let Play::RoundRobin(regular) = &regular.play else {
+            panic!("{regular:?}");
+        };
+        let last = regular.match_days(8).pop().unwrap();
+        last.date.to_string()
+    });
+    assert_eq!(ends, ["2027-02-06", "2027-05-09", "2027-09-05"]);
 }

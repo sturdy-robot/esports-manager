@@ -1,0 +1,27 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    tournaments: {
+        "tournament:river_cup": (
+            name: "River Cup",
+            region: "region:brazil",
+            teams: ["team:jacare", "team:chaleira"],
+            splits: {
+                "cup": (
+                    name: "River Cup",
+                    stages: {
+                        "final": Bracket(
+                            name: "Final",
+                            matches: {
+                                "final": (date: "2027-02-06", best_of: 5, sides: (Seed(1), Seed(2))),
+                            },
+                            ranking: [Winner("final"), Loser("final")],
+                        ),
+                    },
+                ),
+            },
+        ),
+    },
+)

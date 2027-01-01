@@ -49,7 +49,7 @@ pattern = '(?i)\b(baron|champions?|dragons?|herald|inhibitor|junglers?|jungle|la
 reason = "ADR 0002: `domain` holds only what every genre shares"
 
 [[forbidden]]
-paths = ["crates/packages/src/convert.rs"]
+paths = ["crates/packages/src/convert.rs", "crates/packages/src/tournament.rs"]
 pattern = '\.\.\s*\}'
 reason = "ADR 0003: name every field, so none is read and then ignored"
 

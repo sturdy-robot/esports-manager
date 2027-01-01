@@ -4,6 +4,8 @@
 
 //! What each file can hold. The doc comments are the modders' reference.
 
+pub(crate) mod tournament;
+
 use std::fmt;
 
 use app::{PackageId, Version};
@@ -11,9 +13,8 @@ use domain::{About, Country, Date, Language, Name, RegionId, Skill, StartDates, 
 use moba::RoleId;
 use ron::value::RawValue;
 use serde::Deserialize;
-use serde::de::{Deserializer, MapAccess, Visitor};
 
-use crate::checked::{Checked, UniqueMap};
+use crate::checked::{Checked, Pairs, UniqueMap};
 
 /// Only the version of the format, which decides how to read the rest.
 #[derive(Debug, Deserialize)]
@@ -87,35 +88,12 @@ pub(crate) struct File<'a> {
     pub(crate) players: Things<'a>,
     #[serde(borrow, default)]
     pub(crate) backgrounds: Things<'a>,
+    #[serde(borrow, default)]
+    pub(crate) tournaments: Things<'a>,
 }
 
 /// Each id, and the thing it names. Nobody has read them yet.
-#[derive(Debug, Default)]
-pub(crate) struct Things<'a>(pub(crate) Vec<(&'a RawValue, &'a RawValue)>);
-
-impl<'file: 'a, 'a> Deserialize<'file> for Things<'a> {
-    fn deserialize<D: Deserializer<'file>>(reader: D) -> Result<Self, D::Error> {
-        reader.deserialize_map(ThingsVisitor)
-    }
-}
-
-struct ThingsVisitor;
-
-impl<'a> Visitor<'a> for ThingsVisitor {
-    type Value = Things<'a>;
-
-    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str("a map")
-    }
-
-    fn visit_map<A: MapAccess<'a>>(self, mut pairs: A) -> Result<Things<'a>, A::Error> {
-        let mut things = Vec::new();
-        while let Some(pair) = pairs.next_entry()? {
-            things.push(pair);
-        }
-        Ok(Things(things))
-    }
-}
+pub(crate) type Things<'a> = Pairs<&'a RawValue, &'a RawValue>;
 
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub(crate) enum Genre {

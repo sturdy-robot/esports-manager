@@ -12,5 +12,6 @@ mod parse;
 mod picture;
 mod piece;
 mod raw;
+mod tournament;
 
 pub use load::Folders;

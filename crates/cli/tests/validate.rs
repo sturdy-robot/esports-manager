@@ -24,7 +24,7 @@ fn a_good_world_shows_what_it_has() {
 Authors: Sturdy Robot
 Licence: GPL-3.0-or-later
 
-2 teams, 11 players
+2 teams, 11 players, 1 tournament
 No problems found.
 ";
     assert_eq!(String::from_utf8(output.stdout).unwrap(), expected);
