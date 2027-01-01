@@ -266,6 +266,15 @@ mod tests {
     }
 
     #[test]
+    fn a_team_without_matches_in_a_stage_is_not_in_its_table() {
+        let page = page(cup(TEAMS), &GAMES[1..2]);
+        let table = &page.stages[0].round_robin.as_ref().unwrap().table;
+        let lines = table.iter().flat_map(|group| &group.lines);
+        let teams: Vec<&str> = lines.map(|line| &*line.team).collect();
+        assert_eq!(teams, ["team:strong", "team:us"]);
+    }
+
+    #[test]
     fn a_table_has_only_the_last_five_matches() {
         let game = |first| {
             (
