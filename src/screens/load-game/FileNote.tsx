@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type ReactLocalization, useLocalization } from "@fluent/react";
+import { useEffect, useRef } from "react";
 import type { ImportAnswer, NotExported, NotImported, SavedGames } from "../../bindings";
 import { Note } from "../../components/ui/Note";
 import { titleText } from "./groups";
@@ -20,10 +21,17 @@ interface FileNoteProps {
 
 export function FileNote({ news, games }: FileNoteProps) {
   const { l10n } = useLocalization();
+  const place = useRef<HTMLDivElement>(null);
+  // In a small window, the button can be far below the note.
+  useEffect(() => {
+    if (news) {
+      place.current?.scrollIntoView({ block: "center" });
+    }
+  }, [news]);
   const words = news && wordsOf(l10n, news, games);
   // It is always here, because screen readers only announce changes inside it.
   return (
-    <div aria-live="polite" className="empty:sr-only">
+    <div ref={place} aria-live="polite" className="empty:sr-only">
       {words && <Note {...words} />}
     </div>
   );
