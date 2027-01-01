@@ -33,3 +33,8 @@ function dayName(when: Date, now: Date, before: Date): "today" | "yesterday" | "
       return when.getFullYear() === now.getFullYear() ? "year" : "older";
   }
 }
+
+/** The first and the last day of something, for a message with `$first` and `$last`. */
+export function dayRange({ starts, ends }: { readonly starts: string; readonly ends: string }) {
+  return { first: gameDay(starts), last: gameDay(ends) };
+}

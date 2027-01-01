@@ -51,7 +51,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Facts` | Two to four numbers at the top of a page | A change is written in words | Native `dl` |
 | `Tag` | A fact about something | Never pressable. Amber and red have an icon | Ours |
 | `Count` | How many things wait | Announced with what it counts | Ours |
-| `Crest` | A team | Beside the team's name | Ours |
+| `Crest` | A team or a tournament | Beside its name | Ours |
 | `PlayerPicture` | A player | Beside the player's name. An empty square until the picture is there, and a silhouette when the package has none | Ours |
 | `Flag` | A country | Beside the country's name. A thin line keeps white flags visible | `flag-icons` |
 | `CoachPicture` | The user's coach | Beside words. It comes with the game, not with a package | Ours |

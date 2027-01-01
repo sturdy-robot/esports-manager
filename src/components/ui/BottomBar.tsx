@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useLocalization } from "@fluent/react";
+import { isIn } from "../../lib/address";
 import { type Place, PlaceLink } from "./PlaceLink";
 
 interface BottomBarProps {
@@ -20,7 +21,7 @@ export function BottomBar({ places, current, showWords }: BottomBarProps) {
     <nav aria-label={l10n.getString("bars-main")} className="bg-sunken px-1">
       <ul className="flex">
         {places.map((place) => {
-          const isCurrent = place.href === current;
+          const isCurrent = isIn(place.href, current);
           return (
             <li
               key={place.href}

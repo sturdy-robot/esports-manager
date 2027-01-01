@@ -200,7 +200,7 @@ place-staff = Staff
 place-finances = Finances
 place-talent = Talent
 place-transfers = Transfers
-place-leagues = Leagues
+place-tournaments = Tournaments
 place-meta = Meta
 place-champions = Champions
 place-help = Help
@@ -506,3 +506,76 @@ save-import-other-version = “{ $file }” comes from another version of the ga
 save-import-damaged = The game can't read “{ $file }”.
 save-import-full = The disk is full, so the game imported nothing.
 save-import-refused = The game couldn't copy “{ $file }”. Check that it can write to its data folder.
+
+# Tournaments
+tournaments-failed = The game couldn't read your tournaments
+tournaments-failed-help = Your save wasn't changed. Try again, or go back to the main menu.
+tournaments-none = No tournaments
+tournaments-none-help = The world of this career has none.
+tournaments-leagues = Leagues
+tournaments-league = League
+tournaments-international = International
+tournaments-event = Event
+tournaments-region = Region
+tournaments-teams = Teams
+# What happens in a tournament today
+tournaments-now = Now
+tournaments-this-split = This split
+tournaments-yours = Your league
+tournament-title = Tournament
+tournament-failed = The game couldn't open this tournament
+tournament-failed-help = Your save wasn't changed. Try again, or go back to the tournaments.
+tournament-starts = Starts on { DATETIME($day, day: "numeric", month: "long") }
+tournament-over = The season is over
+tournament-dates = { DATETIME($first, day: "numeric", month: "long") } to { DATETIME($last, day: "numeric", month: "long") }
+tournament-teams =
+    { $teams ->
+        [one] One team
+       *[other] { $teams } teams
+    }
+# $region is a name, such as "Brazil"
+tournament-region-teams =
+    { $region }, { $teams ->
+        [one] one team
+       *[other] { $teams } teams
+    }
+# Read before the choice between "Cup", "Split 1" and so on
+tournament-splits = Part of the season
+# Read before the tabs, such as "Regular season" and "Playoffs"
+tournament-stages = Stages
+stage-dates = From { DATETIME($first, day: "numeric", month: "long") } to { DATETIME($last, day: "numeric", month: "long") }
+stage-waits = The teams come from the stage before it.
+stage-table = Table
+stage-all-days = All match days
+standings-place = Place
+# The head of a narrow column
+standings-place-short = #
+# Read after the name of the user's team
+standings-yours = your team
+standings-team = Team
+standings-won = Won
+standings-lost = Lost
+standings-last = Last five
+# Under the name of the stage that these places lead to
+standings-skip =
+    { $count ->
+        [1] The first team skips round 1
+        [2] The first two skip round 1
+       *[other] The first { $count } skip round 1
+    }
+# $stage is the name of a later stage, such as "Playoffs"
+standings-more =
+    { $count ->
+        [1] One more place in { $stage }
+        [2] Two more places in { $stage }
+       *[other] { $count } more places in { $stage }
+    }
+standings-out = Out
+standings-out-note = The split ends here
+match-day = Match day { $number }
+match-day-today = Match day { $number }, today
+match-day-date = { DATETIME($day, weekday: "long", day: "numeric", month: "long") }
+match-best-of = Best of { $games }
+match-score = { $first } – { $second }
+# $hour is from 0 to 23
+match-time = { $hour }:00

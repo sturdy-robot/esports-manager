@@ -23,6 +23,7 @@ import { OFFER } from "./offer";
 import { largePicture, PICTURE, photo } from "./picture";
 import { SavesStandIn } from "./saves";
 import { TEAM } from "./team";
+import { answerTournament, answerTournaments } from "./tournaments";
 
 const about: About = { version: "1.2.3" };
 
@@ -231,6 +232,13 @@ export function answerCommands(): void {
         return answerPictures();
       case "get_squad":
         return answerSquad();
+      case "get_tournaments":
+        return answerTournaments(wanted("tournaments"));
+      case "get_tournament":
+        return answerTournament(
+          wanted("tournaments"),
+          args as { id: string; split: string | null },
+        );
       default:
         return answerSaves(command, args);
     }

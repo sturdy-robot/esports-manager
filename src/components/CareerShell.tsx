@@ -5,6 +5,7 @@
 import { useLocalization } from "@fluent/react";
 import type { ReactNode } from "react";
 import type { Career } from "../bindings";
+import { TOURNAMENTS } from "../lib/address";
 import { gameDay } from "../lib/dates";
 import type { Theme } from "../lib/theme";
 import { ThemeSwitch } from "./ThemeSwitch";
@@ -23,6 +24,11 @@ interface CareerShellProps {
 export function CareerShell({ career, address, theme, onThemeSwitch, children }: CareerShellProps) {
   const { l10n } = useLocalization();
   const squad: Place = { name: l10n.getString("place-squad"), icon: "squad", href: "#/squad" };
+  const tournaments: Place = {
+    name: l10n.getString("place-tournaments"),
+    icon: "tournaments",
+    href: TOURNAMENTS,
+  };
   const settings: Place = {
     name: l10n.getString("place-settings"),
     icon: "settings",
@@ -30,9 +36,12 @@ export function CareerShell({ career, address, theme, onThemeSwitch, children }:
   };
   return (
     <Shell
-      groups={[{ title: l10n.getString("place-group-team"), places: [squad] }]}
+      groups={[
+        { title: l10n.getString("place-group-team"), places: [squad] },
+        { title: l10n.getString("place-group-scene"), places: [tournaments] },
+      ]}
       fixed={[settings]}
-      compact={[squad, settings]}
+      compact={[squad, tournaments, settings]}
       current={address}
       team={career.team}
       detail={l10n.getString("career-today", { day: gameDay(career.today) })}

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import type { ReactNode } from "react";
+import { MARKED } from "./marked";
 
 /** The least important columns leave first when the table gets narrow. */
 const SHOWN = {
@@ -24,6 +25,8 @@ interface DataTableProps<Row> {
   readonly keyOf: (row: Row) => string;
   /** The first one names the row. */
   readonly columns: readonly [Column<Row>, ...Column<Row>[]];
+  /** Rows that are the user's own, such as their league. */
+  readonly isMarked?: (row: Row) => boolean;
   /** Few and short columns fit beside something else, so they stay for longer. */
   readonly isSmall?: boolean;
   /** The row where there is no room for columns, as on a phone. */
@@ -44,6 +47,7 @@ export function DataTable<Row>({
   columns,
   compact,
   isSmall = false,
+  isMarked = () => false,
 }: DataTableProps<Row>) {
   const [first, ...others] = columns;
   return (
@@ -63,7 +67,10 @@ export function DataTable<Row>({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={keyOf(row)} className="border-divider border-b last:border-b-0">
+            <tr
+              key={keyOf(row)}
+              className={`border-divider border-b last:border-b-0 ${isMarked(row) ? MARKED : ""}`}
+            >
               <th scope="row" className={`h-11 font-semibold ${looks(first)}`}>
                 {first.cell(row)}
               </th>
@@ -78,7 +85,10 @@ export function DataTable<Row>({
       </table>
       <ul aria-label={label} className={isSmall ? "@sm:hidden" : "@xl:hidden"}>
         {rows.map((row) => (
-          <li key={keyOf(row)} className="border-divider border-b py-3 last:border-b-0">
+          <li
+            key={keyOf(row)}
+            className={`border-divider border-b py-3 last:border-b-0 ${isMarked(row) ? MARKED : ""}`}
+          >
             {compact(row)}
           </li>
         ))}

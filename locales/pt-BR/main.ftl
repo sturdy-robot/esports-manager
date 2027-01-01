@@ -200,7 +200,7 @@ place-staff = Comissão
 place-finances = Finanças
 place-talent = Talentos
 place-transfers = Transferências
-place-leagues = Ligas
+place-tournaments = Campeonatos
 place-meta = Meta
 place-champions = Campeões
 place-help = Ajuda
@@ -508,3 +508,76 @@ save-import-other-version = “{ $file }” vem de outra versão do jogo, então
 save-import-damaged = O jogo não consegue ler “{ $file }”.
 save-import-full = O disco está cheio, então o jogo não importou nada.
 save-import-refused = O jogo não conseguiu copiar “{ $file }”. Confira se ele pode gravar na pasta de dados.
+
+# Campeonatos
+tournaments-failed = O jogo não conseguiu ler os campeonatos
+tournaments-failed-help = Seu save não mudou. Tente de novo ou volte ao menu principal.
+tournaments-none = Nenhum campeonato
+tournaments-none-help = O mundo desta carreira não tem nenhum.
+tournaments-leagues = Ligas
+tournaments-league = Liga
+tournaments-international = Internacionais
+tournaments-event = Evento
+tournaments-region = Região
+tournaments-teams = Times
+# O que acontece hoje num campeonato
+tournaments-now = Agora
+tournaments-this-split = Este split
+tournaments-yours = Sua liga
+tournament-title = Campeonato
+tournament-failed = O jogo não conseguiu abrir este campeonato
+tournament-failed-help = Seu save não mudou. Tente de novo ou volte aos campeonatos.
+tournament-starts = Começa em { DATETIME($day, day: "numeric", month: "long") }
+tournament-over = A temporada acabou
+tournament-dates = { DATETIME($first, day: "numeric", month: "long") } a { DATETIME($last, day: "numeric", month: "long") }
+tournament-teams =
+    { $teams ->
+        [one] { $teams } time
+       *[other] { $teams } times
+    }
+# $region é um nome, como "Brasil"
+tournament-region-teams =
+    { $region }, { $teams ->
+        [one] { $teams } time
+       *[other] { $teams } times
+    }
+# Lido antes da escolha entre "Copa", "Split 1" e assim por diante
+tournament-splits = Parte da temporada
+# Lido antes das abas, como "Fase regular" e "Playoffs"
+tournament-stages = Fases
+stage-dates = De { DATETIME($first, day: "numeric", month: "long") } a { DATETIME($last, day: "numeric", month: "long") }
+stage-waits = Os times vêm da fase anterior.
+stage-table = Tabela
+stage-all-days = Todas as rodadas
+standings-place = Posição
+# O título de uma coluna estreita
+standings-place-short = #
+# Lido depois do nome do time de quem joga
+standings-yours = seu time
+standings-team = Time
+standings-won = V
+standings-lost = D
+standings-last = Últimas
+# Embaixo do nome da fase para onde essas posições levam
+standings-skip =
+    { $count ->
+        [1] O primeiro pula a 1ª rodada
+        [2] Os dois primeiros pulam a 1ª rodada
+       *[other] Os { $count } primeiros pulam a 1ª rodada
+    }
+# $stage é o nome de uma fase seguinte, como "Playoffs"
+standings-more =
+    { $count ->
+        [1] Mais uma vaga: { $stage }
+        [2] Mais duas vagas: { $stage }
+       *[other] Mais { $count } vagas: { $stage }
+    }
+standings-out = Fora
+standings-out-note = O split acaba aqui
+match-day = Rodada { $number }
+match-day-today = Rodada { $number }, hoje
+match-day-date = { DATETIME($day, weekday: "long", day: "numeric", month: "long") }
+match-best-of = Melhor de { $games }
+match-score = { $first } – { $second }
+# $hour vai de 0 a 23
+match-time = { $hour }:00
