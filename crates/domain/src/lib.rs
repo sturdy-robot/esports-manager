@@ -25,6 +25,7 @@ mod talk;
 mod team;
 mod tournament;
 mod trust;
+mod variation;
 
 pub use chance::Chance;
 pub use coach::{Background, BackgroundId, BackgroundKind, Coach, Effect, PictureId, PictureKind};
@@ -45,7 +46,7 @@ pub use person::{Language, LanguageLevel, Person, Pronouns};
 pub use personality::{Description, Personality, Trait};
 pub use skill::{GeneralSkills, Skill};
 pub use start::StartDates;
-pub use talk::{Approach, Listener, Outcome, Topic};
+pub use talk::{Approach, Day, Listener, Outcome, Topic};
 pub use team::{Region, RegionId, RegionKind, Tag, Team};
 pub use tournament::{
     BadStage, Bracket, BracketMatch, Entrants, Lead, Match, MatchDay, Places, Play, Played,

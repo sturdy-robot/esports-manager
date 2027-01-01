@@ -2,9 +2,12 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! What a 1on1 changes. It never depends on luck, so the user can learn how to
-//! talk to each player.
+//! What a 1on1 changes. The user can learn how to talk to each player, but nobody
+//! is the same every day, so no answer is ever certain.
 
+use rand::{Rng, RngExt};
+
+use crate::variation::about;
 use crate::{Morale, Personality, Trait, Trust};
 
 /// What a player wants to talk about.
@@ -53,6 +56,22 @@ pub struct Listener {
     pub trust: Trust,
 }
 
+/// How good or bad the day of a talk is for the player. Nothing shows it to the
+/// user, and it counts the same for every approach.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Day(i32);
+
+impl Day {
+    /// The best day. The worst is as far below zero.
+    const BEST: i32 = 60;
+
+    /// Draws one.
+    #[must_use]
+    pub fn draw(random: &mut impl Rng) -> Self {
+        Self(random.random_range(-Self::BEST..=Self::BEST))
+    }
+}
+
 /// What a coach gains in a talk that goes a little better.
 const LITTLE_BETTER: i32 = 40;
 const GREAT: i32 = 75;
@@ -61,13 +80,14 @@ const BAD: i32 = -75;
 impl Approach {
     /// How a talk ends. `is_better` is for a coach whose talks go a little better.
     #[must_use]
-    pub fn outcome(self, topic: Topic, listener: Listener, is_better: bool) -> Outcome {
+    pub fn outcome(self, topic: Topic, listener: Listener, is_better: bool, day: Day) -> Outcome {
+        let Day(luck) = day;
         let Listener { personality, trust } = listener;
         let (likes, dislikes) = self.sides(personality);
         let fits = 2 * (i32::from(u8::from(likes)) - i32::from(u8::from(dislikes)));
         let trusts = i32::from(u8::from(trust)) - i32::from(u8::from(Trust::START));
         let bonus = if is_better { LITTLE_BETTER } else { 0 };
-        match fits + trusts + bonus + self.at_such_a_time(topic) {
+        match fits + trusts + bonus + luck + self.at_such_a_time(topic) {
             GREAT.. => Outcome::Great,
             0.. => Outcome::Good,
             BAD.. => Outcome::Cold,
@@ -99,32 +119,35 @@ impl Approach {
 impl Outcome {
     /// The player's morale after the talk.
     #[must_use]
-    pub fn morale(self, before: Morale) -> Morale {
-        before.plus(match self {
+    pub fn morale(self, before: Morale, random: &mut impl Rng) -> Morale {
+        let usual = match self {
             Self::Great => 20,
             Self::Good => 10,
             Self::Cold => -5,
             Self::Bad => -15,
             Self::Ignored => -10,
-        })
+        };
+        before.plus(about(usual, random))
     }
 
     /// Their trust in the coach after the talk.
     #[must_use]
-    pub fn trust(self, before: Trust) -> Trust {
-        before.plus(match self {
+    pub fn trust(self, before: Trust, random: &mut impl Rng) -> Trust {
+        let usual = match self {
             Self::Great => 8,
             Self::Good => 4,
             Self::Cold => -3,
             Self::Bad => -8,
             Self::Ignored => -10,
-        })
+        };
+        before.plus(about(usual, random))
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Approach, Listener, Outcome, Topic};
+    use super::{Approach, Day, Listener, Outcome, Topic};
+    use crate::variation::tests::range;
     use crate::{Morale, Personality, Trait, Trust};
 
     const APPROACHES: [Approach; 4] = [
@@ -133,6 +156,9 @@ mod tests {
         Approach::BeDirect,
         Approach::DemandMore,
     ];
+
+    /// Neither a good nor a bad one.
+    const USUAL: Day = Day(0);
 
     fn listener(trust: i64, change: impl FnOnce(&mut Personality)) -> Listener {
         let middle = Trait::new(50).unwrap();
@@ -152,7 +178,7 @@ mod tests {
     }
 
     fn all(topic: Topic, listener: Listener) -> [Outcome; 4] {
-        APPROACHES.map(|approach| approach.outcome(topic, listener, false))
+        APPROACHES.map(|approach| approach.outcome(topic, listener, false, USUAL))
     }
 
     #[test]
@@ -187,7 +213,7 @@ mod tests {
     #[test]
     fn hard_work_and_temper_change_how_someone_takes_criticism() {
         let (high, low) = (Trait::new(90).unwrap(), Trait::new(10).unwrap());
-        let direct = |one| Approach::BeDirect.outcome(Topic::LosingStreak, one, false);
+        let direct = |one| Approach::BeDirect.outcome(Topic::LosingStreak, one, false, USUAL);
         assert_eq!(
             direct(listener(50, |one| one.work_ethic = high)),
             Outcome::Great
@@ -196,7 +222,7 @@ mod tests {
         assert_eq!(direct(listener(50, |one| one.temper = low)), Outcome::Great);
         let listen = listener(50, |one| one.sociability = low);
         assert_eq!(
-            Approach::Listen.outcome(Topic::SurpriseWin, listen, false),
+            Approach::Listen.outcome(Topic::SurpriseWin, listen, false, USUAL),
             Outcome::Bad
         );
     }
@@ -205,7 +231,7 @@ mod tests {
     fn trust_makes_any_approach_better() {
         let demand = |trust, is_better| {
             let one = listener(trust, |_| ());
-            Approach::DemandMore.outcome(Topic::LosingStreak, one, is_better)
+            Approach::DemandMore.outcome(Topic::LosingStreak, one, is_better, USUAL)
         };
         let outcomes = [0, 24, 25, 99, 100].map(|trust| demand(trust, false));
         let (good, cold, bad) = (Outcome::Good, Outcome::Cold, Outcome::Bad);
@@ -218,12 +244,34 @@ mod tests {
     fn a_great_talk_is_just_over_the_line() {
         let encourage = |ego| {
             let one = listener(50, |one| one.ego = Trait::new(ego).unwrap());
-            Approach::Encourage.outcome(Topic::SurpriseWin, one, false)
+            Approach::Encourage.outcome(Topic::SurpriseWin, one, false, USUAL)
         };
         assert_eq!(
             (encourage(74), encourage(75)),
             (Outcome::Good, Outcome::Great)
         );
+    }
+
+    #[test]
+    fn a_day_is_up_to_60_points_better_or_worse() {
+        let (Day(worst), Day(best)) = (Day(-60), Day(60));
+        assert_eq!(
+            range(|random| {
+                let Day(luck) = Day::draw(random);
+                luck
+            }),
+            (worst, best)
+        );
+    }
+
+    // spec: TALK-013
+    #[test]
+    fn the_same_answer_can_end_differently() {
+        let likes = listener(50, |one| one.sociability = Trait::new(65).unwrap());
+        let on = |luck| Approach::Listen.outcome(Topic::LosingStreak, likes, false, Day(luck));
+        let outcomes = [-60, -55, 19, 20].map(on);
+        let (great, good, cold) = (Outcome::Great, Outcome::Good, Outcome::Cold);
+        assert_eq!(outcomes, [cold, good, good, great]);
     }
 
     #[test]
@@ -235,10 +283,15 @@ mod tests {
             Outcome::Bad,
             Outcome::Ignored,
         ];
-        let after = outcomes.map(|outcome| {
-            let morale = outcome.morale(Morale::OKAY);
-            (u8::from(morale), u8::from(outcome.trust(Trust::START)))
+        let morale = outcomes.map(|outcome| {
+            let (least, most) = range(|random| outcome.morale(Morale::OKAY, random));
+            (u8::from(least), u8::from(most))
         });
-        assert_eq!(after, [(70, 58), (60, 54), (45, 47), (35, 42), (40, 40)]);
+        let trust = outcomes.map(|outcome| {
+            let (least, most) = range(|random| outcome.trust(Trust::START, random));
+            (u8::from(least), u8::from(most))
+        });
+        assert_eq!(morale, [(65, 75), (57, 63), (44, 46), (31, 39), (37, 43)]);
+        assert_eq!(trust, [(56, 60), (53, 55), (46, 48), (40, 44), (37, 43)]);
     }
 }
