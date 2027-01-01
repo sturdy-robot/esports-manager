@@ -4,11 +4,11 @@
 
 //! What happened in the games of each match.
 
-use app::MatchId;
+use app::{GameRecords, MatchId};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 use domain::Mark;
-use moba::{BadCall, GameRecord, Plan, PlayerRecord, TeamRecord};
+use moba::{Attempt, BadCall, GameRecord, Lead, PlayerRecord, TeamRecord};
 
 use crate::SaveError;
 use crate::rows::{bad, id};
@@ -20,10 +20,12 @@ struct GameRow {
     id: i32,
     minutes: i32,
     first_won: i32,
-    first_lead: i32,
-    second_lead: i32,
+    first_lead: Option<i32>,
+    first_lead_minute: Option<i32>,
+    second_lead: Option<i32>,
+    second_lead_minute: Option<i32>,
     call_minute: Option<i32>,
-    call_plan: Option<String>,
+    call_attempt: Option<String>,
     call_gold: Option<i32>,
 }
 
@@ -43,34 +45,39 @@ struct PlayerRow {
 
 impl GameRow {
     fn read(&self, players: &[PlayerRow], of: &str) -> Result<GameRecord, SaveError> {
-        let team = |lead: i32, in_second: i32| {
+        let team = |lead: (Option<i32>, Option<i32>), in_second: i32| {
             let own = players
                 .iter()
                 .filter(|one| one.game == self.id && one.in_second == in_second);
             Ok::<_, SaveError>(TeamRecord {
-                lead: number(lead, "lead", of)?,
+                lead: read_lead(lead, of)?,
                 players: own.map(PlayerRow::read).collect::<Result<_, _>>()?,
             })
         };
         Ok(GameRecord {
             minutes: number(self.minutes, "minutes", of)?,
             has_first_won: self.first_won != 0,
-            teams: (team(self.first_lead, 0)?, team(self.second_lead, 1)?),
+            teams: (
+                team((self.first_lead, self.first_lead_minute), 0)?,
+                team((self.second_lead, self.second_lead_minute), 1)?,
+            ),
             bad_call: self.bad_call(of)?,
         })
     }
 
     fn bad_call(&self, of: &str) -> Result<Option<BadCall>, SaveError> {
         // The table has all of these or none.
-        let (Some(minute), Some(plan), Some(gold)) =
-            (self.call_minute, &self.call_plan, self.call_gold)
+        let (Some(minute), Some(attempt), Some(gold)) =
+            (self.call_minute, &self.call_attempt, self.call_gold)
         else {
             return Ok(None);
         };
-        let known = Plan::ALL.into_iter().find(|one| plan_text(*one) == plan);
+        let known = Attempt::ALL
+            .into_iter()
+            .find(|one| attempt_text(*one) == attempt);
         Ok(Some(BadCall {
             minute: number(minute, "minute", of)?,
-            plan: known.ok_or_else(|| bad(plan, "plan", of))?,
+            attempt: known.ok_or_else(|| bad(attempt, "attempt", of))?,
             gold: number(gold, "gold", of)?,
         }))
     }
@@ -98,7 +105,7 @@ impl PlayerRow {
 pub(crate) fn add(
     connection: &mut SqliteConnection,
     of: &MatchId,
-    games: &[GameRecord],
+    GameRecords::Moba(games): &GameRecords,
 ) -> Result<(), SaveError> {
     let Some(of_match) = row_of(connection, of)? else {
         return Err(diesel::result::Error::NotFound.into());
@@ -117,10 +124,12 @@ pub(crate) fn add(
                 moba_games::number.eq::<i32>(place),
                 moba_games::minutes.eq(whole(*minutes)),
                 moba_games::first_won.eq(i32::from(*has_first_won)),
-                moba_games::first_lead.eq(whole(first.lead)),
-                moba_games::second_lead.eq(whole(second.lead)),
+                moba_games::first_lead.eq(first.lead.map(|lead| whole(lead.gold))),
+                moba_games::first_lead_minute.eq(first.lead.map(|lead| whole(lead.minute))),
+                moba_games::second_lead.eq(second.lead.map(|lead| whole(lead.gold))),
+                moba_games::second_lead_minute.eq(second.lead.map(|lead| whole(lead.minute))),
                 moba_games::call_minute.eq(call.map(|call| whole(call.minute))),
-                moba_games::call_plan.eq(call.map(|call| plan_text(call.plan))),
+                moba_games::call_attempt.eq(call.map(|call| attempt_text(call.attempt))),
                 moba_games::call_gold.eq(call.map(|call| whole(call.gold))),
             ))
             .returning(moba_games::id)
@@ -149,9 +158,9 @@ pub(crate) fn add(
 pub(crate) fn read(
     connection: &mut SqliteConnection,
     of: &MatchId,
-) -> Result<Vec<GameRecord>, SaveError> {
+) -> Result<GameRecords, SaveError> {
     let Some(of_match) = row_of(connection, of)? else {
-        return Ok(Vec::new());
+        return Ok(GameRecords::Moba(Vec::new()));
     };
     let games: Vec<GameRow> = moba_games::table
         .filter(moba_games::of_match.eq(of_match))
@@ -165,10 +174,8 @@ pub(crate) fn read(
         .select(PlayerRow::as_select())
         .load(connection)?;
     let name = of.to_string();
-    games
-        .iter()
-        .map(|game| game.read(&players, &name))
-        .collect()
+    let games = games.iter().map(|game| game.read(&players, &name));
+    Ok(GameRecords::Moba(games.collect::<Result<_, _>>()?))
 }
 
 fn row_of(connection: &mut SqliteConnection, of: &MatchId) -> Result<Option<i32>, SaveError> {
@@ -193,11 +200,25 @@ fn number(value: i32, what: &'static str, of: &str) -> Result<u32, SaveError> {
     u32::try_from(value).map_err(|_| bad(&value, what, of))
 }
 
-const fn plan_text(plan: Plan) -> &'static str {
-    match plan {
-        Plan::Objective => "objective",
-        Plan::Fight => "fight",
-        Plan::Base => "base",
+/// The table has both of these or none.
+fn read_lead(
+    (gold, minute): (Option<i32>, Option<i32>),
+    of: &str,
+) -> Result<Option<Lead>, SaveError> {
+    let (Some(gold), Some(minute)) = (gold, minute) else {
+        return Ok(None);
+    };
+    Ok(Some(Lead {
+        gold: number(gold, "lead", of)?,
+        minute: number(minute, "minute", of)?,
+    }))
+}
+
+const fn attempt_text(attempt: Attempt) -> &'static str {
+    match attempt {
+        Attempt::Objective => "objective",
+        Attempt::Fight => "fight",
+        Attempt::Base => "base",
     }
 }
 

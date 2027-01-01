@@ -365,14 +365,18 @@ CREATE TABLE moba_games (
     number INTEGER NOT NULL,
     minutes INTEGER NOT NULL,
     first_won INTEGER NOT NULL,
-    first_lead INTEGER NOT NULL,
-    second_lead INTEGER NOT NULL,
+    first_lead INTEGER,
+    first_lead_minute INTEGER,
+    second_lead INTEGER,
+    second_lead_minute INTEGER,
     call_minute INTEGER,
-    call_plan TEXT,
+    call_attempt TEXT,
     call_gold INTEGER,
     UNIQUE (match, number),
     CHECK (first_won IN (0, 1)),
-    CHECK ((call_minute IS NULL) = (call_plan IS NULL)),
+    CHECK ((first_lead IS NULL) = (first_lead_minute IS NULL)),
+    CHECK ((second_lead IS NULL) = (second_lead_minute IS NULL)),
+    CHECK ((call_minute IS NULL) = (call_attempt IS NULL)),
     CHECK ((call_minute IS NULL) = (call_gold IS NULL))
 ) STRICT;
 

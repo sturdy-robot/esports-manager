@@ -10,7 +10,7 @@ use domain::{
 };
 
 use super::{AboutMatch, Article, NewsChoices, about_matches, at_night};
-use crate::results::DayResult;
+use crate::results::{DayResult, GameRecords};
 use crate::save::fake::OneTeam;
 use crate::test_world::career::{career, id};
 use crate::test_world::played_cup::{self, Game, TEAMS};
@@ -80,7 +80,7 @@ fn result(first: &str, second: &str, games: (u8, u8), chance: u32) -> DayResult 
         },
         score: Score::new(best_of, games.0, games.1).unwrap(),
         chance: Chance::out_of_1000(chance),
-        games: Vec::new(),
+        games: GameRecords::Moba(Vec::new()),
     }
 }
 

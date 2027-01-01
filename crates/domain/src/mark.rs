@@ -30,4 +30,32 @@ impl Mark {
         Self::Excellent,
         Self::Perfect,
     ];
+
+    /// The mark for several games together. Half a step counts as the better one.
+    #[must_use]
+    pub fn average(marks: &[Self]) -> Option<Self> {
+        let place = |mark: &Self| Self::ALL.iter().position(|one| one == mark);
+        let sum: usize = marks.iter().filter_map(place).sum();
+        let count = marks.len();
+        let middle = (2 * sum + count).checked_div(2 * count)?;
+        Self::ALL.get(middle).copied()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Mark;
+
+    #[test]
+    fn several_games_have_one_mark() {
+        use Mark::{Awesome, Bad, Excellent, Good, Terrible};
+        assert_eq!(Mark::average(&[]), None);
+        for mark in Mark::ALL {
+            assert_eq!(Mark::average(&[mark]), Some(mark));
+        }
+        assert_eq!(Mark::average(&[Bad, Awesome]), Some(Good));
+        assert_eq!(Mark::average(&[Excellent, Awesome]), Some(Excellent));
+        assert_eq!(Mark::average(&[Terrible, Terrible, Bad]), Some(Terrible));
+        assert_eq!(Mark::average(&[Terrible, Bad, Bad]), Some(Bad));
+    }
 }

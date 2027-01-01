@@ -12,10 +12,12 @@ diesel::table! {
         number -> Integer,
         minutes -> Integer,
         first_won -> Integer,
-        first_lead -> Integer,
-        second_lead -> Integer,
+        first_lead -> Nullable<Integer>,
+        first_lead_minute -> Nullable<Integer>,
+        second_lead -> Nullable<Integer>,
+        second_lead_minute -> Nullable<Integer>,
         call_minute -> Nullable<Integer>,
-        call_plan -> Nullable<Text>,
+        call_attempt -> Nullable<Text>,
         call_gold -> Nullable<Integer>,
     }
 }
