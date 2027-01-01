@@ -197,9 +197,20 @@ mod tests {
         for (teams, matches_a_day) in [(8, 2), (8, 4), (10, 2), (10, 5), (14, 2), (14, 4)] {
             let days = round_robin(matches_a_day, 1).match_days(teams);
             let most = usize::try_from(matches_a_day).unwrap();
+            assert!(days.iter().all(|day| day.pairs.len() <= most));
             let fewest = (teams * (teams - 1) / 2).div_ceil(most);
             assert!(days.len() <= fewest + 1, "{teams} teams: {}", days.len());
         }
+    }
+
+    #[test]
+    fn the_order_never_changes() {
+        // A save draws the teams once, so a new order would move its matches.
+        let days = round_robin(2, 2).match_days(4);
+        let pairs: Vec<_> = days.into_iter().map(|day| day.pairs).collect();
+        let first = [[(0, 3), (1, 2)], [(2, 0), (3, 1)], [(2, 3), (0, 1)]];
+        let second = first.map(|day| day.map(|(a, b)| (b, a)));
+        assert_eq!(pairs, [first, second].concat());
     }
 
     #[test]
