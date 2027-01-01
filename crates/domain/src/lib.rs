@@ -19,6 +19,7 @@ mod id;
 mod keyed;
 mod line;
 mod locale;
+mod mark;
 mod morale;
 mod news;
 mod person;
@@ -48,6 +49,7 @@ pub use jiff::civil::Weekday;
 pub use keyed::{Key, Keyed, NotKeyed};
 pub use line::{About, Line, Name};
 pub use locale::Locale;
+pub use mark::Mark;
 pub use morale::{Morale, MoraleStep};
 pub use news::{
     Candidate, Fill, Headline, MatchEvent, MatchFacts, NewsKind, Occasion, Paragraph, Part, Portal,

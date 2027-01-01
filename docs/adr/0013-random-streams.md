@@ -17,7 +17,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 - The generator is ChaCha with 8 rounds, from `rand_chacha`. It gives the same numbers on every platform.
 - `seed_from_u64` turns the save's seed into the key. The FNV-1a hash of the label picks one of the 2^64 streams that ChaCha has for each key.
-- Labels name the use and the thing, such as `draw:tournament:cbloko/cup/regular/1`. The last number there is the season of the career.
+- Labels name the use and the thing, such as `draw:tournament:cbloko/cup/regular/1`. The last number there is the season of the career. `record:` and the id of a match says how its games went, and never who won.
 - `app` makes the streams. `domain` and the genres receive one as `&mut impl Rng`.
 - We use the shuffles and choices of `rand`, and a test holds the exact result of each.
 
