@@ -70,6 +70,29 @@ test("translates everything and fits longer text", async ({ page }) => {
   await expectNothingClipped(page);
 });
 
+for (const colorScheme of ["dark", "light"] as const) {
+  test(`the page and its questions are accessible in the ${colorScheme} theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await open(page);
+    await save(page, /9 February/).click();
+    await button(page, "Load").click();
+    await expect(save(page, /can't read this save/)).toBeVisible();
+    await expectAccessible(page);
+    for (const [name, role] of [
+      ["Rename", "dialog"],
+      ["Delete", "alertdialog"],
+    ] as const) {
+      await button(page, name).click();
+      await expect(page.getByRole(role)).toBeVisible();
+      await expectAccessible(page, `[role=${role}]`);
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole(role)).toBeHidden();
+    }
+  });
+}
+
 test("the newest save loads from the main menu", async ({ page }) => {
   await page.goto("/");
   await button(page, "Load game").click();

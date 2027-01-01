@@ -187,7 +187,10 @@ async function checkLoadGame(team: string): Promise<void> {
     await app.$("p=Copied.").waitForDisplayed();
     await app.$("button*=Delete").click();
     await app.$("[role=alertdialog]").$("button*=Delete").click();
-    await app.waitUntil(() => !existsSync(broken));
+    await app.$("[role=alertdialog]").waitForExist({ reverse: true });
+    if (existsSync(broken)) {
+      throw new Error("the damaged save is still there");
+    }
     console.log("a damaged save says why, and can be deleted");
 
     await app.$("button*=Rename").click();
