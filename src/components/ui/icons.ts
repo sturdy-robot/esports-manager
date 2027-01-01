@@ -93,6 +93,8 @@ export const ICONS = {
   automatic: "M12 4 A8 8 0 1 1 12 20 A8 8 0 1 1 12 4 M12 8 V12.5 L15 14.5",
   save: "M4 4 H16 L20 8 V20 H4 Z M8 4 V9 H15 V4 M8 20 V14 H16 V20",
   delete: "M5 7 H19 M9 7 V4 H15 V7 M7 7 L8 20 H16 L17 7 M10.5 11 V16 M13.5 11 V16",
+  export: "M12 15 V4 M7.5 8.5 L12 4 L16.5 8.5 M5 19.5 H19",
+  import: "M12 4 V15 M7.5 10.5 L12 15 L16.5 10.5 M5 19.5 H19",
   copy: "M9 9 H20 V20 H9 Z M15 9 V4 H4 V15 H9",
   saves: "M3.5 6 H10 L12 8.5 H20.5 V19 H3.5 Z",
   report:

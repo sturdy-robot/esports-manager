@@ -174,7 +174,7 @@ function answerOpenPage(args: unknown): null {
   return null;
 }
 
-const saves = new SavesStandIn(wanted("saves"));
+const saves = new SavesStandIn(wanted("saves"), wanted("files"));
 
 /** The commands of Load game. */
 function answerSaves(command: string, args: unknown): unknown {
@@ -188,6 +188,12 @@ function answerSaves(command: string, args: unknown): unknown {
       return saves.rename(id, name);
     case "delete_saves":
       return saves.delete(ids);
+    case "can_move_saves":
+      return saves.canMove();
+    case "export_save":
+      return saves.export(id, name);
+    case "import_save":
+      return saves.import();
     default:
       throw new Error(`no answer for ${command}`);
   }

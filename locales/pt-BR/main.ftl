@@ -400,6 +400,7 @@ saves-failed = O jogo não conseguiu ver seus jogos salvos.
 saves-failed-help = Confira se ele pode ler a pasta de dados e tente de novo.
 saves-none = Nenhum jogo salvo ainda
 saves-none-help = Suas carreiras aparecem aqui.
+saves-none-import = Suas carreiras aparecem aqui. Você também pode trazer um jogo salvo de outro aparelho.
 saves-unreadable = Não dá para ler
 saves-unreadable-help = O jogo não sabe de quem é a carreira
 saves-files =
@@ -429,6 +430,7 @@ save-load = Carregar
 save-loading = Carregando
 save-broken = O jogo não consegue ler este jogo salvo
 save-broken-help = Este jogo salvo pode estar corrompido. Você ainda pode apagar.
+save-broken-export = Este jogo salvo pode estar corrompido. Você ainda pode exportar para um relato de erro, ou apagar.
 save-copy = Copiar os detalhes
 save-copied = Copiado.
 save-not-copied = O jogo não conseguiu copiar. Selecione o texto e copie por conta própria.
@@ -464,3 +466,27 @@ save-delete-all =
        *[other] Apagar os { $count }
     }
 save-not-deleted = O jogo não conseguiu apagar tudo. Confira se ele pode gravar na pasta de dados e tente de novo.
+
+# Saves as files
+# The name of a new file
+save-file-name = { $coach }, { $team }, { DATETIME($day, day: "numeric", month: "long", year: "numeric") }
+save-export = Exportar
+save-exporting = Exportando
+save-export-title = Exportar este jogo salvo
+# $file is the name of a file, here and below
+save-exported = “{ $file }” exportado.
+save-export-own-folder = Essa pasta é do próprio jogo, e uma cópia ali poderia substituir outro jogo salvo. Escolha outra pasta.
+save-export-full = Esse disco está cheio, então o jogo não exportou nada.
+save-export-refused = O jogo não pode gravar ali. Escolha outra pasta.
+save-import = Importar
+saves-import = Importar um jogo salvo
+save-importing = Importando
+save-imported = “{ $name }” importado para a carreira de { $coach }.
+save-import-already = Você já tem “{ $name }” da carreira de { $coach }. Ele está selecionado.
+save-import-not-a-save = “{ $file }” não é um jogo salvo deste jogo.
+save-import-newer = “{ $file }” vem de uma versão mais nova do jogo. Atualize o jogo e importe de novo.
+save-import-other-version = “{ $file }” vem de outra versão do jogo, então esta não consegue ler.
+# $detail is in English
+save-import-damaged = O jogo não consegue ler “{ $file }”. { $detail }
+save-import-full = O disco está cheio, então o jogo não importou nada.
+save-import-refused = O jogo não conseguiu copiar “{ $file }”. Confira se ele pode gravar na pasta de dados.

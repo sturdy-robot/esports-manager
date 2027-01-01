@@ -10,13 +10,20 @@ import { Button } from "../../components/ui/Button";
 import { useLoadSave } from "../../hooks/useSaves";
 import { CareerChoice } from "./CareerChoice";
 import { DeleteQuestion } from "./DeleteQuestion";
-import { type Group, groupsOf, type Problems, type Row } from "./groups";
+import { FileNote } from "./FileNote";
+import { type Chosen, type Group, groupsOf, type Problems, type Row } from "./groups";
+import { ImportButton } from "./ImportButton";
 import { RenameQuestion } from "./RenameQuestion";
 import { SaveChoice } from "./SaveChoice";
+import type { SaveFiles } from "./useSaveFiles";
 
 interface SavedCareersProps {
   readonly frame: Omit<MenuFrameProps, "children">;
   readonly games: SavedGames;
+  /** Nothing where the game can't choose files. */
+  readonly files: SaveFiles | undefined;
+  readonly chosen: Chosen;
+  readonly onChoose: (chosen: Chosen) => void;
   readonly onLoaded: () => void;
 }
 
@@ -28,9 +35,15 @@ interface Asked {
 }
 
 /** The careers on one side, and the saves of the chosen one on the other. */
-export function SavedCareers({ frame, games, onLoaded }: SavedCareersProps) {
+export function SavedCareers({
+  frame,
+  games,
+  files,
+  chosen,
+  onChoose,
+  onLoaded,
+}: SavedCareersProps) {
   const { l10n } = useLocalization();
-  const [chosen, setChosen] = useState<{ readonly group?: string; readonly row?: string }>({});
   const [problems, setProblems] = useState<Problems>({});
   const [asked, setAsked] = useState<Asked>();
   const loading = useLoadSave(onLoaded);
@@ -52,7 +65,8 @@ export function SavedCareers({ frame, games, onLoaded }: SavedCareersProps) {
     <MenuFrame
       {...frame}
       footer={
-        <span className="flex md:ms-auto *:flex-1">
+        <span className="flex gap-3 max-md:*:flex-1 md:ms-auto">
+          {files && <ImportButton files={files} label={l10n.getString("save-import")} />}
           <Button
             kind="main"
             icon="resume"
@@ -63,9 +77,10 @@ export function SavedCareers({ frame, games, onLoaded }: SavedCareersProps) {
         </span>
       }
     >
+      <FileNote news={files?.news} games={games} />
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <section className="flex min-w-0 flex-col gap-2">
-          <CareerChoice groups={groups} group={group} onChange={(id) => setChosen({ group: id })} />
+          <CareerChoice groups={groups} group={group} onChange={(id) => onChoose({ group: id })} />
           {group.career && (
             <span className="max-md:hidden">
               <DeleteCareerButton onPress={() => ask("delete-career")} />
@@ -76,7 +91,8 @@ export function SavedCareers({ frame, games, onLoaded }: SavedCareersProps) {
           <SaveChoice
             group={group}
             row={row}
-            onChange={(id) => setChosen({ group: group.id, row: id })}
+            onChange={(id) => onChoose({ group: group.id, row: id })}
+            files={files}
             onRename={() => ask("rename")}
             onDelete={() => ask("delete")}
           />
