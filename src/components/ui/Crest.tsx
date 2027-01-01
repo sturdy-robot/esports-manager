@@ -2,7 +2,15 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-const SIZES = { small: "size-8", normal: "size-10", large: "size-18" } as const;
+const SIZES = {
+  tiny: "size-6",
+  row: "size-7",
+  small: "size-8",
+  normal: "size-10",
+  large: "size-18",
+  /** Beside the title of its own page. */
+  title: "size-11 md:size-16",
+} as const;
 
 interface CrestProps {
   readonly size?: keyof typeof SIZES;

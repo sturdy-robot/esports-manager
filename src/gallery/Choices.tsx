@@ -4,12 +4,14 @@
 
 import { useLocalization } from "@fluent/react";
 import { useState } from "react";
+import { BackLink } from "../components/ui/BackLink";
 import { ChoiceCards } from "../components/ui/ChoiceCards";
 import { CoachPicture } from "../components/ui/CoachPicture";
 import { Crest } from "../components/ui/Crest";
 import { DetailList } from "../components/ui/DetailList";
 import { PicturePicker } from "../components/ui/PicturePicker";
 import { Steps } from "../components/ui/Steps";
+import { Tabs } from "../components/ui/Tabs";
 import { TEAM } from "../test/team";
 
 const PICTURES = ["picture:coach_1", "picture:coach_2", "picture:silhouette_1"];
@@ -18,11 +20,24 @@ const PICTURES = ["picture:coach_1", "picture:coach_2", "picture:silhouette_1"];
 export function Choices() {
   const { l10n } = useLocalization();
   const [step, setStep] = useState(1);
+  const [tab, setTab] = useState("won");
   const [picture, setPicture] = useState("picture:coach_1");
   const [team, setTeam] = useState("ours");
   const ovr = l10n.getString("player-ovr");
   return (
     <div className="flex min-w-0 basis-full flex-col gap-6">
+      <BackLink label={l10n.getString("place-tournaments")} href="#gallery" />
+      <Tabs
+        label={l10n.getString("place-tournaments")}
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { value: "won", label: l10n.getString("result-won") },
+          { value: "lost", label: l10n.getString("result-lost") },
+        ]}
+      >
+        <p>{l10n.getString(tab === "won" ? "result-won" : "result-lost")}</p>
+      </Tabs>
       <Steps
         label={l10n.getString("new-steps")}
         names={[

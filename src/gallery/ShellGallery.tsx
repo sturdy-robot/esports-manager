@@ -56,7 +56,7 @@ function Sample() {
   const finances = place("finances", "finances", l10n.getString("place-finances"));
   const talent = place("talent", "talent", l10n.getString("place-talent"));
   const transfers = place("transfers", "transfers", l10n.getString("place-transfers"));
-  const leagues = place("leagues", "leagues", l10n.getString("place-leagues"));
+  const tournaments = place("tournaments", "tournaments", l10n.getString("place-tournaments"));
   const meta = place("meta", "meta", l10n.getString("place-meta"));
   const champions = place("champions", "champions", l10n.getString("place-champions"));
   const help = place("help", "help", l10n.getString("place-help"));
@@ -69,7 +69,7 @@ function Sample() {
       places: [squad, practice, matches, staff, finances],
     },
     { title: l10n.getString("place-group-market"), places: [talent, transfers] },
-    { title: l10n.getString("place-group-scene"), places: [leagues, meta, champions] },
+    { title: l10n.getString("place-group-scene"), places: [tournaments, meta, champions] },
   ];
   const all = [...groups.flatMap((group) => group.places), help, settings, more];
   const title = all.find(({ href }) => href === address)?.name ?? home.name;

@@ -11,12 +11,15 @@ import { ErrorState } from "../components/ui/States";
 import { useAddress } from "../hooks/useAddress";
 import { useCareer } from "../hooks/useCareer";
 import { useTitleFocus } from "../hooks/useTitleFocus";
+import { TOURNAMENTS, tournamentIn } from "../lib/address";
 import type { Theme } from "../lib/theme";
 import { LoadGame } from "./load-game/LoadGame";
 import { MainMenu } from "./MainMenu";
 import { NewGame } from "./new-game/NewGame";
 import { Settings, type SettingsInUse } from "./Settings";
 import { Squad } from "./Squad";
+import { Tournament } from "./tournaments/Tournament";
+import { Tournaments } from "./tournaments/Tournaments";
 
 interface PagesProps {
   readonly settings: SettingsInUse;
@@ -29,6 +32,22 @@ interface PagesProps {
 
 function open(address: string): void {
   window.location.hash = address;
+}
+
+/** A page that needs a career, if the address names one. */
+function careerPageAt(address: string): ReactNode {
+  const tournament = tournamentIn(address);
+  if (tournament !== undefined) {
+    return <Tournament id={tournament} />;
+  }
+  switch (address) {
+    case "#/squad":
+      return <Squad />;
+    case TOURNAMENTS:
+      return <Tournaments />;
+    default:
+      return undefined;
+  }
 }
 
 /** The page that the address names. An unknown one is the main menu. */
@@ -51,7 +70,8 @@ export function Pages({ settings, onSettingsChange, theme, onThemeSwitch, notice
     return <LoadGame {...frame} onLoaded={play} onNewGame={() => open("/new")} />;
   }
   const isSettings = address === "#/settings";
-  if (!isSettings && !(address === "#/squad" && career.data)) {
+  const careerPage = career.data ? careerPageAt(address) : undefined;
+  if (!isSettings && !careerPage) {
     return (
       <MainMenu
         notice={
@@ -83,7 +103,7 @@ export function Pages({ settings, onSettingsChange, theme, onThemeSwitch, notice
       {isSettings ? (
         <Settings settings={settings} onChange={onSettingsChange} leave={leave} />
       ) : (
-        <Squad />
+        careerPage
       )}
     </>
   );

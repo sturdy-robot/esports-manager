@@ -4,6 +4,7 @@
 
 import { useLocalization } from "@fluent/react";
 import trophy from "../../assets/trophy.svg";
+import { isIn } from "../../lib/address";
 import { IconButton } from "./IconButton";
 import { type Place, PlaceLink } from "./PlaceLink";
 
@@ -31,7 +32,7 @@ export function Sidebar({ groups, fixed, current, showWords, onToggle }: Sidebar
         <li key={place.href}>
           <PlaceLink
             place={place}
-            isCurrent={place.href === current}
+            isCurrent={isIn(place.href, current)}
             look={showWords ? "row" : "icon"}
             showWord={showWords}
           />
