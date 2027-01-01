@@ -64,8 +64,9 @@ impl Standing {
 ///
 /// More wins come first, and then fewer losses, because some teams may have
 /// played more often. Between teams with the same record, the matches they
-/// played against each other count, and then the difference in games. Teams that are still tied stay in the order of
-/// `teams`, and need a deciding game if the stage is over.
+/// played against each other count, and then the difference in games. Teams that
+/// are still tied stay in the order of `teams`, and need a deciding game if the
+/// stage is over.
 #[must_use]
 pub fn standings(teams: &[TeamId], played: &[Played]) -> Vec<Standing> {
     let mut table: Vec<Standing> = teams.iter().map(|team| standing(team, played)).collect();
@@ -81,7 +82,9 @@ fn standing(team: &TeamId, played: &[Played]) -> Standing {
     let games = || played.iter().filter_map(|one| games_of(team, one));
     Standing {
         team: team.clone(),
-        won: games().map(|(own, other)| own > other).collect(),
+        won: games()
+            .map(|(own, other)| own.cmp(&other).is_gt())
+            .collect(),
         game_difference: games()
             .map(|(own, other)| i32::from(own) - i32::from(other))
             .sum(),
