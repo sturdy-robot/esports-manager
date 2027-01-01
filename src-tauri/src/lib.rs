@@ -6,6 +6,7 @@
 
 mod browser;
 mod commands;
+mod file_window;
 #[cfg(target_os = "linux")]
 mod linux_graphics;
 mod new_game;
@@ -37,8 +38,11 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
             commands::open_photo,
             commands::save_settings,
             commands::start_career,
+            saves::can_move_saves,
             saves::delete_saves,
+            saves::export_save,
             saves::get_saved_games,
+            saves::import_save,
             saves::load_save,
             saves::rename_save
         ])
@@ -58,7 +62,10 @@ pub fn run() -> anyhow::Result<()> {
     #[cfg(target_os = "linux")]
     linux_graphics::prepare()?;
     let data = find_data_folder()?;
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(desktop)]
+    let builder = builder.plugin(tauri_plugin_dialog::init());
+    builder
         .manage(browser::Browser(|address| open::that_detached(address)))
         .invoke_handler(commands().invoke_handler())
         .setup(move |app| {
@@ -67,6 +74,7 @@ pub fn run() -> anyhow::Result<()> {
             app.manage(new_game::BaseWorld::find()?);
             app.manage(Saves::resume(data.saves(), new_game::stamp));
             app.manage(data);
+            app.manage(file_window::FileWindow::of(app.handle()));
             window::open(app, &app.state::<DataFolder>())?;
             Ok(())
         })

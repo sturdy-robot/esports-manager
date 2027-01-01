@@ -35,6 +35,10 @@ specta.workspace = true
 tauri.workspace = true
 tauri-specta.workspace = true
 
+# Phones have a share menu instead.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-dialog.workspace = true
+
 [dev-dependencies]
 base64.workspace = true
 specta-typescript.workspace = true
