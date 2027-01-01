@@ -64,6 +64,7 @@ impl RoundRobin {
                 every_pair(teams).into_iter().map(turn)
             })
             .collect();
+        let most_days = waiting.len();
         let dates = self
             .starts
             .series(1.day())
@@ -73,6 +74,7 @@ impl RoundRobin {
             (!today.is_empty()).then_some(today)
         });
         dates
+            .take(most_days)
             .zip(pairs)
             .map(|(date, pairs)| MatchDay { date, pairs })
             .collect()
