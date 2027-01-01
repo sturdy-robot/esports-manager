@@ -207,7 +207,6 @@ settings-broken-read = Got it
 menu-resume = Resume
 menu-new = New game
 menu-load = Load game
-menu-no-saves = No saves yet
 menu-editor = World Editor
 menu-quit = Quit
 menu-soon = Coming soon
@@ -393,3 +392,73 @@ new-summary = Your career
 new-summary-coach = { $name }, { $background }
 # $what is the name of a step, such as World
 new-summary-change = Change: { $what }
+
+# Load game
+saves-failed = The game couldn't look at your saves.
+saves-failed-help = Check that it can read its data folder, then try again.
+saves-none = No saves yet
+saves-none-help = Your careers appear here.
+saves-unreadable = Can't be read
+saves-unreadable-help = The game doesn't know whose career it is
+saves-files =
+    { $count ->
+        [one] { $count } file
+       *[other] { $count } files
+    }
+save-careers = Careers
+save-career = Career
+# One line in a list, with the team and the coach
+save-career-name = { $team }, { $coach }
+save-world-missing = { $title } { $version }, not installed
+save-saves = Saves
+save-first-day = First day
+save-automatic = Automatic
+# The day it is in the game
+save-day = { DATETIME($day, weekday: "long", day: "numeric", month: "long", year: "numeric") }
+# When the save was made, on this computer's clock
+save-made =
+    { $day ->
+        [today] Today, { DATETIME($when, hour: "2-digit", minute: "2-digit") }
+        [yesterday] Yesterday, { DATETIME($when, hour: "2-digit", minute: "2-digit") }
+        [year] { DATETIME($when, day: "numeric", month: "long") }
+       *[older] { DATETIME($when, day: "numeric", month: "long", year: "numeric") }
+    }
+save-load = Load
+save-loading = Loading
+save-broken = The game can't read this save
+save-broken-help = This save may be damaged. You can still delete it.
+save-copy = Copy the details
+save-copied = Copied.
+save-not-copied = The game couldn't copy it. Select the text and copy it yourself.
+save-rename = Rename
+save-renaming = Renaming
+save-rename-question = Rename this save
+save-name = Name
+save-rename-help = A save with a name of your own is no longer automatic, so the game never replaces it.
+save-bad-name = Write a name with 1 to { $most } characters.
+save-rename-full = The disk is full, so the save kept its old name.
+save-rename-refused = The save kept its old name. Check that the game can write to its data folder.
+save-delete = Delete
+save-deleting = Deleting
+save-keep = Keep it
+save-delete-question = Delete “{ $name }”?
+save-delete-help =
+    It is from { DATETIME($day, weekday: "long", day: "numeric", month: "long", year: "numeric") }. { $others ->
+        [0] It is the only save of this career, so the career goes too.
+        [one] Your other save of this career stays.
+       *[other] Your other { $others } saves of this career stay.
+    } You can't undo this.
+save-delete-unreadable = The game can't tell what is in it. You can't undo this.
+save-delete-career = Delete career
+save-delete-career-question = Delete { $coach }'s career at { $team }?
+save-delete-career-help =
+    { $count ->
+        [one] Its only save goes, from { DATETIME($first, day: "numeric", month: "long", year: "numeric") }.
+       *[other] All { $count } saves go, from { DATETIME($first, day: "numeric", month: "long", year: "numeric") } to { DATETIME($last, day: "numeric", month: "long", year: "numeric") }.
+    } You can't undo this.
+save-delete-all =
+    { $count ->
+        [one] Delete the save
+       *[other] Delete { $count } saves
+    }
+save-not-deleted = The game couldn't delete everything. Check that it can write to its data folder, then try again.

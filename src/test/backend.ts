@@ -21,6 +21,7 @@ import type {
 } from "../bindings";
 import { OFFER } from "./offer";
 import { largePicture, PICTURE, photo } from "./picture";
+import { SavesStandIn } from "./saves";
 import { TEAM } from "./team";
 
 const about: About = { version: "1.2.3" };
@@ -173,6 +174,25 @@ function answerOpenPage(args: unknown): null {
   return null;
 }
 
+const saves = new SavesStandIn(wanted("saves"));
+
+/** The commands of Load game. */
+function answerSaves(command: string, args: unknown): unknown {
+  const { id, ids, name } = args as { id: string; ids: string[]; name: string };
+  switch (command) {
+    case "get_saved_games":
+      return saves.list();
+    case "load_save":
+      return saves.load(id);
+    case "rename_save":
+      return saves.rename(id, name);
+    case "delete_saves":
+      return saves.delete(ids);
+    default:
+      throw new Error(`no answer for ${command}`);
+  }
+}
+
 /** Stands in for the Rust side in browser tests. */
 export function answerCommands(): void {
   mockWindows("main");
@@ -206,7 +226,7 @@ export function answerCommands(): void {
       case "get_squad":
         return answerSquad();
       default:
-        throw new Error(`no answer for ${command}`);
+        return answerSaves(command, args);
     }
   });
 }

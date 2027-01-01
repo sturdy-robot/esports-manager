@@ -11,7 +11,10 @@ import type { IconName } from "./ui/icons";
  * of its package (docs/specs/packages.md).
  */
 
-export function worldName(l10n: ReactLocalization, { id, title }: PackageOffer): string {
+export function worldName(
+  l10n: ReactLocalization,
+  { id, title }: Pick<PackageOffer, "id" | "title">,
+): string {
   return id === "package:base" ? l10n.getString("new-world-base") : title;
 }
 

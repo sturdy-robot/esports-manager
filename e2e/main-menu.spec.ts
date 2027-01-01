@@ -59,7 +59,6 @@ test("a career that can't be read says so, and can be tried again", async ({ pag
 });
 
 test("a button that can't work yet says why", async ({ page }) => {
-  await expect(button(page, "Load game")).toHaveAccessibleDescription("No saves yet");
   await expect(button(page, "World Editor")).toHaveAccessibleDescription("Coming soon");
   await button(page, "Discord, coming soon").focus();
   await expect(page.getByRole("tooltip", { name: "Discord, coming soon" })).toBeVisible();

@@ -207,7 +207,6 @@ settings-broken-read = Entendi
 menu-resume = Retomar
 menu-new = Novo jogo
 menu-load = Carregar jogo
-menu-no-saves = Nenhum jogo salvo ainda
 menu-editor = Editor de mundos
 menu-quit = Sair
 menu-soon = Em breve
@@ -395,3 +394,73 @@ new-summary = Sua carreira
 new-summary-coach = { $name }, { $background }
 # $what is the name of a step, such as World
 new-summary-change = Mudar: { $what }
+
+# Load game
+saves-failed = O jogo não conseguiu ver seus jogos salvos.
+saves-failed-help = Confira se ele pode ler a pasta de dados e tente de novo.
+saves-none = Nenhum jogo salvo ainda
+saves-none-help = Suas carreiras aparecem aqui.
+saves-unreadable = Não dá para ler
+saves-unreadable-help = O jogo não sabe de quem é a carreira
+saves-files =
+    { $count ->
+        [one] { $count } arquivo
+       *[other] { $count } arquivos
+    }
+save-careers = Carreiras
+save-career = Carreira
+# One line in a list, with the team and the coach
+save-career-name = { $team }, { $coach }
+save-world-missing = { $title } { $version }, não instalado
+save-saves = Jogos salvos
+save-first-day = Primeiro dia
+save-automatic = Automático
+# The day it is in the game
+save-day = { DATETIME($day, weekday: "long", day: "numeric", month: "long", year: "numeric") }
+# When the save was made, on this computer's clock
+save-made =
+    { $day ->
+        [today] Hoje, { DATETIME($when, hour: "2-digit", minute: "2-digit") }
+        [yesterday] Ontem, { DATETIME($when, hour: "2-digit", minute: "2-digit") }
+        [year] { DATETIME($when, day: "numeric", month: "long") }
+       *[older] { DATETIME($when, day: "numeric", month: "long", year: "numeric") }
+    }
+save-load = Carregar
+save-loading = Carregando
+save-broken = O jogo não consegue ler este jogo salvo
+save-broken-help = Este jogo salvo pode estar corrompido. Você ainda pode apagar.
+save-copy = Copiar os detalhes
+save-copied = Copiado.
+save-not-copied = O jogo não conseguiu copiar. Selecione o texto e copie por conta própria.
+save-rename = Renomear
+save-renaming = Renomeando
+save-rename-question = Renomear este jogo salvo
+save-name = Nome
+save-rename-help = Um jogo salvo com um nome seu não é mais automático, então o jogo nunca o substitui.
+save-bad-name = Escreva um nome de 1 a { $most } caracteres.
+save-rename-full = O disco está cheio, então o jogo salvo ficou com o nome antigo.
+save-rename-refused = O jogo salvo ficou com o nome antigo. Confira se o jogo pode gravar na pasta de dados.
+save-delete = Apagar
+save-deleting = Apagando
+save-keep = Manter
+save-delete-question = Apagar “{ $name }”?
+save-delete-help =
+    É de { DATETIME($day, weekday: "long", day: "numeric", month: "long", year: "numeric") }. { $others ->
+        [0] É o único desta carreira, então a carreira também some.
+        [one] O outro desta carreira fica.
+       *[other] Os outros { $others } desta carreira ficam.
+    } Não dá para desfazer.
+save-delete-unreadable = O jogo não sabe dizer o que tem nele. Não dá para desfazer.
+save-delete-career = Apagar carreira
+save-delete-career-question = Apagar a carreira de { $coach } no time { $team }?
+save-delete-career-help =
+    { $count ->
+        [one] O único jogo salvo some, de { DATETIME($first, day: "numeric", month: "long", year: "numeric") }.
+       *[other] Os { $count } jogos salvos somem, de { DATETIME($first, day: "numeric", month: "long", year: "numeric") } a { DATETIME($last, day: "numeric", month: "long", year: "numeric") }.
+    } Não dá para desfazer.
+save-delete-all =
+    { $count ->
+        [one] Apagar o jogo salvo
+       *[other] Apagar os { $count }
+    }
+save-not-deleted = O jogo não conseguiu apagar tudo. Confira se ele pode gravar na pasta de dados e tente de novo.

@@ -4,6 +4,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type Choices, commands, type NotStarted } from "../bindings";
+import { refreshCareer } from "../lib/careerQueries";
 
 /** Starts a career, and calls `onStarted` once the pages can show it. */
 export function useStartCareer(onStarted: () => void) {
@@ -11,9 +12,7 @@ export function useStartCareer(onStarted: () => void) {
   return useMutation<null, NotStarted, Choices>({
     mutationFn: (choices) => commands.startCareer(choices),
     onSuccess: async () => {
-      // The answers are about the career before this one.
-      client.removeQueries({ queryKey: ["squad"] });
-      await client.refetchQueries({ queryKey: ["career"] });
+      await refreshCareer(client);
       onStarted();
     },
   });

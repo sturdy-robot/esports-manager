@@ -518,6 +518,8 @@ export type UnreadableSave = {
 
 /**  A package that a career was made from. The career doesn't need it any more. */
 export type WorldPart = {
+	/**  Its id, such as `package:base`. */
+	id: string,
 	/**  The name people see. */
 	title: string,
 	/**  Its version when the career began. */

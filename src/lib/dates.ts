@@ -11,3 +11,25 @@ import { FluentDateTime } from "@fluent/bundle";
 export function gameDay(day: string): FluentDateTime {
   return new FluentDateTime(new Date(day), { timeZone: "UTC" });
 }
+
+/**
+ * When something happened on this computer, for a message with `$day` and
+ * `$when`. It is in the computer's own time zone, unlike a day in the game.
+ */
+export function pastTime(seconds: number, now = new Date()) {
+  const when = new Date(seconds * 1000);
+  const before = new Date(now);
+  before.setDate(now.getDate() - 1);
+  return { day: dayName(when, now, before), when: new FluentDateTime(when) };
+}
+
+function dayName(when: Date, now: Date, before: Date): "today" | "yesterday" | "year" | "older" {
+  switch (when.toDateString()) {
+    case now.toDateString():
+      return "today";
+    case before.toDateString():
+      return "yesterday";
+    default:
+      return when.getFullYear() === now.getFullYear() ? "year" : "older";
+  }
+}

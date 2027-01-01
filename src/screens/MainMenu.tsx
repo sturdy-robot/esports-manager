@@ -16,6 +16,7 @@ interface MainMenuProps {
   readonly hasCareer: boolean;
   readonly onResume: () => void;
   readonly onNewGame: () => void;
+  readonly onLoadGame: () => void;
   readonly onOpenSettings: () => void;
 }
 
@@ -25,12 +26,12 @@ export function MainMenu({
   hasCareer,
   onResume,
   onNewGame,
+  onLoadGame,
   onOpenSettings,
 }: MainMenuProps) {
   const { l10n } = useLocalization();
   const canQuit = useCanQuit();
   const soon = { status: "unavailable", reason: l10n.getString("menu-soon") } as const;
-  const noSaves = { status: "unavailable", reason: l10n.getString("menu-no-saves") } as const;
   return (
     <div className="flex min-h-window flex-col">
       <main className="flex flex-1 flex-col items-center justify-center gap-7 px-6 pt-4 pb-2">
@@ -52,7 +53,7 @@ export function MainMenu({
             />
           )}
           <Button isWide icon="add" label={l10n.getString("menu-new")} onPress={onNewGame} />
-          <Button isWide icon="saves" label={l10n.getString("menu-load")} state={noSaves} />
+          <Button isWide icon="saves" label={l10n.getString("menu-load")} onPress={onLoadGame} />
           <Button isWide icon="edit" label={l10n.getString("menu-editor")} state={soon} />
           <Button
             isWide

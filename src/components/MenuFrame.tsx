@@ -4,17 +4,24 @@
 
 import { useLocalization } from "@fluent/react";
 import { type ReactNode, useEffect } from "react";
-import trophy from "../../assets/trophy.svg";
-import { ThemeSwitch } from "../../components/ThemeSwitch";
-import { IconButton } from "../../components/ui/IconButton";
-import { focusTitle } from "../../lib/focus";
-import type { Theme } from "../../lib/theme";
+import trophy from "../assets/trophy.svg";
+import { focusTitle } from "../lib/focus";
+import type { Theme } from "../lib/theme";
+import { ThemeSwitch } from "./ThemeSwitch";
+import { IconButton } from "./ui/IconButton";
 
-export interface WizardFrameProps {
+export interface MenuFrameProps {
   readonly theme: Theme;
   readonly onThemeSwitch: () => void;
   readonly onLeave: () => void;
-  /** The question of this step. It has the focus when the step opens. */
+  /** A cross gives up what the user began. An arrow only goes back. */
+  readonly leaveIcon: "close" | "back";
+  /**
+   * The name of the page, in the bar. Without one, a wide bar has the name of the
+   * game, and in a small window the title moves into the bar.
+   */
+  readonly name?: string;
+  /** The heading, such as the question of a step. It has the focus when it changes. */
   readonly title: string;
   readonly steps?: ReactNode;
   /** The buttons that move on or back. */
@@ -23,15 +30,17 @@ export interface WizardFrameProps {
 }
 
 /** A page without the bars of a career. Only the middle scrolls. */
-export function WizardFrame({
+export function MenuFrame({
   theme,
   onThemeSwitch,
   onLeave,
+  leaveIcon,
+  name,
   title,
   steps,
   footer,
   children,
-}: WizardFrameProps) {
+}: MenuFrameProps) {
   const { l10n } = useLocalization();
   // The first question comes after the world, so the page's own focus is too early.
   // biome-ignore lint/correctness/useExhaustiveDependencies: each new title needs it
@@ -39,11 +48,19 @@ export function WizardFrame({
   return (
     <div className="flex h-window flex-col short:h-auto short:min-h-window">
       <header className="flex items-center gap-3 border-divider border-b px-3 py-3 md:px-6">
-        <IconButton icon="close" label={l10n.getString("new-leave")} onPress={onLeave} />
+        <IconButton icon={leaveIcon} label={l10n.getString("new-leave")} onPress={onLeave} />
         <img src={trophy} alt="" className="hidden size-9 sm:block" />
-        <p className="min-w-0 grow break-words font-semibold text-card">
-          {l10n.getString("menu-new")}
-        </p>
+        <div className="min-w-0 grow break-words font-semibold text-card">
+          {name ?? (
+            <>
+              <p className="max-md:hidden">{l10n.getString("app-title")}</p>
+              {/* The heading says the same to a screen reader. */}
+              <p aria-hidden="true" className="md:hidden">
+                {title}
+              </p>
+            </>
+          )}
+        </div>
         <ThemeSwitch theme={theme} onSwitch={onThemeSwitch} />
       </header>
       {/* A new step starts at its top. */}
@@ -53,7 +70,10 @@ export function WizardFrame({
       >
         <div className="mx-auto flex max-w-278 flex-col gap-4 md:gap-6">
           {steps}
-          <h1 tabIndex={-1} className="break-words font-semibold text-page">
+          <h1
+            tabIndex={-1}
+            className={`break-words font-semibold text-page ${name === undefined ? "max-md:sr-only" : ""}`}
+          >
             {title}
           </h1>
           {children}
