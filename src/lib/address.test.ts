@@ -3,7 +3,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { expect, test } from "vitest";
-import { isIn, messageAddress, messageIn, tournamentAddress, tournamentIn } from "./address";
+import {
+  articleAddress,
+  articleIn,
+  isIn,
+  messageAddress,
+  messageIn,
+  tournamentAddress,
+  tournamentIn,
+} from "./address";
 
 test("the address of a tournament has its id", () => {
   const address = tournamentAddress("tournament:cup");
@@ -36,4 +44,11 @@ test("the address of a message has its number", () => {
   ]) {
     expect(messageIn(address)).toBeUndefined();
   }
+});
+
+test("the address of an article has its number", () => {
+  expect(articleAddress(7)).toBe("#/news/7");
+  expect(articleIn("#/news/7")).toBe(7);
+  expect(articleIn("#/news")).toBeUndefined();
+  expect(articleIn("#/inbox/7")).toBeUndefined();
 });

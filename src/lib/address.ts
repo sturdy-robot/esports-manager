@@ -6,9 +6,13 @@
 export const HOME = "#/home";
 /** What waits for the user's answer. */
 export const INBOX = "#/inbox";
+/** What the portals write. */
+export const NEWS = "#/news";
 export const SQUAD = "#/squad";
 /** Today's match, before and after it. */
 export const MATCH = "#/match";
+/** In a small window, the places that its bar has no room for. */
+export const MORE = "#/more";
 export const TOURNAMENTS = "#/tournaments";
 
 /** Opens a page, or the main menu without an address. */
@@ -34,7 +38,21 @@ export function messageAddress(number: number): string {
 
 /** The number of the message that an address names, if it names one. */
 export function messageIn(address: string): number | undefined {
-  const start = `${INBOX}/`;
+  return numberIn(INBOX, address);
+}
+
+/** The page of one article, such as `#/news/12`. */
+export function articleAddress(number: number): string {
+  return `${NEWS}/${number}`;
+}
+
+/** The number of the article that an address names, if it names one. */
+export function articleIn(address: string): number | undefined {
+  return numberIn(NEWS, address);
+}
+
+function numberIn(place: string, address: string): number | undefined {
+  const start = `${place}/`;
   const number = address.startsWith(start) ? Number(address.slice(start.length)) : Number.NaN;
   return Number.isInteger(number) && number > 0 ? number : undefined;
 }

@@ -816,3 +816,22 @@ leave-answer =
         [one] Answer it
        *[other] Answer them
     }
+
+# The news
+article-read = Read the story
+# $when is today, yesterday or older
+article-day =
+    { $when ->
+        [today] Today
+        [yesterday] Yesterday
+       *[older] { DATETIME($day, day: "numeric", month: "long") }
+    }
+article-date = { DATETIME($day, weekday: "long", day: "numeric", month: "long") }
+article-more = More from { $portal }
+article-unknown = This article isn't here
+article-unknown-help = It may be from another career. Go back to the news.
+news-older = Show older news
+news-none = No news yet
+news-none-help = The first stories come with the first matches.
+news-failed = The news couldn't open
+news-failed-help = Your last save is safe. Try again.

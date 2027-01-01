@@ -2,20 +2,20 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { Localized, type ReactLocalization, useLocalization } from "@fluent/react";
+import { Localized, useLocalization } from "@fluent/react";
 import type { ReactNode } from "react";
 import type { Career } from "../bindings";
 import { useContinue } from "../hooks/useContinue";
 import { useInbox } from "../hooks/useInbox";
-import { HOME, INBOX, MATCH, open, SQUAD, TOURNAMENTS, tournamentAddress } from "../lib/address";
+import { HOME, MATCH, open, tournamentAddress } from "../lib/address";
 import { gameDay } from "../lib/dates";
 import { ordinal } from "../lib/ordinal";
 import type { Theme } from "../lib/theme";
 import { LeaveQuestion } from "./inbox/LeaveQuestion";
 import { MoveNotice } from "./MoveNotice";
+import { placesOf } from "./places";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { Button } from "./ui/Button";
-import type { Place } from "./ui/PlaceLink";
 import { Shell } from "./ui/Shell";
 
 interface CareerShellProps {
@@ -83,37 +83,6 @@ export function CareerShell({ career, address, theme, onThemeSwitch, children }:
       {children}
     </Shell>
   );
-}
-
-/** `waiting` is how many messages need the user. */
-function placesOf(l10n: ReactLocalization, waiting: number) {
-  const home: Place = { name: l10n.getString("place-home"), icon: "home", href: HOME };
-  const inbox: Place = {
-    name: l10n.getString("place-inbox"),
-    icon: "inbox",
-    href: INBOX,
-    waiting,
-  };
-  const squad: Place = { name: l10n.getString("place-squad"), icon: "squad", href: SQUAD };
-  const tournaments: Place = {
-    name: l10n.getString("place-tournaments"),
-    icon: "tournaments",
-    href: TOURNAMENTS,
-  };
-  const settings: Place = {
-    name: l10n.getString("place-settings"),
-    icon: "settings",
-    href: "#/settings",
-  };
-  return {
-    groups: [
-      { places: [home, inbox] },
-      { title: l10n.getString("place-group-team"), places: [squad] },
-      { title: l10n.getString("place-group-scene"), places: [tournaments] },
-    ],
-    fixed: [settings],
-    compact: [home, inbox, squad, tournaments, settings],
-  };
 }
 
 interface NowProps {

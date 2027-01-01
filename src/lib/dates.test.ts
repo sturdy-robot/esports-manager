@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { afterEach, expect, test, vi } from "vitest";
-import { gameDay, pastTime } from "./dates";
+import { gameDay, newsDay, pastTime } from "./dates";
 import { messagesFor } from "./languages";
 
 function shown(tag: string, day: string): string {
@@ -37,4 +37,12 @@ test("a time on this computer says how long ago it was", () => {
   expect(shownTime("2026-12-31T22:41:00-03:00")).toBe("Yesterday, 22:41");
   expect(shownTime("2026-12-30T22:41:00-03:00")).toBe("30 December 2026");
   expect(pastTime(Date.parse("2027-03-04T10:00:00Z") / 1000, now).day).toBe("year");
+});
+
+test("news says how long ago it came out", () => {
+  vi.stubEnv("TZ", "America/Sao_Paulo");
+  const when = (day: string) => newsDay(day, "2027-03-01").when;
+  expect(when("2027-03-01")).toBe("today");
+  expect(when("2027-02-28")).toBe("yesterday");
+  expect(when("2027-02-27")).toBe("older");
 });

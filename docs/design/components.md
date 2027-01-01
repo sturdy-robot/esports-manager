@@ -72,6 +72,10 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `Mastery` | How well a player knows a champion | Six hexagon badges that fill up: a dot for novice, one to three chevrons, a solid core for master, and a filled badge with a signature. A range shows both ends | Ours |
 | `Result`, `LastFive` | Won, drawn or lost, once or for the last five matches | A coloured tile with a letter. The newest is at the end | Ours |
 | `Meter` | Stamina, skills, synergy | Never without its number or word | Ours |
+| `LeadArticle` | The newest article, at the top of the news | Picture, headline, summary, a button that opens it, then its `Byline`. Side by side where there is room | `ArticlePicture` |
+| `SmallArticle` | The articles after it | Picture, headline as the link, summary, `Byline` | `ArticlePicture` |
+| `ArticlePicture` | The scene of an article | With both logos and the score if it is about a match, and the winner on the left. Dark in both themes. Logos shrink when large text leaves no room. Screen readers skip it, because the headline says the same | Ours |
+| `Byline` | Where an article comes from | The portal's logo and name, then the day | Ours |
 | `EntityRow` | A person, team or champion in a list | Icon, name, one line of detail, rating | Ours |
 | `ChampionPicture` | A champion, square or tall | The package's picture, or a figure for its class. The champion's name is always with it, or in its tooltip | Ours |
 | `ChampionLink` | Every mention of a champion | `ChampionPicture`, then the name | Native link |
@@ -101,7 +105,7 @@ In tables, lists and cards, `Morale`, `Form` and `Performance` show the icon alo
 |---|---|---|---|
 | `Shell` | The bars around every page of a career | Picks the layout from its own width in rem. Only the page scrolls, so a bar never covers what has the focus. In a very low window, or a small one with very large text, everything scrolls | `Sidebar`, `BottomBar`, `TopBar` |
 | `Sidebar` | Every place, in a wide window | Collapses to icons, by choice or when there is no room for words. Each icon shows its name beside it. The last places stay in view | Native nav |
-| `BottomBar` | Up to five places, in a small window | The main button is above it. With very large text only the current place has its word | Native nav |
+| `BottomBar` | Up to five places, in a small window | The main button is above it. The last place, "More", leads to the rest and is marked on their pages too. With very large text only the current place has its word | Native nav |
 | `TopBar` | The user's team, and what works on every page | Under the team: the day, and its place in the league once it has played. Home has the day as its title, so the bar leaves it out there | Native header |
 | `PlaceLink` | One place in either bar | A line marks the current one. A number says how many things there need the user | Native link |
 | `Tabs` | Parts of one thing | Wrap when labels are long. A tab can show how many things there need the user | Radix Tabs |

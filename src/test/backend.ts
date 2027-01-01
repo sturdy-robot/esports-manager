@@ -22,6 +22,7 @@ import type {
   SquadPlayer,
 } from "../bindings";
 import { InboxStandIn } from "./inbox";
+import { answerArticle, answerArticles } from "./news";
 import { OFFER } from "./offer";
 import { largePicture, PICTURE, photo } from "./picture";
 import { SavesStandIn } from "./saves";
@@ -259,6 +260,10 @@ export function answerCommands(): void {
         return answerMatchToday();
       case "get_inbox":
         return inbox.list();
+      case "get_articles":
+        return answerArticles(wanted("news"), args as { language: string; most: number });
+      case "get_article":
+        return answerArticle(wanted("news"), args as { language: string; number: number });
       case "answer_message": {
         const { number, approach } = args as { number: number; approach: Approach };
         return inbox.answer(number, approach);
