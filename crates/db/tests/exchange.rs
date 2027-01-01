@@ -62,12 +62,12 @@ fn names(folder: &Path) -> Vec<PathBuf> {
     names
 }
 
-fn imported(save: &str, is_new: bool) -> Result<Imported, NotImported> {
-    Ok(Imported {
+fn imported(save: &str, is_new: bool) -> Imported {
+    Imported {
         career: "0000000000000007".to_owned(),
         save: save.to_owned(),
         is_new,
-    })
+    }
 }
 
 // spec: GAME-024
@@ -84,7 +84,7 @@ fn a_save_goes_to_another_device_and_plays_there() {
     let other = outside.path().join("other device/saves");
     let there = resume(&other);
     assert_eq!(in_progress(&there), Ok(None));
-    assert_eq!(there.import(&file), imported(ID, true));
+    assert_eq!(there.import(&file), Ok(imported(ID, true)));
     assert_eq!(names(&other), [PathBuf::from(ID)]);
     // Nothing was in progress, so this one is.
     assert_eq!(in_progress(&there), Ok(Some(7)));
@@ -97,7 +97,7 @@ fn a_save_that_is_already_there_is_not_copied_again() {
     let (home, saves, outside) = game_and_outside();
     let file = outside.path().join("a.sqlite");
     saves.export(ID, &file).unwrap();
-    assert_eq!(saves.import(&file), imported(ID, false));
+    assert_eq!(saves.import(&file), Ok(imported(ID, false)));
     assert_eq!(names(home.path()), [PathBuf::from(ID)]);
 }
 
@@ -109,10 +109,10 @@ fn a_good_copy_comes_back_beside_a_damaged_save() {
     saves.export(ID, &file).unwrap();
     tamper(&home.path().join(ID), "UPDATE moba_players SET kiting = 0");
     let second = "0000000000000007-5-2.sqlite";
-    assert_eq!(saves.import(&file), imported(second, true));
+    assert_eq!(saves.import(&file), Ok(imported(second, true)));
     assert_eq!(saves.list().unwrap().len(), 2);
     saves.load(second).unwrap();
-    assert_eq!(saves.import(&file), imported(second, false));
+    assert_eq!(saves.import(&file), Ok(imported(second, false)));
 }
 
 #[test]
