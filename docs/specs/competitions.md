@@ -23,7 +23,7 @@ The leagues, the international events and the year they fit into. The [research]
 
 | Based on | In the base world |
 |---|---|
-| CBLOL | CBLOKO |
+| CBLOL | CBLOKO, Campeonato Brasileiro LOKO |
 | LCK | LOK, League of Korea |
 | LPL | LOC, League of China |
 | LEC | LOVE, League of Varied Europeans |
