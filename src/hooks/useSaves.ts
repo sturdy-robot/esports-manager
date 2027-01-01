@@ -42,12 +42,11 @@ export function useRenameSave(onRenamed: () => void) {
   });
 }
 
-/** Deletes saves for good, and calls `onDeleted` once the list is without them. */
-export function useDeleteSaves(onDeleted: () => void) {
+/** Deletes saves for good. It is busy until the list is without them. */
+export function useDeleteSaves() {
   const client = useQueryClient();
   return useMutation<null, BrokenSave, readonly string[]>({
     mutationFn: (ids) => commands.deleteSaves([...ids]),
-    onSuccess: onDeleted,
     // Some can be gone even if one stays. The career in progress can be too.
     onSettled: () =>
       Promise.all([client.refetchQueries({ queryKey: SAVES }), refreshCareer(client)]),

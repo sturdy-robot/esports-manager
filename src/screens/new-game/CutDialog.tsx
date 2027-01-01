@@ -39,7 +39,7 @@ export function CutDialog({
 }: CutDialogProps) {
   const { l10n } = useLocalization();
   const [part, setPart] = useState(() => firstPart(photo));
-  const cancel = l10n.getString("photo-cancel");
+  const cancel = l10n.getString("dialog-cancel");
   return (
     <Dialog
       title={l10n.getString("photo-question")}
