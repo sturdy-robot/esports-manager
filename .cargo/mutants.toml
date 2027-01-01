@@ -8,4 +8,7 @@ exclude_re = [
   'src-tauri/src/lib\.rs.*replace run -> ',
   # The tests run on a computer, where this is the right answer.
   'commands\.rs.*replace can_quit -> bool with true',
+  'saves\.rs.*replace can_move_saves -> bool with true',
+  # This one is for phones, and the other opens a real window.
+  'file_window\.rs.*replace FileWindow::of -> ',
 ]

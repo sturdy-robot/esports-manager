@@ -8,14 +8,17 @@
 mod folder;
 #[cfg(test)]
 mod small;
+#[cfg(test)]
+mod tamper;
 
 use std::fs;
 
 use app::{KeptSave, NotSaved, Save, SaveName, SavedPackage};
 use db::{Beginning, SaveFile, Saves, Stamp};
 use domain::Name;
-use folder::{in_progress, resume, tamper};
+use folder::{in_progress, resume};
 use small::{coach, drawn, now, world};
+use tamper::tamper;
 
 const FIRST: &str = "1.sqlite";
 
