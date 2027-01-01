@@ -63,6 +63,19 @@ How the world tells the user what happened. Things that need an answer never mix
 | `WonAgain` | The winner had also won that match |
 | `Sweep` | The winner lost no game, in a match of more than one game |
 
+It can also fit what happened inside the games, from their [record](match.md#what-a-game-leaves-behind):
+
+| Event | When it fits |
+|---|---|
+| `Pentakill`, `QuadraKill` | A player got one |
+| `Comeback` | The winner of the last game had been behind by at least 5,000 gold |
+| `BestPlayer` | The best player of the match has the mark "excellent" or "perfect" |
+| `Deathless` | The best player didn't die in the whole match |
+| `BadDay` | The worst player of the match has the mark "terrible" |
+| `Quick`, `Long` | The longest game took less than 25 minutes, or more than 42 |
+| `Bloody`, `Quiet` | A game had more than one kill a minute, or fewer than one every three minutes |
+| `Ordinary` | None of these, and no upset |
+
 - An article keeps its excerpts, its scene and what happened. Its words follow the game's language, so they change when the user changes it. They also [follow the gender](packages.md#words-that-follow-a-name) of a team's name, as Portuguese needs.
 - The first version writes about matches, and satire. The other kinds of news come with what they are about, such as transfers and patches.
 
@@ -91,6 +104,8 @@ How the world tells the user what happened. Things that need an answer never mix
 - Articles have different shapes. Some start with the result and some with an aside, and some stop without an ending. At most half of the shapes have an aside, so the same kind of joke doesn't get old.
 - **The title is about something that happened.** An upset always comes first. Next come a streak, the top or the bottom of the table, a close match and a revenge, which take turns, because some of them last for weeks. Everything else gets a title that fits any match, or one about a sweep or another win over the same team.
 - A paragraph also tells what the title is about, if the portal has one for it. The article's scene follows the title.
+- **A match with something remarkable in it gets a paragraph about that.** One about the table or the next match comes after it. An ordinary match may be called ordinary, or boring.
+- An article can praise or criticise how someone played. It never goes beyond the match.
 - **Each thing is told once.** After a paragraph about a streak, no other one is about that streak. The summary never repeats the title's event.
 - An excerpt can say what it doesn't go with. "They looked relieved" isn't for a team with five wins in a row.
 - **A joke can continue.** An ending can come after another excerpt, and then it only appears in an article that has the first. If the article has an ending and this one fits, the joke always continues.

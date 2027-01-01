@@ -170,7 +170,7 @@ excerpts: {
 - `side` is `Won` or `Lost`, for a match in which a team of the portal's region played one from another region and won, or lost. Without it, the excerpt takes no side.
 - `harsh: true` is for one that is hard on the loser.
 - A title has at most 100 characters, a summary 160, and a paragraph 500. A name to fill in counts as it is written. Words with several forms count as the longest one.
-- A name between `{$` and `}` is filled in by the game: `winner`, `loser`, `score` and `league`. An excerpt about a streak can also use `streak`.
+- A name between `{$` and `}` is filled in by the game: `winner`, `loser`, `score` and `league`. It can also use the place, record and next opponent of each team. An excerpt about a streak can use `streak`, and one about a player or a game has the names and numbers of its event, such as the player's nickname, role and kills.
 - **Words between braces with `/` are alternatives, such as `{beat/get past/see off}`.** The game picks one for each article and keeps it, so one title can read in several ways. Each language can have its own number of them.
 - A `Result` has to name `winner`, `loser` and `score`.
 - Team names in a paragraph become links with the team's logo.
