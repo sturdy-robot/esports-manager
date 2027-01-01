@@ -88,14 +88,17 @@ impl SaveFile {
     }
 }
 
-fn now(connection: &mut SqliteConnection) -> Result<Now, SaveError> {
+pub(crate) fn now(connection: &mut SqliteConnection) -> Result<Now, SaveError> {
     career::table
         .select(CareerRow::as_select())
         .first(connection)?
         .read()
 }
 
-fn team(connection: &mut SqliteConnection, id: &TeamId) -> Result<(Team, Option<Svg>), SaveError> {
+pub(crate) fn team(
+    connection: &mut SqliteConnection,
+    id: &TeamId,
+) -> Result<(Team, Option<Svg>), SaveError> {
     teams::table
         .find(id.to_string())
         .select(TeamRow::as_select())

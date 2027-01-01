@@ -5,11 +5,12 @@
 //! What New Game needs from the computer: the world on the disk, the time and
 //! new random numbers.
 
+use std::collections::BTreeSet;
 use std::io;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
-use app::{NoWorld, World, WorldSource};
+use app::{NoWorld, PackageId, World, WorldSource};
 use db::Stamp;
 use packages::Folders;
 
@@ -32,6 +33,13 @@ impl BaseWorld {
     /// Reads it again each time, so someone who edits it sees every change.
     pub(crate) fn load(&self) -> Result<World, NoWorld> {
         Ok(Folders(vec![self.0.clone()]).load()?)
+    }
+
+    /// The packages that the game has now. A world with a problem has none.
+    pub(crate) fn installed(&self) -> BTreeSet<PackageId> {
+        let packages = self.load().map(|world| world.packages);
+        let packages = packages.unwrap_or_default().into_iter();
+        packages.map(|package| package.id).collect()
     }
 
     #[cfg(test)]

@@ -28,6 +28,14 @@ pub enum SaveError {
         /// What the system said.
         source: io::Error,
     },
+    /// The system doesn't let the game delete the file.
+    #[error("can't delete `{}`", file.display())]
+    NotDeleted {
+        /// The file.
+        file: PathBuf,
+        /// What the system said.
+        source: io::Error,
+    },
     /// `SQLite` can't open the file.
     #[error("can't open `{}`", file.display())]
     NotOpened {

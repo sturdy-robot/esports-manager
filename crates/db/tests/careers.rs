@@ -97,6 +97,11 @@ fn a_file_that_is_not_a_save_does_not_hide_the_others() {
 
     fs::write(folder.join("zzz.sqlite"), "Buy more keyboards.").unwrap();
     let saves = Saves::resume(folder.clone(), || stamp(1, 1));
+    assert_eq!(team(&saves), Ok(None));
+
+    // Only the game names a file like this, so it was a save.
+    fs::write(folder.join("00000000000000ff-5.sqlite"), "Half a save.").unwrap();
+    let saves = Saves::resume(folder.clone(), || stamp(1, 1));
     let problem = team(&saves).unwrap_err();
     assert!(
         problem.detail.contains("isn't a save of this game"),

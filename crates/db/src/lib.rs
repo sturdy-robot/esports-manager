@@ -13,6 +13,7 @@ mod read;
 mod rows;
 mod saves;
 mod schema;
+mod summary;
 mod write;
 
 pub use error::SaveError;

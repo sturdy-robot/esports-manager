@@ -18,8 +18,8 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 ### Main menu
 
 - It has the full logo and the buttons, in the centre: Resume, New game, Load game, World Editor, [Settings](settings.md) and Quit.
-- **Resume** opens the save that was made last, in any career.
-- Before the first career there is no Resume, and Load game says that there are no saves.
+- **Resume** goes back to the career in progress. When the game starts, that is the save that was made last, in any career.
+- Before the first career there is no Resume. Load game opens a page without saves, where the user can start a career or import a save.
 - The bottom left has links to GitHub and Discord, and the [bug report](bug-report.md). Discord says "coming soon" until there is a server. The bottom right has the version.
 - On Android and iOS there is no Quit.
 
@@ -74,16 +74,23 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 
 - The game saves by itself every day, and keeps the last three of those saves.
 - The user can save by hand at any time outside a match.
+- A new career starts with a save called "First day". The game never replaces it, so the user can always go back to the start.
 - A new save never replaces another file. If making one fails, nothing is left behind.
 
 ### Loading
 
 - Saves are grouped by career. Each one says when it is in the game, when it was made, and if it was automatic.
+- A career shows the team, the coach and the world of its newest save. The career with the newest save comes first.
 - The user can rename, export and delete saves, and import one from another device.
+- **A name makes a save theirs.** A renamed automatic save is no longer automatic, so the game never replaces it.
 - **A save opens without its world,** because New Game copied the world into it. The list says which world and version it came from, and whether that world is installed.
-- Deleting asks first, and names what is lost.
+- Deleting asks first, and names what is lost. **Delete career** deletes all of its saves, and says how many. Without its last save, a career is gone.
+- Exporting copies a save to a place that the user chooses. On a phone, that is the system's share menu.
+- Importing a save that is already there makes no copy. The game says so and selects it.
 - The game only opens its own saves. It refuses any other file, and a save from a newer version of the game, without changing them.
 - **A damaged save never becomes a guess.** If a value can't be right, such as a skill of 0, the game says that it can't read the save, and the user can still use the rest of the game. The details name the value and whose it is, for a bug report.
+- **The list reads only what it shows,** so it opens fast with many long careers. Loading a save reads the whole squad first. If that fails, the save says why, and the career in progress doesn't change.
+- A damaged save can't be loaded, but the user can still export or delete it. If the game can't even tell whose it is, the save is under "Can't be read". A file of another program isn't in the list, so nobody deletes it by mistake.
 
 ### Ownership
 
@@ -200,6 +207,42 @@ The [design language](../design/README.md#main-menu) has the pictures. In compac
 - **Given** a new coach who chose Analyst
 - **When** the user looks at the teams to choose from
 - **Then** each OVR is a range of three numbers, inside the range of five that another coach sees
+
+### GAME-018: The first day stays
+
+- **Given** a new career
+- **When** the user opens Load game
+- **Then** the career has one save, called "First day", which isn't automatic
+
+### GAME-019: A name keeps an automatic save
+
+- **Given** an automatic save
+- **When** the user renames it to "Before the derby"
+- **Then** it has that name, isn't automatic any more, and holds the same career
+
+### GAME-020: Deleting the career in progress
+
+- **Given** two careers, where the one in progress is the newest
+- **When** the user deletes it
+- **Then** its file is gone, and Resume opens the other career
+
+### GAME-021: A damaged save stays closed
+
+- **Given** a career in progress, and another save with a player whose skill is 0
+- **When** the user loads the other save
+- **Then** the save says why it can't be read, and the career in progress is still the same
+
+### GAME-022: Files of other programs are safe
+
+- **Given** a database of another program in the folder with the saves
+- **When** the user opens Load game
+- **Then** it isn't in the list, and nothing there can delete it
+
+### GAME-023: Importing twice
+
+- **Given** a save that the user exported
+- **When** they import it while the game still has it
+- **Then** there is still one, and the game selects it
 
 ## Open questions
 

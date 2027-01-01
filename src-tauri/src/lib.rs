@@ -11,6 +11,7 @@ mod linux_graphics;
 mod new_game;
 #[cfg(desktop)]
 mod options;
+mod saves;
 mod window;
 
 use data_folder::DataFolder;
@@ -35,7 +36,11 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
             commands::get_squad_pictures,
             commands::open_photo,
             commands::save_settings,
-            commands::start_career
+            commands::start_career,
+            saves::delete_saves,
+            saves::get_saved_games,
+            saves::load_save,
+            saves::rename_save
         ])
 }
 

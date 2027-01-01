@@ -40,6 +40,14 @@ export const commands = {
 	saveSettings: (settings: Settings, options?: InvokeOptions) => __TAURI_INVOKE<null>("save_settings", { settings }, options),
 	/** Starts a career and makes it the one in progress. */
 	startCareer: (choices: Choices, options?: InvokeOptions) => __TAURI_INVOKE<null>("start_career", { choices }, options),
+	/** Deletes these saves for good. The page has asked the user first. */
+	deleteSaves: (ids: string[], options?: InvokeOptions) => __TAURI_INVOKE<null>("delete_saves", { ids }, options),
+	/** Every career and its saves. */
+	getSavedGames: (options?: InvokeOptions) => __TAURI_INVOKE<SavedGames>("get_saved_games", undefined, options),
+	/** Makes a save the career in progress. */
+	loadSave: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("load_save", { id }, options),
+	/** Gives a save the user's own name. */
+	renameSave: (id: string, name: string, options?: InvokeOptions) => __TAURI_INVOKE<null>("rename_save", { id, name }, options),
 };
 
 /** Built-in Tauri events */
@@ -227,6 +235,15 @@ export type NoWorld = {
 	detail: string,
 };
 
+/**  Why a save kept its old name. */
+export type NotRenamed = 
+/**  The name is empty or too long. */
+"bad_name" | 
+/**  The disk has no space left. */
+"full" | 
+/**  The save couldn't be written for another reason. */
+"refused";
+
 /**  Why the settings are not in the file. */
 export type NotSaved = 
 /**  The disk has no space left. */
@@ -350,6 +367,51 @@ export type RoleSummary = {
 	name: string,
 };
 
+/**  What a save is called. The page translates the names that the game gives. */
+export type SaveTitle = 
+/**  See [`SaveName::FirstDay`]. */
+"first_day" | 
+/**  See [`SaveName::Automatic`]. */
+"automatic" | 
+/**  The name that the user gave it. */
+{ own: string };
+
+/**  One career, as it is in its newest save. */
+export type SavedCareer = {
+	/**  Tells it from every other career. */
+	id: string,
+	/**  The coach's name. */
+	coach: string,
+	/**  The user's team. */
+	team: TeamSummary,
+	/**  The packages of its world, in order. */
+	world: WorldPart[],
+	/**  The newest one comes first. There is at least one. */
+	saves: SavedGame[],
+};
+
+/**  One save of a career. */
+export type SavedGame = {
+	/**  Tells it from every other save. */
+	id: string,
+	/**  What it is called. */
+	title: SaveTitle,
+	/**  The day it is in the game, such as `2027-02-10`. */
+	today: string,
+	/**  When it was made, in seconds since 1970. */
+	made: number,
+};
+
+/**  Everything that Load game shows. */
+export type SavedGames = {
+	/**  The career with the newest save comes first. */
+	careers: SavedCareer[],
+	/**  The saves whose career is unknown. */
+	unreadable: UnreadableSave[],
+	/**  How many letters the name of a save can have. */
+	longest_name: number,
+};
+
 /**
  *  How the user fits the game to themselves (docs/specs/settings.md). The
  *  defaults are the ones of the spec.
@@ -445,6 +507,24 @@ export type ThemeChoice =
 "light" | 
 /**  Always dark. */
 "dark";
+
+/**  A save that says too little to know its career. */
+export type UnreadableSave = {
+	/**  Its id, which is also the name of its file. */
+	id: string,
+	/**  What is wrong, in English, for a bug report. */
+	detail: string,
+};
+
+/**  A package that a career was made from. The career doesn't need it any more. */
+export type WorldPart = {
+	/**  The name people see. */
+	title: string,
+	/**  Its version when the career began. */
+	version: string,
+	/**  Whether the game has this package now, in any version. */
+	is_installed: boolean,
+};
 
 /* Tauri Specta runtime */
 type EventEmit<T> = [T] extends [null] ? () => Promise<void> : (payload: T) => Promise<void>;

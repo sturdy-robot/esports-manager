@@ -59,12 +59,16 @@ CREATE TABLE coach_picture (
 
 -- Which save this is. It has one row. Every save of a career has the same
 -- career and seed. SQLite has no unsigned numbers, so these two can be
--- negative here. The time is in milliseconds since 1970.
+-- negative here. The time is in milliseconds since 1970. Only a save that the
+-- user named has a name.
 CREATE TABLE stamp (
     id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
     career INTEGER NOT NULL,
     seed INTEGER NOT NULL,
-    made INTEGER NOT NULL
+    made INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    name TEXT,
+    CHECK ((kind = 'named') = (name IS NOT NULL))
 ) STRICT;
 
 -- Where the career is. It has one row.

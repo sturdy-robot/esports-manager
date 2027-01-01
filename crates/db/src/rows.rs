@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use app::{PackageInfo, Svg};
+use app::{PackageInfo, SavedPackage, Svg};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 use domain::{
@@ -35,8 +35,8 @@ pub(crate) fn name(text: &str, of: &str) -> Result<Name, SaveError> {
     Name::new(text).ok_or_else(|| bad(text, "name", of))
 }
 
-#[derive(Insertable)]
-#[diesel(table_name = packages)]
+#[derive(Queryable, Selectable, Insertable)]
+#[diesel(table_name = packages, check_for_backend(Sqlite))]
 pub(crate) struct PackageRow {
     place: i32,
     id: String,
@@ -59,6 +59,16 @@ impl PackageRow {
             title: title.to_string(),
             version: version.to_string(),
         }
+    }
+
+    pub(crate) fn read(&self) -> Result<SavedPackage, SaveError> {
+        let of = &self.id;
+        let version = self.version.parse();
+        Ok(SavedPackage {
+            id: id(&self.id, "package", "the world")?,
+            title: name(&self.title, of)?,
+            version: version.map_err(|_| bad(&self.version, "version", of))?,
+        })
     }
 }
 
