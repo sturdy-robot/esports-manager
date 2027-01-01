@@ -10,6 +10,7 @@
             logo: "teams/lowd.svg",
             region: "region:brazil",
             colour: "#27e01a",
+            gender: {"pt-BR": Feminine},
         ),
     },
     players: {

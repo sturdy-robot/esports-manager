@@ -284,6 +284,7 @@ mod tests {
                     tag: Tag::new("US").unwrap(),
                     region: "region:brazil".parse().unwrap(),
                     colour: None,
+                    genders: domain::WordGenders::default(),
                 },
                 logo: None,
                 today: "2027-02-10".parse().unwrap(),

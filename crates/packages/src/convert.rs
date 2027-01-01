@@ -8,7 +8,10 @@
 use std::collections::BTreeMap;
 
 use app::{BadPicture, Image, ImageFormat, PackageId, PackageInfo, Reason, Svg, Version};
-use domain::{Effect, GeneralSkills, LanguageLevel, Person, Personality, Pronouns, StartDates};
+use domain::{
+    Effect, GeneralSkills, LanguageLevel, Person, Personality, Pronouns, StartDates, WordGender,
+    WordGenders,
+};
 
 use crate::checked::{Checked, UniqueMap};
 use crate::picture::{Picture, Pictures};
@@ -131,6 +134,7 @@ pub(crate) fn team(
         logo,
         region: Checked(region),
         colour,
+        gender,
     } = team;
     let logo = self::logo(logo, pictures)?;
     let team = domain::Team {
@@ -138,8 +142,23 @@ pub(crate) fn team(
         tag,
         region,
         colour: colour.map(|Checked(colour)| colour),
+        genders: genders(gender),
     };
     Ok((team, logo))
+}
+
+/// The gender of a name in each language. It can have none.
+pub(crate) fn genders(written: Option<raw::Genders>) -> WordGenders {
+    let gender = |gender| match gender {
+        raw::WordGender::Masculine => WordGender::Masculine,
+        raw::WordGender::Feminine => WordGender::Feminine,
+        raw::WordGender::Neuter => WordGender::Neuter,
+    };
+    written
+        .into_iter()
+        .flat_map(|UniqueMap(genders)| genders)
+        .map(|(Checked(language), written)| (language, gender(written)))
+        .collect()
 }
 
 pub(crate) fn role(role: raw::Role) -> Result<moba::Role, Reason> {

@@ -62,7 +62,7 @@ How the world tells the user what happened. Things that need an answer never mix
 
 - The game prefers the stories of a rarer event: `Upset`, then the streaks, `Leader`, `Close`, `Sweep` and `Win`. Of the stories that fit equally, it takes the one it used longest ago.
 - A story can be **harsh** on the loser. A user whose background has **harsher news** gets a harsh story when their team loses and one fits, during their first season. Nobody else gets one about their own team.
-- An article keeps its story, its scene and what happened. Its words follow the game's language, so they change when the user changes it.
+- An article keeps its story, its scene and what happened. Its words follow the game's language, so they change when the user changes it. They also [follow the gender](packages.md#words-that-follow-a-name) of a team's name, as Portuguese needs.
 - The first version writes about matches, and satire. The other kinds of news come with what they are about, such as transfers and patches.
 
 ### Ownership
@@ -174,6 +174,12 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 - **Given** a story from a mod, written only in Korean and English
 - **When** a user plays in Portuguese
 - **Then** the article appears in English
+
+### NEWS-017: Portuguese has the right article
+
+- **Given** FURADA beat Refluxo, and a story with `{O|A $winner} venceu {o|a $loser}`
+- **When** its article appears in Portuguese
+- **Then** it says "A FURADA venceu o Refluxo"
 
 ## Open questions
 

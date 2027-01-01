@@ -9,6 +9,7 @@ use moba::Player;
 
 use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
 use crate::feelings::{self, points};
+use crate::genders;
 use crate::moba_rows::{MobaPlayerRow, RoleRow};
 use crate::picture_rows::{CoachPictureRow, PictureRow};
 use crate::rows::{LanguageRow, PackageRow, PlayerRow, RegionRow, TeamRow};
@@ -56,6 +57,7 @@ pub(crate) fn world(
     for (id, team) in teams {
         let row = TeamRow::new(id, team, logos.get(id));
         insert_into(teams::table).values(row).execute(connection)?;
+        genders::write(connection, &id.to_string(), &team.genders)?;
     }
     for (id, one) in tournaments {
         tournament(connection, id, one, tournament_logos.get(id))?;

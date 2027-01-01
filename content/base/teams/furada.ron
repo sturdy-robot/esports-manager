@@ -10,6 +10,7 @@
             logo: "teams/furada.svg",
             region: "region:brazil",
             colour: "#d9985c",
+            gender: {"pt-BR": Feminine},
         ),
     },
     players: {

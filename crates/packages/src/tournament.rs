@@ -27,6 +27,7 @@ pub(crate) fn read(
     let written::Tournament {
         name: Checked(name),
         full_name,
+        gender,
         logo,
         region,
         teams,
@@ -49,6 +50,7 @@ pub(crate) fn read(
     let tournament = Tournament {
         name,
         full_name: full_name.map(|Checked(name)| name),
+        genders: convert::genders(gender),
         region: region.map(|Checked(region)| region),
         teams: teams?,
         splits: splits?.0,

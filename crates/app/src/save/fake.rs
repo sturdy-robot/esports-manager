@@ -87,6 +87,7 @@ impl OneTeam {
                 tag: Tag::new("US").unwrap(),
                 region: "region:brazil".parse().unwrap(),
                 colour: None,
+                genders: domain::WordGenders::default(),
             },
             logo,
             content,

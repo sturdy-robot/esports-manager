@@ -7,7 +7,7 @@
 use domain::{BestOf, Count, Date, Key, Name, RegionId, TeamId};
 use serde::Deserialize;
 
-use super::Things;
+use super::{Genders, Things};
 use crate::checked::{Checked, Pairs};
 
 /// In `tournaments`: a league, or an event such as a world championship.
@@ -18,6 +18,8 @@ pub(crate) struct Tournament<'a> {
     pub(crate) name: Checked<Name>,
     /// What the name stands for, such as `"League of Korea"`.
     pub(crate) full_name: Option<Checked<Name>>,
+    /// The gender of its name, as in a team.
+    pub(crate) gender: Option<Genders>,
     /// Its logo. It follows the same rules as a team's.
     pub(crate) logo: Option<String>,
     /// Where it is played, such as `"region:brazil"`. Leave it out for an

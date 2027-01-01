@@ -16,6 +16,7 @@ use domain::{
 use moba::{Player, Role, RoleId};
 
 use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
+use crate::genders;
 use crate::moba_rows::{MobaPlayerRow, RoleRow};
 use crate::picture_rows::{CoachPictureRow, PictureRow};
 use crate::rows::{LanguageRow, PlayerRow, TeamRow};
@@ -173,11 +174,13 @@ pub(crate) fn team(
     connection: &mut SqliteConnection,
     id: &TeamId,
 ) -> Result<(Team, Option<Svg>), SaveError> {
+    let id = id.to_string();
+    let genders = genders::read(connection, &id)?;
     teams::table
-        .find(id.to_string())
+        .find(&id)
         .select(TeamRow::as_select())
         .first(connection)?
-        .read()
+        .read(genders)
 }
 
 fn roles(connection: &mut SqliteConnection) -> Result<BTreeMap<RoleId, Role>, SaveError> {

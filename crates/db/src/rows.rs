@@ -12,7 +12,7 @@ use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 use domain::{
     Colour, Country, Id, Kind, Language, LanguageLevel, Name, Person, PlayerId, Pronouns, Region,
-    RegionId, Tag, Team, TeamId,
+    RegionId, Tag, Team, TeamId, WordGenders,
 };
 
 use crate::SaveError;
@@ -101,12 +101,14 @@ pub(crate) struct TeamRow {
 }
 
 impl TeamRow {
+    /// The genders of its name are not here, because each has its own row.
     pub(crate) fn new(id: &TeamId, team: &Team, logo: Option<&Svg>) -> Self {
         let Team {
             name,
             tag,
             region,
             colour,
+            genders: _,
         } = team;
         Self {
             id: id.to_string(),
@@ -118,7 +120,7 @@ impl TeamRow {
         }
     }
 
-    pub(crate) fn read(self) -> Result<(Team, Option<Svg>), SaveError> {
+    pub(crate) fn read(self, genders: WordGenders) -> Result<(Team, Option<Svg>), SaveError> {
         let of = &self.id;
         let team = Team {
             name: name(&self.name, of)?,
@@ -129,6 +131,7 @@ impl TeamRow {
                 .as_deref()
                 .map(|text| Colour::new(text).ok_or_else(|| bad(text, "colour", of)))
                 .transpose()?,
+            genders,
         };
         Ok((team, self.logo.map(Svg)))
     }

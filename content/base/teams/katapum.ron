@@ -10,6 +10,7 @@
             logo: "teams/katapum.svg",
             region: "region:brazil",
             colour: "#ff9600",
+            gender: {"pt-BR": Feminine},
         ),
     },
     players: {

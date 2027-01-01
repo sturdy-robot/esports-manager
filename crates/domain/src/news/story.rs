@@ -40,14 +40,17 @@ impl StoryText {
 }
 
 impl Story {
-    /// Its words in this language. Without them, in English, and without those,
-    /// in the first language it has. A story always has one.
+    /// The language to tell it in for someone who wants this one. Without it,
+    /// that is English, and without that, the first language it has.
     #[must_use]
-    pub fn text_in(&self, wanted: &Locale) -> Option<&StoryText> {
-        self.texts
-            .get(wanted)
-            .or_else(|| self.texts.get(&Locale::english()))
-            .or_else(|| self.texts.iter().next().map(|(_, text)| text))
+    pub fn language_for<'a>(&'a self, wanted: &'a Locale) -> &'a Locale {
+        let languages = || self.texts.iter().map(|(language, _)| language);
+        languages()
+            .find(|language| *language == wanted)
+            .or_else(|| languages().find(|language| **language == Locale::english()))
+            .or_else(|| languages().next())
+            // A story always has a language.
+            .unwrap_or(wanted)
     }
 }
 
@@ -60,14 +63,13 @@ mod tests {
         Locale::new(code).unwrap()
     }
 
-    /// A story whose headlines are the names of its languages.
     fn story(codes: &[&str]) -> Story {
-        let text = |code: &&str| StoryText {
-            headline: Template::new(code, &[]).unwrap(),
+        let text = || StoryText {
+            headline: Template::new("x", &[]).unwrap(),
             summary: Template::new("x", &[]).unwrap(),
             body: Vec::new(),
         };
-        let texts = codes.iter().map(|code| (locale(code), text(code)));
+        let texts = codes.iter().map(|code| (locale(code), text()));
         Story {
             portal: "portal:menos".parse().unwrap(),
             when: Occasion::Anytime,
@@ -80,7 +82,7 @@ mod tests {
     fn a_story_falls_back_to_a_language_it_has() {
         let shown = |codes: &[&str], wanted: &str| {
             let story = story(codes);
-            story.text_in(&locale(wanted)).unwrap().headline.to_string()
+            story.language_for(&locale(wanted)).to_string()
         };
         assert_eq!(shown(&["ko", "en", "pt-BR"], "pt-BR"), "pt-BR");
         assert_eq!(shown(&["ko", "en"], "pt-BR"), "en");

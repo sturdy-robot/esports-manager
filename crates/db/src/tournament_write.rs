@@ -11,6 +11,7 @@ use domain::{
 
 use crate::SaveError;
 use crate::bracket_rows::{BracketMatchRow, BracketPlaceRow};
+use crate::genders;
 use crate::schema::{
     bracket_matches, bracket_places, matches, round_robin_days, round_robins, splits,
     stage_sources, stages, tournament_teams, tournaments,
@@ -29,6 +30,7 @@ pub(crate) fn tournament(
     insert_into(tournaments::table)
         .values(TournamentRow::new(id, tournament, logo))
         .execute(connection)?;
+    genders::write(connection, &id.to_string(), &tournament.genders)?;
     let teams: Vec<TournamentTeamRow> = (1..)
         .zip(tournament.teams.as_slice())
         .map(|(place, team)| TournamentTeamRow {

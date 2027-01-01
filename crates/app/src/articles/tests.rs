@@ -4,7 +4,7 @@
 
 use domain::{
     Colour, Fill, Keyed, Locale, MatchEvent, Name, NewsKind, Occasion, Portal, PortalId, Scene,
-    SceneId, Story, StoryId, StoryText, Template,
+    SceneId, Story, StoryId, StoryText, Template, WordGender,
 };
 
 use super::{ArticlePage, ArticleResult, ArticleSide, NewsArchive, Word, article, articles};
@@ -237,6 +237,47 @@ fn teams_and_leagues_in_an_article_are_links() {
         ("", "."),
     ];
     assert_eq!(words, expected);
+}
+
+// spec: NEWS-017
+#[test]
+fn words_follow_the_gender_of_a_name() {
+    let mut save = save(1);
+    let feminine = || {
+        [(Locale::new("pt-BR").unwrap(), WordGender::Feminine)]
+            .into_iter()
+            .collect()
+    };
+    let strong = save.rivals.get_mut(&"team:strong".parse().unwrap());
+    strong.unwrap().genders = feminine();
+    let cup = "tournament:cup".parse().unwrap();
+    save.tournaments.get_mut(&cup).unwrap().tournament.genders = feminine();
+    let when = save.archive.0.stories[&"story:streak".parse().unwrap()].when;
+    let words = [
+        "{O|A $winner} venceu {o|a $loser}",
+        "{No|Na $league}, {$winner: cansado|cansada}",
+        "x",
+    ];
+    let id: StoryId = "story:streak".parse().unwrap();
+    let mut headline = |languages: [&str; 2], wanted| {
+        let told = languages.map(|code| (code, words));
+        let told = story("portal:results", when, &told);
+        save.archive.0.stories.insert(id.clone(), told);
+        let card = article(&mut save, 1, wanted).unwrap().unwrap().card;
+        (card.headline, card.summary)
+    };
+    let (headline_in, summary) = headline(["en", "pt-BR"], "pt-BR");
+    assert_eq!(headline_in, "A team:strong venceu o Us");
+    assert_eq!(summary, "Na Cup, cansada");
+    // A story told in another language follows that language.
+    assert_eq!(
+        headline(["pt-BR", "ko"], "de").0,
+        "A team:strong venceu o Us"
+    );
+    assert_eq!(
+        headline(["ko", "pt-BR"], "de").0,
+        "O team:strong venceu o Us"
+    );
 }
 
 #[test]

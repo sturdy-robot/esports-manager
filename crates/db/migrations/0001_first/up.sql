@@ -33,6 +33,15 @@ CREATE TABLE tournaments (
     logo TEXT
 ) STRICT;
 
+-- The gender of a name in a language, for the words around it. The thing is a
+-- team or a tournament.
+CREATE TABLE word_genders (
+    thing TEXT NOT NULL,
+    language TEXT NOT NULL,
+    gender TEXT NOT NULL CHECK (gender IN ('masculine', 'feminine', 'neuter')),
+    PRIMARY KEY (thing, language)
+) STRICT;
+
 -- The teams of a tournament's first season, in order.
 CREATE TABLE tournament_teams (
     tournament TEXT NOT NULL REFERENCES tournaments (id),

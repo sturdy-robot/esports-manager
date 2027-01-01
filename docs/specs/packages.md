@@ -79,14 +79,14 @@ How the files of a world are laid out, and what the game says when one of them i
 This version reads regions, teams, players, roles, backgrounds, tournaments, portals, scenes and stories. Points, teams from other tournaments and next season's teams come with the events that need them. Champions, mastery tiers and translations come next, each with the screen that uses it.
 
 - **Region:** its name. New Game groups the teams by region.
-- **Team:** name, a tag of two to four capital letters or digits, its region, a main colour such as `"#e5203a"`, and a logo if it has one. News scenes use the colour, and a team without one gets grey. A square logo looks best. It must read well at 24 pixels, on dark and on light.
+- **Team:** name, a tag of two to four capital letters or digits, its region, a main colour such as `"#e5203a"`, and a logo if it has one. News scenes use the colour, and a team without one gets grey. `gender` says how texts refer to the name in each language that needs it. See [below](#words-that-follow-a-name). A square logo looks best. It must read well at 24 pixels, on dark and on light.
 - **Portal:** its name, logo, and the kinds of news it writes.
 - **Scene:** its picture, the kind of news it is for, and the event if it is only for one. The kinds are in the [news spec](news.md#articles).
 - **Story:** its portal, the event it is about, and its text in each language. See [below](#stories).
 - **Player:** nickname, a full name if they have one (`full_name: "Rafael Moraes"`), birth date (`"2006-03-14"`), a picture if they have one (`"players/pavio.webp"`), how people refer to them (`She`, `He` or `They`), country (`"BR"`, or `"GB-ENG"` for England), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. A player whose file has no `pronouns` gets They. The personality is optional: `personality: (ambition: 80, loyalty: 50, temper: 30, work_ethic: 65, ego: 50, sociability: 40)`, where each value goes from 1 to 99. Without it, each career draws its own. The base package never sets it, because it would say something about a real person.
 - **Role:** its name, its place in the line-up, and the weight of each skill in the OVR. A skill without a weight doesn't count.
 - **Background:** its name, and what it means for a new coach in one line of up to 160 characters. `effects` lists what it changes, from the ones that the game knows. Pluses are `CloseRivalRanges`, `CloseSoloQueueRanges`, `MoreTrust`, `BetterFirstTalks`, `BetterTeamTalks`, `PatientBoard`, `GainFans`. Minuses are `LessTrust`, `LessTrustFromVeterans`, `FewerOffers`, `HarsherNews`, `ImpatientBoard`, `LoseFans`. A mod can't set how strong an effect is.
-- **Tournament:** name, an optional full name, a logo that follows the rules of a team's, a region if it is a league, its teams, and its splits. See [below](#tournaments).
+- **Tournament:** name, an optional full name, a `gender` and a logo that follow the rules of a team's, a region if it is a league, its teams, and its splits. See [below](#tournaments).
 - The game has its own icon and translated name for top, jungle, mid, bot and support, and shows those even when a mod changes one of these roles. Any other role shows the name from its package, with a general icon. Package translations will change this.
 - The same goes for the regions Brazil, China, Europe, Korea and North America, and for the seven backgrounds of the base world.
 
@@ -161,6 +161,30 @@ stories: {
 - A headline has at most 100 characters, a summary 160, and a body from one to five paragraphs of at most 500.
 - **The game shows a story in the user's language, or else in English, or else in the first language of the file.**
 - A portal only tells stories of the kinds of news it writes. Matches are results, and `Anytime` is satire.
+
+### Words that follow a name
+
+In many languages, the words around a name change with its gender. Portuguese has "a FURADA" and "o Refluxo", and German also has "das".
+
+```ron
+teams: {
+  "team:furada": (name: "FURADA", gender: {"pt-BR": Feminine}, ...),
+},
+```
+
+- A team or a tournament has a gender for each language that needs one: `Masculine`, `Feminine` or `Neuter`. English needs none.
+- **A text has every form of the word, and the game picks one.** The order is always masculine, feminine, and neuter if the language has it:
+
+| In the text | For FURADA | For Refluxo |
+|---|---|---|
+| `{O\|A $winner} venceu` | A FURADA venceu | O Refluxo venceu |
+| `a torcida {do\|da $loser}` | a torcida da FURADA | a torcida do Refluxo |
+| `{$loser: cansado\|cansada}` | cansada | cansado |
+
+- With the name last, the game writes the word and the name. With the name first and a colon, it writes only the word.
+- This works for `winner`, `loser` and `league`.
+- A name without a gender in that language gets the first form. So does a neuter name in a text with only two forms.
+- The gender of the language that the text is in counts, even if the user chose another one.
 
 ## Screens
 
@@ -353,6 +377,18 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a satirical story whose portal only writes results
 - **When** the game reads the package
 - **Then** the problem names the portal and the kinds it writes
+
+### PKGE-032: A team has a gender in a language
+
+- **Given** a team with `gender: {"pt-BR": Feminine}`
+- **When** the game reads the package
+- **Then** Portuguese texts use the feminine forms for it, and English ones don't change
+
+### PKGE-033: A word that follows something without a gender
+
+- **Given** a text with `{o|a $score}`
+- **When** the game reads the package
+- **Then** the problem has the file, the line and the gaps that the text can use
 
 ## Open questions
 

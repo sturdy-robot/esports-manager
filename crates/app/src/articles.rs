@@ -4,13 +4,17 @@
 
 //! What the news page shows.
 
-use domain::{Fill, Locale, Name, Occasion, Part, PortalId, SceneId, Story, StoryId, Template};
+mod facts;
+
+use domain::{
+    Locale, Name, Occasion, Part, PortalId, SceneId, Story, StoryId, StoryText, Template,
+};
+
 use serde::Serialize;
 use specta::Type;
 
-use crate::{
-    AboutMatch, Article, BrokenSave, KeptArticle, Save, Svg, TeamSummary, TournamentSummary,
-};
+use self::facts::Facts;
+use crate::{Article, BrokenSave, KeptArticle, Save, Svg, TeamSummary, TournamentSummary};
 
 /// How many articles of the same portal come beside one.
 const MOST_MORE: u32 = 3;
@@ -184,8 +188,7 @@ pub fn article(
     let mut others = save.articles(Some(&telling.story.portal), MOST_MORE + 1)?;
     others.retain(|other| other.number != number);
     others.truncate(usize::try_from(MOST_MORE).unwrap_or(usize::MAX));
-    let text = telling.story.text_in(&telling.language);
-    let body = text.map_or(&[][..], |text| &text.body);
+    let body = telling.text().map_or(&[][..], |text| &text.body);
     Ok(Some(ArticlePage {
         body: body.iter().map(|text| telling.words(text)).collect(),
         more: cards(save, others, language)?,
@@ -205,19 +208,9 @@ fn cards(
 /// A story with what it is about.
 struct Telling {
     story: Story,
+    /// The language that the story is told in. It may not have the user's.
     language: Locale,
     about: Option<Facts>,
-}
-
-/// The names that fill a story.
-struct Facts {
-    winner: TeamSummary,
-    loser: TeamSummary,
-    tournament: Option<TournamentSummary>,
-    colours: [String; 2],
-    games: (u8, u8),
-    is_winner_second: bool,
-    streak: Option<u32>,
 }
 
 impl Telling {
@@ -227,11 +220,17 @@ impl Telling {
         language: &str,
     ) -> Result<Self, BrokenSave> {
         let about = article.about.as_ref();
+        let story = save.story(&article.story)?;
+        let wanted = Locale::new(language).unwrap_or_else(Locale::english);
         Ok(Self {
-            story: save.story(&article.story)?,
-            language: Locale::new(language).unwrap_or_else(Locale::english),
+            language: story.language_for(&wanted).clone(),
+            story,
             about: about.map(|about| Facts::read(save, about)).transpose()?,
         })
+    }
+
+    fn text(&self) -> Option<&StoryText> {
+        self.story.texts.get(&self.language)
     }
 
     fn card(
@@ -240,7 +239,7 @@ impl Telling {
         KeptArticle { number, article }: &KeptArticle,
     ) -> Result<ArticleCard, BrokenSave> {
         let (name, logo) = save.portal(&self.story.portal)?;
-        let text = self.story.text_in(&self.language);
+        let text = self.text();
         let plain =
             |part: Option<&Template>| part.map_or_else(String::new, |part| self.plain(part));
         let scene = article.scene.as_ref();
@@ -282,6 +281,7 @@ impl Telling {
     }
 
     fn words(&self, template: &Template) -> Vec<Word> {
+        let about = self.about.as_ref();
         let mut words: Vec<Word> = Vec::new();
         for part in template.parts() {
             let word = match part {
@@ -291,7 +291,10 @@ impl Telling {
                     Some(Word::Text(text.to_owned()))
                 }
                 // Only a story about a match has gaps.
-                Part::Fill(fill) => self.about.as_ref().and_then(|about| about.word(*fill)),
+                Part::Fill(fill) => about.and_then(|about| about.word(*fill)),
+                Part::Form(forms, of) => {
+                    about.and_then(|about| about.form(forms, *of, &self.language))
+                }
             };
             words.extend(word.filter(|word| !word.text().is_empty()));
         }
@@ -311,64 +314,6 @@ impl Word {
     /// Some names end with a mark of their own, and "Boom!." looks wrong.
     fn ends_a_sentence(&self) -> bool {
         self.text().ends_with(['!', '?', '.'])
-    }
-}
-
-impl Facts {
-    fn read(save: &mut impl NewsArchive, about: &AboutMatch) -> Result<Self, BrokenSave> {
-        let AboutMatch {
-            tournament: id,
-            winner,
-            loser,
-            games,
-            is_winner_second,
-            streak,
-        } = about;
-        let mut colours = [NO_COLOUR; 2].map(str::to_owned);
-        let mut team = |id, place: usize| {
-            let (team, logo) = save.team(id)?;
-            if let (Some(colour), Some(own)) = (colours.get_mut(place), &team.colour) {
-                own.as_str().clone_into(colour);
-            }
-            Ok(TeamSummary::new(id, &team, logo.as_ref()))
-        };
-        let (winner, loser) = (team(winner, 0)?, team(loser, 1)?);
-        let kept = save.tournament(id)?;
-        Ok(Self {
-            winner,
-            loser,
-            tournament: kept.map(|kept| TournamentSummary::new(id, &kept.tournament, kept.logo)),
-            colours,
-            games: *games,
-            is_winner_second: *is_winner_second,
-            streak: *streak,
-        })
-    }
-
-    fn result(&self) -> ArticleResult {
-        let side = |team: &TeamSummary, won| ArticleSide {
-            team: team.clone(),
-            won,
-        };
-        let winner = side(&self.winner, self.games.0);
-        let loser = side(&self.loser, self.games.1);
-        let (first, second) = if self.is_winner_second {
-            (loser, winner)
-        } else {
-            (winner, loser)
-        };
-        ArticleResult { first, second }
-    }
-
-    fn word(&self, fill: Fill) -> Option<Word> {
-        let (won, lost) = self.games;
-        Some(match fill {
-            Fill::Winner => Word::Team(self.winner.clone()),
-            Fill::Loser => Word::Team(self.loser.clone()),
-            Fill::League => Word::Tournament(self.tournament.clone()?),
-            Fill::Score => Word::Text(format!("{won}\u{2013}{lost}")),
-            Fill::Streak => Word::Text(self.streak?.to_string()),
-        })
     }
 }
 

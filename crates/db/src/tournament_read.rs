@@ -14,6 +14,7 @@ use domain::{
 
 use crate::SaveError;
 use crate::bracket_rows::{BracketMatchRow, BracketPlaceRow};
+use crate::genders;
 use crate::rows::{bad, id, name};
 use crate::schema::{
     bracket_matches, bracket_places, matches, regions, round_robin_days, round_robins, splits,
@@ -183,6 +184,7 @@ pub(crate) fn tournament(
     let tournament = Tournament {
         name,
         full_name,
+        genders: genders::read(connection, &of)?,
         region,
         teams,
         splits: keyed(splits, "splits", &of)?,
