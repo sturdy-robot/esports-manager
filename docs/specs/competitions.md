@@ -33,6 +33,7 @@ The leagues, the international events and the year they fit into. The [research]
 | Worlds | Global Championship |
 | CBLOL's second division | Campeonato Desafinante, for mods with an older season |
 
+- **A league has one of two levels: main league or second tier.** Academy teams play in the second tier. So do the academy leagues of older seasons. The base package has no second tier yet.
 - CBLOKO's year has three parts: the CBLOKO Cup, Split 1 and Split 2.
 
 ### Building blocks
@@ -107,6 +108,8 @@ Packages define tournaments, splits, stages, dates, places and points, with a na
 | Screen | Wide | Compact |
 |---|---|---|
 | All tournaments | [list](../design/mockups/tournaments-dark.webp), [light](../design/mockups/tournaments-light.webp) | [list](../design/mockups/tournaments-compact-dark.webp) |
+| All tournaments, with a second tier | [dark](../design/mockups/tournaments-levels-dark.webp) | [dark](../design/mockups/tournaments-levels-compact-dark.webp) |
+| Two teams of the user in one league | [dark](../design/mockups/tournament-two-teams-dark.webp), [light](../design/mockups/tournament-two-teams-light.webp) | |
 | The year | [dark](../design/mockups/tournaments-year-dark.webp) | The list only |
 | A league's regular season | [dark](../design/mockups/tournament-table-dark.webp), [light](../design/mockups/tournament-table-light.webp) | [dark](../design/mockups/tournament-table-compact-dark.webp) |
 | All its match days | [dark](../design/mockups/tournament-days-dark.webp) | |
@@ -117,6 +120,8 @@ Packages define tournaments, splits, stages, dates, places and points, with a na
 
 - **The name of a tournament is a link to its page wherever it appears,** with its logo where there is room. In a sentence of the top bar it is only the link.
 - The user's own league and team are marked. A league shows only its name and full name, without a line about the user's team. The line under the team in the top bar links to its league.
+- **When the world has a second tier,** the list starts with the user's own leagues and the team that plays in each. Below, the user chooses between main leagues and second tier.
+- When two teams of the user are in the same league, the table and the match days mark both.
 - The table is split into groups by where the places lead. Each has an icon and words, never only a colour.
 - Opening a tournament shows its current split and stage. Beside the table are the next match day and the last one.
 - A stage without matches yet says when it is played, and why it has none: its teams come from another stage, or its calendar isn't out.
