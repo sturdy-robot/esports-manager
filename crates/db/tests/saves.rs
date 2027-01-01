@@ -6,6 +6,8 @@
 
 #[cfg(test)]
 mod small;
+#[cfg(test)]
+mod tamper;
 
 use std::fs;
 
@@ -15,8 +17,9 @@ use diesel::dsl::{select, sql};
 use diesel::sql_types::Text;
 use diesel::{Connection, RunQueryDsl, SqliteConnection};
 use domain::Effect;
-use helper::{STAMP, create, create_with, new_save, tamper};
+use helper::{STAMP, create, create_with, new_save};
 use small::{coach, drawn, now, world};
+use tamper::tamper;
 
 #[cfg(test)]
 mod helper {
@@ -24,8 +27,6 @@ mod helper {
 
     use app::{CoachPicture, Now};
     use db::{Beginning, SaveError, SaveFile, Stamp};
-    use diesel::connection::SimpleConnection;
-    use diesel::{Connection, SqliteConnection};
     use tempfile::TempDir;
 
     use crate::small::{coach, drawn, now, world};
@@ -60,14 +61,6 @@ mod helper {
         let file = home.path().join("a save.sqlite");
         create(&file, &now()).unwrap();
         (home, file)
-    }
-
-    /// Changes a closed save the way another program would.
-    pub(crate) fn tamper(file: &Path, sql: &str) {
-        let mut connection = SqliteConnection::establish(file.to_str().unwrap()).unwrap();
-        connection
-            .batch_execute(&format!("PRAGMA foreign_keys = OFF; {sql}"))
-            .unwrap();
     }
 }
 

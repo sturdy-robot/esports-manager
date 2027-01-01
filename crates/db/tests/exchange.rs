@@ -8,14 +8,17 @@
 mod folder;
 #[cfg(test)]
 mod small;
+#[cfg(test)]
+mod tamper;
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use app::{Imported, NotExported, NotImported};
 use db::{Beginning, SaveFile, Saves, Stamp};
-use folder::{in_progress, resume, tamper};
+use folder::{in_progress, resume};
 use small::{coach, drawn, now, world};
+use tamper::tamper;
 use tempfile::TempDir;
 
 const ID: &str = "0000000000000007-5.sqlite";

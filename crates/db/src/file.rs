@@ -180,3 +180,39 @@ impl SaveFile {
         })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::io::{Error, Read, Result};
+
+    use super::{APPLICATION, has_our_mark};
+
+    fn start(text: &[u8; 16], application: i32) -> Vec<u8> {
+        [&text[..], &[7; 52], &application.to_be_bytes(), b"the rest"].concat()
+    }
+
+    #[test]
+    fn only_a_save_has_our_mark() {
+        let sqlite = b"SQLite format 3\0";
+        for (file, is_ours) in [
+            (start(sqlite, APPLICATION), true),
+            (start(sqlite, 0), false),
+            (start(b"Another program.", APPLICATION), false),
+            (sqlite.to_vec(), false),
+        ] {
+            assert_eq!(has_our_mark(&mut file.as_slice()).unwrap(), is_ours);
+        }
+    }
+
+    /// Such as a stick that the user pulled out.
+    #[test]
+    fn a_file_that_cant_be_read_is_not_another_programs() {
+        struct Gone;
+        impl Read for Gone {
+            fn read(&mut self, _: &mut [u8]) -> Result<usize> {
+                Err(Error::other("gone"))
+            }
+        }
+        assert!(has_our_mark(&mut Gone).is_err());
+    }
+}
