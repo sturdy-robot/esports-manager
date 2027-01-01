@@ -229,7 +229,7 @@ impl MatchSide {
 mod tests {
     use std::collections::BTreeSet;
 
-    use domain::Effect;
+    use domain::{Effect, Line};
 
     use super::{MatchToday, OwnMatch, match_today, next_match, rival_pictures};
     use crate::save::fake::{Broken, OneTeam, broken};
@@ -351,6 +351,24 @@ mod tests {
         let mut alone = OneTeam::us(None, content([]));
         assert_eq!(next_match(&mut alone), Ok(None));
         assert_eq!(match_today(&mut alone), Ok(None));
+    }
+
+    #[test]
+    fn a_league_has_a_region_and_the_users_team() {
+        let mut save = on_match_day(None);
+        let league = save.tournaments.values().next().unwrap().clone();
+        let mut event = league.clone();
+        event.region = None;
+        event.tournament.name = Line::new("Event").unwrap();
+        let mut other = league;
+        other.tournament = cup(["team:strong", "team:weak", "team:new"]);
+        other.tournament.name = Line::new("Other").unwrap();
+        // Both come before the cup.
+        for (id, kept) in [("tournament:a", event), ("tournament:b", other)] {
+            save.tournaments.insert(id.parse().unwrap(), kept);
+        }
+        let game = next_match(&mut save).unwrap().unwrap();
+        assert_eq!(game.tournament.name, "Cup");
     }
 
     #[test]
