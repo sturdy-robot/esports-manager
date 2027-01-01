@@ -8,6 +8,7 @@
     tournaments: {
         "tournament:cbloko": (
             name: "CBLOKO",
+    full_name: "Campeonato Brasileiro LOKO",
             logo: "tournaments/cbloko.svg",
             region: "region:brazil",
             teams: [
