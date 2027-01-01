@@ -163,14 +163,17 @@ fn from_the_first_day_everything_happens_again() {
     let home = tempfile::tempdir().unwrap();
     let saves = career(home.path(), "2027-01-15");
     let play = |saves: &Saves| {
-        for _ in 0..4 {
+        for _ in 0..20 {
             go_on(saves, &[]).unwrap();
             play_match(saves).unwrap();
         }
         scores(saves)
     };
+    let known = scores(&saves).len();
     let played = play(&saves);
     assert!(played.iter().all(Option::is_some));
+    // The later stages became known.
+    assert!(played.len() > known);
     saves.load("0000000000000001-100.sqlite").unwrap();
     assert!(scores(&saves).iter().all(Option::is_none));
     assert_eq!(play(&saves), played);

@@ -8,7 +8,7 @@ use jiff::civil::Date;
 
 use super::bracket::{Bracket, Side};
 use super::round_robin::RoundRobin;
-use crate::{Count, Key, Keyed, Name};
+use crate::{Count, Key, Keyed, Name, TeamId};
 
 /// The stages of a split, in order. Every team a stage needs is there in time.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -134,6 +134,26 @@ impl Stages {
         &self.stages
     }
 
+    /// The teams of a stage in seed order, or nothing if an earlier stage still
+    /// has to decide one. `places` has the final order of each stage that is over.
+    #[must_use]
+    pub fn entrants(
+        &self,
+        stage: &Key,
+        everyone: &[TeamId],
+        places: &BTreeMap<Key, Vec<TeamId>>,
+    ) -> Option<Vec<TeamId>> {
+        match &self.stages.get(stage)?.entrants {
+            Entrants::Everyone => Some(everyone.to_vec()),
+            Entrants::From(sources) => {
+                let taken = sources.iter().map(|Places { stage, from, to }| {
+                    places.get(stage)?.get(from.get() - 1..to.get())
+                });
+                Some(taken.collect::<Option<Vec<_>>>()?.concat())
+            }
+        }
+    }
+
     /// When a stage is played, and by how many teams.
     #[must_use]
     pub fn span(&self, stage: &Key) -> Option<Span> {
@@ -214,6 +234,8 @@ fn round_robin_days(round_robin: &RoundRobin, teams: usize) -> Result<Vec<Date>,
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeMap;
+
     use jiff::civil::{Weekday, date};
 
     use super::{BadStage, Entrants, Places, Play, Span, Stage, Stages};
@@ -358,5 +380,27 @@ mod tests {
         let stages = Keyed::new(vec![(key("regular"), stage)]).unwrap();
         let wrong = Stages::new(8, stages);
         assert_eq!(wrong, Err((key("regular"), BadStage::StartsOnFreeDay)));
+    }
+
+    #[test]
+    fn a_stage_waits_for_the_places_of_others() {
+        let from = vec![places("regular", 5, 6), places("regular", 1, 2)];
+        let stages = with_play_in(bracket(from, games())).unwrap();
+        let team = |id: &str| crate::TeamId::new(id).unwrap();
+        let everyone = ["a", "b", "c", "d", "e", "f", "g", "h"].map(team);
+        let entrants = |stage, known: &[crate::TeamId]| {
+            let known = [(key("regular"), known.to_vec())];
+            stages.entrants(&key(stage), &everyone, &known.into())
+        };
+        let none = BTreeMap::new();
+        assert_eq!(stages.entrants(&key("play_in"), &everyone, &none), None);
+        assert_eq!(entrants("regular", &[]).as_deref(), Some(&everyone[..]));
+        let expected = ["e", "f", "a", "b"].map(team);
+        assert_eq!(
+            entrants("play_in", &everyone).as_deref(),
+            Some(&expected[..])
+        );
+        assert_eq!(entrants("play_in", &everyone[..5]), None);
+        assert_eq!(entrants("none", &everyone), None);
     }
 }

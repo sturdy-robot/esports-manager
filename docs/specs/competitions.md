@@ -75,7 +75,7 @@ The leagues, the international events and the year they fit into. The [research]
 - The package defines the first season. **Each later season repeats its rules.**
 - Every date in the world moves by the same number of weeks, so an event never comes before the league that fills it. Matches stay on the same day of the week.
 - The number is the one that brings the first season's start closest to the same date in the new year. It is measured from the first season, so small differences don't add up: a year has 52 weeks, and now and then 53.
-- A deciding game for a tie is played on the day of the last match.
+- A deciding game for a tie is played on the day of the last match, and it is a single game. **With more than two teams, they play one game at a time.** The first two are drawn. The loser gets the worst place, and the winner plays the next team. So nobody needs a second round.
 
 ### International events
 
@@ -228,6 +228,19 @@ Packages define tournaments, splits, stages, dates, places and points, with a na
 - **When** the same teams play the same matches with the same line-ups
 - **Then** every result is the same as before
 - **And** a mod that adds another tournament doesn't change them
+
+### COMP-015: A tie that nothing breaks
+
+- **Given** three teams with the same record that beat each other in a circle, with the same game difference
+- **When** the last match day of the stage ends
+- **Then** two of them play a deciding game on the same day, its loser gets the worst of the three places, and its winner plays the third team
+- **And** the day goes on until the user has played the game of their own team
+
+### COMP-016: The next stage has its teams
+
+- **Given** a league whose playoffs take the best four of the regular season and two of the play-in
+- **When** the play-in ends
+- **Then** the matches of the playoffs whose teams are known have them, and each other match gets its teams when the one before it ends
 
 ## Open questions
 

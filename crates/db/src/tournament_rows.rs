@@ -306,7 +306,7 @@ pub(crate) struct NewMatchRow {
 }
 
 impl NewMatchRow {
-    pub(crate) fn new(stage: i32, season: u16, number: i32, one: &Match) -> Self {
+    pub(crate) fn new(stage: i32, season: u16, number: u16, one: &Match) -> Self {
         let Match {
             date,
             best_of,
@@ -315,7 +315,7 @@ impl NewMatchRow {
         Self {
             stage,
             season: season.into(),
-            number,
+            number: number.into(),
             date: date.to_string(),
             best_of: best_of.games().into(),
             first_team: first.to_string(),

@@ -7,8 +7,8 @@ use std::fmt;
 
 use jiff::civil::Date;
 
-use super::BadStage;
-use crate::{BestOf, Count, Key, Keyed};
+use super::{BadStage, Match};
+use crate::{BestOf, Count, Key, Keyed, TeamId};
 
 /// A stage in which each match says where its teams come from.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -49,6 +49,60 @@ impl fmt::Display for Side {
             Self::Winner(key) => write!(formatter, "Winner(\"{key}\")"),
             Self::Loser(key) => write!(formatter, "Loser(\"{key}\")"),
         }
+    }
+}
+
+/// A bracket with its teams and the matches that are over.
+#[derive(Debug, Clone, Copy)]
+pub struct BracketState<'a> {
+    bracket: &'a Bracket,
+    seeds: &'a [TeamId],
+    /// The winner and the loser of each match that is over.
+    results: &'a BTreeMap<Key, (TeamId, TeamId)>,
+}
+
+impl<'a> BracketState<'a> {
+    /// Looks at a bracket in which these teams play, in seed order.
+    #[must_use]
+    pub const fn new(
+        bracket: &'a Bracket,
+        seeds: &'a [TeamId],
+        results: &'a BTreeMap<Key, (TeamId, TeamId)>,
+    ) -> Self {
+        Self {
+            bracket,
+            seeds,
+            results,
+        }
+    }
+
+    /// Who a side is, if anyone knows yet.
+    #[must_use]
+    pub fn team(&self, side: &Side) -> Option<&'a TeamId> {
+        match side {
+            Side::Seed(seed) => self.seeds.get(seed.get() - 1),
+            Side::Winner(of) => self.results.get(of).map(|(winner, _)| winner),
+            Side::Loser(of) => self.results.get(of).map(|(_, loser)| loser),
+        }
+    }
+
+    /// Each match in order, or nothing in its place if a team of it isn't known.
+    pub fn matches(&self) -> impl Iterator<Item = Option<Match>> {
+        self.bracket.matches.iter().map(|(_, one)| {
+            let (first, second) = &one.sides;
+            Some(Match {
+                date: one.date,
+                best_of: one.best_of,
+                teams: (self.team(first)?.clone(), self.team(second)?.clone()),
+            })
+        })
+    }
+
+    /// The final places from the winner down, once all of them are known.
+    #[must_use]
+    pub fn places(&self) -> Option<Vec<TeamId>> {
+        let places = self.bracket.ranking.iter();
+        places.map(|side| self.team(side).cloned()).collect()
     }
 }
 
@@ -100,10 +154,12 @@ fn take(
 
 #[cfg(test)]
 pub(super) mod tests {
+    use std::collections::BTreeMap;
+
     use jiff::civil::date;
 
-    use super::{Bracket, BracketMatch, Side};
-    use crate::{BadStage, BestOf, Count, Key, Keyed};
+    use super::{Bracket, BracketMatch, BracketState, Side};
+    use crate::{BadStage, BestOf, Count, Key, Keyed, Match, TeamId};
 
     pub(in crate::tournament) fn key(text: &str) -> Key {
         Key::new(text).unwrap()
@@ -197,5 +253,34 @@ pub(super) mod tests {
     fn a_side_reads_as_packages_write_it() {
         let shown = [seed(3), winner("a"), loser("a")].map(|side| side.to_string());
         assert_eq!(shown, ["Seed(3)", "Winner(\"a\")", "Loser(\"a\")"]);
+    }
+
+    #[test]
+    fn results_say_who_plays_next() {
+        let bracket = play_in(games(), ranking());
+        let teams: Vec<TeamId> = ["a", "b", "c", "d"]
+            .map(|id| TeamId::new(id).unwrap())
+            .into();
+        let mut results = BTreeMap::new();
+        let pairs = |results: &BTreeMap<Key, (TeamId, TeamId)>| -> Vec<Option<String>> {
+            let state = BracketState::new(&bracket, &teams, results);
+            let name = |team: &TeamId| team.to_string().replace("team:", "");
+            let pair = |one: Match| format!("{}{}", name(&one.teams.0), name(&one.teams.1));
+            state.matches().map(|one| one.map(pair)).collect()
+        };
+        let known = |text: &str| Some(text.to_owned());
+        assert_eq!(pairs(&results), [known("ab"), known("cd"), None]);
+        let team = |index: usize| teams[index].clone();
+        results.insert(key("first"), (team(1), team(0)));
+        assert_eq!(pairs(&results), [known("ab"), known("cd"), None]);
+        results.insert(key("second"), (team(2), team(3)));
+        assert_eq!(pairs(&results), [known("ab"), known("cd"), known("ac")]);
+        let places = |results: &BTreeMap<Key, (TeamId, TeamId)>| {
+            BracketState::new(&bracket, &teams, results).places()
+        };
+        assert_eq!(places(&results), None);
+        results.insert(key("last"), (team(2), team(0)));
+        let expected = [team(1), team(2), team(0), team(3)];
+        assert_eq!(places(&results).as_deref(), Some(&expected[..]));
     }
 }

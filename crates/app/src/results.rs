@@ -9,6 +9,7 @@ use domain::{Chance, Date, Key, Match, PlayerId, Score, TeamId, TournamentId};
 
 use moba::{GameRecord, LineUp, Series, Strength};
 
+use crate::draw::{Calendar, plays};
 use crate::feelings::Feelings;
 use crate::random::stream;
 use crate::{BrokenSave, GenreContent, Save};
@@ -94,18 +95,50 @@ impl From<DayResult> for PlayedMatch {
     }
 }
 
-/// Plays every match of a day that isn't over yet.
+/// The matches of a day, and those that they made known.
+#[derive(Debug, Default)]
+pub(crate) struct DayOfMatches {
+    /// What was played, in order.
+    pub(crate) results: Vec<DayResult>,
+    /// Every match that became known. A deciding game can also be in `results`.
+    pub(crate) new: Vec<DueMatch>,
+}
+
+/// Plays every match of a day that isn't over yet, and the deciding games that
+/// follow. A deciding game of `team` waits for the user.
+pub(crate) fn play_day(
+    save: &mut dyn Save,
+    day: Date,
+    team: &TeamId,
+    feelings: &mut Feelings,
+) -> Result<DayOfMatches, BrokenSave> {
+    let mut all = DayOfMatches::default();
+    let mut calendar = Calendar::open(save)?;
+    let mut due = save.due_on(day)?;
+    while !due.is_empty() {
+        let results = play_all(save, due, feelings)?;
+        let new = calendar.after(save, &results)?;
+        all.results.extend(results);
+        let is_next =
+            |one: &&DueMatch| one.game.date == day && !plays(std::slice::from_ref(*one), team, day);
+        due = new.iter().filter(is_next).cloned().collect();
+        all.new.extend(new);
+    }
+    Ok(all)
+}
+
+/// Plays these matches.
 ///
 /// A result depends only on the seed, the match, the line-ups and the morale with
 /// which the day began. So the order of a day's matches doesn't matter.
-pub(crate) fn play_all(
+fn play_all(
     save: &mut dyn Save,
-    day: Date,
+    due: Vec<DueMatch>,
     feelings: &mut Feelings,
 ) -> Result<Vec<DayResult>, BrokenSave> {
     let seed = save.seed()?;
     let mut results = Vec::new();
-    for due in save.due_on(day)? {
+    for due in due {
         let DueMatch { id, game } = &due;
         let (first, second) = &game.teams;
         let (GenreContent::Moba(first_squad), GenreContent::Moba(second_squad)) =
@@ -157,9 +190,5 @@ fn strength(line_up: &LineUp<'_>, feelings: &Feelings) -> Strength {
 
 /// Whether the team still has to play on this day.
 pub(crate) fn plays_on(save: &mut dyn Save, team: &TeamId, day: Date) -> Result<bool, BrokenSave> {
-    let due = save.due_on(day)?;
-    Ok(due.iter().any(|DueMatch { game, .. }| {
-        let (first, second) = &game.teams;
-        [first, second].contains(&team)
-    }))
+    Ok(plays(&save.due_on(day)?, team, day))
 }

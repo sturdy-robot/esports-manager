@@ -84,6 +84,13 @@ impl RoundRobin {
             .collect()
     }
 
+    /// How many matches this many teams play. The deciding games for ties come
+    /// after them.
+    #[must_use]
+    pub fn match_count(&self, teams: usize) -> usize {
+        teams * teams.saturating_sub(1) / 2 * self.times.get()
+    }
+
     /// Every match day for this many teams. Who the teams are doesn't change
     /// the days (COMP-011).
     #[must_use]

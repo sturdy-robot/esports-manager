@@ -33,6 +33,9 @@ impl Count {
 pub struct BestOf(u8);
 
 impl BestOf {
+    /// A single game.
+    pub const ONE: Self = Self(1);
+
     /// The longest one.
     pub const MOST: u8 = 7;
 

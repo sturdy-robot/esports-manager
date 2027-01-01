@@ -7,15 +7,14 @@
 use std::collections::BTreeMap;
 
 use domain::{
-    Candidate, Chance, Date, Effect, MatchFacts, Occasion, Play, Played, Scene, SceneId, Score,
-    Standing, StoryId, TeamId, Tone, TournamentId, has_satire, satire, scene_for, standings,
-    story_about,
+    Candidate, Chance, Date, Effect, MatchFacts, Occasion, Play, Scene, SceneId, Standing, StoryId,
+    TeamId, Tone, TournamentId, has_satire, satire, scene_for, story_about,
 };
 use rand_chacha::ChaCha8Rng;
 
 use crate::random::stream;
 use crate::results::DayResult;
-use crate::{BrokenSave, DueMatch, FIRST_SEASON, Save};
+use crate::{BrokenSave, DueMatch, FIRST_SEASON, KeptMatch, Save, draw};
 
 /// A longer streak is never counted, because nobody has one.
 const LONGEST_STREAK: u8 = u8::MAX;
@@ -206,24 +205,29 @@ fn is_leader(
     };
     let split = kept.tournament.splits.get(&id.split);
     let stage = split.and_then(|split| split.stages.all().get(&id.stage));
-    if !stage.is_some_and(|stage| matches!(stage.play, Play::RoundRobin(_))) {
+    let Some(Play::RoundRobin(round_robin)) = stage.map(|stage| &stage.play) else {
         return Ok(false);
-    }
-    let matches = save.matches(&id.tournament, &id.split)?;
-    let played = |teams: &(TeamId, TeamId), score: Score| Played {
-        teams: teams.clone(),
-        score,
     };
-    let before = matches.iter().filter(|one| one.stage == id.stage);
-    let mut all: Vec<Played> = before
-        .filter_map(|one| Some(played(&one.game.teams, one.score?)))
-        .collect();
-    let same_stage = today.iter().filter(|one| {
-        let other = &one.due.id;
-        (&other.tournament, &other.split, &other.stage) == (&id.tournament, &id.split, &id.stage)
-    });
-    all.extend(same_stage.map(|one| played(&one.due.game.teams, one.score)));
-    let table = standings(kept.tournament.teams.as_slice(), &all);
+    let mut matches = save.matches(&id.tournament, &id.split)?;
+    matches.retain(|one| one.stage == id.stage);
+    for DayResult { due, score, .. } in today {
+        let other = &due.id;
+        if (&other.tournament, &other.split, &other.stage) != (&id.tournament, &id.split, &id.stage)
+        {
+            continue;
+        }
+        // The save doesn't have the deciding games of today.
+        matches.retain(|one| one.number != other.number);
+        matches.push(KeptMatch {
+            stage: other.stage.clone(),
+            number: other.number,
+            game: due.game.clone(),
+            score: Some(*score),
+        });
+    }
+    matches.sort_by_key(|one| one.number);
+    let own: Vec<&KeptMatch> = matches.iter().collect();
+    let table = draw::table(round_robin, kept.tournament.teams.as_slice(), &own);
     let leads = |line: &Standing| line.team == *result.winner && line.won.len() >= LEADS_AFTER;
     Ok(table.first().is_some_and(leads))
 }

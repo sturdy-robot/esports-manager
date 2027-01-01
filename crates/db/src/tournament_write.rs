@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use app::{Drawn, FIRST_SEASON, MatchId, Svg};
+use app::{DueMatch, MatchId, Svg};
 use diesel::prelude::*;
 use diesel::{SqliteConnection, insert_into};
 use domain::{
@@ -130,21 +130,14 @@ fn bracket(
     Ok(())
 }
 
-/// Keeps the matches of a stage that the save already has.
-pub(crate) fn drawn(connection: &mut SqliteConnection, drawn: &Drawn) -> Result<(), SaveError> {
-    let Drawn {
-        tournament,
-        split,
-        stage,
-        matches,
-    } = drawn;
-    let stage = stage_id(connection, tournament, split, stage)?;
-    let rows: Vec<NewMatchRow> = (1..)
-        .zip(matches)
-        .map(|(number, one)| NewMatchRow::new(stage, FIRST_SEASON, number, one))
-        .collect();
+/// Keeps a match that nobody has played yet.
+pub(crate) fn due(
+    connection: &mut SqliteConnection,
+    DueMatch { id, game }: &DueMatch,
+) -> Result<(), SaveError> {
+    let stage = stage_id(connection, &id.tournament, &id.split, &id.stage)?;
     insert_into(matches::table)
-        .values(rows)
+        .values(NewMatchRow::new(stage, id.season, id.number, game))
         .execute(connection)?;
     Ok(())
 }

@@ -38,7 +38,7 @@ pub(crate) struct OneTeam {
     pub(crate) effects: BTreeSet<Effect>,
     team: Team,
     logo: Option<Svg>,
-    content: moba::Content,
+    pub(crate) content: moba::Content,
     /// None, until a test adds some.
     pub(crate) pictures: BTreeMap<PlayerId, Image>,
     /// The pictures of every other team.
@@ -57,7 +57,7 @@ pub(crate) struct OneTeam {
     pub(crate) games: Vec<(MatchId, GameRecords)>,
     pub(crate) tournaments: BTreeMap<TournamentId, KeptTournament>,
     /// The matches of every split.
-    pub(crate) matches: Vec<KeptMatch>,
+    pub(crate) matches: BTreeMap<Key, Vec<KeptMatch>>,
     /// What nobody has played yet. None, until a test adds some.
     pub(crate) due: Vec<DueMatch>,
     /// Nothing, until a test adds some.
@@ -105,7 +105,7 @@ impl OneTeam {
             results: Vec::new(),
             games: Vec::new(),
             tournaments: BTreeMap::new(),
-            matches: Vec::new(),
+            matches: BTreeMap::new(),
             due: Vec::new(),
             news: NewsChoices::default(),
             archive: (News::default(), Vec::new()),
@@ -185,8 +185,8 @@ impl Save for OneTeam {
         Ok(self.tournaments.get(id).cloned())
     }
 
-    fn matches(&mut self, _: &TournamentId, _: &Key) -> Result<Vec<KeptMatch>, BrokenSave> {
-        Ok(self.matches.clone())
+    fn matches(&mut self, _: &TournamentId, split: &Key) -> Result<Vec<KeptMatch>, BrokenSave> {
+        Ok(self.matches.get(split).cloned().unwrap_or_default())
     }
 
     fn due_on(&mut self, day: Date) -> Result<Vec<DueMatch>, BrokenSave> {

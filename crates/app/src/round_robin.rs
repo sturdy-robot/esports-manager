@@ -4,12 +4,12 @@
 
 //! The table and the match days of a round robin.
 
-use domain::{Date, Key, Lead, Played, RoundRobin, Score, Stages, Standing, TeamId, standings};
+use domain::{Date, Key, Lead, RoundRobin, Score, Stages, Standing, TeamId};
 use serde::Serialize;
 use specta::Type;
 
-use crate::KeptMatch;
 use crate::tournaments::number;
+use crate::{KeptMatch, draw};
 
 /// A round robin.
 #[derive(Debug, PartialEq, Eq, Serialize, Type)]
@@ -108,7 +108,7 @@ impl RoundRobinView {
     ) -> Self {
         Self {
             best_of: round_robin.best_of.games(),
-            table: table(stages, stage, everyone, matches),
+            table: table(round_robin, stages, stage, everyone, matches),
             days: match_days(matches),
         }
     }
@@ -131,6 +131,7 @@ impl RoundRobinView {
 }
 
 fn table(
+    round_robin: &RoundRobin,
     stages: &Stages,
     stage: &Key,
     everyone: &[TeamId],
@@ -145,16 +146,7 @@ fn table(
         .filter(|team| plays(team))
         .cloned()
         .collect();
-    let played: Vec<Played> = matches
-        .iter()
-        .filter_map(|one| {
-            Some(Played {
-                teams: one.game.teams.clone(),
-                score: one.score?,
-            })
-        })
-        .collect();
-    let table = standings(&teams, &played);
+    let table = draw::table(round_robin, &teams, matches);
     let places: Vec<(usize, Option<Lead<'_>>, &Standing)> = (1..)
         .zip(&table)
         .map(|(place, standing)| (place, stages.lead(stage, place), standing))
@@ -233,7 +225,7 @@ fn match_view(hour: u8, one: &KeptMatch) -> MatchView {
 mod tests {
     use super::{LeadsTo, MatchDayView, MatchView, MorePlaces, TableLine};
     use crate::test_world::played_cup::{GAMES, TEAMS, page};
-    use crate::test_world::{cup, knockout};
+    use crate::test_world::{cup, knockout, league};
 
     // spec: COMP-005
     #[test]
@@ -301,7 +293,7 @@ mod tests {
             )
         };
         let games = [0, 1, 1, 0, 1, 1, 0].map(game);
-        let page = page(cup(TEAMS), &games);
+        let page = page(league(TEAMS, 7, 1), &games);
         let table = &page.stages[0].round_robin.as_ref().unwrap().table;
         assert_eq!(table[0].lines[0].won, 4);
         assert_eq!(table[0].lines[0].last, [true, false, true, true, false]);

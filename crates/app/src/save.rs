@@ -171,6 +171,8 @@ pub struct KeptTournament {
 pub struct KeptMatch {
     /// The stage.
     pub stage: Key,
+    /// Its place in the order of the stage. The first one is 1.
+    pub number: u16,
     /// Who plays, and when.
     pub game: Match,
     /// How it ended, if it is over.
