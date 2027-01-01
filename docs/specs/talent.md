@@ -67,4 +67,9 @@ None yet. Mockups follow once the design sessions end.
 
 ## Open questions
 
-None.
+- **Academies, sister teams and the second tier** need their own design session. Older seasons had more of them, and some early Korean teams had a sister team in the same league. Open points:
+  - whether an academy or sister team is a normal team that belongs to an organisation
+  - whether the user runs both teams or leaves one to the staff
+  - how a player moves between them
+  - what happens when an academy wins promotion to its main team's league
+  - how the tournament pages, team names, logos and the Squad page show two teams of the user
