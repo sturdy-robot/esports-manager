@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import type { MatchDayView } from "../../bindings";
+import type { MatchDayView, StageView, TournamentPage } from "../../bindings";
 
 interface DaysToShow {
   /** The first day that still has matches to play. */
@@ -19,4 +19,10 @@ export function daysToShow(days: readonly MatchDayView[]): DaysToShow {
     next: days.find((day) => !isOver(day)),
     last: days.findLast(isOver),
   };
+}
+
+/** The stage in progress, or the last one before it that has a table. */
+export function lastTable({ stages, stage }: TournamentPage): StageView | undefined {
+  const now = stages.findIndex(({ key }) => key === stage);
+  return stages.slice(0, now + 1).findLast(({ round_robin }) => round_robin?.days.length);
 }

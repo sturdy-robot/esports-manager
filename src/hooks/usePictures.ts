@@ -4,6 +4,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { commands } from "../bindings";
+import { MATCHES } from "../lib/careerQueries";
 
 /** The address of each picture, by the player's id. */
 type Pictures = Readonly<Record<string, string>>;
@@ -28,6 +29,15 @@ export function useSquadPictures(): WithPictures {
     // Under the squad, so a new career forgets both.
     queryKey: ["squad", "pictures"],
     queryFn: () => commands.getSquadPictures(),
+  });
+  return join(data, isPending);
+}
+
+/** The pictures of the players that the user's team meets today. */
+export function useRivalPictures(): WithPictures {
+  const { data, isPending } = useQuery({
+    queryKey: [MATCHES, "pictures"],
+    queryFn: () => commands.getRivalPictures(),
   });
   return join(data, isPending);
 }

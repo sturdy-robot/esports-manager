@@ -97,7 +97,7 @@ test("the newest save loads from the main menu", async ({ page }) => {
   await page.goto("/");
   await button(page, "Load game").click();
   await button(page, "Load").click();
-  await expect(page).toHaveURL(/#\/squad$/);
+  await expect(page).toHaveURL(/#\/home$/);
   expect(await loaded(page)).toBe("newest");
 });
 
@@ -108,7 +108,7 @@ test("a career says which world it is from", async ({ page }) => {
   const text = page.getByText(/Golden Age. .1\.2\.0., not installed/).filter({ visible: true });
   await expect(text).toBeVisible();
   await button(page, "Load").click();
-  await expect(page).toHaveURL(/#\/squad$/);
+  await expect(page).toHaveURL(/#\/home$/);
   expect(await loaded(page)).toBe("lia");
 });
 
@@ -127,7 +127,7 @@ test("a damaged save says why and can't be loaded", async ({ page }) => {
   // The others still load.
   await save(page, /10 February/).click();
   await button(page, "Load").click();
-  await expect(page).toHaveURL(/#\/squad$/);
+  await expect(page).toHaveURL(/#\/home$/);
 });
 
 test("the details can be copied", async ({ page, context }) => {

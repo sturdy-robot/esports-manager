@@ -45,7 +45,7 @@ test.beforeEach(async ({ page }) => {
   await expect(title(page, "Which world?")).toBeFocused();
 });
 
-test("a new coach goes from the main menu to their squad", async ({ page }) => {
+test("a new coach goes from the main menu to their first day", async ({ page }) => {
   await expect(card(page, /Base world/)).toBeChecked();
   await expect(card(page, /2\W+leagues\W+3\W+teams/)).toBeVisible();
   await expectGood(page);
@@ -70,7 +70,7 @@ test("a new coach goes from the main menu to their squad", async ({ page }) => {
   await expectGood(page);
   await button(page, "Start").click();
 
-  await expect(title(page, "Squad")).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1, name: /February/ })).toBeFocused();
   const started = await page.evaluate(() => sessionStorage.getItem("started"));
   expect(JSON.parse(started ?? "")).toEqual({
     name: "Rafa Moraes",
@@ -184,7 +184,7 @@ test("a full disk says so, and the user can try again", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText("The disk is full.");
   await expectGood(page);
   await button(page, "Try again").click();
-  await expect(title(page, "Squad")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /February/ })).toBeVisible();
 });
 
 test("a world that can't be read doesn't trap the user", async ({ page }) => {

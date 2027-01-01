@@ -584,3 +584,52 @@ match-best-of = Melhor de { $games }
 match-score = { $first } – { $second }
 # $hour vai de 0 a 23
 match-time = { $hour }:00
+
+# The bars of a career
+# No article before the league, as its name can take "no" or "na"
+career-place = { place-ordinal } lugar, <league>{ $league }</league>
+career-continue = Continuar
+# While time moves to the next day that needs the user
+career-moving = Avançando
+career-play-match = Jogar partida
+career-not-moved = O jogo não conseguiu salvar o próximo dia.
+career-damaged = Este save está danificado. Carregue outro. { $detail }
+
+# Home and the day of a match
+# $place is a number, such as 1
+place-ordinal = { $place }º
+standings = Classificação
+next-match = Próxima partida
+next-match-none = Nenhuma partida marcada
+next-match-none-help = Até surgir uma, o tempo para toda segunda-feira.
+matches-failed = O jogo não conseguiu ler suas partidas
+matches-failed-help = Seu save não mudou. Tente de novo.
+# $hour is from 0 to 23
+match-today-at = Hoje, { $hour }:00
+match-at = { DATETIME($day, weekday: "short", day: "numeric", month: "short") }, { $hour }:00
+match-title = Partida
+# Read before the title of a match's page
+match-teams = { $us } contra { $them }.
+match-leave = Voltar ao início
+match-leave-help = Você pode voltar ao início até a partida começar.
+match-rivals = O que você sabe sobre { $team }
+match-play = Jogar
+match-playing = Jogando
+match-won = Vitória!
+match-lost = Derrota
+match-day-of = Rodada { $number }, { $league }
+# Read in place of the large score
+match-final = { $us } { $ours }, { $them } { $theirs }
+match-changes = O que mudou
+# $now and $before are places, such as "4th"
+match-place-up = Subiu para { $now }, antes { $before }
+match-place-down = Caiu para { $now }, antes { $before }
+match-place-same = Ainda em { $now }
+match-record = { $won ->
+        [one] { $won } vitória
+       *[other] { $won } vitórias
+    } e { $lost ->
+        [one] { $lost } derrota
+       *[other] { $lost } derrotas
+    }
+match-to-home = Voltar ao início

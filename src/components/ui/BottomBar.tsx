@@ -26,7 +26,7 @@ export function BottomBar({ places, current, showWords }: BottomBarProps) {
             <li
               key={place.href}
               // Large text needs more room for its one word than an equal share.
-              className={isCurrent && !showWords ? "max-w-[40%] flex-none" : "min-w-0 flex-1"}
+              className={isCurrent && !showWords ? "max-w-[40%] flex-none" : "min-w-0 flex-auto"}
             >
               <PlaceLink
                 place={place}

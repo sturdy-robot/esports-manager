@@ -46,6 +46,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | Component | Use it for | Rules | Built on |
 |---|---|---|---|
 | `Card` | Every group of content | A title, at most one link or tag on the right, content, then buttons. Never inside another card | Ours |
+| `LeagueTable` | The user's league on another page | The same table as on the league's page, with a link to it | `Card` |
 | `LinkList` | Things to open, such as the inbox | The whole row is one link | Native list |
 | `DetailList` | Names and values, such as a contract | | Native `dl` |
 | `Facts` | Two to four numbers at the top of a page | A change is written in words | Native `dl` |
@@ -98,10 +99,10 @@ In tables, lists and cards, `Morale`, `Form` and `Performance` show the icon alo
 
 | Component | Use it for | Rules | Built on |
 |---|---|---|---|
-| `Shell` | The bars around every page of a career | Picks the layout from its own width in rem. Only the page scrolls, so a bar never covers what has the focus. In a very low window everything scrolls | `Sidebar`, `BottomBar`, `TopBar` |
+| `Shell` | The bars around every page of a career | Picks the layout from its own width in rem. Only the page scrolls, so a bar never covers what has the focus. In a very low window, or a small one with very large text, everything scrolls | `Sidebar`, `BottomBar`, `TopBar` |
 | `Sidebar` | Every place, in a wide window | Collapses to icons, by choice or when there is no room for words. Each icon shows its name beside it. The last places stay in view | Native nav |
 | `BottomBar` | Up to five places, in a small window | The main button is above it. With very large text only the current place has its word | Native nav |
-| `TopBar` | The user's team, and what works on every page | | Native header |
+| `TopBar` | The user's team, and what works on every page | Under the team: the day, and its place in the league once it has played. Home has the day as its title, so the bar leaves it out there | Native header |
 | `PlaceLink` | One place in either bar | A line marks the current one. A number says how many things there need the user | Native link |
 | `Tabs` | Parts of one thing | Wrap when labels are long | Radix Tabs |
 | `Steps` | A task with a fixed order | Finished steps have a tick and go back. Later ones wait. In compact only the current one shows its name | Native ordered list |
@@ -120,6 +121,9 @@ The genre's names and rules come from its crate, so these only show what they ar
 | Component | Use it for | Rules | Built on |
 |---|---|---|---|
 | `MatchHeader` | The top of every match screen | Both crests and names, with the score, time or step between them | Native header |
+| `MatchFrame` | Every page of a match | No sidebar or bottom bar, because only the match counts now. The way back to Home is there only until the match starts. In a small window the crests are enough, and the heading has the names for screen readers | `MatchHeader` |
+| `LineUp` | The five who play | Picture, name, role and OVR. The other team's OVR is a range. A row is a line on a phone | `Card` |
+| `TeamForm` | How a team is doing | Its place, then `LastFive`. Before the first match it shows nothing | `LastFive` |
 | `TurnBar` | Whose turn it is in the draft | Words, an arrow towards the team, and a filled half. Cyan only for the user. A new turn is announced | Ours |
 | `TurnTimer` | The time left | Digits and a shrinking line. Announced at 10 and 5 seconds, not every second. Hidden when the limit is off | Ours |
 | `PickCard` | One pick in the draft | States: waiting, next, choosing, locked. While choosing, it says that nothing is locked in | Ours |

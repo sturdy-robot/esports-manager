@@ -115,6 +115,16 @@ test("a very low window scrolls as a whole", async ({ page }) => {
   await expectNothingClipped(page);
 });
 
+test("with very large text in a small window, the bars scroll away too", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const bottom = page.getByRole("navigation", NAV);
+  await expect(bottom).toBeInViewport();
+  await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  await expect(bottom).not.toBeInViewport();
+  await bottom.scrollIntoViewIfNeeded();
+  await expect(bottom).toBeInViewport();
+});
+
 test("fits text at 200%, with fewer words in the bars", async ({ page }) => {
   await page.addStyleTag({ content: "html { font-size: 200%; }" });
   const words = page

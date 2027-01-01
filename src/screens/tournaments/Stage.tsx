@@ -5,12 +5,12 @@
 import { type ReactLocalization, useLocalization } from "@fluent/react";
 import { useState } from "react";
 import type { RoundRobinView, StageView, TournamentPage } from "../../bindings";
+import { daysToShow } from "../../components/league/days";
+import { MatchDay } from "../../components/league/MatchDay";
+import { Standings } from "../../components/league/Standings";
 import { Card } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/States";
 import { dayRange } from "../../lib/dates";
-import { daysToShow } from "./days";
-import { MatchDay } from "./MatchDay";
-import { Standings } from "./Standings";
 import { SwapButton } from "./SwapButton";
 
 interface StageProps {

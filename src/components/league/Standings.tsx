@@ -3,18 +3,22 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type ReactLocalization, useLocalization } from "@fluent/react";
+import { useId } from "react";
 import type { LeadsTo, TableGroup, TableLine, TournamentPage } from "../../bindings";
-import { Crest } from "../../components/ui/Crest";
-import { Icon } from "../../components/ui/Icon";
-import type { IconName } from "../../components/ui/icons";
-import { MARKED } from "../../components/ui/marked";
-import { LastFive } from "../../components/ui/Result";
+import { CardHead } from "../ui/Card";
+import { Crest } from "../ui/Crest";
+import { Icon } from "../ui/Icon";
+import type { IconName } from "../ui/icons";
+import { MARKED } from "../ui/marked";
+import { LastFive } from "../ui/Result";
 
 interface StandingsProps {
   /** The name of the stage. */
   readonly name: string;
   readonly groups: readonly TableGroup[];
   readonly page: TournamentPage;
+  /** Outside the page of its tournament, the table says what it is. */
+  readonly head?: { readonly title: string; readonly link: { label: string; href: string } };
 }
 
 const PLACE = "w-9 ps-2 text-muted md:ps-3";
@@ -23,10 +27,16 @@ const NUMBER = "w-12 pe-2 text-end md:w-16 md:pe-4";
 const LAST = "hidden w-33 @sm:table-cell md:w-38";
 
 /** A league's table. Its groups say where the places lead (COMP-005). */
-export function Standings({ name, groups, page }: StandingsProps) {
+export function Standings({ name, groups, page, head }: StandingsProps) {
   const { l10n } = useLocalization();
+  const id = useId();
   return (
     <div className="@container min-w-0 bg-raised md:px-5 md:py-4">
+      {head && (
+        <div className="px-3 pt-4 pb-2 md:px-0 md:pt-0">
+          <CardHead id={id} {...head} />
+        </div>
+      )}
       <table aria-label={name} className="w-full table-fixed border-collapse">
         <thead className="text-label text-muted">
           <tr className="border-divider border-b">

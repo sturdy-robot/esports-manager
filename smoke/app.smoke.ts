@@ -119,7 +119,7 @@ async function startCareer(app: WebdriverIO.Browser): Promise<string> {
   await next.click();
   await app.$("h1=When do you start?").waitForDisplayed();
   await app.$("footer").$("button*=Start").click();
-  await app.$("h1=Squad").waitForDisplayed({ timeout: 20_000 });
+  await app.$("h2=Next match").waitForDisplayed({ timeout: 20_000 });
   console.log(`a career starts with ${team}`);
   await checkSquad(app, team);
   return team;
@@ -127,6 +127,8 @@ async function startCareer(app: WebdriverIO.Browser): Promise<string> {
 
 async function checkSquad(app: WebdriverIO.Browser, team: string): Promise<void> {
   await app.$("header").$(`p=${team}`).waitForDisplayed({ timeout: 20_000 });
+  await app.$("nav").$("a*=Squad").click();
+  await app.$("h1=Squad").waitForDisplayed();
   // Only the real app has the rules that say which pictures may load.
   await app.waitUntil(() =>
     app.execute(() => {
@@ -165,6 +167,45 @@ async function checkTournaments(app: WebdriverIO.Browser, team: string): Promise
   console.log(`the league has ${teams} teams and ${days} match days`);
 }
 
+/** The day on Home, which is its title. */
+async function dayOnHome(app: WebdriverIO.Browser): Promise<string> {
+  await app.$("h2=Next match").waitForDisplayed({ timeout: 20_000 });
+  return app.$("h1").getText();
+}
+
+/** Every day is saved, and only the last ones stay beside the first day. */
+function checkAutomaticSaves(): void {
+  const saves = readdirSync(join(data, "saves")).filter((name) => name.endsWith(".sqlite"));
+  if (saves.length !== 4) {
+    throw new Error(`expected the first day and three more saves, found: ${saves.join(", ")}`);
+  }
+  console.log("the first day and the last three days are saved");
+}
+
+/** spec: LOOP-001 and spec: MTCH-007. Returns the day of the match. */
+async function playFirstMatch(app: WebdriverIO.Browser, team: string): Promise<string> {
+  await app.$("nav").$("a*=Home").click();
+  const first = await dayOnHome(app);
+  await app.$("header").$("button*=Continue").click();
+  await app.$("header").$("button*=Play match").waitForDisplayed({ timeout: 20_000 });
+  const day = await dayOnHome(app);
+  if (day === first) {
+    throw new Error(`time didn't move from ${first}`);
+  }
+  await app.$("header").$("button*=Play match").click();
+  await app.$("h2*=What you know about").waitForDisplayed({ timeout: 20_000 });
+  await app.$("footer").$("button*=Play").click();
+  await app.$("h2=What changed").waitForDisplayed({ timeout: 20_000 });
+  const title = await app.$("h1").getText();
+  if (!/You (won|lost)/.test(title)) {
+    throw new Error(`the match ended with "${title}"`);
+  }
+  console.log(`${team} played on ${day}: ${title.trim()}`);
+  checkAutomaticSaves();
+  await app.$("footer").$("button*=Back to Home").click();
+  return dayOnHome(app);
+}
+
 const theme = (app: WebdriverIO.Browser) => app.$("html").getAttribute("data-theme");
 
 /** Chooses the theme that the system doesn't have, and returns it. */
@@ -178,15 +219,21 @@ async function chooseOtherTheme(app: WebdriverIO.Browser): Promise<string> {
 }
 
 /** spec: SETT-001 and spec: GAME-006 */
-async function checkRestart(chosen: string, team: string): Promise<void> {
+async function checkRestart(chosen: string, team: string, day: string): Promise<void> {
   await withGame(async (app) => {
     if ((await theme(app)) !== chosen) {
       throw new Error(`the game forgot the ${chosen} theme`);
     }
     console.log(`the game remembers the ${chosen} theme after a restart`);
     await app.$("button*=Resume").click();
+    const today = await dayOnHome(app);
+    // Today's match is over, so time moves on.
+    await app.$("header").$("button*=Continue").waitForDisplayed();
+    if (today !== day) {
+      throw new Error(`the career was on ${day}, and is on ${today} after a restart`);
+    }
     await checkSquad(app, team);
-    console.log("the career goes on after a restart");
+    console.log(`the career goes on after a restart, on ${today}`);
   });
 }
 
@@ -214,7 +261,7 @@ async function checkLoadGame(team: string): Promise<void> {
     await app.$("[role=dialog]").$("button*=Rename").click();
     await app.$("button*=Before the derby").waitForDisplayed();
     await app.$("footer").$("button*=Load").click();
-    await app.$("h1=Squad").waitForDisplayed({ timeout: 20_000 });
+    await dayOnHome(app);
     await checkSquad(app, team);
     console.log("a renamed save loads");
   });
@@ -296,12 +343,14 @@ try {
   await waitForDriver();
   let chosen = "";
   let team = "";
+  let day = "";
   await withGame(async (app) => {
     team = await startCareer(app);
     await checkTournaments(app, team);
+    day = await playFirstMatch(app, team);
     chosen = await chooseOtherTheme(app);
   });
-  await checkRestart(chosen, team);
+  await checkRestart(chosen, team, day);
   await checkLoadGame(team);
   await checkQuit();
   checkFolders();

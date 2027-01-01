@@ -24,7 +24,7 @@ interface ShellProps {
   /** The address of the page in use. */
   readonly current: string;
   readonly team: Pick<TeamSummary, "name" | "logo">;
-  readonly detail: string;
+  readonly detail: ReactNode;
   /** Icon buttons in the top bar. */
   readonly tools: ReactNode;
   /** The one button that moves the game on. */

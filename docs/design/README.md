@@ -66,6 +66,7 @@ One family, **Geist**, in weights 400, 500 and 600. The game works offline, so t
 
 | Size / line | Use |
 |---|---|
+| 44 / 48, 600 | The score of a match, on its own page |
 | 26 / 32, 600 | Page title |
 | 22 / 28, 600 | A person's or team's name, a big number |
 | 18 / 24, 600 | Section, dialog title |
@@ -194,6 +195,13 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ![A thread on a phone](mockups/news-thread-compact-dark.webp)
 
 ### Match day
+
+The first version has these pages. They show only what the game can already do, and grow into the ones below:
+
+![The first version: Home, before the match, and the result](mockups/first-match-dark.webp)
+![The first version on a phone](mockups/first-match-compact-dark.webp)
+
+The full design:
 
 ![Home on a match day](mockups/home-match-day-dark.webp)
 ![Before the match](mockups/match-day-dark.webp)

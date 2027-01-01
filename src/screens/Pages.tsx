@@ -4,17 +4,19 @@
 
 import { useLocalization } from "@fluent/react";
 import type { ReactNode } from "react";
-import type { Settings as UserSettings } from "../bindings";
+import type { Career, Settings as UserSettings } from "../bindings";
 import { CareerShell } from "../components/CareerShell";
 import { Button } from "../components/ui/Button";
 import { ErrorState } from "../components/ui/States";
 import { useAddress } from "../hooks/useAddress";
 import { useCareer } from "../hooks/useCareer";
 import { useTitleFocus } from "../hooks/useTitleFocus";
-import { TOURNAMENTS, tournamentIn } from "../lib/address";
+import { HOME, MATCH, open, SQUAD, TOURNAMENTS, tournamentIn } from "../lib/address";
 import type { Theme } from "../lib/theme";
+import { Home } from "./home/Home";
 import { LoadGame } from "./load-game/LoadGame";
 import { MainMenu } from "./MainMenu";
+import { Match } from "./match/Match";
 import { NewGame } from "./new-game/NewGame";
 import { Settings, type SettingsInUse } from "./Settings";
 import { Squad } from "./Squad";
@@ -30,18 +32,16 @@ interface PagesProps {
   readonly notice: ReactNode;
 }
 
-function open(address: string): void {
-  window.location.hash = address;
-}
-
 /** A page that needs a career, if the address names one. */
-function careerPageAt(address: string): ReactNode {
+function careerPageAt(address: string, career: Career): ReactNode {
   const tournament = tournamentIn(address);
   if (tournament !== undefined) {
     return <Tournament id={tournament} />;
   }
   switch (address) {
-    case "#/squad":
+    case HOME:
+      return <Home career={career} />;
+    case SQUAD:
       return <Squad />;
     case TOURNAMENTS:
       return <Tournaments />;
@@ -62,15 +62,18 @@ export function Pages({ settings, onSettingsChange, theme, onThemeSwitch, notice
     return null;
   }
   const frame = { theme, onThemeSwitch, onLeave: () => open("") };
-  const play = () => open("/squad");
+  const play = () => open(HOME);
   if (address === "#/new") {
     return <NewGame {...frame} onStarted={play} />;
   }
   if (address === "#/load") {
     return <LoadGame {...frame} onLoaded={play} onNewGame={() => open("/new")} />;
   }
+  if (address === MATCH && career.data) {
+    return <Match theme={theme} onThemeSwitch={onThemeSwitch} />;
+  }
   const isSettings = address === "#/settings";
-  const careerPage = career.data ? careerPageAt(address) : undefined;
+  const careerPage = career.data ? careerPageAt(address, career.data) : undefined;
   if (!isSettings && !careerPage) {
     return (
       <MainMenu

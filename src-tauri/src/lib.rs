@@ -9,6 +9,7 @@ mod commands;
 mod file_window;
 #[cfg(target_os = "linux")]
 mod linux_graphics;
+mod matches;
 mod new_game;
 #[cfg(desktop)]
 mod options;
@@ -36,11 +37,11 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
             commands::get_squad,
             commands::get_tournaments,
             commands::get_tournament,
-            commands::get_next_match,
-            commands::get_match_today,
-            commands::get_rival_pictures,
-            commands::go_on,
-            commands::play_match,
+            matches::get_next_match,
+            matches::get_match_today,
+            matches::get_rival_pictures,
+            matches::go_on,
+            matches::play_match,
             commands::get_squad_pictures,
             commands::open_photo,
             commands::save_settings,

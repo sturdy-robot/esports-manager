@@ -35,7 +35,8 @@ test("has the logo, the buttons in order and the version, and is accessible", as
 
 test("resumes the career in progress", async ({ page }) => {
   await button(page, "Resume").press("Enter");
-  await expect(page.getByRole("heading", { level: 1, name: "Squad" })).toBeFocused();
+  const today = page.getByRole("heading", { level: 1, name: /10 February|February 10/ });
+  await expect(today).toBeFocused();
 });
 
 test("outside a career there is nothing to resume", async ({ page }) => {

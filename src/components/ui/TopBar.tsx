@@ -8,8 +8,8 @@ import { Crest } from "./Crest";
 
 interface TopBarProps {
   readonly team: Pick<TeamSummary, "name" | "logo">;
-  /** One fact about now, such as the date. */
-  readonly detail: string;
+  /** What is true now, such as the date. */
+  readonly detail: ReactNode;
   /** With very large text, the name says enough. */
   readonly showCrest: boolean;
   /** Icon buttons, and the main button when the window is wide. */
@@ -23,7 +23,7 @@ export function TopBar({ team, detail, showCrest, children }: TopBarProps) {
       {showCrest && <Crest logo={team.logo} />}
       <div className="min-w-0 grow basis-24">
         <p className="break-words font-semibold text-card">{team.name}</p>
-        <p className="break-words text-muted first-letter:uppercase">{detail}</p>
+        <div className="break-words text-muted">{detail}</div>
       </div>
       <div className="ms-auto flex items-center gap-4">{children}</div>
     </header>
