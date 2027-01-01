@@ -283,6 +283,7 @@ mod tests {
                     name: name("Us"),
                     tag: Tag::new("US").unwrap(),
                     region: "region:brazil".parse().unwrap(),
+                    colour: None,
                 },
                 logo: None,
                 today: "2027-02-10".parse().unwrap(),

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use crate::{Id, Kind, Name};
+use crate::{Colour, Id, Kind, Name};
 
 /// Marks the id of a region.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -31,6 +31,8 @@ pub struct Team {
     pub tag: Tag,
     /// Where it plays.
     pub region: RegionId,
+    /// The main colour of its logo, if the package says.
+    pub colour: Option<Colour>,
 }
 
 /// Two to four capital letters or digits, such as `JAC`.

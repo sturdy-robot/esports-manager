@@ -27,24 +27,24 @@ impl fmt::Display for Key {
 
 /// At least one thing, in an order that matters. Each has its own key.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Keyed<T>(Vec<(Key, T)>);
+pub struct Keyed<T, K = Key>(Vec<(K, T)>);
 
 /// Why a list isn't a [`Keyed`].
 #[derive(Debug, PartialEq, Eq)]
-pub enum NotKeyed {
+pub enum NotKeyed<K = Key> {
     /// It has nothing.
     Empty,
     /// Two things have this key.
-    Repeated(Key),
+    Repeated(K),
 }
 
-impl<T> Keyed<T> {
+impl<T, K: Clone + PartialEq> Keyed<T, K> {
     /// Makes the list.
     ///
     /// # Errors
     ///
     /// Returns what is wrong if it is empty or repeats a key.
-    pub fn new(things: Vec<(Key, T)>) -> Result<Self, NotKeyed> {
+    pub fn new(things: Vec<(K, T)>) -> Result<Self, NotKeyed<K>> {
         if things.is_empty() {
             return Err(NotKeyed::Empty);
         }
@@ -60,14 +60,14 @@ impl<T> Keyed<T> {
 
     /// The thing with this key.
     #[must_use]
-    pub fn get(&self, key: &Key) -> Option<&T> {
+    pub fn get(&self, key: &K) -> Option<&T> {
         self.iter()
             .find(|(other, _)| *other == key)
             .map(|(_, thing)| thing)
     }
 
     /// Everything, in order.
-    pub fn iter(&self) -> impl Iterator<Item = (&Key, &T)> {
+    pub fn iter(&self) -> impl Iterator<Item = (&K, &T)> {
         self.0.iter().map(|(key, thing)| (key, thing))
     }
 }

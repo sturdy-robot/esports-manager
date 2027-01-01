@@ -4,12 +4,13 @@
 
 //! Time moves forward, one day after the other.
 
-use domain::Weekday;
+use domain::{Score, Weekday};
 
 use crate::feelings::Feelings;
-use crate::results::{play_all, plays_on};
+use crate::newsroom;
+use crate::results::{DayResult, play_all, plays_on};
 use crate::talks::{last_chances, leave_unanswered, someone_waits, who_asks};
-use crate::{BrokenSave, NotMoved, Now, Save, Step, Timeline};
+use crate::{BrokenSave, MatchId, NotMoved, Now, Save, Step, Timeline};
 
 /// Time stops after this many days even if nothing needs the user, so it can
 /// never run forever.
@@ -62,7 +63,8 @@ pub fn play_match(career: &impl Timeline) -> Result<(), NotMoved> {
         let mut feelings = Feelings::read(save)?;
         let results = play_all(save, today, &mut feelings)?;
         Ok(Some(Step {
-            results,
+            articles: newsroom::about_matches(save, today, &results)?,
+            results: scores(results),
             ..feelings.step(today)
         }))
     })
@@ -83,11 +85,17 @@ fn next_day(save: &mut dyn Save) -> Result<Option<Step>, BrokenSave> {
     let endings = leave_unanswered(save, today, &mut feelings)?;
     feelings.sleep(tomorrow);
     Ok(Some(Step {
-        results,
+        articles: newsroom::at_night(save, today, &results)?,
+        results: scores(results),
         asked: who_asks(save, today, tomorrow)?,
         endings,
         ..feelings.step(tomorrow)
     }))
+}
+
+fn scores(results: Vec<DayResult>) -> Vec<(MatchId, Score)> {
+    let pair = |result: DayResult| (result.due.id, result.score);
+    results.into_iter().map(pair).collect()
 }
 
 /// Whether time stops today. When the team has no match ahead, it stops every

@@ -1,0 +1,74 @@
+<!--
+SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+<rect width="800" height="400" fill="#272c31"/>
+<path fill="#343a41" d="M0 0h340L0 202zM800 400H455l345-205z"/>
+<path fill="var(--a)" fill-opacity=".36" d="M0 0h275L0 311z"/>
+<path fill="var(--b)" fill-opacity=".36" d="M800 400H535l265-316z"/>
+<path stroke="#0e1012" stroke-width="3" opacity=".55" d="M0 45h800M0 355h800M80 0v400M720 0v400"/>
+<g transform="rotate(-8 100 200)">
+<path fill="#101215" d="M3 132l23-23h125l21 25v172H18L3 290z"/>
+<path fill="#20252a" d="M28 122l23-17h118v175H50l-22-19z"/>
+<path fill="#383e45" d="M40 128l16-12h105v141H52l-12-15z"/>
+<path fill="#292f35" d="M57 121h101v124H57z"/>
+<path fill="var(--a)" d="M7 108l16-13h17v178H23L7 261zM62 122h8v122h-8z"/>
+<path fill="#0e1012" d="M17 110l14-9v165l-14-10zM55 90h79v22H55zM55 259h79v22H55z"/>
+<path fill="#4a525b" d="M55 90h79v6H55zM55 259h79v6H55z"/>
+</g>
+<g transform="rotate(186 700 200)">
+<path fill="#101215" d="M604 97l23-20h128l20 28v163H617l-13-18z"/>
+<path fill="#20252a" d="M628 122l23-17h118v175H650l-22-19z"/>
+<path fill="#383e45" d="M640 128l16-12h105v141H652l-12-15z"/>
+<path fill="#292f35" d="M657 121h101v124H657z"/>
+<path fill="var(--b)" d="M607 108l16-13h17v178h-17l-16-12zM662 122h8v122h-8z"/>
+<path fill="#0e1012" d="M617 110l14-9v165l-14-10zM655 90h79v22h-79zM655 259h79v22h-79z"/>
+<path fill="#4a525b" d="M655 106h79v6h-79zM655 275h79v6h-79z"/>
+</g>
+<path fill="#0e1012" d="M121 35h558v337l-23 28H144l-23-28z"/>
+<path fill="#353b41" d="M137 16h526l13 15v323l-17 16H141l-17-16V31z"/>
+<path fill="#191d21" d="M137 20h526l13 15v313l-17 16H141l-17-16V35z"/>
+<path fill="#20252a" d="M124 35l13-15h471L124 268z"/>
+<path fill="#15191c" d="M676 142v206l-17 16H249z"/>
+<path fill="var(--a)" d="M137 20h233l-15 6H140l-10 11v281l-6 5V35z"/>
+<path fill="var(--b)" d="M676 78v270l-17 16H415l14-6h227l14-12V83z"/>
+<path fill="var(--a)" fill-opacity=".18" d="M48 115l66 1 10 56-59 84zM124 326l103 38h-86l-17-16z"/>
+<path fill="var(--b)" fill-opacity=".19" d="M676 258l66-109 16 142-82-9zM676 90v106l-59-93z"/>
+<g transform="rotate(12 226 59)">
+<path fill="#0e1012" d="M124 0h229v109H124z"/>
+<path fill="var(--a)" d="M121-17h217v111H121z"/>
+<path fill="#30363c" d="M125-13h213V87H125z"/>
+<path fill="#424950" d="M136-10h192v91H136z"/>
+<path fill="#4a525b" d="M142-16h183v88H142z"/>
+<path fill="#252b31" d="M142-16h26v88h-26zM182 1h117v5H182zM182 12h86v3h-86zM182 24h118v2H182zM182 31h118v2H182zM182 38h73v2h-73zM182 57h45v2h-45zM249 57h48v2h-48z"/>
+<path fill="var(--a)" d="M138 28h23v19h-23z"/>
+<path fill="#0e1012" d="M201-7h52v16h-52z"/>
+<path fill="#393f47" d="M205 3h44v3h-44z"/>
+</g>
+<g transform="rotate(-12 551 348)">
+<path fill="#0e1012" d="M453 307h211v130H453z"/>
+<path fill="var(--b)" d="M445 302h212v126H445zM624 292h33v15h-33z"/>
+<path fill="#30363d" d="M449 306h203v104H449z"/>
+<path fill="#3d444b" d="M459 311h186v107H459z"/>
+<path fill="#4a525b" d="M465 314h176v100H465z"/>
+<path fill="#262b30" d="M478 328h63v6h-63zM478 343h148v2H478zM478 350h148v2H478zM478 357h121v2H478zM478 364h142v2H478zM478 388h55v2h-55zM566 388h54v2h-54z"/>
+<path fill="var(--b)" d="M630 381h23v12h-23z"/>
+</g>
+<g transform="translate(145 273) rotate(25) scale(1.12)">
+<path fill="#0e1012" d="M0 7l21-9h147v16H21z"/>
+<path fill="#4a525b" d="M0 0l24-6h140V6H24z"/>
+<path fill="#0e1012" d="M0 0l17-1v2zM27-7h137V7H27z"/>
+<path fill="#353c43" d="M29-5h127v3H29z"/>
+<path fill="var(--a)" d="M49-7h4V7h-4zM108-8h5V8h-5zM120-3h39v3h-39z"/>
+</g>
+<g transform="translate(2 12) rotate(12 616 35)">
+<path fill="#0e1012" d="M512-52h206v123H512zM581 64h69v25h-69z"/>
+<path fill="#30363d" d="M516-54h198V58H516z"/>
+<path fill="#191d21" d="M523-47h184v96H523zM591 66h49v14h-49z"/>
+<path fill="#393f46" d="M528-47h174v87H528zM585 71h4v12h53V71h4v16h-61z"/>
+<path stroke="#22272c" stroke-width="5" d="M564 0v32M577 0v32M590 0v32M603 0v32M616 0v32M629 0v32M642 0v32M655 0v32M668 0v32"/>
+<path fill="var(--b)" d="M540-20h13v78h-13zM678-20h13v78h-13zM539 59h16v6h-16zM676 59h16v6h-16z"/>
+</g>
+</svg>

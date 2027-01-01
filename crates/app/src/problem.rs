@@ -101,12 +101,37 @@ pub enum Reason {
     Stage(BadStage),
     /// Something is wrong with a picture.
     Picture(BadPicture),
+    /// Something is wrong with a story or a scene.
+    News(BadNews),
     /// Every skill of a role has a weight of zero.
     NoWeights,
     /// No package says when a career starts.
     NoStart,
     /// No package has a background for the user's coach.
     NoBackground,
+}
+
+/// What is wrong with a story or a scene.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub enum BadNews {
+    /// The portal doesn't write this kind of news.
+    OtherPortal {
+        /// The portal.
+        portal: String,
+        /// The kind of the story.
+        kind: String,
+        /// The kinds that the portal writes.
+        writes: Vec<String>,
+    },
+    /// Only a scene for results can be for one event.
+    EventWithoutMatch,
+    /// Satire has no loser to be hard on.
+    HarshSatire,
+    /// The article is empty or too long.
+    Paragraphs {
+        /// The most it can have.
+        most: usize,
+    },
 }
 
 /// What is wrong with a picture.
@@ -118,6 +143,8 @@ pub enum BadPicture {
     Unknown,
     /// A team's logo is a picture of another kind.
     LogoNotSvg(String),
+    /// A scene isn't an SVG twice as wide as it is high.
+    NotAScene(String),
     /// The sides of a picture of pixels aren't the same.
     NotSquare {
         /// How wide it is, in pixels.
@@ -180,6 +207,16 @@ pub enum Rule {
         /// The longest one, in characters.
         most: usize,
     },
+    /// [`domain::Headline`].
+    Headline {
+        /// The longest one, in characters.
+        most: usize,
+    },
+    /// [`domain::Paragraph`].
+    Paragraph {
+        /// The longest one, in characters.
+        most: usize,
+    },
     /// [`domain::Tag`].
     Tag,
     /// [`domain::Skill`].
@@ -209,6 +246,16 @@ pub enum Rule {
     Country,
     /// [`domain::Language`].
     Language,
+    /// [`domain::Locale`].
+    Locale,
+    /// [`domain::Colour`].
+    Colour,
+    /// [`domain::PortalId`].
+    PortalId,
+    /// [`domain::SceneId`].
+    SceneId,
+    /// [`domain::StoryId`].
+    StoryId,
     /// [`domain::RegionId`].
     RegionId,
     /// [`domain::BackgroundId`].

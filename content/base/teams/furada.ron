@@ -9,6 +9,7 @@
             tag: "FRD",
             logo: "teams/furada.svg",
             region: "region:brazil",
+            colour: "#d9985c",
         ),
     },
     players: {

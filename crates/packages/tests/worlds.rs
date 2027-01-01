@@ -230,6 +230,9 @@ fn a_misspelled_list_shows_the_real_ones() {
         "players",
         "backgrounds",
         "tournaments",
+        "portals",
+        "scenes",
+        "stories",
     ]
     .map(str::to_owned)
     .to_vec();

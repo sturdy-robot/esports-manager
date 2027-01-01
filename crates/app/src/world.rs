@@ -5,8 +5,8 @@
 use std::collections::BTreeMap;
 
 use domain::{
-    Background, BackgroundId, Id, Kind, Name, Personality, PlayerId, Region, RegionId, StartDates,
-    Team, TeamId, Tournament, TournamentId,
+    Background, BackgroundId, Id, Kind, Name, Personality, PlayerId, Portal, PortalId, Region,
+    RegionId, Scene, SceneId, StartDates, Story, StoryId, Team, TeamId, Tournament, TournamentId,
 };
 
 use crate::{Image, Problem, Version};
@@ -60,8 +60,24 @@ pub struct World {
     pub pictures: BTreeMap<PlayerId, Image>,
     /// What the players are like of whom a package says it.
     pub personalities: BTreeMap<PlayerId, Personality>,
+    /// What the news is made of.
+    pub news: News,
     /// What belongs to the genre (ADR 0002).
     pub genre: GenreContent,
+}
+
+/// What the news is made of. A world can have none.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct News {
+    /// Every site.
+    pub portals: BTreeMap<PortalId, Portal>,
+    /// The logos of the portals that have one.
+    pub portal_logos: BTreeMap<PortalId, Svg>,
+    /// What each drawing is for, and the drawing. It has the two colours as
+    /// `var(--a)` and `var(--b)`.
+    pub scenes: BTreeMap<SceneId, (Scene, Svg)>,
+    /// Every story. Its portal is there and writes its kind of news.
+    pub stories: BTreeMap<StoryId, Story>,
 }
 
 /// The text of an SVG picture.
@@ -115,6 +131,7 @@ pub fn validate(source: &impl WorldSource) -> Result<WorldSummary, Vec<Problem>>
         tournament_logos: _,
         pictures: _,
         personalities: _,
+        news: _,
         genre: GenreContent::Moba(moba),
     } = source.load()?;
     Ok(WorldSummary {

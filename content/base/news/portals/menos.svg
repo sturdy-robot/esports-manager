@@ -1,0 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path fill="#ffda09" d="M21 4H64L54 51L43 60H0L10 13Z"/>
+  <path fill="#151416" d="M12 23H21L13 41H8ZM25 23H56L52 41H17Z"/>
+</svg>

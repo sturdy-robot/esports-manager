@@ -40,7 +40,7 @@ How the files of a world are laid out, and what the game says when one of them i
 - **A team's logo is an SVG file of the same package,** written as its path from the package's folder: `logo: "teams/jacare.svg"`. A logo can't be over 100 KB, because every save keeps a copy. A file that isn't an SVG picture is a problem.
 - **A person's picture is a PNG, JPEG, WebP or SVG file of the same package.** It is square, at most 512 × 512 pixels and 100 KB, for the same reason as a logo. The game reports a picture that breaks this and doesn't change the modder's file.
 - **A portal's logo follows the rules of a team's logo.**
-- **A scene is an SVG file of at most 100 KB, twice as wide as it is high.** It writes its two team colours as `var(--a)` and `var(--b)`, and the game fills them in. The other colours are its own. Its middle stays dark and calm, because logos and a score go on top of it, and it has no words.
+- **A scene is an SVG file of at most 100 KB, twice as wide as it is high.** It writes its two team colours as `var(--a)` and `var(--b)`, and the game fills them in. `var(--a)` is the winner's, on the left. The other colours are its own. Its middle stays dark and calm, because logos and a score go on top of it, and it has no words.
 - What is in the file says its kind, not its name. An SVG has no size in pixels, so the game only checks that it isn't over 100 KB, and shows its middle if it isn't square.
 - The World Editor shrinks a larger picture when the user adds it, in the same way as [the coach's own](new-game.md#the-coachs-picture).
 - The game shows a logo or an SVG picture as an image, so one from a mod can't run scripts or load anything.
@@ -76,7 +76,7 @@ How the files of a world are laid out, and what the game says when one of them i
 
 ## Moddable data
 
-This version reads regions, teams, players, roles, backgrounds and tournaments. Points, teams from other tournaments and next season's teams come with the events that need them. Main colours, portals, scenes, stories, champions, mastery tiers and translations come next, each with the screen that uses it.
+This version reads regions, teams, players, roles, backgrounds, tournaments, portals, scenes and stories. Points, teams from other tournaments and next season's teams come with the events that need them. Champions, mastery tiers and translations come next, each with the screen that uses it.
 
 - **Region:** its name. New Game groups the teams by region.
 - **Team:** name, a tag of two to four capital letters or digits, its region, a main colour such as `"#e5203a"`, and a logo if it has one. News scenes use the colour, and a team without one gets grey. A square logo looks best. It must read well at 24 pixels, on dark and on light.

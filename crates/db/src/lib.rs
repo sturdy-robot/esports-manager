@@ -11,6 +11,8 @@ mod exchange;
 mod feelings;
 mod file;
 mod moba_rows;
+mod news;
+mod news_rows;
 mod picture_rows;
 mod read;
 mod rows;

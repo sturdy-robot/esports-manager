@@ -9,6 +9,7 @@
             tag: "KDS",
             logo: "teams/kade_stars.svg",
             region: "region:brazil",
+            colour: "#b98cff",
         ),
     },
     players: {

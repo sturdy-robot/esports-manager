@@ -9,6 +9,7 @@
             tag: "MAE",
             logo: "teams/maen.svg",
             region: "region:brazil",
+            colour: "#ef2940",
         ),
     },
     players: {

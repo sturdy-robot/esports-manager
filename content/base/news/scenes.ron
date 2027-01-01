@@ -1,0 +1,43 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// The drawings behind the articles. One with an event is only for that event.
+(
+    scenes: {
+        "scene:arena": (picture: "news/scenes/arena.svg", kind: Results),
+        "scene:desk": (picture: "news/scenes/desk.svg", kind: Results),
+        "scene:sweep": (picture: "news/scenes/sweep.svg", kind: Results, event: Sweep),
+        "scene:upset": (picture: "news/scenes/upset.svg", kind: Results, event: Upset),
+        "scene:marathon": (picture: "news/scenes/marathon.svg", kind: Results, event: Close),
+        "scene:empty": (picture: "news/scenes/empty.svg", kind: Results, event: LosingStreak),
+        "scene:contract": (picture: "news/scenes/contract.svg", kind: Transfers),
+        "scene:departure": (picture: "news/scenes/departure.svg", kind: Transfers),
+        "scene:jersey": (picture: "news/scenes/jersey.svg", kind: Transfers),
+        "scene:airport": (picture: "news/scenes/airport.svg", kind: Transfers),
+        "scene:locker": (picture: "news/scenes/locker.svg", kind: Transfers),
+        "scene:keyhole": (picture: "news/scenes/keyhole.svg", kind: Rumours),
+        "scene:board": (picture: "news/scenes/board.svg", kind: Rumours),
+        "scene:phone": (picture: "news/scenes/phone.svg", kind: Rumours),
+        "scene:patch": (picture: "news/scenes/patch.svg", kind: Patches),
+        "scene:forge": (picture: "news/scenes/forge.svg", kind: Patches),
+        "scene:scales": (picture: "news/scenes/scales.svg", kind: Patches),
+        "scene:lab": (picture: "news/scenes/lab.svg", kind: Patches),
+        "scene:map": (picture: "news/scenes/map.svg", kind: Patches),
+        "scene:trophy": (picture: "news/scenes/trophy.svg", kind: Awards),
+        "scene:medal": (picture: "news/scenes/medal.svg", kind: Awards),
+        "scene:throne": (picture: "news/scenes/throne.svg", kind: Awards),
+        "scene:carpet": (picture: "news/scenes/carpet.svg", kind: Awards),
+        "scene:armchairs": (picture: "news/scenes/armchairs.svg", kind: Interviews),
+        "scene:press": (picture: "news/scenes/press.svg", kind: Interviews),
+        "scene:booth": (picture: "news/scenes/booth.svg", kind: Interviews),
+        "scene:bush": (picture: "news/scenes/bush.svg", kind: Satire),
+        "scene:duck": (picture: "news/scenes/duck.svg", kind: Satire),
+        "scene:fridge": (picture: "news/scenes/fridge.svg", kind: Satire),
+        "scene:fire": (picture: "news/scenes/fire.svg", kind: Satire),
+        "scene:stream": (picture: "news/scenes/stream.svg", kind: Community),
+        "scene:watchparty": (picture: "news/scenes/watchparty.svg", kind: Community),
+        "scene:street": (picture: "news/scenes/street.svg", kind: Community),
+        "scene:skyline": (picture: "news/scenes/skyline.svg", kind: Community),
+    },
+)

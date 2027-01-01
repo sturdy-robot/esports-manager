@@ -23,6 +23,7 @@ pub(crate) fn save(tournament: Tournament, games: &[Game<'_>]) -> OneTeam {
             name: Name::new(id).unwrap(),
             tag: Tag::new("TM").unwrap(),
             region: "region:brazil".parse().unwrap(),
+            colour: None,
         };
         (id.parse().unwrap(), team)
     };

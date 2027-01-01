@@ -12,7 +12,7 @@ use domain::{
 };
 
 use super::{BrokenSave, KeptMatch, KeptTournament, Now, Save};
-use crate::{DueMatch, GenreContent, Image, KeptTalk, Svg};
+use crate::{DueMatch, GenreContent, Image, KeptArticle, KeptTalk, News, NewsChoices, Svg};
 
 /// Ambition, loyalty, temper, work ethic, ego and sociability.
 pub(crate) fn personality(values: [i64; 6]) -> Personality {
@@ -56,6 +56,10 @@ pub(crate) struct OneTeam {
     pub(crate) matches: Vec<KeptMatch>,
     /// What nobody has played yet. None, until a test adds some.
     pub(crate) due: Vec<DueMatch>,
+    /// Nothing, until a test adds some.
+    pub(crate) news: NewsChoices,
+    /// What the news is made of, and what it wrote. The oldest comes first.
+    pub(crate) archive: (News, Vec<KeptArticle>),
 }
 
 impl OneTeam {
@@ -82,6 +86,7 @@ impl OneTeam {
                 name: Name::new("Us").unwrap(),
                 tag: Tag::new("US").unwrap(),
                 region: "region:brazil".parse().unwrap(),
+                colour: None,
             },
             logo,
             content,
@@ -96,6 +101,8 @@ impl OneTeam {
             tournaments: BTreeMap::new(),
             matches: Vec::new(),
             due: Vec::new(),
+            news: NewsChoices::default(),
+            archive: (News::default(), Vec::new()),
         }
     }
 }
@@ -181,6 +188,9 @@ impl Save for OneTeam {
         let own = games.filter(|game| [&game.teams.0, &game.teams.1].contains(&team));
         Ok(own.map(|game| game.date).min())
     }
+    fn news_choices(&mut self) -> Result<NewsChoices, BrokenSave> {
+        Ok(self.news.clone())
+    }
 }
 
 /// A save that is damaged everywhere.
@@ -254,6 +264,9 @@ impl Save for Broken {
     }
 
     fn next_match_day(&mut self, _: &TeamId) -> Result<Option<Date>, BrokenSave> {
+        Err(broken())
+    }
+    fn news_choices(&mut self) -> Result<NewsChoices, BrokenSave> {
         Err(broken())
     }
 }

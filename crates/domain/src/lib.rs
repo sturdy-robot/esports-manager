@@ -8,6 +8,7 @@
 
 mod chance;
 mod coach;
+mod colour;
 mod count;
 mod country;
 mod days;
@@ -16,7 +17,9 @@ mod hash;
 mod id;
 mod keyed;
 mod line;
+mod locale;
 mod morale;
+mod news;
 mod person;
 mod personality;
 mod skill;
@@ -29,6 +32,7 @@ mod variation;
 
 pub use chance::Chance;
 pub use coach::{Background, BackgroundId, BackgroundKind, Coach, Effect, PictureId, PictureKind};
+pub use colour::Colour;
 pub use count::{BestOf, Count};
 pub use country::Country;
 pub use days::days_later;
@@ -41,7 +45,13 @@ pub use jiff::civil::Date;
 pub use jiff::civil::Weekday;
 pub use keyed::{Key, Keyed, NotKeyed};
 pub use line::{About, Line, Name};
+pub use locale::Locale;
 pub use morale::{Morale, MoraleStep};
+pub use news::{
+    Candidate, Fill, Headline, MatchEvent, MatchFacts, NewsKind, Occasion, Paragraph, Part, Portal,
+    PortalId, PortalKind, Scene, SceneId, SceneKind, Story, StoryId, StoryKind, StoryText,
+    Template, Tone, has_satire, satire, scene_for, story_about,
+};
 pub use person::{Language, LanguageLevel, Person, Pronouns};
 pub use personality::{Description, Personality, Trait};
 pub use skill::{GeneralSkills, Skill};

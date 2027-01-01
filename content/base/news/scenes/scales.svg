@@ -1,0 +1,46 @@
+<!--
+SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+<rect x="0" y="0" width="800" height="400" fill="#121518"/>
+<polygon points="0,0 70,0 70,400 0,400" fill="#171a1e"/>
+<polygon points="140,0 210,0 210,400 140,400" fill="#171a1e"/>
+<polygon points="280,0 350,0 350,400 280,400" fill="#171a1e"/>
+<polygon points="420,0 490,0 490,400 420,400" fill="#171a1e"/>
+<polygon points="560,0 630,0 630,400 560,400" fill="#171a1e"/>
+<polygon points="700,0 770,0 770,400 700,400" fill="#171a1e"/>
+<polygon points="0,0 230,0 150,400 0,400" fill="var(--a)" fill-opacity="0.14"/>
+<polygon points="800,0 560,0 680,400 800,400" fill="var(--b)" fill-opacity="0.16"/>
+<polygon points="0,352 800,352 800,400 0,400" fill="#262b30"/>
+<polygon points="0,352 800,352 800,360 0,360" fill="#0b0d0f"/>
+<polygon points="200,110 600,110 600,300 200,300" fill="#14171a"/>
+<polygon points="200,110 470,110 200,250" fill="#1a1e21"/>
+<polygon points="376,352 424,352 412,60 388,60" fill="#3a4148" stroke="#0b0d0f" stroke-width="6" stroke-linejoin="round"/>
+<polygon points="400,352 424,352 412,60 400,60" fill="#23282d"/>
+<polygon points="300,376 500,376 470,346 330,346" fill="#4a525b" stroke="#0b0d0f" stroke-width="6" stroke-linejoin="round"/>
+<polygon points="400,376 500,376 470,346 400,346" fill="#2f353b"/>
+<path d="M108 104 L692 26" fill="none" stroke="#0b0d0f" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M108 104 L692 26" fill="none" stroke="#5d6671" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M108 101 L400 62" fill="none" stroke="var(--a)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M400 62 L692 23" fill="none" stroke="var(--b)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="400" cy="64" r="24" fill="#2f353b" stroke="#0b0d0f" stroke-width="6"/>
+<circle cx="400" cy="64" r="10" fill="#8a94a0"/>
+<path d="M112 106 L36 292 M112 106 L196 292" fill="none" stroke="#4a525b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M688 30 L610 184 M688 30 L772 184" fill="none" stroke="#4a525b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M66 280 L68 160 Q116 158 116 138 Q118 158 166 160 L168 230 Q160 272 116 294 Q72 272 66 230 Z" fill="#4a525b" stroke="#0b0d0f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M82 176 Q108 172 116 160 V276 Q86 260 82 226 Z" fill="var(--a)"/>
+<path d="M116 160 Q124 172 150 176 V226 Q146 260 116 276 Z" fill="var(--a)" fill-opacity="0.55"/>
+<circle cx="116" cy="212" r="17" fill="#23282d" stroke="#0b0d0f" stroke-width="5"/>
+<path d="M20 288 H212 Q196 332 116 332 Q36 332 20 288 Z" fill="#2f353b" stroke="#0b0d0f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M28 296 H204" fill="none" stroke="var(--a)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(650 164) rotate(-24)"><polygon points="-9,0 9,0 6,-62 0,-84 -6,-62" fill="#8a94a0" stroke="#0b0d0f" stroke-width="4" stroke-linejoin="round"/><polygon points="0,0 9,0 6,-62 0,-84" fill="var(--b)"/><rect x="-20" y="-2" width="40" height="9" fill="#4a525b" stroke="#0b0d0f" stroke-width="3"/><rect x="-6" y="7" width="12" height="26" fill="#2f353b" stroke="#0b0d0f" stroke-width="3"/></g>
+<g transform="translate(676 162) rotate(-8)"><polygon points="-9,0 9,0 6,-62 0,-84 -6,-62" fill="#8a94a0" stroke="#0b0d0f" stroke-width="4" stroke-linejoin="round"/><polygon points="0,0 9,0 6,-62 0,-84" fill="var(--b)"/><rect x="-20" y="-2" width="40" height="9" fill="#4a525b" stroke="#0b0d0f" stroke-width="3"/><rect x="-6" y="7" width="12" height="26" fill="#2f353b" stroke="#0b0d0f" stroke-width="3"/></g>
+<g transform="translate(704 162) rotate(8)"><polygon points="-9,0 9,0 6,-62 0,-84 -6,-62" fill="#8a94a0" stroke="#0b0d0f" stroke-width="4" stroke-linejoin="round"/><polygon points="0,0 9,0 6,-62 0,-84" fill="var(--b)"/><rect x="-20" y="-2" width="40" height="9" fill="#4a525b" stroke="#0b0d0f" stroke-width="3"/><rect x="-6" y="7" width="12" height="26" fill="#2f353b" stroke="#0b0d0f" stroke-width="3"/></g>
+<g transform="translate(732 164) rotate(24)"><polygon points="-9,0 9,0 6,-62 0,-84 -6,-62" fill="#8a94a0" stroke="#0b0d0f" stroke-width="4" stroke-linejoin="round"/><polygon points="0,0 9,0 6,-62 0,-84" fill="var(--b)"/><rect x="-20" y="-2" width="40" height="9" fill="#4a525b" stroke="#0b0d0f" stroke-width="3"/><rect x="-6" y="7" width="12" height="26" fill="#2f353b" stroke="#0b0d0f" stroke-width="3"/></g>
+<path d="M594 180 H788 Q772 224 691 224 Q610 224 594 180 Z" fill="#2f353b" stroke="#0b0d0f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M602 188 H780" fill="none" stroke="var(--b)" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="40,352 190,352 210,372 20,372" fill="var(--a)" fill-opacity="0.3"/>
+<polygon points="600,352 780,352 800,376 580,376" fill="var(--b)" fill-opacity="0.2"/>
+</svg>
