@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Bode Esports</title>
   <path fill="#ff5020" d="M2 16L15 10L32 13L49 10L62 16V38L32 64L2 38Z"/>
   <path fill="#201827" d="M16 25L22 19C19 10 10 10 0 19C3 1 20-6 32 10C44-6 61 1 64 19C54 10 45 10 42 19L48 25L64 23L55 32L47 33L41 42L40 52L36 50L32 60L28 50L24 52L23 42L17 33L9 32L0 23Z"/>
   <g fill="#fff3cd">

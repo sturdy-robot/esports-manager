@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+<title>Skyline</title>
 <rect x="0" y="0" width="800" height="400" fill="#0e1012"/>
 <polygon points="0,60 800,20 800,180 0,200" fill="#14171b"/>
 <polygon points="330,250 120,0 200,0 360,250" fill="var(--a)" fill-opacity="0.35"/>

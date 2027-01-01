@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Comma Esports</title>
   <circle cx="32" cy="32" r="31" fill="#3545ee"/>
   <path fill="#f5fcff" fill-rule="evenodd" d="M33 10C43 10 50 17 50 28C50 42 38 53 20 55C26 51 31 46 32 42C22 42 15 35 15 26C15 17 23 10 33 10ZM33 14C31 23 29 25 20 26C29 28 31 30 32 38C34 30 36 28 45 26C36 25 34 23 33 14Z"/>
 </svg>

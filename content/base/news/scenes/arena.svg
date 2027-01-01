@@ -4,6 +4,7 @@ SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+<title>Arena</title>
 <rect width="800" height="400" fill="#191d21"/>
 <path fill="#262c32" d="M0 0H800V304H624V105H176V304H0Z"/>
 <path fill="#111418" d="M0 0H800V25L616 109H184L0 25Z"/>
