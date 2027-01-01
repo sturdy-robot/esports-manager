@@ -189,6 +189,7 @@ fn a_file_of_another_program_is_not_ours() {
 fn a_save_that_lost_its_first_bytes_is_still_ours() {
     for (file, is_ours) in [
         ("00000000000000ff-1798675200000.sqlite", true),
+        ("00000000000000ff-1798675200000-2.sqlite", true),
         ("00000000000000ff-soon.sqlite", false),
         ("0000000000000ff-1798675200000.sqlite", false),
         ("the best of 2026-5.sqlite", false),

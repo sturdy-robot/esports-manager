@@ -180,12 +180,18 @@ fn saved_career(
         is_installed: installed.contains(&package.id),
     });
     Some(SavedCareer {
-        id: format!("{:016x}", newest.career),
+        id: career_id(newest.career),
         coach: newest.coach.to_string(),
         team: TeamSummary::new(&newest.team_id, &newest.team, newest.logo.as_ref()),
         world: world.collect(),
         saves: saves.iter().map(saved_game).collect(),
     })
+}
+
+/// How the page knows a career.
+#[must_use]
+pub fn career_id(career: u64) -> String {
+    format!("{career:016x}")
 }
 
 fn saved_game((id, save): &(String, SaveSummary)) -> SavedGame {

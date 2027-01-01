@@ -86,7 +86,8 @@ How a career begins, and how the user keeps it. [ADR 0004](../adr/0004-sqlite-sa
 - **A save opens without its world,** because New Game copied the world into it. The list says which world and version it came from, and whether that world is installed.
 - Deleting asks first, and names what is lost. **Delete career** deletes all of its saves, and says how many. Without its last save, a career is gone.
 - Exporting copies a save to a place that the user chooses. On a phone, that is the system's share menu.
-- Importing a save that is already there makes no copy. The game says so and selects it.
+  The game refuses its own folder, where a copy could replace another save.
+- Importing copies the file, so the user's own stays as it was. A save that is already there makes no second copy. The game says so and selects it. If the one there is damaged, the good copy comes in beside it.
 - The game only opens its own saves. It refuses any other file, and a save from a newer version of the game, without changing them.
 - **A damaged save never becomes a guess.** If a value can't be right, such as a skill of 0, the game says that it can't read the save, and the user can still use the rest of the game. The details name the value and whose it is, for a bug report.
 - **The list reads only what it shows,** so it opens fast with many long careers. Loading a save reads the whole squad first. If that fails, the save says why, and the career in progress doesn't change.
@@ -243,6 +244,18 @@ The [design language](../design/README.md#main-menu) has the pictures. In compac
 - **Given** a save that the user exported
 - **When** they import it while the game still has it
 - **Then** there is still one, and the game selects it
+
+### GAME-024: To another device
+
+- **Given** a save that the user exported
+- **When** they import it on a device without saves
+- **Then** the career is there, and Resume opens it
+
+### GAME-025: A good copy of a damaged save
+
+- **Given** a damaged save, and a copy from before the damage
+- **When** the user imports the copy
+- **Then** both are in the list, and the copy loads
 
 ## Open questions
 

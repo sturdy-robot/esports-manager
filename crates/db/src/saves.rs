@@ -17,7 +17,7 @@ const END: &str = "sqlite";
 
 /// The folder with every save, and the career in progress.
 pub struct Saves {
-    folder: PathBuf,
+    pub(crate) folder: PathBuf,
     /// Asks the outside world for the time and for new random numbers. Game
     /// code can't (ADR 0005).
     stamp: fn() -> io::Result<Stamp>,
@@ -25,7 +25,7 @@ pub struct Saves {
 }
 
 /// The career in progress.
-struct Open {
+pub(crate) struct Open {
     file: PathBuf,
     save: SaveFile,
 }
@@ -127,12 +127,20 @@ impl Saves {
         Ok(deleted?)
     }
 
-    fn open(&self) -> MutexGuard<'_, Result<Option<Open>, BrokenSave>> {
+    /// Opens the newest save if no career is in progress.
+    pub(crate) fn resume_if_idle(&self) {
+        let mut open = self.open();
+        if !matches!(&*open, Ok(Some(_))) {
+            *open = last(&self.folder).map_err(BrokenSave::from);
+        }
+    }
+
+    pub(crate) fn open(&self) -> MutexGuard<'_, Result<Option<Open>, BrokenSave>> {
         self.open.lock().unwrap_or_else(PoisonError::into_inner)
     }
 
     /// Looks for the save in the folder, so an id can't point anywhere else.
-    fn find(&self, wanted: &str) -> Result<PathBuf, SaveError> {
+    pub(crate) fn find(&self, wanted: &str) -> Result<PathBuf, SaveError> {
         let file = files(&self.folder)?
             .into_iter()
             .find(|file| id(file) == wanted);
@@ -155,7 +163,7 @@ impl Saves {
         };
         fs::create_dir_all(&self.folder).map_err(not_created)?;
         let stamp = (self.stamp)().map_err(not_created)?;
-        let file = self.folder.join(file_name(stamp));
+        let file = self.folder.join(file_name(stamp, 1));
         let beginning = Beginning {
             stamp,
             coach,
@@ -206,11 +214,11 @@ fn last(folder: &Path) -> Result<Option<Open>, SaveError> {
 }
 
 /// A file, and its save if that opens.
-type Found = (PathBuf, Result<SaveFile, SaveError>);
+pub(crate) type Found = (PathBuf, Result<SaveFile, SaveError>);
 
 /// Every save of this game, also the ones that don't open. A file of another
 /// program is not ours to show or delete.
-fn ours(folder: &Path) -> Result<Vec<Found>, SaveError> {
+pub(crate) fn ours(folder: &Path) -> Result<Vec<Found>, SaveError> {
     let saves = files(folder)?.into_iter().filter_map(|file| {
         let save = SaveFile::open(&file);
         let is_ours = !matches!(save, Err(SaveError::NotASave { .. })) || has_our_name(&file);
@@ -219,8 +227,14 @@ fn ours(folder: &Path) -> Result<Vec<Found>, SaveError> {
     Ok(saves.collect())
 }
 
-fn file_name(stamp: Stamp) -> String {
-    format!("{:016x}-{}.{END}", stamp.career, stamp.made)
+/// The second copy of a save is only there when the first one is damaged.
+pub(crate) fn file_name(stamp: Stamp, copy: u32) -> String {
+    let Stamp { career, made, .. } = stamp;
+    if copy == 1 {
+        format!("{career:016x}-{made}.{END}")
+    } else {
+        format!("{career:016x}-{made}-{copy}.{END}")
+    }
 }
 
 /// Whether only this game would name a file like that. It tells a save whose
@@ -231,12 +245,12 @@ fn has_our_name(file: &Path) -> bool {
         .is_some_and(|(career, made)| {
             career.len() == 16
                 && career.chars().all(|digit| digit.is_ascii_hexdigit())
-                && made.parse::<i64>().is_ok()
+                && made.split('-').all(|number| number.parse::<i64>().is_ok())
         })
 }
 
 /// What the page calls a save. It never becomes a path again.
-fn id(file: &Path) -> String {
+pub(crate) fn id(file: &Path) -> String {
     let name = file.file_name().unwrap_or_default();
     name.to_string_lossy().into_owned()
 }

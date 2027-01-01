@@ -55,6 +55,8 @@ pub enum SaveError {
     OtherVersion {
         /// The file.
         file: PathBuf,
+        /// Whether it has every table of this version, and then more.
+        is_newer: bool,
     },
     /// The tables couldn't be made or listed.
     #[error("can't prepare the tables")]
