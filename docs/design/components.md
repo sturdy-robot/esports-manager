@@ -108,6 +108,7 @@ In tables, lists and cards, `Morale`, `Form` and `Performance` show the icon alo
 | `BackLink` | Leaving a detail page | Says where it goes | Native link |
 | `Menu` | Actions that don't fit | Never the only way to something important | Radix Dropdown Menu |
 | `Dialog` | A decision that must be finished | Escape closes it, and a press outside doesn't. It fills a small window, with a cross in place of Cancel | Radix Dialog |
+| `Note` | How something that the user asked for went, such as an export | A tick, or a red warning, and a sentence. It stays at the top of the page until the next one | Live region |
 | `Question` | A short question over the page, such as a new name, or whether to delete something | For something that can't be undone, it names what is lost and the safe button has the focus. In a small window it is at the bottom, near the thumb | Radix Dialog |
 | `Sheet` | Filters and menus in compact | Rises from the bottom | Radix Dialog |
 | `Explanation` | A game term | A dotted line under the word. Works by click, touch and keyboard | Radix Popover |

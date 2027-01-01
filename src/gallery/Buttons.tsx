@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Banner } from "../components/ui/Banner";
 import { Button } from "../components/ui/Button";
 import { IconButton } from "../components/ui/IconButton";
+import { Note } from "../components/ui/Note";
 import { Questions } from "./Questions";
 
 export function Buttons() {
@@ -57,6 +58,8 @@ export function Buttons() {
           help={l10n.getString("gallery-save-help")}
           action={{ label: l10n.getString("state-retry"), icon: "retry", onPress: press }}
         />
+        <Note kind="done" text={l10n.getString("gallery-note")} />
+        <Note kind="error" text={l10n.getString("gallery-note-failed")} />
       </div>
       <p role="status" className="basis-full">
         {l10n.getString("gallery-pressed", { count })}

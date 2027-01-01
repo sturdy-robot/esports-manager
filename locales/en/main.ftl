@@ -398,6 +398,7 @@ saves-failed = The game couldn't look at your saves.
 saves-failed-help = Check that it can read its data folder, then try again.
 saves-none = No saves yet
 saves-none-help = Your careers appear here.
+saves-none-import = Your careers appear here. You can also bring a save from another device.
 saves-unreadable = Can't be read
 saves-unreadable-help = The game doesn't know whose career it is
 saves-files =
@@ -427,6 +428,7 @@ save-load = Load
 save-loading = Loading
 save-broken = The game can't read this save
 save-broken-help = This save may be damaged. You can still delete it.
+save-broken-export = This save may be damaged. You can still export it for a bug report, or delete it.
 save-copy = Copy the details
 save-copied = Copied.
 save-not-copied = The game couldn't copy it. Select the text and copy it yourself.
@@ -462,3 +464,27 @@ save-delete-all =
        *[other] Delete { $count } saves
     }
 save-not-deleted = The game couldn't delete everything. Check that it can write to its data folder, then try again.
+
+# Saves as files
+# The name of a new file
+save-file-name = { $coach }, { $team }, { DATETIME($day, day: "numeric", month: "long", year: "numeric") }
+save-export = Export
+save-exporting = Exporting
+save-export-title = Export this save
+# $file is the name of a file, here and below
+save-exported = Exported “{ $file }”.
+save-export-own-folder = That folder is the game's own, so a copy there could replace another save. Choose another folder.
+save-export-full = That disk is full, so the game exported nothing.
+save-export-refused = The game can't write there. Choose another folder.
+save-import = Import
+saves-import = Import a save
+save-importing = Importing
+save-imported = Imported “{ $name }” into { $coach }'s career.
+save-import-already = You already have “{ $name }” from { $coach }'s career. It is selected.
+save-import-not-a-save = “{ $file }” isn't a save of this game.
+save-import-newer = “{ $file }” comes from a newer version of the game. Update the game, then import it again.
+save-import-other-version = “{ $file }” comes from another version of the game, so this one can't read it.
+# $detail is in English
+save-import-damaged = The game can't read “{ $file }”. { $detail }
+save-import-full = The disk is full, so the game imported nothing.
+save-import-refused = The game couldn't copy “{ $file }”. Check that it can write to its data folder.

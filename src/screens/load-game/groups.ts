@@ -21,6 +21,12 @@ export interface Group {
   readonly rows: readonly Row[];
 }
 
+/** What the user picked, by id. It can be gone by now. */
+export interface Chosen {
+  readonly group?: string;
+  readonly row?: string;
+}
+
 /** What went wrong with the saves that the user tried to load, by their id. */
 export type Problems = Readonly<Record<string, string>>;
 
@@ -44,7 +50,7 @@ export function rowName(l10n: ReactLocalization, { id, save }: Row): string {
   return save ? titleText(l10n, save.title) : id;
 }
 
-function titleText(l10n: ReactLocalization, title: SaveTitle): string {
+export function titleText(l10n: ReactLocalization, title: SaveTitle): string {
   switch (title) {
     case "first_day":
       return l10n.getString("save-first-day");

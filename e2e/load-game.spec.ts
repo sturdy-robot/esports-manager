@@ -140,7 +140,7 @@ test("the details can be copied", async ({ page, context }) => {
   expect(copied).toBe("`00ff-5.sqlite` is from another version");
 });
 
-test("a save that says nothing can only be deleted", async ({ page }) => {
+test("a save that says nothing can't be loaded or renamed", async ({ page }) => {
   await open(page, "saves=unreadable");
   await pickCareer(page, /Can't be read/);
   await expect(button(page, "Load")).toBeDisabled();
@@ -247,6 +247,106 @@ test("a save that can't be deleted says so, and can be tried again", async ({ pa
   await expect(question.getByRole("alert")).toContainText("couldn't delete everything");
   await question.getByRole("button", { name: "Delete" }).click();
   await expect(question).toBeHidden();
+});
+
+// spec: GAME-024
+test("a save goes to a file that is named after the career", async ({ page }) => {
+  await open(page);
+  await save(page, /Before FURADA/).click();
+  await button(page, "Export").click();
+  await expect(page.getByText(/^Exported “.Rafa\.sqlite.”\.$/)).toBeVisible();
+  const exported = await page.evaluate(() => sessionStorage.getItem("exported"));
+  expect(exported).toMatch(/^before: .Rafa Moraes., .Jacaré Esports., .29 January 2027.$/);
+  await expect(button(page, "Export")).toBeFocused();
+  await expectAccessible(page);
+  await expectNothingClipped(page);
+  await expectTouchSized(page);
+});
+
+test("a file that can't be read keeps its name when it is exported", async ({ page }) => {
+  await open(page, "saves=unreadable");
+  await pickCareer(page, /Can't be read/);
+  await expect(page.getByText(/You can still export it for a bug report/)).toBeVisible();
+  await button(page, "Export").click();
+  await expect(page.getByText(/^Exported/)).toBeVisible();
+  const exported = await page.evaluate(() => sessionStorage.getItem("exported"));
+  expect(exported).toBe("00ff-5.sqlite: 00ff-5");
+});
+
+test("an imported save is selected", async ({ page }) => {
+  await open(page);
+  await button(page, "Import").click();
+  await expect(
+    page.getByText(/^Imported “.After the final.” into .Lia Prado.'s career\.$/),
+  ).toBeVisible();
+  await expect(save(page, /After the final.*12 June 2027.*Today, .10:12/)).toBeChecked();
+  await expect(button(page, "Import")).toBeFocused();
+  await expectAccessible(page);
+  await expectNothingClipped(page);
+
+  // The note goes when it isn't true any more.
+  await button(page, "Delete").click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText(/^Imported/)).toBeHidden();
+});
+
+// spec: GAME-023
+test("a save that is already there is selected", async ({ page }) => {
+  await open(page, "files=already");
+  await button(page, "Import").click();
+  await expect(
+    page.getByText(/^You already have “.Before FURADA.” from .Rafa Moraes.'s/),
+  ).toBeVisible();
+  await expect(save(page, /Before FURADA/)).toBeChecked();
+});
+
+for (const [files, name, text] of [
+  ["own_folder", "Export", /That folder is the game's own/],
+  ["full", "Export", /disk is full, so the game exported nothing/],
+  ["refused", "Export", /can't write there/],
+  ["not_a_save", "Import", /“.final\.sqlite.” isn't a save of this game/],
+  ["newer", "Import", /newer version of the game\. Update the game/],
+  ["other_version", "Import", /from another version of the game/],
+  ["damaged", "Import", /can't read “.final\.sqlite.”\. .`0` can't be the skill/],
+  ["full", "Import", /disk is full, so the game imported nothing/],
+  ["refused", "Import", /couldn't copy “.final\.sqlite.”/],
+] as const) {
+  test(`${name} says why it failed: ${files}`, async ({ page }) => {
+    await open(page, `files=${files}`);
+    await button(page, name).click();
+    await expect(page.getByText(text)).toBeVisible();
+    // Nothing else changed.
+    await expect(save(page, /10 February/)).toBeChecked();
+    await expectAccessible(page);
+    await expectNothingClipped(page);
+  });
+}
+
+test("a closed window changes nothing", async ({ page }) => {
+  await open(page, "files=cancel");
+  for (const name of ["Export", "Import"]) {
+    await button(page, name).click();
+    await expect(button(page, name)).toBeEnabled();
+  }
+  await expect(page.getByText(/^(Exported|Imported|You already)/)).toBeHidden();
+  await expect(save(page, /10 February/)).toBeChecked();
+});
+
+test("a phone has no window for files", async ({ page }) => {
+  await open(page, "files=none");
+  await expect(button(page, "Delete")).toBeVisible();
+  await expect(button(page, "Import")).toBeHidden();
+  await expect(button(page, "Export")).toBeHidden();
+});
+
+test("the first save can come from another device", async ({ page }) => {
+  await open(page, "saves=none");
+  await expect(page.getByText(/bring a save from another device/)).toBeVisible();
+  await button(page, "Import a save").click();
+  await expect(save(page, /After the final/)).toBeChecked();
+  await expect(page.getByText(/^Imported/)).toBeVisible();
+  // The button that had the focus is gone.
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
 
 test("without saves the page leads to a new game", async ({ page }) => {
