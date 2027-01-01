@@ -7,6 +7,7 @@
 //! The desktop app and the CLI call this crate and add no rules (ADR 0001).
 
 mod about;
+mod articles;
 mod career;
 mod characters;
 mod draw;
@@ -14,6 +15,7 @@ mod feelings;
 mod go_on;
 mod image;
 mod inbox;
+mod newsroom;
 mod offer;
 mod own_match;
 mod photo;
@@ -39,6 +41,10 @@ mod words;
 mod world;
 
 pub use about::{About, about};
+pub use articles::{
+    ArticleCard, ArticleList, ArticlePage, ArticleResult, NewsArchive, PortalSummary, Word,
+    article, articles,
+};
 pub use career::{Career, OwnLeague, TeamSummary, career};
 pub use characters::first_characters;
 /// Part of [`Reason`], for those that explain it.
@@ -47,6 +53,7 @@ pub use draw::{Drawn, FIRST_SEASON, first_draws};
 pub use go_on::{go_on, play_match};
 pub use image::{Image, ImageFormat, Pictures, offered_pictures, squad_pictures};
 pub use inbox::{Inbox, Message, MessageEnding, MessagePlayer, inbox};
+pub use newsroom::{AboutMatch, Article, KeptArticle, NewsChoices};
 pub use offer::{
     BackgroundOffer, Effect, EffectOffer, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer,
     RegionOffer, StarterOffer, TeamOffer, offer,
@@ -56,7 +63,7 @@ pub use own_match::{
 };
 pub use photo::{BadPhoto, Measured, Part, Photo, cut_photo, measure, open_photo};
 pub use picture::{ChosenPicture, CoachPicture};
-pub use problem::{BadPicture, Grammar, Place, Problem, Reason, Rule, ValueType};
+pub use problem::{BadNews, BadPicture, Grammar, Place, Problem, Reason, Rule, ValueType};
 pub use results::{DueMatch, MatchId};
 pub use round_robin::{
     LeadsTo, MatchDayView, MatchView, MorePlaces, RoundRobinView, TableGroup, TableLine,
@@ -80,6 +87,6 @@ pub use tournaments::{Moment, SplitSummary, TournamentLine, TournamentSummary, t
 pub use version::{NotAVersion, Version};
 pub use words::{Approach, Description, Outcome, Topic, TrustStep};
 pub use world::{
-    GenreContent, PackageId, PackageInfo, PackageKind, Svg, World, WorldSource, WorldSummary,
+    GenreContent, News, PackageId, PackageInfo, PackageKind, Svg, World, WorldSource, WorldSummary,
     validate,
 };

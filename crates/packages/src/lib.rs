@@ -8,10 +8,12 @@ mod checked;
 mod convert;
 mod files;
 mod load;
+mod news;
 mod parse;
 mod picture;
 mod piece;
 mod raw;
+mod reader;
 mod tournament;
 
 pub use load::Folders;

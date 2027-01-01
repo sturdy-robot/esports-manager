@@ -40,13 +40,13 @@ How the world tells the user what happened. Things that need an answer never mix
 | Comma Esports | World news and patches |
 | Diário da Moita | Satire |
 
-- **Every article has a picture:** a drawn scene, with the logos and the score, one logo or a person's picture on top. The scene takes the main colours of the teams in the story, so the same one looks different each time.
+- **Every article has a picture:** a drawn scene, with the logos and the score, one logo or a person's picture on top. The scene takes the main colours of the teams in the story, so the same one looks different each time. The winner is always on the left.
 - Each scene is for one kind of news: results, transfers, rumours, patches, awards, interviews, satire, or the community. A scene can also be for one event, such as a comeback, and the game prefers it when that happens.
 - Between scenes that fit equally, the game takes the one it used longest ago. An article keeps its scene for good.
 
 ### Which articles appear
 
-- The day after a match of the user's team, one article is about it. A day with other matches in the user's league also gets one about the most surprising of them, the one whose winner had the lowest chance. The game never shows that chance.
+- When the user's team has played, one article is about that match. A day with other matches in the user's league also gets one about the most surprising of them, the one whose winner had the lowest chance. The game never shows that chance. Both come out with the results, and have the date of the match.
 - Each day also has a 1 in 7 chance of a satirical article.
 - **An article tells a story that fits what happened.** What can happen in a match:
 
@@ -58,7 +58,7 @@ How the world tells the user what happened. Things that need an answer never mix
 | `Upset` | The winner had a chance below 35% |
 | `WinningStreak` | The winner has won at least three matches in a row |
 | `LosingStreak` | The loser has lost at least three matches in a row |
-| `Leader` | The winner is first in the table after the match, in a stage with a table |
+| `Leader` | The winner is first in the table after all matches of the day, in a stage with a table, and has played at least three matches in it |
 
 - The game prefers the stories of a rarer event: `Upset`, then the streaks, `Leader`, `Close`, `Sweep` and `Win`. Of the stories that fit equally, it takes the one it used longest ago.
 - A story can be **harsh** on the loser. A user whose background has **harsher news** gets a harsh story when their team loses and one fits, during their first season. Nobody else gets one about their own team.
@@ -141,8 +141,8 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 
 ### NEWS-011: The user's match gets an article
 
-- **Given** the user's team played today
-- **When** the day ends
+- **Given** the user's team has a match today
+- **When** the match is over
 - **Then** the news has one article about that match, from a portal that writes about results
 
 ### NEWS-012: The most surprising match gets an article

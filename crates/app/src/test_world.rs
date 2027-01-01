@@ -16,7 +16,7 @@ use domain::{
 };
 use moba::{Content, Player, Role, Skills, Weights};
 
-use crate::{GenreContent, PackageInfo, World};
+use crate::{GenreContent, News, PackageInfo, World};
 
 pub(crate) use tournaments::{cup, key, knockout};
 
@@ -61,6 +61,7 @@ fn team(text: &str) -> Team {
         name: name(text),
         tag: Tag::new("TM").unwrap(),
         region: "region:brazil".parse().unwrap(),
+        colour: None,
     }
 }
 
@@ -102,6 +103,7 @@ pub(crate) fn world() -> World {
         tournament_logos: BTreeMap::new(),
         pictures: BTreeMap::new(),
         personalities: BTreeMap::new(),
+        news: News::default(),
         genre: GenreContent::Moba(content(players)),
     }
 }

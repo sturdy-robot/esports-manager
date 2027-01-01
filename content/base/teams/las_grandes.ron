@@ -9,6 +9,7 @@
             tag: "LAS",
             logo: "teams/las_grandes.svg",
             region: "region:brazil",
+            colour: "#f45a30",
         ),
     },
     players: {

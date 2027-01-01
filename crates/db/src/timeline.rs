@@ -17,7 +17,7 @@ use crate::career_rows::AUTOMATIC;
 use crate::exchange::copy;
 use crate::saves::{Open, career_of, file_name, files};
 use crate::schema::{career, stamp};
-use crate::{SaveError, SaveFile, Saves, Stamp, feelings, talks, tournament_write};
+use crate::{SaveError, SaveFile, Saves, Stamp, feelings, news, talks, tournament_write};
 
 /// How many automatic saves of a career remain.
 const AUTOMATIC_SAVES: usize = 3;
@@ -110,6 +110,7 @@ impl SaveFile {
             trust,
             asked,
             endings,
+            articles,
         } = step;
         self.connection.transaction(|connection| {
             for (id, score) in results {
@@ -121,6 +122,9 @@ impl SaveFile {
             }
             if let Some(talk) = asked {
                 talks::add(connection, talk)?;
+            }
+            for article in articles {
+                news::add(connection, article)?;
             }
             diesel::update(career::table)
                 .set(career::today.eq(today.to_string()))

@@ -85,6 +85,20 @@ impl<'a> Piece<'a> {
         }
     }
 
+    /// A problem with one of its fields, at the first place that has this text.
+    pub(crate) fn first_with(self, field: &str, text: &str, reason: Reason) -> Problem {
+        let found = self.text.lines().zip(1..).find_map(|(written, line)| {
+            let (before, _) = written.split_once(text)?;
+            let column = before.chars().count() + 1;
+            Some(Place { line, column })
+        });
+        Problem {
+            // It may be there with an escape, such as `\u{61}`.
+            place: found.map(|place| self.in_file(place)),
+            ..self.problem_in(field, reason)
+        }
+    }
+
     /// One problem for each line that has this id. RON forgets where a value was,
     /// but an id can't be mistaken for anything else.
     pub(crate) fn mentions(self, field: Option<&str>, id: &str, reason: &Reason) -> Vec<Problem> {

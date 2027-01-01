@@ -20,7 +20,8 @@ CREATE TABLE teams (
     name TEXT NOT NULL,
     tag TEXT NOT NULL,
     region TEXT NOT NULL REFERENCES regions (id),
-    logo TEXT
+    logo TEXT,
+    colour TEXT
 ) STRICT;
 
 -- A league or an event. A region's league has one.
@@ -229,6 +230,70 @@ CREATE TABLE player_pictures (
     player TEXT NOT NULL PRIMARY KEY REFERENCES players (id),
     format TEXT NOT NULL,
     bytes BLOB NOT NULL
+) STRICT;
+
+-- What the news is made of. Each career has its own copy.
+CREATE TABLE portals (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    logo TEXT
+) STRICT;
+
+-- A scene for one event is for results, so it has no kind.
+CREATE TABLE scenes (
+    id TEXT NOT NULL PRIMARY KEY,
+    kind TEXT,
+    event TEXT,
+    drawing TEXT NOT NULL,
+    CHECK ((kind IS NULL) = (event IS NOT NULL))
+) STRICT;
+
+-- Satire has no event.
+CREATE TABLE stories (
+    id TEXT NOT NULL PRIMARY KEY,
+    portal TEXT NOT NULL REFERENCES portals (id),
+    event TEXT,
+    harsh INTEGER NOT NULL CHECK (harsh IN (0, 1)),
+    CHECK (event IS NOT NULL OR harsh = 0)
+) STRICT;
+
+-- The first language of a story is at place 1.
+CREATE TABLE story_texts (
+    story TEXT NOT NULL REFERENCES stories (id),
+    place INTEGER NOT NULL,
+    language TEXT NOT NULL,
+    headline TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    PRIMARY KEY (story, place),
+    UNIQUE (story, language)
+) STRICT;
+
+CREATE TABLE story_paragraphs (
+    story TEXT NOT NULL,
+    text INTEGER NOT NULL,
+    place INTEGER NOT NULL,
+    words TEXT NOT NULL,
+    PRIMARY KEY (story, text, place),
+    FOREIGN KEY (story, text) REFERENCES story_texts (story, place)
+) STRICT;
+
+-- What the portals wrote, in order. Satire isn't about a match.
+CREATE TABLE articles (
+    number INTEGER NOT NULL PRIMARY KEY,
+    day TEXT NOT NULL,
+    story TEXT NOT NULL REFERENCES stories (id),
+    scene TEXT REFERENCES scenes (id),
+    tournament TEXT REFERENCES tournaments (id),
+    winner TEXT REFERENCES teams (id),
+    loser TEXT REFERENCES teams (id),
+    won INTEGER,
+    lost INTEGER,
+    streak INTEGER,
+    CHECK ((winner IS NULL) = (tournament IS NULL)),
+    CHECK ((winner IS NULL) = (loser IS NULL)),
+    CHECK ((winner IS NULL) = (won IS NULL)),
+    CHECK ((winner IS NULL) = (lost IS NULL)),
+    CHECK (streak IS NULL OR winner IS NOT NULL)
 ) STRICT;
 
 CREATE INDEX players_by_team ON players (team);

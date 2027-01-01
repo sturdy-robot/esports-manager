@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use app::{
     BrokenSave, CoachPicture, DueMatch, FIRST_SEASON, GenreContent, Image, KeptMatch, KeptTalk,
-    KeptTournament, Now, Save, Svg,
+    KeptTournament, NewsChoices, Now, Save, Svg,
 };
 use diesel::prelude::*;
 use domain::{
@@ -23,7 +23,7 @@ use crate::schema::{
     background_effects, backgrounds, career, coach, coach_picture, moba_players, moba_roles,
     player_languages, player_pictures, players, stamp, teams,
 };
-use crate::{SaveError, SaveFile, Stamp, feelings, talks, tournament_read};
+use crate::{SaveError, SaveFile, Stamp, feelings, news, talks, tournament_read};
 
 impl Save for SaveFile {
     fn now(&mut self) -> Result<Now, BrokenSave> {
@@ -107,6 +107,10 @@ impl Save for SaveFile {
 
     fn next_match_day(&mut self, team: &TeamId) -> Result<Option<Date>, BrokenSave> {
         Ok(tournament_read::next_match_day(&mut self.connection, team)?)
+    }
+
+    fn news_choices(&mut self) -> Result<NewsChoices, BrokenSave> {
+        Ok(news::choices(&mut self.connection)?)
     }
 }
 

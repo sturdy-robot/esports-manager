@@ -5,7 +5,7 @@
 use std::cmp::Ordering;
 use std::fmt::{self, Display, Formatter};
 
-use domain::{Date, Key, Match, Score, TeamId, TournamentId};
+use domain::{Chance, Date, Key, Match, Score, TeamId, TournamentId};
 
 use moba::{LineUp, Strength};
 
@@ -50,6 +50,17 @@ pub struct DueMatch {
     pub game: Match,
 }
 
+/// A match that was played today.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct DayResult {
+    /// The match.
+    pub(crate) due: DueMatch,
+    /// How it ended.
+    pub(crate) score: Score,
+    /// The chance that the first team had.
+    pub(crate) chance: Chance,
+}
+
 /// Plays every match of a day that isn't over yet.
 ///
 /// A result depends only on the seed, the match, the line-ups and the morale with
@@ -58,10 +69,11 @@ pub(crate) fn play_all(
     save: &mut dyn Save,
     day: Date,
     feelings: &mut Feelings,
-) -> Result<Vec<(MatchId, Score)>, BrokenSave> {
+) -> Result<Vec<DayResult>, BrokenSave> {
     let seed = save.seed()?;
     let mut results = Vec::new();
-    for DueMatch { id, game } in save.due_on(day)? {
+    for due in save.due_on(day)? {
+        let DueMatch { id, game } = &due;
         let (first, second) = &game.teams;
         let (GenreContent::Moba(first_squad), GenreContent::Moba(second_squad)) =
             (save.players_of(first)?, save.players_of(second)?);
@@ -81,7 +93,7 @@ pub(crate) fn play_all(
             // A draw changes nothing.
             Ordering::Equal => {}
         }
-        results.push((id, score));
+        results.push(DayResult { due, score, chance });
     }
     Ok(results)
 }

@@ -1,0 +1,33 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    portals: {
+        "portal:bode": (
+            name: "Bode Esports",
+            logo: "news/portals/bode.svg",
+            writes: [Transfers, Rumours],
+        ),
+        "portal:comma": (
+            name: "Comma Esports",
+            logo: "news/portals/comma.svg",
+            writes: [Patches, Results],
+        ),
+        "portal:frenemy": (
+            name: "The Frenemy",
+            logo: "news/portals/frenemy.svg",
+            writes: [Interviews, Awards],
+        ),
+        "portal:menos": (
+            name: "Menos Esports",
+            logo: "news/portals/menos.svg",
+            writes: [Results],
+        ),
+        "portal:moita": (
+            name: "Diário da Moita",
+            logo: "news/portals/moita.svg",
+            writes: [Satire],
+        ),
+    },
+)

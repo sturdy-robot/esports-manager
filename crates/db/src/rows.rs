@@ -11,8 +11,8 @@ use app::{PackageInfo, SavedPackage, Svg};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 use domain::{
-    Country, Id, Kind, Language, LanguageLevel, Name, Person, PlayerId, Pronouns, Region, RegionId,
-    Tag, Team, TeamId,
+    Colour, Country, Id, Kind, Language, LanguageLevel, Name, Person, PlayerId, Pronouns, Region,
+    RegionId, Tag, Team, TeamId,
 };
 
 use crate::SaveError;
@@ -97,17 +97,24 @@ pub(crate) struct TeamRow {
     tag: String,
     region: String,
     logo: Option<String>,
+    colour: Option<String>,
 }
 
 impl TeamRow {
     pub(crate) fn new(id: &TeamId, team: &Team, logo: Option<&Svg>) -> Self {
-        let Team { name, tag, region } = team;
+        let Team {
+            name,
+            tag,
+            region,
+            colour,
+        } = team;
         Self {
             id: id.to_string(),
             name: name.to_string(),
             tag: tag.as_str().to_owned(),
             region: region.to_string(),
             logo: logo.map(|Svg(text)| text.clone()),
+            colour: colour.as_ref().map(|colour| colour.as_str().to_owned()),
         }
     }
 
@@ -117,6 +124,11 @@ impl TeamRow {
             name: name(&self.name, of)?,
             tag: Tag::new(&self.tag).ok_or_else(|| bad(&self.tag, "tag", of))?,
             region: id(&self.region, "region", of)?,
+            colour: self
+                .colour
+                .as_deref()
+                .map(|text| Colour::new(text).ok_or_else(|| bad(text, "colour", of)))
+                .transpose()?,
         };
         Ok((team, self.logo.map(Svg)))
     }

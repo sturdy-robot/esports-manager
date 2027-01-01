@@ -4,13 +4,14 @@
 
 //! What each file can hold. The doc comments are the modders' reference.
 
+pub(crate) mod news;
 pub(crate) mod tournament;
 
 use std::fmt;
 
 use app::{PackageId, Version};
 use domain::{
-    About, Country, Date, Language, Name, RegionId, Skill, StartDates, Tag, TeamId, Trait,
+    About, Colour, Country, Date, Language, Name, RegionId, Skill, StartDates, Tag, TeamId, Trait,
 };
 use moba::RoleId;
 use ron::value::RawValue;
@@ -92,6 +93,12 @@ pub(crate) struct File<'a> {
     pub(crate) backgrounds: Things<'a>,
     #[serde(borrow, default)]
     pub(crate) tournaments: Things<'a>,
+    #[serde(borrow, default)]
+    pub(crate) portals: Things<'a>,
+    #[serde(borrow, default)]
+    pub(crate) scenes: Things<'a>,
+    #[serde(borrow, default)]
+    pub(crate) stories: Things<'a>,
 }
 
 /// Each id, and the thing it names. Nobody has read them yet.
@@ -155,6 +162,8 @@ pub(crate) struct Team {
     pub(crate) logo: Option<String>,
     /// Where it plays, such as `"region:brazil"`.
     pub(crate) region: Checked<RegionId>,
+    /// Its main colour, such as `"#e5203a"`. The pictures of the news use it.
+    pub(crate) colour: Option<Checked<Colour>>,
 }
 
 /// In `roles`: a job in the line-up.

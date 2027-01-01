@@ -1,0 +1,17 @@
+<!--
+SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <path fill="#5bd642" d="M14 57C3 61-5 44 7 37C-1 28 7 14 19 20Q21 13 29 13Q22 11 21 4Q32 2 34 13Q38 1 51 4Q48 14 38 15Q43 17 44 21C56 13 65 26 57 35C70 43 61 60 51 57Q44 66 35 58Q23 67 14 57Z"/>
+  <path fill="#073c2b" d="M16 52C4 58 1 40 12 38C6 29 18 22 25 28Q30 18 38 26C45 20 57 27 52 37C63 36 62 56 49 52Q44 60 35 53Q23 61 16 52Z"/>
+  <g fill="#fffccc">
+    <ellipse cx="22" cy="40" rx="7.5" ry="9.5"/>
+    <ellipse cx="40.5" cy="39" rx="8" ry="10.5"/>
+  </g>
+  <g fill="#073c2b">
+    <ellipse cx="24" cy="39" rx="3.5" ry="5"/>
+    <ellipse cx="43" cy="38" rx="3.5" ry="5"/>
+  </g>
+</svg>

@@ -56,6 +56,13 @@ export const commands = {
 	goOn: (left: number[], options?: InvokeOptions) => __TAURI_INVOKE<null>("go_on", { left }, options),
 	/** Plays today's match of the user's team, and the others of the day. */
 	playMatch: (options?: InvokeOptions) => __TAURI_INVOKE<null>("play_match", undefined, options),
+	/** One article in this language, or nothing if the career doesn't have it. */
+	getArticle: (number: number, language: string, options?: InvokeOptions) => __TAURI_INVOKE<ArticlePage | null>("get_article", { number, language }, options),
+	/**
+	 * The newest articles in this language, such as `pt-BR`, at most this many.
+	 * Nothing outside a career.
+	 */
+	getArticles: (language: string, most: number, options?: InvokeOptions) => __TAURI_INVOKE<ArticleList | null>("get_articles", { language, most }, options),
 	/** The pictures of the user's own players, or nothing outside a career. */
 	getSquadPictures: (options?: InvokeOptions) => __TAURI_INVOKE<{ [key in string]: string } | null>("get_squad_pictures", undefined, options),
 	/**
@@ -145,6 +152,57 @@ export type Approach =
 "be-direct" | 
 /**  Asks for more. */
 "demand-more";
+
+/**  What a list shows of an article. */
+export type ArticleCard = {
+	/**  Names it in this career. */
+	number: number,
+	/**  The day it came out, such as `2027-02-10`. */
+	day: string,
+	/**  Who wrote it. */
+	portal: PortalSummary,
+	/**  The biggest words. */
+	headline: string,
+	/**  What it is about. */
+	summary: string,
+	/**
+	 *  The drawing on top, as the text of an SVG picture in the teams' colours.
+	 *  A world can have none that fits.
+	 */
+	drawing?: string | null,
+	/**  How the match ended, if it is about one. */
+	result?: ArticleResult | null,
+};
+
+/**  The newest articles. */
+export type ArticleList = {
+	/**  The newest comes first. */
+	articles: ArticleCard[],
+	/**  Whether the career has older ones. */
+	has_more: boolean,
+};
+
+/**  A whole article. */
+export type ArticlePage = {
+	/**  What the list shows of it. */
+	card: ArticleCard,
+	/**  Its paragraphs, each in pieces. */
+	body: Word[][],
+	/**  The newest articles of the same portal, without this one. */
+	more: ArticleCard[],
+};
+
+/**  The match that an article is about. */
+export type ArticleResult = {
+	/**  Who won. A drawing has this team on its left. */
+	winner: TeamSummary,
+	/**  Who lost. */
+	loser: TeamSummary,
+	/**  The games that the winner won. */
+	won: number,
+	/**  The games that the winner lost. */
+	lost: number,
+};
 
 /**  What a coach can have done before. */
 export type BackgroundOffer = {
@@ -682,6 +740,14 @@ export type Photo = {
 	is_small: boolean,
 };
 
+/**  What every mention of a portal needs. */
+export type PortalSummary = {
+	/**  Its name. */
+	name: string,
+	/**  Its logo, as the text of an SVG picture. Not every portal has one. */
+	logo?: string | null,
+};
+
 /**  How people refer to the coach. */
 export type Pronouns = 
 /**  "She" in English and "ela" in Portuguese. */
@@ -1007,6 +1073,15 @@ export type UnreadableSave = {
 	/**  What is wrong, in English, for a bug report. */
 	detail: string,
 };
+
+/**  A piece of a paragraph. */
+export type Word = 
+/**  Words to show as they are. */
+({ text: string }) & { team?: never; tournament?: never } | 
+/**  A team, which leads to its page. */
+({ team: TeamSummary }) & { text?: never; tournament?: never } | 
+/**  A tournament, which leads to its page. */
+({ tournament: TournamentSummary }) & { team?: never; text?: never };
 
 /**  A package that a career was made from. The career doesn't need it any more. */
 export type WorldPart = {

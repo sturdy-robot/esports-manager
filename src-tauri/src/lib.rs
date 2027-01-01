@@ -11,6 +11,7 @@ mod file_window;
 mod linux_graphics;
 mod matches;
 mod new_game;
+mod news;
 #[cfg(desktop)]
 mod options;
 mod saves;
@@ -44,6 +45,8 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
             matches::answer_message,
             matches::go_on,
             matches::play_match,
+            news::get_article,
+            news::get_articles,
             commands::get_squad_pictures,
             commands::open_photo,
             commands::save_settings,

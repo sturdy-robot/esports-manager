@@ -17,7 +17,7 @@ use crate::schema::{
     packages, player_languages, player_pictures, players, regions, stamp, teams,
 };
 use crate::tournament_write::{drawn, tournament};
-use crate::{Beginning, SaveError};
+use crate::{Beginning, SaveError, news};
 
 /// Fills an empty save. What points at something comes after it.
 pub(crate) fn world(
@@ -38,6 +38,7 @@ pub(crate) fn world(
         pictures,
         // The career has its own, for every player.
         personalities: _,
+        news: made_of,
         genre: GenreContent::Moba(content),
     } = world;
     for (place, package) in (1..).zip(packages) {
@@ -80,7 +81,7 @@ pub(crate) fn world(
             .values(PictureRow::new(id, picture))
             .execute(connection)?;
     }
-    Ok(())
+    news::begin(connection, made_of)
 }
 
 fn career(connection: &mut SqliteConnection, beginning: Beginning<'_>) -> Result<(), SaveError> {

@@ -6,6 +6,7 @@
 //! that change places can't go unnoticed.
 
 mod cup;
+pub(crate) mod news;
 
 use std::collections::BTreeMap;
 
@@ -124,6 +125,7 @@ pub(crate) fn world() -> World {
         name: name(text),
         tag: Tag::new(tag).unwrap(),
         region: "region:brazil".parse().unwrap(),
+        colour: None,
     };
     let role = Role {
         name: name("Mid"),
@@ -168,6 +170,7 @@ pub(crate) fn world() -> World {
         tournament_logos: cup::logos(),
         pictures: pictures(),
         personalities: BTreeMap::new(),
+        news: news::news(),
         genre: GenreContent::Moba(moba::Content {
             roles: BTreeMap::from([("role:mid".parse().unwrap(), role)]),
             players: players

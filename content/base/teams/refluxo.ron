@@ -9,6 +9,7 @@
             tag: "RFX",
             logo: "teams/refluxo.svg",
             region: "region:brazil",
+            colour: "#ff1050",
         ),
     },
     players: {

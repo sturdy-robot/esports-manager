@@ -9,6 +9,7 @@
             tag: "LWD",
             logo: "teams/lowd.svg",
             region: "region:brazil",
+            colour: "#27e01a",
         ),
     },
     players: {

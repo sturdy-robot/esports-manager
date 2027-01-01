@@ -14,8 +14,9 @@ use std::marker::PhantomData;
 
 use app::{PackageId, Reason, Rule, Version};
 use domain::{
-    About, BackgroundId, BestOf, Count, Country, Date, Key, Language, Name, PlayerId, RegionId,
-    Skill, StartDates, Tag, TeamId, TournamentId, Trait,
+    About, BackgroundId, BestOf, Colour, Count, Country, Date, Headline, Key, Language, Locale,
+    Name, Paragraph, PlayerId, PortalId, RegionId, SceneId, Skill, StartDates, StoryId, Tag,
+    TeamId, TournamentId, Trait,
 };
 use moba::RoleId;
 use serde::de::{Deserialize, Deserializer, Error, MapAccess, Unexpected, Visitor};
@@ -27,6 +28,14 @@ const REPEATED: &str = "repeated";
 const NAME: Rule = Rule::Name { most: Name::MOST };
 
 const ABOUT: Rule = Rule::About { most: About::MOST };
+
+const HEADLINE: Rule = Rule::Headline {
+    most: Headline::MOST,
+};
+
+const PARAGRAPH: Rule = Rule::Paragraph {
+    most: Paragraph::MOST,
+};
 
 const SKILL: Rule = Rule::Skill {
     least: Skill::LEAST,
@@ -40,9 +49,16 @@ const COUNT: Rule = Rule::Count {
 
 const BEST_OF: Rule = Rule::BestOf { most: BestOf::MOST };
 
-const RULES: [Rule; 19] = [
+const RULES: [Rule; 26] = [
     NAME,
     ABOUT,
+    HEADLINE,
+    PARAGRAPH,
+    Rule::Locale,
+    Rule::Colour,
+    Rule::PortalId,
+    Rule::SceneId,
+    Rule::StoryId,
     Rule::Tag,
     SKILL,
     Rule::Date,
@@ -163,6 +179,13 @@ macro_rules! check_text {
 check_text! {
     Name, NAME, Name::new;
     About, ABOUT, About::new;
+    Headline, HEADLINE, Headline::new;
+    Paragraph, PARAGRAPH, Paragraph::new;
+    Locale, Rule::Locale, Locale::new;
+    Colour, Rule::Colour, Colour::new;
+    PortalId, Rule::PortalId, |text: &str| text.parse().ok();
+    SceneId, Rule::SceneId, |text: &str| text.parse().ok();
+    StoryId, Rule::StoryId, |text: &str| text.parse().ok();
     Tag, Rule::Tag, Tag::new;
     Country, Rule::Country, Country::new;
     Language, Rule::Language, Language::new;

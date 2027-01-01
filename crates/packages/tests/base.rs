@@ -6,8 +6,8 @@
 
 use std::path::PathBuf;
 
-use app::{GenreContent, Key, WorldSource};
-use domain::Play;
+use app::{GenreContent, Key, News, Svg, WorldSource};
+use domain::{NewsKind, Play, Scene};
 use packages::Folders;
 
 const ROLES: [&str; 5] = ["top", "jungle", "mid", "bot", "support"];
@@ -48,4 +48,28 @@ fn the_base_world_has_its_first_league() {
         last.date.to_string()
     });
     assert_eq!(ends, ["2027-02-06", "2027-05-09", "2027-09-05"]);
+}
+
+#[test]
+fn the_base_world_can_picture_every_kind_of_news() {
+    let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+    let world = Folders(vec![base]).load().unwrap();
+    assert!(world.teams.values().all(|team| team.colour.is_some()));
+    let News {
+        portals,
+        portal_logos,
+        scenes,
+        stories: _,
+    } = world.news;
+    assert_eq!((portals.len(), portal_logos.len()), (5, 5));
+    for kind in NewsKind::ALL {
+        let any = |(scene, _): &&(Scene, Svg)| *scene == Scene::Of(kind);
+        // One alone would look the same every time.
+        assert!(scenes.values().filter(any).count() > 1, "{kind:?}");
+    }
+    for (id, (_, Svg(drawing))) in &scenes {
+        for colour in ["var(--a)", "var(--b)"] {
+            assert!(drawing.contains(colour), "{id} has no {colour}");
+        }
+    }
 }

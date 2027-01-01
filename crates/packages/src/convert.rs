@@ -103,9 +103,19 @@ pub(crate) fn logo(path: Option<String>, pictures: &Pictures) -> Result<Option<S
     let Some(path) = path else {
         return Ok(None);
     };
-    match find(pictures, &path)? {
-        Some(Picture::Shapes(logo)) => Ok(Some(logo.clone())),
-        Some(Picture::Pixels(_)) => Err(Reason::Picture(BadPicture::LogoNotSvg(path))),
+    let not_svg = || Reason::Picture(BadPicture::LogoNotSvg(path.clone()));
+    shapes(&path, pictures, not_svg)
+}
+
+/// The SVG picture in the file with this path. One of pixels is a problem.
+pub(crate) fn shapes(
+    path: &str,
+    pictures: &Pictures,
+    problem: impl Fn() -> Reason,
+) -> Result<Option<Svg>, Reason> {
+    match find(pictures, path)? {
+        Some(Picture::Shapes(shapes)) => Ok(Some(shapes.clone())),
+        Some(Picture::Pixels(_)) => Err(problem()),
         None => Ok(None),
     }
 }
@@ -120,9 +130,16 @@ pub(crate) fn team(
         tag: Checked(tag),
         logo,
         region: Checked(region),
+        colour,
     } = team;
     let logo = self::logo(logo, pictures)?;
-    Ok((domain::Team { name, tag, region }, logo))
+    let team = domain::Team {
+        name,
+        tag,
+        region,
+        colour: colour.map(|Checked(colour)| colour),
+    };
+    Ok((team, logo))
 }
 
 pub(crate) fn role(role: raw::Role) -> Result<moba::Role, Reason> {
