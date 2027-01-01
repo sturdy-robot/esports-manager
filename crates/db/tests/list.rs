@@ -153,6 +153,25 @@ fn a_value_in_the_list_that_the_game_never_writes_is_named() {
     }
 }
 
+/// The first version of the game can still change its only migration, so saves
+/// of development builds can lack a column.
+#[test]
+fn a_save_without_our_columns_is_listed_and_can_be_deleted() {
+    let home = folder_with(&[1]);
+    let file = home.path().join(FIRST);
+    tamper(
+        &file,
+        "ALTER TABLE stamp RENAME TO old;
+         CREATE TABLE stamp AS SELECT id, career, seed, made FROM old;
+         DROP TABLE old",
+    );
+    let saves = resume(home.path());
+    let problem = saves.list().unwrap().remove(0).summary.unwrap_err();
+    assert!(problem.detail.contains("no such column"), "{problem:?}");
+    saves.delete(&[FIRST.to_owned()]).unwrap();
+    assert!(!file.exists());
+}
+
 // spec: GAME-022
 #[test]
 fn a_file_of_another_program_is_not_ours() {
