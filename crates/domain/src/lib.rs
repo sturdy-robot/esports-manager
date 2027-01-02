@@ -52,9 +52,11 @@ pub use locale::Locale;
 pub use mark::Mark;
 pub use morale::{Morale, MoraleStep};
 pub use news::{
-    Candidate, Fill, Headline, MatchEvent, MatchFacts, NewsKind, Occasion, Paragraph, Part, Portal,
-    PortalId, PortalKind, Scene, SceneId, SceneKind, Story, StoryId, StoryKind, StoryText,
-    Template, Tone, has_satire, satire, scene_for, story_about,
+    BadStoryline, Candidate, Fact, Fill, Fit, Headline, MatchEvent, MatchFacts, NewsKind, Occasion,
+    Paragraph, Part, Portal, PortalId, PortalKind, Scene, SceneId, SceneKind, Situation, Size,
+    Stakes, Story, StoryId, StoryKind, StoryText, Storyline, StorylineId, StorylineKind,
+    TablePlace, TeamFact, TeamForm, Template, Told, Tone, has_satire, satire, scene_for,
+    story_about, worth_telling,
 };
 pub use person::{Language, LanguageLevel, Person, Pronouns};
 pub use personality::{Description, Personality, Trait};
