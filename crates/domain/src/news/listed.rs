@@ -33,6 +33,11 @@ pub trait Fact: Copy + PartialEq {
     fn is_about_words(&self) -> bool {
         false
     }
+
+    /// Whether it is about a player who provokes a rival after winning.
+    fn is_after_win(&self) -> bool {
+        false
+    }
 }
 
 /// What a paragraph is about. Later ones come later in an article.

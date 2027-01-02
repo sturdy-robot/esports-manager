@@ -33,7 +33,8 @@ fn provoked(talker: &str, change: impl FnOnce(&mut KeptTaunt)) -> Career {
         article: ARTICLE,
         day: domain::days_before(save.now.today, 1),
         about: AboutTaunt {
-            next: id("cup", 1),
+            of_match: id("cup", 1),
+            moment: Moment::BeforeMatch,
             talker,
             rival,
             is_about_team: false,
@@ -184,7 +185,7 @@ fn it_is_too_late_after_the_match() {
         open.map(
             |OpenTaunt {
                  side, match_day, ..
-             }| (side, match_day.to_string()),
+             }| (side, match_day.unwrap().to_string()),
         )
     };
     assert_eq!(is_open(), Some((Side::Talker, "2027-02-12".to_owned())));
@@ -197,6 +198,35 @@ fn it_is_too_late_after_the_match() {
     let steps = career.steps.borrow().len();
     stand_by(&career, ARTICLE, Stand::Back).unwrap();
     assert_eq!(career.steps.borrow().len(), steps);
+}
+
+// spec: PRES-023
+#[test]
+fn after_a_defeat_there_is_time_until_the_next_match() {
+    let career = career(&["2027-02-20 us strong"]);
+    let yesterday = "2027-02-09".parse().unwrap();
+    {
+        let mut save = career.save.borrow_mut();
+        let mut kept = rest::earlier(1, "bia", "ana");
+        kept.day = yesterday;
+        kept.about.moment = Moment::AfterWin;
+        save.taunts = vec![kept];
+        let mut lost = save.due[0].game.clone();
+        lost.date = yesterday;
+        let score = domain::Score::new(lost.best_of, 2, 0).unwrap();
+        save.results = vec![(lost, score)];
+    }
+    let is_open = || {
+        let mut save = career.save.borrow_mut();
+        let open = open_taunt(&mut *save, 1).unwrap();
+        open.map(|one| (one.side, one.match_day))
+    };
+    assert_eq!(is_open(), Some((Side::Target, None)));
+    go_on(&career, &[]).unwrap();
+    assert_eq!(career.today(), "2027-02-20");
+    assert_eq!(is_open(), Some((Side::Target, None)));
+    play_match(&career).unwrap();
+    assert_eq!(is_open(), None);
 }
 
 // spec: PRES-013

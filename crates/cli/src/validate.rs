@@ -181,6 +181,13 @@ fn bad_news(texts: &Texts, problem: &BadNews) -> Result<String, TextError> {
                 ("part", part.as_str().into()),
             ],
         ),
+        BadNews::NoPartAfterWin { portal, part } => texts.text(
+            "problem-no-part-after-win",
+            &[
+                ("portal", portal.as_str().into()),
+                ("part", part.as_str().into()),
+            ],
+        ),
         BadNews::NoSharedLanguage(portal) => texts.text(
             "problem-no-shared-language",
             &[("portal", portal.as_str().into())],

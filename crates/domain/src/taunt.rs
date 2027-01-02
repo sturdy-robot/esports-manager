@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Players who provoke a rival before a match, and how the rival takes it.
+//! Players who provoke a rival, and how the rival takes it.
 
 use std::collections::BTreeSet;
 
@@ -13,6 +13,16 @@ use rand::{Rng, RngExt};
 use crate::variation::about;
 use crate::{Chance, Description, Morale, Personality};
 
+/// When a player provokes a rival.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Moment {
+    /// In the days before a match between them.
+    #[default]
+    BeforeMatch,
+    /// On the evening after winning one.
+    AfterWin,
+}
+
 /// A player provokes someone before a match that is at most this many days away.
 pub const TAUNT_DAYS: u8 = 3;
 /// Nobody provokes anyone twice in this many days.
@@ -22,9 +32,9 @@ pub const TARGET_REST: u8 = 7;
 /// For how many days nobody hears from a player whose coach asked them to stop.
 pub const QUIET_DAYS: u8 = 28;
 
-/// Whether someone in a league provokes a rival today, when one of these days has
-/// a match that isn't played yet. `dates` has every match day of the league, also
-/// those that are over.
+/// Whether someone in a league provokes a rival this evening, when one of these
+/// days has a match. `dates` has every match day of the league, also those that are
+/// over. It can be before a match, or after one of today.
 ///
 /// It comes to about one a week, or two when the next match is in a bracket. So
 /// that it does in any calendar, this looks at how many days of the week around
@@ -36,15 +46,15 @@ pub fn someone_taunts(
     is_bracket: bool,
     random: &mut impl Rng,
 ) -> bool {
-    let has_match_soon = |day: &Date| {
-        let mut next = (1..=TAUNT_DAYS).map(|days| day.saturating_add(i32::from(days).days()));
+    let has_match = |day: &Date| {
+        let mut next = (0..=TAUNT_DAYS).map(|days| day.saturating_add(i32::from(days).days()));
         next.any(|next| dates.contains(&next))
     };
-    if !has_match_soon(&today) {
+    if !has_match(&today) {
         return false;
     }
     let week = (-3..=3).map(|days: i32| today.saturating_add(days.days()));
-    let days = u32::try_from(week.filter(has_match_soon).count()).unwrap_or(1);
+    let days = u32::try_from(week.filter(has_match).count()).unwrap_or(1);
     let a_week = if is_bracket { 2 } else { 1 };
     Chance::out_of_1000(Chance::ALWAYS * a_week / days.max(1)).happens(random)
 }

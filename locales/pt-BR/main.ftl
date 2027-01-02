@@ -145,12 +145,13 @@ problem-facts-without-match = Só um desenho para Results pode precisar de fatos
 problem-two-subjects = Um trecho tem um storyline ou fatos em when, e não os dois.
 problem-detail-for-any = Um Detail precisa ser sobre alguma coisa. Coloque um storyline, ou fatos em when.
 problem-unknown-speaker = Uma fala de Player ou Teammate precisa de um fato sobre alguém do time em when. Uma de Winner ou Loser não pode ter nenhum.
-problem-other-moment = { $fact } não serve aqui. Fatos sobre provocações são só para textos de antes da partida, e esses textos não podem ter outros fatos.
+problem-other-moment = { $fact } não serve aqui. Fatos sobre provocações são só para as partes e falas de uma matéria sobre isso, e essas não podem ter outros fatos.
 problem-not-in-quote = Uma fala de Talker precisa de short em todos os idiomas de text: algumas palavras dela para um título, exatamente como estão lá. Nenhuma outra fala tem short.
 problem-same-fact = { $fact } está aqui duas vezes. Deixe só um.
 problem-never-together = { $one } e { $other } nunca acontecem na mesma partida.
 problem-missing-names = Em { $language }, este texto precisa mencionar { $names }, e não menciona.
 problem-no-part = { $portal } precisa de pelo menos um { $part } que sirva sempre, sem storyline, when, unless, side nem harsh. Um TauntTitle ou TauntSummary também pode ser um para AboutPlayer e outro para AboutTeam.
+problem-no-part-after-win = { $portal } escreve sobre provocações depois de uma vitória, então precisa de pelo menos um { $part } que sirva sempre nessa hora, só com JustWon em when e sem unless. Também pode ser um com AboutPlayer e outro com AboutTeam ao lado de JustWon.
 problem-no-shared-language = Os trechos de { $portal } precisam de pelo menos um idioma que todos tenham.
 problem-paragraphs = Escreva de 1 a { $most } parágrafos.
 problem-team-id = { $found } não é o id de um time. Escreva como team:jacare.
@@ -984,6 +985,35 @@ provoked-reaction =
        *[hurt] Perdeu um pouco de moral
     }
 provoked-team = Todo mundo tem mais motivação para a partida de { DATETIME($day, weekday: "long") }
+# O mesmo depois de uma derrota, quando ninguém sabe se os times jogam de novo
+provoked-line-after-defeat =
+    { $reaction ->
+        [motivated]
+            { $wording ->
+                [0] “Acabei de ler o que { $rival } falou na entrevista. Quero muito jogar contra esse time de novo.”
+                [1] “Li a matéria agora, coach. Não vou responder nada, só quero ganhar desse time da próxima vez.”
+               *[2] “Li a matéria. Tomara que a gente jogue contra esse time de novo logo, quero muito essa vitória.”
+            }
+        [unmoved]
+            { $wording ->
+                [0] “Li a matéria, coach. Não me importo com o que saiu, o fato é que a gente perdeu.”
+                [1] “{ $rival } pode falar o que quiser na entrevista. A gente perdeu, isso não muda nada.”
+               *[2] “Já li a matéria, tô de boa. A gente perdeu e acabou, não tem mais o que falar.”
+            }
+       *[hurt]
+            { $wording ->
+                [0] “Perder já tava ruim, coach. Ler o que { $rival } falou na entrevista só deixou tudo pior.”
+                [1] “Li a matéria depois de perder e me incomodou bastante. Só tô avisando, não precisa falar nada.”
+               *[2] “Li o que { $rival } disse e achei que não ia ligar, mas depois da derrota fiquei bem mal.”
+            }
+    }
+provoked-reaction-after-defeat =
+    { $reaction ->
+        [motivated] Com mais motivação se os times se enfrentarem de novo neste split
+        [unmoved] Nem se importou
+       *[hurt] Perdeu um pouco de moral
+    }
+provoked-team-after-defeat = Todo mundo tem mais motivação se os times se enfrentarem de novo neste split
 provoked-talk = Conversar com { $player }
 provoked-how = Como você conversa com { $player }?
 provoked-none-left = Você não pode começar mais conversas hoje. Amanhã dá para conversar de novo.
@@ -1013,8 +1043,8 @@ provoked-reply =
        *[demand-more]
             { $outcome ->
                 [great] “Eu também quero essa vitória. Gosto muito quando você pede isso pra mim.”
-                [good] “Concordo com você. A gente vai entrar pra ganhar esse jogo.”
-                [cold] “Eu sempre quero ganhar qualquer jogo. Pedir isso pra essa partida não faz diferença.”
+                [good] “Concordo com você. A gente vai entrar pra ganhar o próximo jogo.”
+                [cold] “Eu sempre quero ganhar qualquer jogo. Pedir isso pra próxima partida não faz diferença.”
                *[bad] “Eu não comecei nada disso. Não é justo você me pressionar por algo que eu não fiz.”
             }
     }
@@ -1037,7 +1067,7 @@ hurt-reply =
             }
         [be-direct]
             { $outcome ->
-                [great] “Era exatamente disso que eu precisava, coach. Agora eu sei bem o que ajustar pra essa partida.”
+                [great] “Era exatamente disso que eu precisava, coach. Agora eu sei bem o que ajustar pra próxima partida.”
                 [good] “Faz sentido o que você apontou. Pensar no que eu preciso melhorar no jogo já ajuda.”
                 [cold] “Entendi o que você quer que eu melhore, mas agora não tô conseguindo pensar nisso.”
                *[bad] “A entrevista já tava me incomodando e agora você só aponta meus erros. Isso piorou tudo.”
@@ -1052,6 +1082,7 @@ hurt-reply =
     }
 provoker-title = { $player } provocou { $team }
 provoker-revenge = { $team } vai querer dar o troco na partida de { DATETIME($day, weekday: "long") }
+provoker-revenge-after-win = { $team } vai querer dar o troco se os times se enfrentarem de novo neste split
 provoker-back = Apoiar { $player }
 provoker-tone-down = Pedir para maneirar
 provoker-quiet = Se você pedir isso, { $player } fica { $days } dias sem provocar ninguém.
@@ -1074,6 +1105,12 @@ provoker-reply =
                 [1] “Entendi, não vou mais falar disso em entrevista. Mas continuo achando que eu tinha razão.”
                *[2] “Beleza, vou evitar esse tipo de comentário. Só não entendo por que virou esse problema todo.”
             }
+    }
+provoker-backed-after-win =
+    { $wording ->
+        [0] “Valeu, coach. Achei que você ia reclamar da entrevista, ainda bem que você concorda.”
+        [1] “Pois é, a gente ganhou. Eu só falei o que eu pensava na entrevista e não me arrependo.”
+       *[2] “Valeu por me apoiar nisso. Ajuda muito saber que tá tudo bem falar assim depois de ganhar.”
     }
 news-older = Mostrar notícias mais antigas
 news-none = Nenhuma notícia ainda

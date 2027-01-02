@@ -28,7 +28,7 @@ interface OfArticle {
   readonly number: number;
 }
 
-/** What an article means for the user's team, until the match. */
+/** What an article means for the user's team, until its next match. */
 export function Aside({ number, aside }: OfArticle & { readonly aside: ArticleAside }) {
   return aside.target ? (
     <Target number={number} target={aside.target} />
@@ -40,20 +40,30 @@ export function Aside({ number, aside }: OfArticle & { readonly aside: ArticleAs
 function Target({ number, target }: OfArticle & { readonly target: TargetAside }) {
   const { l10n } = useLocalization();
   const { player, rival, reaction, wording, talk } = target;
-  const day = gameDay(target.day);
+  const day = target.day && gameDay(target.day);
   if (!player) {
     return (
       <Card title={l10n.getString("provoked-team-read")}>
-        <p>{l10n.getString("provoked-team", { day })}</p>
+        <p>
+          {day
+            ? l10n.getString("provoked-team", { day })
+            : l10n.getString("provoked-team-after-defeat")}
+        </p>
       </Card>
     );
   }
   return (
     <Card title={l10n.getString("provoked-read", { player: player.nickname })}>
       <Says number={number} player={player}>
-        <blockquote>{l10n.getString("provoked-line", { reaction, wording, rival })}</blockquote>
+        <blockquote>
+          {day
+            ? l10n.getString("provoked-line", { reaction, wording, rival })
+            : l10n.getString("provoked-line-after-defeat", { reaction, wording, rival })}
+        </blockquote>
         <p className="text-label text-muted">
-          {l10n.getString("provoked-reaction", { reaction, day })}
+          {day
+            ? l10n.getString("provoked-reaction", { reaction, day })
+            : l10n.getString("provoked-reaction-after-defeat", { reaction })}
         </p>
       </Says>
       <Talk number={number} player={player} talk={talk} isHurt={reaction === "hurt"} />
@@ -184,14 +194,22 @@ function Talker({ number, talker }: OfArticle & { readonly talker: TalkerAside }
   return (
     <Card title={l10n.getString("provoker-title", { player: nickname, team: rivals.name })}>
       {talker.will_want_revenge && (
-        <p>{l10n.getString("provoker-revenge", { team: rivals.name, day: gameDay(talker.day) })}</p>
+        <p>
+          {talker.day
+            ? l10n.getString("provoker-revenge", { team: rivals.name, day: gameDay(talker.day) })
+            : l10n.getString("provoker-revenge-after-win", { team: rivals.name })}
+        </p>
       )}
       {stand ? (
         <Says number={number} player={player}>
           <Told isNew={!standing.isIdle}>
             {l10n.getString("provoker-told", { stand, player: nickname })}
           </Told>
-          <blockquote>{l10n.getString("provoker-reply", { stand, wording })}</blockquote>
+          <blockquote>
+            {stand === "back" && !talker.day
+              ? l10n.getString("provoker-backed-after-win", { wording })
+              : l10n.getString("provoker-reply", { stand, wording })}
+          </blockquote>
         </Says>
       ) : (
         <>

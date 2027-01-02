@@ -21,6 +21,8 @@ const PAGES = [
   ["an article about a match", "/#/news/19", "Capivaras win match 19"],
   ["trash talk", "/#/news/11", /^Brasa calls out Pavio/],
   ["trash talk by our own player", "/#/news/13", "Capivaras win match 13"],
+  ["trash talk after a defeat", "/?aside=after-win#/news/11", /^Brasa calls out Pavio/],
+  ["trash talk after our own win", "/?aside=after-win#/news/13", "Capivaras win match 13"],
   ["a talk that has to wait", "/?aside=tired#/news/11", /^Brasa calls out Pavio/],
   ["a satirical article", "/#/news/20", /^Bush number 20/],
   ["news before the first match", "/?news=none#/news", "News"],
@@ -159,6 +161,22 @@ test("a whole team reads what a rival said", async ({ page }) => {
 });
 
 // spec: PRES-013
+test("after a win or a defeat, nobody knows when the teams meet again", async ({ page }) => {
+  await page.goto("/?aside=after-win#/news/11");
+  const target = aside(page, /Pavio.* has read this/);
+  await expect(target).toContainText("More motivated if the teams meet again this split");
+  await page.goto("/?aside=after-win#/news/15");
+  const team = aside(page, /Your team has read this/);
+  await expect(team).toContainText("Everyone is more motivated if the teams meet again this split");
+  await page.goto("/?aside=after-win#/news/13");
+  const talker = aside(page, /Pavio.* provoked .*Boitatá/);
+  await expect(talker).toContainText("will want revenge if the teams meet again this split");
+  await talker.getByRole("button", { name: /^Back .*Pavio/ }).click();
+  await expect(
+    talker.getByText(/We won, so I wasn't going to stay quiet|supporting me|after the win/),
+  ).toBeVisible();
+});
+
 test("the user asks their own player to tone it down", async ({ page }) => {
   await page.goto("/#/news/13");
   const card = aside(page, /Pavio.* provoked .*Boitatá/);

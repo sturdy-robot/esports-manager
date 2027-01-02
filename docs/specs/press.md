@@ -64,8 +64,9 @@ What people say in public: the press conference after the user's matches, quotes
 ### Trash talk
 
 - **It is only about the game.** Never about looks, body, family, country, gender, money, health or private life. Nobody threatens anyone.
-- It happens in the last three days before a match, usually about the opponent in the same role, or after a win. Nobody talks about a team on the day that the two met.
-- **It is rare.** A league has about one a week, and about two during playoffs. A player does it at most once in 14 days, and nobody is the target twice in seven. Nobody else of their team is either. Two players provoke each other only once before the same match. An answer doesn't count as provoking someone.
+- It happens in the last three days before a match, or on the evening after a win. It is usually about the opponent in the same role. Nobody looks ahead to a match against a team on the day that the two met.
+- **After a win, only the winners do it.** They need a better mark for the match than the rival in the same role.
+- **It is rare.** A league has about one a week, and about two during playoffs. A player does it at most once in 14 days, and nobody is the target twice in seven. Nobody else of their team is either. Two players provoke each other only once around the same match, so someone who was provoked before it and won doesn't start again after it. Before a match and after a win count together. An answer doesn't count as provoking someone.
 - The user reads it from the leagues that their team plays in.
 - One in four is about the whole other team. It always is when the player's team [always wins](#when-one-team-always-wins).
 - **Personality decides who does it.** The higher someone's ego and temper, the more often. Someone modest or calm almost never does.
@@ -78,8 +79,8 @@ What people say in public: the press conference after the user's matches, quotes
   | The player's team lost the last match between the two | 2 |
   | The player's team [always wins](#when-one-team-always-wins) | 3 |
 
-- **Each one is an article.** It says when the two teams play, what the player said, and how their last match ended or how long a run is. Nobody provokes anyone if no portal has words for it. A player of the user's team does it by the same rules.
-- **The rival can answer in the same article.** Someone proud or hot-headed does in seven out of ten, someone modest or calm in two, and others in four.
+- **Each one is an article.** It says when the two teams play or who just won, what the player said, and how their last match ended or how long a run is. After a win it comes out the same evening, apart from the article about the match. Nobody provokes anyone if no portal has words for it. A player of the user's team does it by the same rules.
+- **The rival can answer in the same article.** Someone proud or hot-headed does in seven out of ten, someone modest or calm in two, and others in four. After a defeat, a rival who had a "bad" or "terrible" match doesn't.
 
 ### When one team always wins
 
@@ -87,6 +88,7 @@ What people say in public: the press conference after the user's matches, quotes
 - The winning side brings up the record, such as "We beat them in the last 3 finals". The number is always the real one.
 - Either the player or the portal mentions the record, and never both in one article. With a run, nobody talks about the last match as well.
 - The other side can answer. They admit the record if the player mentioned it, or provoke back.
+- After a win, that match counts in the run.
 - Two finals count even when other matches between the two came after them.
 - **When the run ends, the other side gets the article.** Players of the winning side who had provoked them can admit it.
 - A perfect game is one in which the losing team had no kills, towers or objectives. The winners can bring it up until the two meet again.
@@ -101,16 +103,16 @@ What people say in public: the press conference after the user's matches, quotes
 
 ### Motivation
 
-- A motivated player plays with one more OVR point in the next match against the team that provoked them. It doesn't add up, and it ends with that match or the split.
+- A motivated player plays with one more OVR point in the next match against the team that provoked them. After a defeat, that is the next one between the two in the same split. It doesn't add up, and it ends with that match or the split.
 - Everyone in a team gets it when the whole team was the target, or when the user provoked them at a press conference.
 - The user sees who is motivated in their own team. For another team they see only that it "will want revenge".
-- **The card is there until the match is over.** Then nothing about it can change any more.
+- **The card is there until the match is over.** After a win or a defeat, it is there until the user's team plays again, and doesn't say when the two teams meet. Then nothing about it can change any more.
 
 ### The game remembers
 
 - The game keeps who said it, about whom, when, and to which portal.
 - After the match, [three facts](storylines.md#facts-about-a-player) tell whether the one who talked won or lost, and whether the one who was provoked had the last word. The article brings back the exact words, the few that the title of the first article had.
-- **Only what was said before that match counts.** Older words don't come back.
+- **Only what was said before that match counts.** Older words don't come back, and neither do those from after a win.
 - The one who talked and lost admits it. Someone proud may not.
 - It forgets a quote when the season ends.
 
@@ -272,6 +274,24 @@ The [design language](../design/README.md#press-and-trash-talk) has the pictures
 - **Given** an article about a player who talked too soon
 - **When** it has a quote
 - **Then** it is from that player, or from the one they had provoked
+
+### PRES-022: The winner has something to say
+
+- **Given** a player whose team beat a rival today, and who had a better mark than the rival in the same role
+- **When** they provoke that rival in the evening
+- **Then** the article names the score, no text in it is from before a match, and nobody of the losing team starts one
+
+### PRES-023: Time until the next match
+
+- **Given** a player of the user's team whom a rival provoked after beating them
+- **When** the days pass
+- **Then** the card below the article stays until the user's team plays again, and doesn't name a day
+
+### PRES-024: A rematch
+
+- **Given** a player who was motivated by what a rival said after beating them
+- **When** the two teams meet again in the same split, and then once more
+- **Then** the player has one more OVR point in the first of the two matches, and none in the second
 
 ## Open questions
 

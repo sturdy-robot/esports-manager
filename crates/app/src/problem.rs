@@ -156,6 +156,13 @@ pub enum BadNews {
         /// The part of an article that is missing.
         part: String,
     },
+    /// A portal couldn't write about every provocation after a win.
+    NoPartAfterWin {
+        /// The portal.
+        portal: String,
+        /// The part of an article that is missing.
+        part: String,
+    },
     /// The excerpts of a portal have no language in common.
     NoSharedLanguage(String),
     /// The article is empty or too long.

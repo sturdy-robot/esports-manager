@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Reads what the news needs for a player who provokes a rival before a match.
+//! Reads what the news needs for a player who provokes a rival.
 
 #[cfg(test)]
 #[expect(dead_code, reason = "each test file uses a part of it")]
@@ -83,7 +83,7 @@ fn a_package_has_words_for_trash_talk() {
 }
 
 #[test]
-fn every_fact_from_before_a_match_is_read() {
+fn every_fact_about_trash_talk_is_read() {
     let all = NewsFact::names().filter_map(|name| {
         let plain = NewsFact::named(name, None).map(|fact| (name.to_owned(), fact));
         let (written, fact) = plain.unwrap_or_else(|_| (format!("{name}(7)"), fact(name, Some(7))));
@@ -97,7 +97,7 @@ fn every_fact_from_before_a_match_is_read() {
         assert_eq!(record.rule.unless, [fact], "{written}");
         count += 1;
     }
-    assert_eq!(count, 7);
+    assert_eq!(count, 10);
 }
 
 // spec: PKGE-040
@@ -271,4 +271,77 @@ fn a_portal_can_write_about_every_provocation() {
     assert_eq!(problems.len(), 6);
     let reason = news(reason);
     assert!(problems.iter().all(|problem| problem.reason == reason));
+}
+
+/// The portal of `NEWS` with a second set of parts, for after a win.
+fn with_after_win(change: impl Fn(&str, String) -> String) -> String {
+    let parts = [
+        ("TauntTitle", "{$speaker}: {$said}"),
+        ("TauntSummary", "On {$weekday}."),
+        ("Opening", "{$speaker_team} beat {$target_team} {$score}."),
+        ("TalkerSays", "{$speaker}:"),
+    ];
+    let all = parts.iter().map(|(part, text)| {
+        let one = format!(
+            r#""excerpt:won_{part}": (portal: "portal:bode", part: {part}, when: [JustWon], text: {{"en": "{text}"}}), "#
+        );
+        change(part, one.to_lowercase().replace(
+            &format!("part: {}, when: [justwon]", part.to_lowercase()),
+            &format!("part: {part}, when: [JustWon]"),
+        ))
+    });
+    let start = "  excerpts: {\n";
+    NEWS.replace(start, &format!("{start}{}", all.collect::<String>()))
+}
+
+// spec: PKGE-043
+#[test]
+fn a_portal_with_words_for_after_a_win_has_all_of_them() {
+    let load = |text: &str| with(text).load(&["base"]);
+    assert!(load(&with_after_win(|_, one| one)).is_ok());
+    for wanted in ["TauntTitle", "TauntSummary", "Opening", "TalkerSays"] {
+        let missing = |text: &str| {
+            let problem = with(text).problem();
+            let (portal, part) = ("portal:bode".to_owned(), wanted.to_owned());
+            assert_eq!(
+                problem.reason,
+                news(BadNews::NoPartAfterWin { portal, part })
+            );
+        };
+        let changed = |to: &str| {
+            with_after_win(|part, one| {
+                if part == wanted {
+                    one.replace("when: [JustWon]", to)
+                } else {
+                    one
+                }
+            })
+        };
+        missing(&with_after_win(|part, one| {
+            if part == wanted { String::new() } else { one }
+        }));
+        missing(&changed("when: [JustWon, AboutPlayer]"));
+        missing(&changed("when: [JustWon], unless: [AboutTeam]"));
+        // Not every win is one in the final.
+        missing(&changed("when: [JustWonTitle]"));
+    }
+    // One for after a win doesn't help before a match.
+    let all = with_after_win(|_, one| one);
+    let before = "part: Opening,\n";
+    let only_after = all.replace(before, "part: Opening, when: [JustWon],\n");
+    let (portal, part) = ("portal:bode".to_owned(), "Opening".to_owned());
+    let problem = with(&only_after).problem();
+    assert_eq!(problem.reason, news(BadNews::NoPart { portal, part }));
+    // One about a player and one about a team are enough.
+    let both = with_after_win(|part, one| {
+        if part != "TauntTitle" {
+            return one;
+        }
+        let about = |fact: &str, id: &str| {
+            let one = one.replace("when: [JustWon]", &format!("when: [JustWon, {fact}]"));
+            one.replace("won_taunttitle", id)
+        };
+        about("AboutPlayer", "won_player") + &about("AboutTeam", "won_team")
+    });
+    assert!(load(&both).is_ok());
 }

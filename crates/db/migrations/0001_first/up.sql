@@ -341,10 +341,12 @@ CREATE TABLE story_paragraphs (
     FOREIGN KEY (story, text) REFERENCES story_texts (story, place)
 ) STRICT;
 
--- Players who provoked a rival before a match.
+-- Players who provoked a rival, before a match or after winning it.
 CREATE TABLE taunts (
     id INTEGER NOT NULL PRIMARY KEY,
     of_match INTEGER NOT NULL REFERENCES matches (id),
+    -- 1 when it was after the match.
+    after_win INTEGER NOT NULL CHECK (after_win IN (0, 1)),
     talker TEXT NOT NULL REFERENCES players (id),
     talker_team TEXT NOT NULL REFERENCES teams (id),
     rival TEXT NOT NULL REFERENCES players (id),

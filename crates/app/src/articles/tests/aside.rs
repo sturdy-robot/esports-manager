@@ -4,7 +4,7 @@
 
 //! What comes below an article in which Ana provokes our Bia.
 
-use domain::{BestOf, Match, Topic, days_before, days_later};
+use domain::{BestOf, Match, Moment, Topic, days_before, days_later};
 
 use super::taunts::{BOTH, with_taunt};
 use super::*;
@@ -78,7 +78,8 @@ fn an_article_shows_how_our_player_took_it() {
     let mut save = save_with(|kept| kept.about.reaction = domain::Reaction::Hurt);
     let aside = target(&mut save);
     assert_eq!(aside.player.unwrap().nickname, "Bia");
-    assert_eq!((&*aside.rival, &*aside.day), ("Ana", "2027-01-25"));
+    assert_eq!(aside.rival, "Ana");
+    assert_eq!(aside.day.as_deref(), Some("2027-01-25"));
     assert_eq!((aside.reaction, aside.wording), (Reaction::Hurt, 1));
     assert_eq!(aside.talk, TalkAbout::Ready);
     save.talks = vec![talk(1), talk(2)];
@@ -103,6 +104,14 @@ fn a_whole_team_has_no_single_player() {
     assert_eq!(target(&mut save).player, None);
 }
 
+// spec: PRES-023
+#[test]
+fn after_a_win_nobody_knows_when_they_meet_again() {
+    let mut save = save_with(|kept| kept.about.moment = Moment::AfterWin);
+    save.due.clear();
+    assert_eq!(target(&mut save).day, None);
+}
+
 // spec: PRES-013
 #[test]
 fn an_article_shows_what_our_player_started() {
@@ -125,7 +134,7 @@ fn an_article_shows_what_our_player_started() {
     let calm = talker(domain::Reaction::Unmoved, None);
     assert_eq!(calm.player.nickname, "Bia");
     assert_eq!(calm.rivals.id, "team:strong");
-    assert_eq!((&*calm.day, calm.wording), ("2027-01-25", 1));
+    assert_eq!((calm.day.as_deref(), calm.wording), (Some("2027-01-25"), 1));
     assert_eq!((calm.will_want_revenge, calm.stand), (false, None));
     assert_eq!(calm.quiet_days, 28);
     let hot = talker(domain::Reaction::Motivated, Some(domain::Stand::ToneDown));

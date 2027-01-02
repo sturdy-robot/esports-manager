@@ -2,12 +2,12 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Who provoked a rival before which match.
+//! Who provoked a rival before or after which match.
 
 use app::{AboutTaunt, Action, KeptTaunt, Response};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
-use domain::{Date, QuoteId, Reaction, Stand};
+use domain::{Date, Moment, QuoteId, Reaction, Stand};
 
 use crate::SaveError;
 use crate::games::row_of;
@@ -21,6 +21,7 @@ use crate::tournament_rows::date;
 #[diesel(table_name = taunts, check_for_backend(Sqlite))]
 struct TauntRow {
     of_match: i32,
+    after_win: bool,
     talker: String,
     talker_team: String,
     rival: String,
@@ -34,7 +35,12 @@ impl TauntRow {
     fn read(&self, connection: &mut SqliteConnection, of: &str) -> Result<AboutTaunt, SaveError> {
         let reaction = (self.reaction.as_str(), "reaction", of);
         Ok(AboutTaunt {
-            next: match_at(connection, self.of_match)?,
+            of_match: match_at(connection, self.of_match)?,
+            moment: if self.after_win {
+                Moment::AfterWin
+            } else {
+                Moment::BeforeMatch
+            },
             talker: (
                 id(&self.talker, "player", of)?,
                 id(&self.talker_team, "team", of)?,
@@ -121,19 +127,21 @@ pub(crate) fn respond(
 /// Keeps one, and returns its row.
 pub(crate) fn add(connection: &mut SqliteConnection, about: &AboutTaunt) -> Result<i32, SaveError> {
     let AboutTaunt {
-        next,
+        of_match,
+        moment,
         talker,
         rival,
         is_about_team,
         is_talker_second,
         reaction,
     } = about;
-    let Some(of_match) = row_of(connection, next)? else {
+    let Some(of_match) = row_of(connection, of_match)? else {
         return Err(diesel::result::Error::NotFound.into());
     };
     Ok(diesel::insert_into(taunts::table)
         .values(TauntRow {
             of_match,
+            after_win: *moment == Moment::AfterWin,
             talker: talker.0.to_string(),
             talker_team: talker.1.to_string(),
             rival: rival.0.to_string(),

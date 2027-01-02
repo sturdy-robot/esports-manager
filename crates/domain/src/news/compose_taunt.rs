@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 
 use rand::{Rng, RngExt};
 
-use crate::{Description, PlayerId};
+use crate::{Description, Moment, PlayerId};
 
 use super::compose::turns;
 use super::draft::{Available, Passage, Words};
@@ -19,6 +19,9 @@ use super::{Gap, PortalId};
 
 /// What the news knows when a player, the talker, provokes a rival.
 pub trait Exchange<F> {
+    /// When it happens.
+    fn moment(&self) -> Moment;
+
     /// Whether this is true.
     fn holds(&self, fact: &F) -> bool;
 
@@ -74,6 +77,20 @@ pub fn compose_taunt<F: Fact>(
             passages,
         })
     })
+}
+
+impl Moment {
+    /// When a text about these facts fits. Without a fact about a win, that is before
+    /// a match. So nobody reads that two teams are going to meet when they have just
+    /// played.
+    #[must_use]
+    pub fn of<F: Fact>(facts: &[F]) -> Self {
+        if facts.iter().any(Fact::is_after_win) {
+            Self::AfterWin
+        } else {
+            Self::BeforeMatch
+        }
+    }
 }
 
 struct Desk<'a, F, E> {
@@ -184,7 +201,8 @@ impl<F: Fact, E: Exchange<F>> Desk<'_, F, E> {
     }
 
     fn is_true(&self, facts: &[F], unless: &[F]) -> bool {
-        facts.iter().all(|fact| self.exchange.holds(fact))
+        Moment::of(facts) == self.exchange.moment()
+            && facts.iter().all(|fact| self.exchange.holds(fact))
             && !unless.iter().any(|fact| self.exchange.holds(fact))
     }
 

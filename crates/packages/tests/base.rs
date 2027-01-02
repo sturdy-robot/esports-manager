@@ -154,8 +154,8 @@ fn every_portal_with_trash_talk_can_write_about_every_rivalry() {
     let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
     let news = Folders(vec![base]).load().unwrap().news;
     let excerpts = || news.excerpts.values();
-    let before = excerpts().filter(|one| one.rule.place.is_trash_talk());
-    let portals: BTreeSet<_> = before.map(|one| &one.rule.portal).collect();
+    let about = excerpts().filter(|one| one.rule.place.is_trash_talk());
+    let portals: BTreeSet<_> = about.map(|one| &one.rule.portal).collect();
     assert_eq!(portals.len(), 2);
     let is_about = |subject: &Subject<NewsFact>, name: &str| match subject {
         Subject::Facts(facts) => facts.iter().any(|fact| fact.name() == name),
@@ -182,5 +182,9 @@ fn every_portal_with_trash_talk_can_write_about_every_rivalry() {
             assert!(count(Place::Record, name) > 2, "{portal} {name}");
         }
         assert!(count(Place::Opening, "BeforeFinal") > 2, "{portal}");
+        assert!(count(Place::Opening, "JustWonTitle") > 2, "{portal}");
+        for place in Place::ALL.into_iter().filter(|place| place.is_trash_talk()) {
+            assert!(count(place, "JustWon") > 2, "{portal} {place:?}");
+        }
     }
 }

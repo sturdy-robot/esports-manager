@@ -897,5 +897,861 @@
                 "pt-BR": "Eu admito, {$target} falou a verdade sobre {o|a $target_team}. A gente vai mudar isso nessa partida.",
             },
         ),
+        "quote:taunt_after_win_player_1": (
+            by: Talker,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "{$target} has a big reputation. I'm just better right now.",
+                "pt-BR": "{$target} joga bem, eu sei. Eu sou melhor agora.",
+            },
+            short: {
+                "en": "I'm just better right now",
+                "pt-BR": "Eu sou melhor agora",
+            },
+        ),
+        "quote:taunt_after_win_player_2": (
+            by: Talker,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "People act like {$target} is the standard here. I set the standard now.",
+                "pt-BR": "O pessoal superestima demais {$target}. Eu jogo muito mais nessa função.",
+            },
+            short: {
+                "en": "I set the standard now",
+                "pt-BR": "Eu jogo muito mais nessa função",
+            },
+        ),
+        "quote:taunt_after_win_player_3": (
+            by: Talker,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "I'm on a different level right now. {$target} isn't ready for me yet.",
+                "pt-BR": "Não entendo por que comparam meu jogo com o de {$target}. Eu tô em outro nível.",
+            },
+            short: {
+                "en": "I'm on a different level right now",
+                "pt-BR": "Eu tô em outro nível",
+            },
+        ),
+        "quote:taunt_after_win_player_4": (
+            by: Talker,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Everyone keeps talking about {$target} as a {$target_role}. Maybe start watching me instead.",
+                "pt-BR": "Eu sei quem joga mais nessa posição. Hoje deu pra ver isso contra {$target}.",
+            },
+            short: {
+                "en": "Maybe start watching me instead",
+                "pt-BR": "Eu sei quem joga mais nessa posição",
+            },
+        ),
+        "quote:taunt_after_win_player_5": (
+            by: Talker,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Facing {$target} was fun. I'm clearly the better player.",
+                "pt-BR": "Gosto de enfrentar {$target} quando todo mundo tá olhando. Eu mostro quem joga mais.",
+            },
+            short: {
+                "en": "I'm clearly the better player",
+                "pt-BR": "Eu mostro quem joga mais",
+            },
+        ),
+        "quote:taunt_after_win_player_6": (
+            by: Talker,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "You can give {$target} all the hype you want. Hype doesn't beat me.",
+                "pt-BR": "Pra me vencer, {$target} ainda precisa melhorar bastante. Hoje eu fui bem melhor.",
+            },
+            short: {
+                "en": "Hype doesn't beat me",
+                "pt-BR": "Hoje eu fui bem melhor",
+            },
+        ),
+        "quote:taunt_after_win_player_7": (
+            by: Talker,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Honestly, I wanted to play {$target} today. I don't think anyone here is better than me.",
+                "pt-BR": "Fama não vence partida nenhuma. Hoje eu joguei melhor que {$target} e levei a vitória.",
+            },
+            short: {
+                "en": "I don't think anyone here is better than me",
+                "pt-BR": "Fama não vence partida nenhuma",
+            },
+        ),
+        "quote:taunt_after_win_player_8": (
+            by: Talker,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "My level is just higher right now. I played better than {$target} and we took the win.",
+                "pt-BR": "Pode marcar outro jogo contra {$target} quando quiser. Eu não tenho medo de ninguém aqui.",
+            },
+            short: {
+                "en": "My level is just higher right now",
+                "pt-BR": "Eu não tenho medo de ninguém aqui",
+            },
+        ),
+        "quote:taunt_after_win_player_9": (
+            by: Talker,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Whenever we face {$target} again, I'm ready. I know I'm the better player.",
+                "pt-BR": "Muita gente olha só pra {$target}. Tá na hora de prestar atenção em mim.",
+            },
+            short: {
+                "en": "I know I'm the better player",
+                "pt-BR": "Tá na hora de prestar atenção em mim",
+            },
+        ),
+        "quote:taunt_after_win_player_10": (
+            by: Talker,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Some people still rank {$target} over me. People need to start rating me higher.",
+                "pt-BR": "Talvez {$target} melhore até o nosso próximo jogo. Por enquanto eu sou muito melhor.",
+            },
+            short: {
+                "en": "People need to start rating me higher",
+                "pt-BR": "Por enquanto eu sou muito melhor",
+            },
+        ),
+        "quote:taunt_after_win_player_11": (
+            by: Talker,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "No disrespect to {$target}, they can play. I'm just too good right now.",
+                "pt-BR": "Hoje eu queria muito jogar contra {$target}. Eu adoro provar que sou melhor.",
+            },
+            short: {
+                "en": "I'm just too good right now",
+                "pt-BR": "Eu adoro provar que sou melhor",
+            },
+        ),
+        "quote:taunt_after_win_player_12": (
+            by: Talker,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Next time {$target} plays me, maybe it'll be different. Today I was clearly better.",
+                "pt-BR": "Respeito o jogo de {$target}, de verdade. Hoje eu joguei muito mais.",
+            },
+            short: {
+                "en": "Today I was clearly better",
+                "pt-BR": "Hoje eu joguei muito mais",
+            },
+        ),
+        "quote:taunt_after_win_player_proud_1": (
+            by: Talker,
+            nature: Proud,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "I expect to beat {$target} every time we play. I'm just that good.",
+                "pt-BR": "Eu não me surpreendo quando ganho de {$target}. Eu sei muito bem o quanto eu jogo.",
+            },
+            short: {
+                "en": "I'm just that good",
+                "pt-BR": "Eu sei muito bem o quanto eu jogo",
+            },
+        ),
+        "quote:taunt_after_win_player_proud_2": (
+            by: Talker,
+            nature: Proud,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Calling {$target} my rival is generous. Nobody here plays at my level.",
+                "pt-BR": "Comparar {$target} comigo é até engraçado. Ninguém aqui joga no meu nível.",
+            },
+            short: {
+                "en": "Nobody here plays at my level",
+                "pt-BR": "Ninguém aqui joga no meu nível",
+            },
+        ),
+        "quote:taunt_after_win_player_proud_3": (
+            by: Talker,
+            nature: Proud,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "{$target} is fine against everyone else. Playing against me is a different problem.",
+                "pt-BR": "{$target} joga bem contra outros times. Eu sou diferente de todo mundo aqui.",
+            },
+            short: {
+                "en": "Playing against me is a different problem",
+                "pt-BR": "Eu sou diferente de todo mundo aqui",
+            },
+        ),
+        "quote:taunt_after_win_player_proud_4": (
+            by: Talker,
+            nature: Proud,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Most players look great until they have to face me. Today I beat {$target} and proved my point.",
+                "pt-BR": "Fica difícil pra {$target} jogar contra mim. Eu tô muito acima de todo mundo aqui.",
+            },
+            short: {
+                "en": "Most players look great until they have to face me",
+                "pt-BR": "Eu tô muito acima de todo mundo aqui",
+            },
+        ),
+        "quote:taunt_after_win_player_proud_5": (
+            by: Talker,
+            nature: Proud,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Honestly, I think I'm the best player in this role. {$target} couldn't prove me wrong today.",
+                "pt-BR": "Pra falar a verdade, eu já esperava jogar melhor que {$target}. Pouca gente consegue competir comigo.",
+            },
+            short: {
+                "en": "I think I'm the best player in this role",
+                "pt-BR": "Pouca gente consegue competir comigo",
+            },
+        ),
+        "quote:taunt_after_win_player_hot_1": (
+            by: Talker,
+            nature: HotHeaded,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Give me {$target} again any day of the week. I know I'm better and I'll say it.",
+                "pt-BR": "Não vou ficar elogiando {$target} depois de ganhar. Eu joguei melhor e acabou.",
+            },
+            short: {
+                "en": "I know I'm better and I'll say it",
+                "pt-BR": "Eu joguei melhor e acabou",
+            },
+        ),
+        "quote:taunt_after_win_player_hot_2": (
+            by: Talker,
+            nature: HotHeaded,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "I don't care about anyone's hype. Today I played better than {$target} and won.",
+                "pt-BR": "Para de colocar {$target} na minha frente nas listas. Eu sou melhor e pronto.",
+            },
+            short: {
+                "en": "I don't care about anyone's hype",
+                "pt-BR": "Eu sou melhor e pronto",
+            },
+        ),
+        "quote:taunt_after_win_player_hot_3": (
+            by: Talker,
+            nature: HotHeaded,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "{$target} isn't better than me, plain and simple. I say what I think and I won today.",
+                "pt-BR": "Eu não tô nem aí pra fama de {$target}. Eu não respeito nome de ninguém.",
+            },
+            short: {
+                "en": "I say what I think and I won today",
+                "pt-BR": "Eu não respeito nome de ninguém",
+            },
+        ),
+        "quote:taunt_after_win_player_hot_4": (
+            by: Talker,
+            nature: HotHeaded,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Don't ask me to praise {$target} right now. I'm the better player here.",
+                "pt-BR": "Chega de superestimar {$target}. Eu sou bem melhor e não vou fingir que não sou.",
+            },
+            short: {
+                "en": "I'm the better player here",
+                "pt-BR": "Eu sou bem melhor e não vou fingir que não sou",
+            },
+        ),
+        "quote:taunt_after_win_player_hot_5": (
+            by: Talker,
+            nature: HotHeaded,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "People act like {$target} is unbeatable. Nobody here scares me.",
+                "pt-BR": "Querem saber o que eu acho de {$target}? Eu acho que eu sou muito melhor.",
+            },
+            short: {
+                "en": "Nobody here scares me",
+                "pt-BR": "Eu acho que eu sou muito melhor",
+            },
+        ),
+        "quote:taunt_after_win_team_1": (
+            by: Talker,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "{$target_team} aren't ready for us yet. Our team is clearly ahead.",
+                "pt-BR": "{O|A $target_team} ainda não tá no nosso nível. A gente é um time melhor hoje.",
+            },
+            short: {
+                "en": "Our team is clearly ahead",
+                "pt-BR": "A gente é um time melhor hoje",
+            },
+        ),
+        "quote:taunt_after_win_team_2": (
+            by: Talker,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "People hype {$target_team} way too much. We showed who the stronger roster is.",
+                "pt-BR": "Todo mundo elogia o jogo {do|da $target_team}. A gente tá bem acima hoje.",
+            },
+            short: {
+                "en": "We showed who the stronger roster is",
+                "pt-BR": "A gente tá bem acima hoje",
+            },
+        ),
+        "quote:taunt_after_win_team_3": (
+            by: Talker,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "We're just ahead of the rest right now. Today {$target_team} couldn't beat us.",
+                "pt-BR": "A gente sabia que podia vencer {o|a $target_team}. Nosso time é melhor agora.",
+            },
+            short: {
+                "en": "We're just ahead of the rest right now",
+                "pt-BR": "Nosso time é melhor agora",
+            },
+        ),
+        "quote:taunt_after_win_team_4": (
+            by: Talker,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "Everyone keeps rating {$target_team} above us. Maybe start taking our team seriously.",
+                "pt-BR": "Pra ganhar da gente, {o|a $target_team} vai precisar de muito mais. Nosso nível é outro.",
+            },
+            short: {
+                "en": "Maybe start taking our team seriously",
+                "pt-BR": "Nosso nível é outro",
+            },
+        ),
+        "quote:taunt_after_win_team_5": (
+            by: Talker,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "Honestly, {$target_team} are a decent team. They still aren't ready for us.",
+                "pt-BR": "Respeito o trabalho {do|da $target_team}. O melhor time venceu hoje.",
+            },
+            short: {
+                "en": "They still aren't ready for us",
+                "pt-BR": "O melhor time venceu hoje",
+            },
+        ),
+        "quote:taunt_after_win_team_6": (
+            by: Talker,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "If {$target_team} want to beat us, they need to improve a lot. We're on another level.",
+                "pt-BR": "Não tem motivo pra temer {o|a $target_team}. Nosso elenco é muito mais forte.",
+            },
+            short: {
+                "en": "We're on another level",
+                "pt-BR": "Nosso elenco é muito mais forte",
+            },
+        ),
+        "quote:taunt_after_win_team_7": (
+            by: Talker,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "Right now we're the stronger team, plain and simple. {$target_team} just aren't there yet.",
+                "pt-BR": "Muita gente coloca {o|a $target_team} acima da gente. Hoje a gente provou que é melhor.",
+            },
+            short: {
+                "en": "Right now we're the stronger team",
+                "pt-BR": "Hoje a gente provou que é melhor",
+            },
+        ),
+        "quote:taunt_after_win_team_8": (
+            by: Talker,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "You can praise {$target_team} all day. The better team won today.",
+                "pt-BR": "Falta bastante {pro|pra $target_team} chegar no nosso nível. A gente tá muito melhor agora.",
+            },
+            short: {
+                "en": "The better team won today",
+                "pt-BR": "A gente tá muito melhor agora",
+            },
+        ),
+        "quote:taunt_after_win_team_9": (
+            by: Talker,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "Playing {$target_team} again won't worry us at all. We know we're better.",
+                "pt-BR": "Pode mandar {o|a $target_team} de novo quando quiser. A gente não tem medo de ninguém.",
+            },
+            short: {
+                "en": "We know we're better",
+                "pt-BR": "A gente não tem medo de ninguém",
+            },
+        ),
+        "quote:taunt_after_win_team_10": (
+            by: Talker,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "Next time we play {$target_team}, maybe they'll be ready. Today we were clearly better.",
+                "pt-BR": "Hoje a gente mostrou quem é o time mais forte. {O|A $target_team} ainda precisa evoluir bastante.",
+            },
+            short: {
+                "en": "Today we were clearly better",
+                "pt-BR": "Hoje a gente mostrou quem é o time mais forte",
+            },
+        ),
+        "quote:taunt_after_win_sweep_1": (
+            by: Talker,
+            when: [JustSwept, AboutTeam],
+            text: {
+                "en": "{$target_team} couldn't even grab a single game today. Our roster is just stronger.",
+                "pt-BR": "{O|A $target_team} não ganhou nenhum jogo hoje. A gente tá muito acima agora.",
+            },
+            short: {
+                "en": "Our roster is just stronger",
+                "pt-BR": "A gente tá muito acima agora",
+            },
+        ),
+        "quote:taunt_after_win_sweep_2": (
+            by: Talker,
+            when: [JustSwept, AboutTeam],
+            text: {
+                "en": "We didn't drop a single game today. {$target_team} just aren't at our level.",
+                "pt-BR": "A gente não deixou {o|a $target_team} vencer nenhum jogo hoje. Nosso time tá em outro nível.",
+            },
+            short: {
+                "en": "We didn't drop a single game today",
+                "pt-BR": "Nosso time tá em outro nível",
+            },
+        ),
+        "quote:taunt_after_win_sweep_3": (
+            by: Talker,
+            when: [JustSwept, AboutTeam],
+            text: {
+                "en": "Next time maybe {$target_team} can win a single game against us. Right now we're much better.",
+                "pt-BR": "Hoje a gente venceu sem perder nenhum jogo. {O|A $target_team} ainda precisa melhorar muito.",
+            },
+            short: {
+                "en": "Right now we're much better",
+                "pt-BR": "Hoje a gente venceu sem perder nenhum jogo",
+            },
+        ),
+        "quote:taunt_after_win_sweep_4": (
+            by: Talker,
+            when: [JustSwept, AboutTeam],
+            text: {
+                "en": "Honestly, {$target_team} left without winning a single game today. We're just too strong right now.",
+                "pt-BR": "Muita gente elogia {o|a $target_team}, mas hoje não levou nenhum jogo. A gente é bem superior.",
+            },
+            short: {
+                "en": "We're just too strong right now",
+                "pt-BR": "A gente é bem superior",
+            },
+        ),
+        "quote:taunt_after_win_sweep_5": (
+            by: Talker,
+            when: [JustSwept, AboutTeam],
+            text: {
+                "en": "Winning without losing a single game feels great. {$target_team} aren't ready for us yet.",
+                "pt-BR": "Fica difícil discutir quem é melhor agora. Hoje {o|a $target_team} não venceu nenhum jogo contra a gente.",
+            },
+            short: {
+                "en": "Winning without losing a single game feels great",
+                "pt-BR": "Fica difícil discutir quem é melhor agora",
+            },
+        ),
+        "quote:taunt_after_win_run_1": (
+            by: Talker,
+            when: [JustWon, AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "That's {$streak} straight wins over {$target_team}. They still haven't figured us out.",
+                "pt-BR": "Já são {$streak} vitórias seguidas contra {o|a $target_team}. A gente é claramente o melhor time.",
+            },
+            short: {
+                "en": "They still haven't figured us out",
+                "pt-BR": "A gente é claramente o melhor time",
+            },
+        ),
+        "quote:taunt_after_win_run_2": (
+            by: Talker,
+            when: [JustWon, AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "You can't call it a rivalry when we keep winning. We've taken the last {$streak} matches against {$target_team}.",
+                "pt-BR": "A gente venceu as últimas {$streak} partidas contra {o|a $target_team}. Ninguém ganha tanto assim por acaso.",
+            },
+            short: {
+                "en": "You can't call it a rivalry when we keep winning",
+                "pt-BR": "Ninguém ganha tanto assim por acaso",
+            },
+        ),
+        "quote:taunt_after_win_run_3": (
+            by: Talker,
+            when: [JustWon, AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "{$target_team} haven't beaten us in the last {$streak} matches. Our level is just higher.",
+                "pt-BR": "Com hoje, {o|a $target_team} perdeu as últimas {$streak} partidas pra gente. Nosso nível é bem maior.",
+            },
+            short: {
+                "en": "Our level is just higher",
+                "pt-BR": "Nosso nível é bem maior",
+            },
+        ),
+        "quote:taunt_after_win_run_4": (
+            by: Talker,
+            when: [JustWon, AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "At this point nobody can call it luck. We beat {$target_team} {$streak} times in a row now.",
+                "pt-BR": "Pode chamar de rivalidade se quiser, eu não chamo. A gente já ganhou {$streak} seguidas {do|da $target_team}.",
+            },
+            short: {
+                "en": "At this point nobody can call it luck",
+                "pt-BR": "Pode chamar de rivalidade se quiser, eu não chamo",
+            },
+        ),
+        "quote:taunt_after_win_run_5": (
+            by: Talker,
+            when: [JustWon, AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "We keep winning and nothing changes. That makes {$streak} in a row over {$target_team}.",
+                "pt-BR": "Essa sequência não vai acabar tão cedo. Já ganhamos os últimos {$streak} jogos contra {o|a $target_team}.",
+            },
+            short: {
+                "en": "We keep winning and nothing changes",
+                "pt-BR": "Essa sequência não vai acabar tão cedo",
+            },
+        ),
+        "quote:taunt_after_win_run_6": (
+            by: Talker,
+            when: [JustWon, AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "Winning this matchup feels normal now. We've beaten {$target_team} {$streak} matches in a row.",
+                "pt-BR": "Hoje foi só mais uma vitória nossa. Já vencemos os últimos {$streak} confrontos contra {o|a $target_team}.",
+            },
+            short: {
+                "en": "Winning this matchup feels normal now",
+                "pt-BR": "Hoje foi só mais uma vitória nossa",
+            },
+        ),
+        "quote:taunt_after_win_title_1": (
+            by: Talker,
+            when: [JustWonTitle, AboutTeam],
+            text: {
+                "en": "We're the champions and we earned it. {$target_team} just couldn't take the final from us.",
+                "pt-BR": "O troféu é nosso hoje. {O|A $target_team} chegou na final, mas quem levou a taça foi a gente.",
+            },
+            short: {
+                "en": "We're the champions and we earned it",
+                "pt-BR": "O troféu é nosso hoje",
+            },
+        ),
+        "quote:taunt_after_win_title_2": (
+            by: Talker,
+            when: [JustWonTitle, AboutTeam],
+            text: {
+                "en": "{$target_team} made it to the final, fair play. The trophy still goes to the better team.",
+                "pt-BR": "A gente ganhou a final contra {o|a $target_team}. Ninguém merece esse título mais do que a gente.",
+            },
+            short: {
+                "en": "The trophy still goes to the better team",
+                "pt-BR": "Ninguém merece esse título mais do que a gente",
+            },
+        ),
+        "quote:taunt_after_win_title_3": (
+            by: Talker,
+            when: [JustWonTitle, AboutTeam],
+            text: {
+                "en": "Beating {$target_team} in the final feels great. The title is ours now.",
+                "pt-BR": "{O|A $target_team} chegou até a final, tudo bem. A taça ficou com o melhor time.",
+            },
+            short: {
+                "en": "The title is ours now",
+                "pt-BR": "A taça ficou com o melhor time",
+            },
+        ),
+        "quote:taunt_after_win_title_4": (
+            by: Talker,
+            when: [JustWonTitle, AboutTeam],
+            text: {
+                "en": "This trophy belongs with us. We beat {$target_team} in the final and became champions.",
+                "pt-BR": "Ganhar a final contra {o|a $target_team} é bom demais. Hoje o título é todo nosso.",
+            },
+            short: {
+                "en": "This trophy belongs with us",
+                "pt-BR": "Hoje o título é todo nosso",
+            },
+        ),
+        "quote:taunt_after_win_title_5": (
+            by: Talker,
+            when: [JustWonTitle, AboutTeam],
+            text: {
+                "en": "Nobody can take this title from us. We beat {$target_team} in the final and we're champions.",
+                "pt-BR": "Quem manda nesse torneio hoje é a gente. Vencemos {o|a $target_team} na final e o troféu é nosso.",
+            },
+            short: {
+                "en": "Nobody can take this title from us",
+                "pt-BR": "Quem manda nesse torneio hoje é a gente",
+            },
+        ),
+        "quote:taunt_after_win_finals_1": (
+            by: Talker,
+            when: [JustWonTitle, AboutTeam, TalkerWonFinals(2)],
+            text: {
+                "en": "That's {$streak} straight finals we've won against {$target_team}. We know how to win trophies.",
+                "pt-BR": "Já são {$streak} finais seguidas vencendo {o|a $target_team}. O troféu é nosso de novo.",
+            },
+            short: {
+                "en": "We know how to win trophies",
+                "pt-BR": "O troféu é nosso de novo",
+            },
+        ),
+        "quote:taunt_after_win_finals_2": (
+            by: Talker,
+            when: [JustWonTitle, AboutTeam, TalkerWonFinals(2)],
+            text: {
+                "en": "We've beaten {$target_team} in the last {$streak} finals. They still can't take the title from us.",
+                "pt-BR": "A gente levou as últimas {$streak} finais contra {o|a $target_team}. Em final a gente é melhor.",
+            },
+            short: {
+                "en": "They still can't take the title from us",
+                "pt-BR": "Em final a gente é melhor",
+            },
+        ),
+        "quote:taunt_after_win_finals_3": (
+            by: Talker,
+            when: [JustWonTitle, AboutTeam, TalkerWonFinals(2)],
+            text: {
+                "en": "{$target_team} have lost the last {$streak} finals to us. We're simply better in finals.",
+                "pt-BR": "Final boa é final que a gente ganha. Já vencemos {$streak} finais seguidas contra {o|a $target_team}.",
+            },
+            short: {
+                "en": "We're simply better in finals",
+                "pt-BR": "Final boa é final que a gente ganha",
+            },
+        ),
+        "quote:taunt_after_win_finals_4": (
+            by: Talker,
+            when: [JustWonTitle, AboutTeam, TalkerWonFinals(2)],
+            text: {
+                "en": "Winning {$streak} finals in a row over {$target_team} says everything. The title is ours again.",
+                "pt-BR": "{O|A $target_team} já perdeu as últimas {$streak} finais pra gente. Hoje a taça é nossa mais uma vez.",
+            },
+            short: {
+                "en": "The title is ours again",
+                "pt-BR": "Hoje a taça é nossa mais uma vez",
+            },
+        ),
+        "quote:taunt_after_win_finals_5": (
+            by: Talker,
+            when: [JustWonTitle, AboutTeam, TalkerWonFinals(2)],
+            text: {
+                "en": "Champions again, plain and simple. We've won the last {$streak} finals against {$target_team}.",
+                "pt-BR": "Vencer {$streak} finais seguidas contra {o|a $target_team} mostra a diferença. Hoje a taça é nossa de novo.",
+            },
+            short: {
+                "en": "Champions again, plain and simple",
+                "pt-BR": "Hoje a taça é nossa de novo",
+            },
+        ),
+        "quote:taunt_after_lose_any_1": (
+            by: Target,
+            when: [JustWon],
+            text: {
+                "en": "Fair enough, {$target_team} won today. We'll see them next time.",
+                "pt-BR": "Parabéns {pro|pra $target_team} pela vitória de hoje. A gente se vê no próximo jogo.",
+            },
+        ),
+        "quote:taunt_after_lose_any_2": (
+            by: Target,
+            when: [JustWon],
+            text: {
+                "en": "{$target} won today, so they can talk. That's just how it goes.",
+                "pt-BR": "Hoje a vitória foi {do|da $target_team}, faz parte. Nem todo dia é nosso.",
+            },
+        ),
+        "quote:taunt_after_lose_any_3": (
+            by: Target,
+            when: [JustWon],
+            text: {
+                "en": "Good win for {$target_team} today. Not much else to say right now.",
+                "pt-BR": "Quem ganha tem direito de falar mesmo. {$target} ganhou hoje, tá tudo certo.",
+            },
+        ),
+        "quote:taunt_after_lose_any_4": (
+            by: Target,
+            when: [JustWon],
+            text: {
+                "en": "{$target_team} beat us today, plain and simple. {$target} can enjoy it while it lasts.",
+                "pt-BR": "Não tem muito o que dizer depois de perder. {O|A $target_team} ganhou hoje e pronto.",
+            },
+        ),
+        "quote:taunt_after_lose_any_5": (
+            by: Target,
+            when: [JustWon],
+            text: {
+                "en": "Credit to {$target_team}, they got the win. We'll meet them again eventually.",
+                "pt-BR": "{$target} pode aproveitar o momento hoje. A gente ainda vai se encontrar de novo.",
+            },
+        ),
+        "quote:taunt_after_lose_any_6": (
+            by: Target,
+            when: [JustWon],
+            text: {
+                "en": "When you win, you get to talk. Today went to {$target}, fine by me.",
+                "pt-BR": "A gente perdeu hoje, simples assim. {$target} pode falar o que quiser agora.",
+            },
+        ),
+        "quote:taunt_after_lose_any_7": (
+            by: Target,
+            when: [JustWon],
+            text: {
+                "en": "No complaints from me after losing to {$target_team}. We'll see what happens next time.",
+                "pt-BR": "Tudo bem, {o|a $target_team} venceu hoje. Da próxima vez a gente vê o que acontece.",
+            },
+        ),
+        "quote:taunt_after_lose_proud_1": (
+            by: Target,
+            nature: Proud,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "{$target} got the win today, I won't argue with that. Still doesn't put them ahead of me.",
+                "pt-BR": "{$target} ganhou hoje, tudo bem. Isso não quer dizer que joga mais que eu.",
+            },
+        ),
+        "quote:taunt_after_lose_proud_2": (
+            by: Target,
+            nature: Proud,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Winning today doesn't make {$target} better than me. I'm never going to agree with that.",
+                "pt-BR": "Eu não acho {$target} melhor que eu. Perder hoje não muda o que eu penso.",
+            },
+        ),
+        "quote:taunt_after_lose_proud_3": (
+            by: Target,
+            nature: Proud,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "I respect the win, not the claim. {$target} still isn't on my level.",
+                "pt-BR": "Ganhar hoje não coloca {$target} acima de mim. Eu continuo sabendo quem é melhor.",
+            },
+        ),
+        "quote:taunt_after_lose_proud_4": (
+            by: Target,
+            nature: Proud,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Let {$target} think they're ahead of me. I know who the better player is.",
+                "pt-BR": "Pode deixar {$target} achar que tá na frente. Eu sei muito bem que sou melhor.",
+            },
+        ),
+        "quote:taunt_after_lose_proud_5": (
+            by: Target,
+            nature: Proud,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Sure, {$target} beat me today. That doesn't mean they're better than me.",
+                "pt-BR": "Hoje a vitória foi de {$target}, eu aceito. Agora dizer que {$target: ele|ela} é melhor que eu, aí não.",
+            },
+        ),
+        "quote:taunt_after_lose_hot_1": (
+            by: Target,
+            nature: HotHeaded,
+            when: [JustWon],
+            text: {
+                "en": "{$target} can talk all they want right now. Just give me a rematch as soon as possible.",
+                "pt-BR": "Pode falar o que quiser agora, {$target}. Eu só quero jogar contra você de novo logo.",
+            },
+        ),
+        "quote:taunt_after_lose_hot_2": (
+            by: Target,
+            nature: HotHeaded,
+            when: [JustWon],
+            text: {
+                "en": "Losing to {$target_team} really bothers me. Give us another match against them soon.",
+                "pt-BR": "Eu não gosto nada de perder {pro|pra $target_team}. Quero enfrentar esse time de novo o quanto antes.",
+            },
+        ),
+        "quote:taunt_after_lose_hot_3": (
+            by: Target,
+            nature: HotHeaded,
+            when: [JustWon],
+            text: {
+                "en": "Hearing {$target} talk like that really annoys me. I hope we face them again soon.",
+                "pt-BR": "{$target} pode aproveitar enquanto dá. Eu já tô querendo a revanche.",
+            },
+        ),
+        "quote:taunt_after_lose_hot_4": (
+            by: Target,
+            nature: HotHeaded,
+            when: [JustWon],
+            text: {
+                "en": "Enjoy it now, {$target}. I want another match against you as soon as we can get it.",
+                "pt-BR": "Ficar ouvindo {$target} falar depois de perder irrita bastante. Marca outro jogo logo que eu quero jogar de novo.",
+            },
+        ),
+        "quote:taunt_after_lose_hot_5": (
+            by: Target,
+            nature: HotHeaded,
+            when: [JustWon],
+            text: {
+                "en": "Put {$target_team} back on our schedule already. I don't want to wait long to play them again.",
+                "pt-BR": "Tomara que a gente pegue {o|a $target_team} de novo bem rápido. Eu não quero esperar muito por outro jogo.",
+            },
+        ),
+        "quote:taunt_after_lose_run_1": (
+            by: Target,
+            when: [JustWon, TalkerWon(3)],
+            text: {
+                "en": "Sure, {$target_team} have been beating us lately. Doesn't make me nervous for next time.",
+                "pt-BR": "A verdade é que {o|a $target_team} tem vencido a gente ultimamente. Mesmo assim, eu não tenho medo nenhum.",
+            },
+        ),
+        "quote:taunt_after_lose_run_2": (
+            by: Target,
+            when: [JustWon, TalkerWon(3)],
+            text: {
+                "en": "Yeah, {$target_team} have beaten us every time lately. We're still not afraid to play them.",
+                "pt-BR": "Não vou negar que {o|a $target_team} tem vencido a gente ultimamente. Isso não assusta ninguém aqui.",
+            },
+        ),
+        "quote:taunt_after_lose_run_3": (
+            by: Target,
+            when: [JustWon, TalkerWon(3)],
+            text: {
+                "en": "I won't deny that {$target_team} have been beating us lately. Nobody here is scared of them.",
+                "pt-BR": "Não dá pra negar a sequência {do|da $target_team}. A gente continua querendo enfrentar esse time sem medo.",
+            },
+        ),
+        "quote:taunt_after_lose_run_4": (
+            by: Target,
+            when: [JustWon, TalkerWon(3)],
+            text: {
+                "en": "{$target_team} keep beating us lately, so {$target} can talk. Even so, we aren't afraid to play them again.",
+                "pt-BR": "A gente tem perdido {pro|pra $target_team} nos últimos jogos. Ainda assim, ninguém aqui se intimida.",
+            },
+        ),
+        "quote:taunt_after_lose_title_1": (
+            by: Target,
+            when: [JustWonTitle],
+            text: {
+                "en": "{$target_team} won the final and took the trophy. That's all I'm giving them.",
+                "pt-BR": "O troféu foi {pro|pra $target_team} hoje, eu aceito. E é só isso que eu vou dizer.",
+            },
+        ),
+        "quote:taunt_after_lose_title_2": (
+            by: Target,
+            when: [JustWonTitle],
+            text: {
+                "en": "The trophy went to {$target_team} today, fair enough. I'm not conceding anything beyond that.",
+                "pt-BR": "A final foi {do|da $target_team} e o título também, tudo bem. Mais que isso eu não vou falar.",
+            },
+        ),
+        "quote:taunt_after_lose_title_3": (
+            by: Target,
+            when: [JustWonTitle],
+            text: {
+                "en": "We lost the final, so {$target_team} take the title today. Nothing more than that.",
+                "pt-BR": "{O|A $target_team} levou o troféu hoje, tá certo. Não tenho mais nada pra falar.",
+            },
+        ),
+        "quote:taunt_after_lose_title_4": (
+            by: Target,
+            when: [JustWonTitle],
+            text: {
+                "en": "Credit to {$target_team}, they got the trophy today. That's as far as my praise goes.",
+                "pt-BR": "Perdemos a final e a taça foi {pro|pra $target_team}. Eu aceito o resultado de hoje e paro por aí.",
+            },
+        ),
     },
 )
