@@ -693,7 +693,7 @@
             when: [JustWon, AboutPlayer],
             text: {
                 "en": "Following the win for {$speaker_team} over {$target_team}, {$speaker} called out {$target}.",
-                "pt-BR": "Com o resultado a favor {do|da $speaker_team} contra {o|a $target_team}, {$speaker} cutucou {$target}.",
+                "pt-BR": "Assim que {o|a $speaker_team} venceu {o|a $target_team}, {$speaker} cutucou {$target}.",
             },
         ),
         "excerpt:bode_taunt_after_summary_player_5": (
@@ -783,7 +783,7 @@
             when: [JustWon],
             text: {
                 "en": "It ended {$score} in {$league}, with {$speaker_team} beating {$target_team}.",
-                "pt-BR": "Deu {o|a $speaker_team} {no|na $league}. O time fez {$score} contra {o|a $target_team}.",
+                "pt-BR": "Deu {$speaker_team} {no|na $league}. O time fez {$score} contra {o|a $target_team}.",
             },
         ),
         "excerpt:bode_taunt_after_opening_5": (
@@ -828,7 +828,7 @@
             when: [JustWonTitle],
             text: {
                 "en": "The {$league} title belongs to {$speaker_team}, who beat {$target_team} {$score} in the final.",
-                "pt-BR": "Deu {o|a $speaker_team} na final {do|da $league}. O time fez {$score} contra {o|a $target_team} e ficou com o título.",
+                "pt-BR": "Deu {$speaker_team} na final {do|da $league}. O time fez {$score} contra {o|a $target_team} e ficou com o título.",
             },
         ),
         "excerpt:bode_taunt_after_opening_champion_3": (
@@ -989,7 +989,7 @@
             part: Record,
             when: [JustWon, TalkerWon(3)],
             text: {
-                "en": "It is {$streak} wins in a row for {$speaker_team} against {$target_team}.",
+                "en": "That is now {$streak} wins in a row for {$speaker_team} against {$target_team}.",
                 "pt-BR": "Faz {$streak} partidas que {o|a $target_team} só perde quando enfrenta {o|a $speaker_team}.",
             },
         ),
