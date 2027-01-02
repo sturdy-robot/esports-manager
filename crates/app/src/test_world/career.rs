@@ -12,8 +12,8 @@ use domain::{BestOf, Match, Tournament};
 use super::{content, key, player, world};
 use crate::save::fake::OneTeam;
 use crate::{
-    DueMatch, FIRST_SEASON, KeptMatch, KeptTalk, KeptTournament, MatchId, NotMoved, NotSaved, Plan,
-    PlayedMatch, Step, Timeline, World, first_draws, go_on, play_match,
+    DueMatch, FIRST_SEASON, KeptMatch, KeptTalk, KeptTournament, MatchId, NewSeason, NotMoved,
+    NotSaved, Plan, PlayedMatch, Step, Timeline, World, first_draws, go_on, play_match,
 };
 
 /// A career whose steps a test can look at.
@@ -46,6 +46,11 @@ impl Career {
             return Ok(());
         }
         save.now.today = step.today;
+        if let Some(NewSeason { number, teams }) = step.new_season.clone() {
+            let teams = teams.into_iter();
+            save.teams
+                .extend(teams.map(|(id, teams)| ((id, number), teams)));
+        }
         for one in &step.new_matches {
             know(save, one);
         }

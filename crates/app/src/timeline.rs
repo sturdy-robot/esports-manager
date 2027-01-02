@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Date, Morale, PlayerId, Trust};
+use domain::{Date, Morale, PlayerId, TeamList, TournamentId, Trust};
 use serde::Serialize;
 use specta::Type;
 
@@ -19,6 +19,8 @@ use crate::{
 pub struct Step {
     /// The day it is afterwards.
     pub today: Date,
+    /// The season that begins on that day, if one does.
+    pub new_season: Option<NewSeason>,
     /// The matches that became known. Some of them can also be in `results`.
     pub new_matches: Vec<DueMatch>,
     /// The matches that were played, and how they ended.
@@ -40,12 +42,22 @@ pub struct Step {
     pub articles: Vec<Article>,
 }
 
+/// A season that begins. Its days follow from those of the first one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewSeason {
+    /// Which one it is. The first one is 1.
+    pub number: u16,
+    /// The teams of every tournament.
+    pub teams: BTreeMap<TournamentId, TeamList>,
+}
+
 impl Step {
     /// A step to this day that changes nothing else.
     #[must_use]
     pub fn on(today: Date) -> Self {
         Self {
             today,
+            new_season: None,
             new_matches: Vec::new(),
             results: Vec::new(),
             morale: BTreeMap::new(),

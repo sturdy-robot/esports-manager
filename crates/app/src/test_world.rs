@@ -19,7 +19,7 @@ use moba::{Content, Player, Role, Skills, Weights};
 use crate::{GenreContent, News, PackageInfo, World};
 
 pub(crate) use tournaments::{
-    bracket, cup, event, key, knockout, league, play_in, second_chance, stage, third_chance,
+    bracket, cup, event, key, knockout, league, part, play_in, second_chance, stage, third_chance,
 };
 
 fn name(text: &str) -> Name {

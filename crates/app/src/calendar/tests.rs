@@ -2,10 +2,12 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use domain::TeamId;
+use domain::{Places, TeamId, Tournament};
 
+use super::next_season;
+use crate::taunts::finals_won;
 use crate::test_world::career::{Career, play_until, whole};
-use crate::test_world::{cup, event, key};
+use crate::test_world::{cup, event, key, part};
 use crate::{KeptMatch, Save, Step, tournament_page, tournaments};
 
 const US: [&str; 3] = ["team:us", "team:strong", "team:weak"];
@@ -105,6 +107,104 @@ fn one_event_can_lead_to_another() {
     }
 }
 
+/// The cup, whose next season has these teams.
+fn with_next(sources: &[(&str, i64, i64)]) -> Tournament {
+    let count = |place| domain::Count::new(place).unwrap();
+    let sources = sources.iter().map(|(of, from, to)| Places {
+        of: part(of),
+        from: count(*from),
+        to: count(*to),
+    });
+    Tournament {
+        next_season: Some(sources.collect()),
+        ..cup(US)
+    }
+}
+
+// spec: COMP-009
+#[test]
+fn the_next_season_has_the_same_rules_on_later_days() {
+    let open = event("Open", "2027-10-02", &[("cup/two", 1, 2)]);
+    let career = whole([("tournament:cup", cup(US)), ("tournament:open", open)], 5);
+    play_until(&career, "2030-12-01");
+    let days = |split, season| {
+        let all = matches(&career, "cup", split, season);
+        assert!(all.iter().all(|one| one.score.is_some()), "{season}");
+        (all[0].game.date.to_string(), all.len())
+    };
+    for (season, first) in (1..).zip(["2027-01-16", "2028-01-15", "2029-01-13", "2030-01-19"]) {
+        let (day, count) = days("one", season);
+        assert_eq!(day, first);
+        // A tie can need more than these.
+        assert!(count >= 5, "{count}");
+        assert!(days("two", season).1 >= 5);
+        let open = matches(&career, "open", "open", season);
+        assert_eq!(teams(&open[0]), finalists(&career, "cup", "two", season));
+    }
+    // Each season has a draw of its own.
+    let order = |season| {
+        let all = matches(&career, "cup", "one", season);
+        let games = all.iter().take(3);
+        games.map(|one| one.game.teams.clone()).collect::<Vec<_>>()
+    };
+    assert!((2..=4).any(|season| order(season) != order(1)));
+    // It begins on the day that the year does.
+    let steps = career.steps.borrow();
+    let new = steps.iter().filter_map(|step| {
+        let season = step.new_season.as_ref()?;
+        Some((season.number, step.today.to_string()))
+    });
+    let expected = [(2, "2028-01-03"), (3, "2029-01-01"), (4, "2030-01-07")];
+    let expected = expected.map(|(number, day)| (number, day.to_owned()));
+    assert_eq!(new.collect::<Vec<_>>(), expected);
+}
+
+// spec: COMP-009
+#[test]
+fn places_can_decide_who_plays_next_season() {
+    let sources = [("cup/two", 3, 3), ("open/open", 1, 2)];
+    let open = event("Open", "2027-10-02", &[("cup/two", 1, 2)]);
+    let tournaments = || {
+        [
+            ("tournament:cup", with_next(&sources)),
+            ("tournament:open", open.clone()),
+        ]
+    };
+    for seed in 0..4 {
+        let career = whole(tournaments(), seed);
+        play_until(&career, "2028-02-01");
+        let [first, second] = finalists(&career, "open", "open", 1);
+        let id = "tournament:cup".parse().unwrap();
+        let now = career.save.borrow_mut().tournament(&id).unwrap().unwrap();
+        let teams = now.tournament.teams.as_slice().to_vec();
+        assert_eq!(teams[1..], [first, second], "{seed}");
+        assert!(!teams[1..].contains(&teams[0]));
+    }
+}
+
+#[test]
+fn a_damaged_save_ends_with_an_error() {
+    for sources in [
+        // Nobody played it, and it doesn't have so many places.
+        &[("cup/two", 1, 3)][..],
+        &[("none/one", 1, 3)],
+        &[("cup/none", 1, 3)],
+    ] {
+        let career = whole([("tournament:cup", with_next(sources))], 1);
+        let broken = next_season(&mut *career.save.borrow_mut(), &[]).unwrap_err();
+        assert_eq!(
+            broken.detail,
+            "a place is not decided in the next season of tournament:cup"
+        );
+    }
+    // Two of three teams in both, so at least one is the same.
+    let twice = with_next(&[("cup/one", 1, 2), ("cup/two", 1, 2)]);
+    let career = whole([("tournament:cup", twice)], 1);
+    play_until(&career, "2027-10-01");
+    let broken = next_season(&mut *career.save.borrow_mut(), &[]).unwrap_err();
+    assert!(broken.detail.contains(" is twice in the next season of"));
+}
+
 #[test]
 fn a_circle_never_ends_the_game() {
     let first = event("First", "2027-05-01", &[("second/second", 1, 2)]);
@@ -159,4 +259,33 @@ fn a_table_of_an_event_has_the_teams_that_came() {
         .fold((0, 0), |(won, lost), line| (won + line.0, lost + line.1));
     assert_eq!((won, lost), (3, 3));
     assert!(lines.iter().all(|line| page.teams.contains_key(&line.2)));
+}
+
+#[test]
+fn finals_of_last_season_still_count() {
+    let pairs = US.map(|one| US.map(|other| (one, other))).concat();
+    let mut across = 0;
+    for seed in 0..6 {
+        let career = whole([("tournament:cup", cup(US))], seed);
+        play_until(&career, "2028-12-01");
+        // The newest comes first.
+        let splits = [("two", 2), ("one", 2), ("two", 1), ("one", 1)];
+        let finals = splits.map(|(split, season)| finalists(&career, "cup", split, season));
+        for (one, other) in &pairs {
+            let [one, other]: [TeamId; 2] = [one, other].map(|id| id.parse().unwrap());
+            let won = |finals: &[[TeamId; 2]]| {
+                let all = finals.iter();
+                let between = all.filter(|last| last.contains(&one) && last.contains(&other));
+                between.take_while(|last| last[0] == one).count()
+            };
+            if one == other {
+                continue;
+            }
+            let expected = won(&finals);
+            let found = finals_won(&mut *career.save.borrow_mut(), (&one, &other));
+            assert_eq!(found, Ok(expected), "{seed} {one} {other}");
+            across += usize::from(expected > won(&finals[..2]));
+        }
+    }
+    assert!(across > 0);
 }

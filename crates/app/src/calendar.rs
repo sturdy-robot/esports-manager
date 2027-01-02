@@ -7,11 +7,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use domain::{Elsewhere, Pool, SplitPart, Stages, TeamId, Tournament, TournamentId};
+use domain::{Elsewhere, Pool, SplitPart, Stages, TeamId, TeamList, Tournament, TournamentId};
 
 use crate::draw::{Matches, Year, final_places};
 use crate::results::DayResult;
-use crate::{BrokenSave, DueMatch, KeptMatch, Save};
+use crate::{BrokenSave, DueMatch, KeptMatch, NewSeason, Save};
 
 /// A season, as far as someone needed to read it.
 pub(crate) struct Calendar {
@@ -233,6 +233,63 @@ impl Calendar {
         let kept = matches.get(&part.split)?;
         Some((tournament.teams.as_slice(), &split.stages, kept))
     }
+
+    /// The teams of a tournament in the next season.
+    fn next_teams(
+        &mut self,
+        save: &mut dyn Save,
+        id: &TournamentId,
+        tournament: &Tournament,
+    ) -> Result<TeamList, BrokenSave> {
+        let Some(sources) = &tournament.next_season else {
+            return Ok(tournament.teams.clone());
+        };
+        let parts = sources.iter().map(|places| places.of.clone()).collect();
+        let known = self.places(save, &parts)?;
+        let teams: Option<Vec<&[TeamId]>> = sources.iter().map(|one| one.teams(&known)).collect();
+        // The checks of a package don't let these happen.
+        let broken = |what: &str| BrokenSave {
+            detail: format!("{what} in the next season of {id}"),
+        };
+        let teams = teams.ok_or_else(|| broken("a place is not decided"))?;
+        TeamList::new(teams.concat()).map_err(|team| broken(&format!("{team} is twice")))
+    }
+}
+
+/// The next season, and the matches that everyone knows from its first day.
+/// `results` has those of today, which the save doesn't have yet.
+pub(crate) fn next_season(
+    save: &mut dyn Save,
+    results: &[DayResult],
+) -> Result<(NewSeason, Vec<DueMatch>), BrokenSave> {
+    let mut calendar = Calendar::open(save)?;
+    for one in results {
+        calendar.note(save, one)?;
+    }
+    let (now, next) = (calendar.season, calendar.season + 1);
+    let seasons = save.seasons()?;
+    let weeks = seasons.weeks_to(next) - seasons.weeks_to(now);
+    let (mut teams, mut known) = (BTreeMap::new(), Vec::new());
+    for (id, kept) in save.tournaments()? {
+        let own = calendar.next_teams(save, &id, &kept.tournament)?;
+        let tournament = Tournament {
+            teams: own.clone(),
+            ..kept.tournament.moved(weeks)
+        };
+        let year = Year {
+            id: &id,
+            tournament: &tournament,
+            season: next,
+            seed: calendar.seed,
+        };
+        known.extend(year.new_matches(&Matches::new(), &Elsewhere::new()));
+        teams.insert(id, own);
+    }
+    let season = NewSeason {
+        number: next,
+        teams,
+    };
+    Ok((season, known))
 }
 
 #[cfg(test)]

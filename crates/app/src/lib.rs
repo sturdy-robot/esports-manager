@@ -98,7 +98,7 @@ pub use squad::{MoraleStep, RoleSummary, Squad, SquadPlayer, squad};
 pub use start::{Careers, Choices, NotStarted, Pronouns, Start, start};
 pub use talks::{Ending, KeptTalk, Talk, answer};
 pub use taunts::{AboutTaunt, Action, KeptTaunt, Response, stand_by, talk_about};
-pub use timeline::{NotMoved, Plan, Step, Timeline};
+pub use timeline::{NewSeason, NotMoved, Plan, Step, Timeline};
 pub use tournament_page::{StageView, TournamentPage, tournament_page};
 pub use tournaments::{Moment, SplitSummary, TournamentLine, TournamentSummary, tournaments};
 pub use version::{NotAVersion, Version};

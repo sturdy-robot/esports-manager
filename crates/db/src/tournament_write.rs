@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use app::{DueMatch, FIRST_SEASON, MatchId, Svg};
+use app::{DueMatch, FIRST_SEASON, MatchId, NewSeason, Svg};
 use diesel::prelude::*;
 use diesel::{SqliteConnection, insert_into};
 use domain::{
@@ -68,6 +68,17 @@ fn teams(
     insert_into(tournament_teams::table)
         .values(teams)
         .execute(connection)?;
+    Ok(())
+}
+
+/// Keeps who plays in a season that begins.
+pub(crate) fn season(
+    connection: &mut SqliteConnection,
+    NewSeason { number, teams: all }: &NewSeason,
+) -> Result<(), SaveError> {
+    for (tournament, one) in all {
+        teams(connection, tournament, *number, one)?;
+    }
     Ok(())
 }
 

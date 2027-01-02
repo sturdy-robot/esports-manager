@@ -16,7 +16,7 @@ use super::rivals::{Duel, choose, duels};
 use crate::bracket::decides_title;
 use crate::newsroom::at;
 use crate::results::DayResult;
-use crate::{BrokenSave, DueMatch, KeptMatch, KeptTournament, Save, draw};
+use crate::{BrokenSave, DueMatch, FIRST_SEASON, KeptMatch, KeptTournament, Save, draw};
 
 /// A league with matches in the next days.
 pub(super) struct League<'a> {
@@ -125,20 +125,22 @@ impl<'a> League<'a> {
     }
 }
 
-/// Every match that two teams played against each other. The newest comes first.
+/// Every match that two teams played against each other, in any season. The
+/// newest comes first.
 pub(super) fn history(
     save: &mut dyn Save,
     (one, other): (&TeamId, &TeamId),
 ) -> Result<Vec<Past>, BrokenSave> {
     let mut all = Vec::new();
+    let now = save.season()?;
     for (id, kept) in save.tournaments()? {
-        let teams = kept.tournament.teams.as_slice();
-        if ![one, other].into_iter().all(|team| teams.contains(team)) {
-            continue;
-        }
         for (key, split) in kept.tournament.splits.iter() {
             let is_final = |stage: &Key, number| decides_title(&split.stages, stage, number);
-            let matches = save.matches(&id, key)?.into_iter();
+            let mut matches = Vec::new();
+            for season in FIRST_SEASON..=now {
+                matches.extend(save.season_matches(&id, key, season)?);
+            }
+            let matches = matches.into_iter();
             all.extend(matches.filter_map(|kept| {
                 let score = kept.score?;
                 is_between(&kept.game, one, other).then(|| Past {
