@@ -31,6 +31,8 @@ pub struct OwnLeague {
     /// The place of the team in the stage in progress. Before the first match,
     /// and in a stage without a table, it has none.
     pub place: Option<u32>,
+    /// The play-in or the playoffs in which the team still plays.
+    pub bracket: Option<String>,
 }
 
 /// What every mention of a team needs.
@@ -65,6 +67,7 @@ pub fn career(save: &mut impl Save) -> Result<Career, BrokenSave> {
     let has_match_today = plays_on(save, &id, today)?;
     let league = own_page(save, None)?.map(|page| OwnLeague {
         place: page.own_place(),
+        bracket: page.own_bracket().map(ToOwned::to_owned),
         tournament: page.tournament,
     });
     Ok(Career {

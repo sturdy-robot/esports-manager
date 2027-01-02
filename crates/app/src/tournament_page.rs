@@ -8,6 +8,8 @@ use domain::{Date, Entrants, Key, Play, Split, Stage, TeamId, TournamentId};
 use serde::Serialize;
 use specta::Type;
 
+use crate::bracket::{self, BracketView};
+use crate::draw::{final_places, of_stage};
 use crate::round_robin::RoundRobinView;
 use crate::tournaments::{split_on, stage_on};
 use crate::{
@@ -53,6 +55,8 @@ pub struct StageView {
     pub every_team: bool,
     /// The table and the matches of a round robin. A bracket has none.
     pub round_robin: Option<RoundRobinView>,
+    /// The matches of a bracket, once the calendar of the split is out.
+    pub bracket: Option<BracketView>,
 }
 
 /// Shows one tournament, or nothing if there is none with this id. Without a
@@ -118,6 +122,16 @@ impl TournamentPage {
         let stage = self.stages.iter().find(|stage| stage.key == self.stage)?;
         stage.round_robin.as_ref()?.place(&self.yours)
     }
+
+    /// The name of the bracket in which the user's team still plays.
+    pub(crate) fn own_bracket(&self) -> Option<&str> {
+        let plays = |stage: &&StageView| {
+            let bracket = stage.bracket.as_ref();
+            bracket.is_some_and(|bracket| bracket.is_waiting_for(&self.yours))
+        };
+        let stage = self.stages.iter().find(plays);
+        stage.map(|stage| &*stage.name)
+    }
 }
 
 /// The split that the page shows.
@@ -164,20 +178,28 @@ impl Shown<'_> {
 
     fn stage(&self, key: &Key, stage: &Stage, everyone: &[TeamId]) -> Option<StageView> {
         let span = self.split.stages.span(key)?;
-        let matches = self.matches.iter().filter(|one| one.stage == *key);
-        let matches: Vec<&KeptMatch> = matches.collect();
+        let matches = of_stage(self.matches, key);
+        let stages = &self.split.stages;
         let round_robin = match &stage.play {
             Play::RoundRobin(round_robin) => {
-                let stages = &self.split.stages;
-                Some(RoundRobinView::new(
-                    round_robin,
-                    stages,
-                    key,
-                    everyone,
-                    &matches,
-                ))
+                let view = RoundRobinView::new(round_robin, stages, key, everyone, &matches);
+                Some(view)
             }
             Play::Bracket(_) => None,
+        };
+        let bracket = match &stage.play {
+            Play::Bracket(bracket) if !self.matches.is_empty() => {
+                let places = final_places(stages, everyone, self.matches);
+                let stage = bracket::Stage {
+                    bracket,
+                    stages,
+                    key,
+                    teams: stages.entrants(key, everyone, &places),
+                    matches: &matches,
+                };
+                Some(stage.view())
+            }
+            Play::Bracket(_) | Play::RoundRobin(_) => None,
         };
         Some(StageView {
             key: key.to_string(),
@@ -186,6 +208,7 @@ impl Shown<'_> {
             ends: span.ends.to_string(),
             every_team: matches!(stage.entrants, Entrants::Everyone),
             round_robin,
+            bracket,
         })
     }
 }

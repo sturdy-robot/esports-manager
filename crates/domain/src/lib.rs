@@ -63,9 +63,10 @@ pub use start::StartDates;
 pub use talk::{Approach, Day, Listener, Outcome, Topic};
 pub use team::{Region, RegionId, RegionKind, Tag, Team};
 pub use tournament::{
-    BadStage, Bracket, BracketMatch, BracketState, Decision, Entrants, Lead, Match, MatchDay,
-    Places, Play, Played, RoundRobin, Score, Side, Span, Split, Stage, Stages, Standing, TeamList,
-    Tournament, TournamentId, TournamentKind, Weekdays, decide, decided_standings, standings,
+    BadStage, Bracket, BracketMatch, BracketPart, BracketState, Decision, Entrants, Lead, Match,
+    MatchDay, Placed, Places, Play, Played, Round, RoundRobin, Score, Side, Span, Split, Stage,
+    Stages, Standing, TeamList, Tournament, TournamentId, TournamentKind, Way, Weekdays, decide,
+    decided_standings, standings,
 };
 
 pub use trust::{Trust, TrustStep};

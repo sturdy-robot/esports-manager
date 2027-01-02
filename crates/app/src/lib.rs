@@ -8,6 +8,7 @@
 
 mod about;
 mod articles;
+mod bracket;
 mod career;
 mod characters;
 mod draw;
@@ -45,6 +46,10 @@ pub use articles::{
     ArticleCard, ArticleList, ArticlePage, ArticleResult, ArticleSide, NewsArchive, PortalSummary,
     Word, article, articles,
 };
+pub use bracket::{
+    BracketFact, BracketMatchView, BracketOutcome, BracketSide, BracketSource, BracketView,
+    PartName, RoundName,
+};
 pub use career::{Career, OwnLeague, TeamSummary, career};
 pub use characters::first_characters;
 /// Part of [`Reason`], for those that explain it.
@@ -59,7 +64,8 @@ pub use offer::{
     RegionOffer, StarterOffer, TeamOffer, offer,
 };
 pub use own_match::{
-    MatchSide, MatchToday, OwnMatch, Rival, match_today, next_match, rival_pictures,
+    AfterMatch, MatchRound, MatchSide, MatchToday, OwnMatch, Rival, matches_today, next_match,
+    rival_pictures,
 };
 pub use photo::{BadPhoto, Measured, Part, Photo, cut_photo, measure, open_photo};
 pub use picture::{ChosenPicture, CoachPicture};

@@ -35,7 +35,7 @@ fn meetings(starts: &str, times: i64, best_of: i64) -> Play {
     })
 }
 
-fn bracket(matches: Vec<(&str, &str, Side, Side)>, ranking: Vec<Side>) -> Play {
+pub(crate) fn bracket(matches: Vec<(&str, &str, Side, Side)>, ranking: Vec<Side>) -> Play {
     let matches = matches.into_iter().map(|(name, date, first, second)| {
         let one = BracketMatch {
             date: date.parse().unwrap(),
@@ -58,7 +58,7 @@ fn best(stage: &str, last: i64) -> Entrants {
     }])
 }
 
-fn stage(text: &str, entrants: Entrants, play: Play) -> (Key, Stage) {
+pub(crate) fn stage(text: &str, entrants: Entrants, play: Play) -> (Key, Stage) {
     let stage = Stage {
         name: name(text),
         entrants,

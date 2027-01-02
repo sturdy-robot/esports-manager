@@ -27,6 +27,21 @@ impl Stages {
         })
     }
 
+    /// The stage and the place that a seed comes from, or nothing if every team
+    /// plays in this stage.
+    #[must_use]
+    pub fn source(&self, stage: &Key, seed: usize) -> Option<(&Key, usize)> {
+        let mut before = 0;
+        for places in sources(self.all().get(stage)?) {
+            let until = before + width(places);
+            if (before + 1..=until).contains(&seed) {
+                return Some((&places.stage, places.from.get() + seed - before - 1));
+            }
+            before = until;
+        }
+        None
+    }
+
     /// How many teams go on from a stage to a later one.
     #[must_use]
     pub fn go_on(&self, from: &Key) -> usize {
@@ -178,6 +193,22 @@ mod tests {
         assert_eq!(lead(4), to("last_place", 2));
         assert_eq!(lead(5), None);
         assert_eq!(stages.lead(&key("finals"), 1), None);
+    }
+
+    #[test]
+    fn a_seed_says_where_it_comes_from() {
+        let stages = stages();
+        let source = |stage, seed| {
+            let (from, place) = stages.source(&key(stage), seed)?;
+            Some((from.to_string(), place))
+        };
+        let from = |stage: &str, place| Some((stage.to_owned(), place));
+        assert_eq!(source("finals", 1), from("last_place", 1));
+        assert_eq!(source("finals", 2), from("regular", 1));
+        assert_eq!(source("finals", 3), from("regular", 2));
+        assert_eq!(source("finals", 4), None);
+        assert_eq!(source("last_place", 2), from("regular", 4));
+        assert_eq!(source("regular", 1), None);
     }
 
     #[test]
