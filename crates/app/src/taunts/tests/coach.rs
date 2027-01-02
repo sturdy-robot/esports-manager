@@ -8,7 +8,7 @@
 use domain::{Approach, Stand, TeamId, Topic};
 
 use super::*;
-use crate::taunts::{OpenTaunt, Side, open_taunt};
+use crate::taunts::{NextMeeting, Side, open_taunt};
 use crate::test_world::career::{Career, career};
 use crate::{Action, KeptTalk, Response, Save, Talk, play_match, stand_by, talk_about};
 
@@ -182,17 +182,14 @@ fn it_is_too_late_after_the_match() {
     let is_open = || {
         let mut save = career.save.borrow_mut();
         let open = open_taunt(&mut *save, ARTICLE).unwrap();
-        open.map(
-            |OpenTaunt {
-                 side, match_day, ..
-             }| (side, match_day.unwrap().to_string()),
-        )
+        open.map(|one| (one.side, one.next))
     };
-    assert_eq!(is_open(), Some((Side::Talker, "2027-02-12".to_owned())));
+    let match_day = NextMeeting::On("2027-02-12".parse().unwrap());
+    assert_eq!(is_open(), Some((Side::Talker, match_day)));
     while career.today() != "2027-02-12" {
         go_on(&career, &[]).unwrap();
     }
-    assert_eq!(is_open(), Some((Side::Talker, "2027-02-12".to_owned())));
+    assert_eq!(is_open(), Some((Side::Talker, match_day)));
     play_match(&career).unwrap();
     assert_eq!(is_open(), None);
     let steps = career.steps.borrow().len();
@@ -219,12 +216,17 @@ fn after_a_defeat_there_is_time_until_the_next_match() {
     let is_open = || {
         let mut save = career.save.borrow_mut();
         let open = open_taunt(&mut *save, 1).unwrap();
-        open.map(|one| (one.side, one.match_day))
+        open.map(|one| (one.side, one.next))
     };
-    assert_eq!(is_open(), Some((Side::Target, None)));
+    // The split has no match without a result, until this one is known.
+    assert_eq!(is_open(), Some((Side::Target, NextMeeting::NotThisSplit)));
+    let known = played_cup::save(league(TEAMS, 2, 1), &[NEXT]).matches;
+    career.save.borrow_mut().matches = known;
+    assert_eq!(is_open(), Some((Side::Target, NextMeeting::Perhaps)));
+    career.save.borrow_mut().matches.clear();
     go_on(&career, &[]).unwrap();
     assert_eq!(career.today(), "2027-02-20");
-    assert_eq!(is_open(), Some((Side::Target, None)));
+    assert_eq!(is_open(), Some((Side::Target, NextMeeting::NotThisSplit)));
     play_match(&career).unwrap();
     assert_eq!(is_open(), None);
 }

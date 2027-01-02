@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import type { Approach, ArticleAside, NotMoved, Stand } from "../bindings";
+import type { Approach, ArticleAside, NextMeeting, NotMoved, Stand } from "../bindings";
 
 const PAVIO = { id: "player:pavio", nickname: "Pavio" };
 
@@ -12,9 +12,6 @@ export const TAUNT = 11;
 const OWN_TAUNT = 13;
 /** One in which Brasa provokes the whole team. */
 const TEAM_TAUNT = 15;
-
-/** The day of the match ahead. */
-const DAY = "2027-02-13";
 
 const TARGET = {
   player: PAVIO,
@@ -32,24 +29,29 @@ export class AsideStandIn {
 
   constructor(wanted: string | null) {
     // After a win, nobody knows when the two teams meet again.
-    const day = wanted === "after-win" ? null : DAY;
+    const next: NextMeeting =
+      wanted === "after-win"
+        ? "perhaps"
+        : wanted === "split-over"
+          ? "not_this_split"
+          : { on: "2027-02-13" };
     const target = {
       ...TARGET,
-      day,
+      next,
       reaction: wanted === "hurt" ? "hurt" : "motivated",
       talk: wanted === "tired" ? "none_left" : "ready",
     } as const;
     this.problem = wanted === "unsaved" ? "full" : undefined;
     this.asides = new Map<number, ArticleAside>([
       [TAUNT, { target }],
-      [TEAM_TAUNT, { target: { ...TARGET, day, player: null } }],
+      [TEAM_TAUNT, { target: { ...TARGET, next, player: null } }],
       [
         OWN_TAUNT,
         {
           talker: {
             player: PAVIO,
             rivals: { id: "team:boitata", name: "Boitatá", logo: null },
-            day,
+            next,
             will_want_revenge: true,
             wording: 1,
             quiet_days: 28,

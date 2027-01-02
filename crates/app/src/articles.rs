@@ -18,7 +18,7 @@ use domain::{
 use serde::Serialize;
 use specta::Type;
 
-pub use self::aside::{ArticleAside, TalkAbout, TalkerAside, TargetAside};
+pub use self::aside::{ArticleAside, NextMeeting, TalkAbout, TalkerAside, TargetAside};
 pub use self::pictures::article_pictures;
 use self::telling::Telling;
 use crate::{BrokenSave, KeptArticle, Save, Svg, TeamSummary, TournamentSummary};

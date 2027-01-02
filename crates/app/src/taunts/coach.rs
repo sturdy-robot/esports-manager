@@ -19,10 +19,18 @@ use crate::{BrokenSave, KeptTalk, MatchId, NotMoved, Save, Step, Talk, Timeline}
 /// that match is over, and one after a win until the team plays again.
 pub(crate) struct OpenTaunt {
     pub(crate) kept: KeptTaunt,
-    /// The day of the match ahead. After a win, nobody knows when the two teams
-    /// meet again.
-    pub(crate) match_day: Option<Date>,
+    pub(crate) next: NextMeeting,
     pub(crate) side: Side,
+}
+
+/// When the two teams play against each other again, as far as anyone knows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum NextMeeting {
+    On(Date),
+    /// It can still happen in this split.
+    Perhaps,
+    /// The split is over.
+    NotThisSplit,
 }
 
 /// Where the coach's player stands.
@@ -55,18 +63,23 @@ pub(crate) fn open_taunt(
     } else {
         return Ok(None);
     };
-    let (match_day, is_open) = match kept.about.moment {
-        Moment::BeforeMatch => {
-            let day = day_of(save, now.today, &kept.about.of_match)?;
-            (day, day.is_some())
-        }
-        Moment::AfterWin => (None, last <= Some(kept.day)),
+    let of_match = &kept.about.of_match;
+    let next = match kept.about.moment {
+        Moment::BeforeMatch => day_of(save, now.today, of_match)?.map(NextMeeting::On),
+        Moment::AfterWin if last > Some(kept.day) => None,
+        Moment::AfterWin => Some(
+            if save
+                .matches(&of_match.tournament, &of_match.split)?
+                .iter()
+                .any(|one| one.score.is_none())
+            {
+                NextMeeting::Perhaps
+            } else {
+                NextMeeting::NotThisSplit
+            },
+        ),
     };
-    Ok(is_open.then_some(OpenTaunt {
-        kept,
-        match_day,
-        side,
-    }))
+    Ok(next.map(|next| OpenTaunt { kept, next, side }))
 }
 
 /// The day of a match that nobody has played yet.

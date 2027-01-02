@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import type {
   ArticleAside,
   ArticlePlayer,
+  NextMeeting,
   Stand,
   TalkAbout,
   TalkerAside,
@@ -37,17 +38,23 @@ export function Aside({ number, aside }: OfArticle & { readonly aside: ArticleAs
   );
 }
 
+/** The day of the match ahead, if there is one. */
+const dayOf = (next: NextMeeting) => (typeof next === "object" ? gameDay(next.on) : undefined);
+
+const splitOf = (next: NextMeeting) => (next === "not_this_split" ? "over" : "on");
+
 function Target({ number, target }: OfArticle & { readonly target: TargetAside }) {
   const { l10n } = useLocalization();
-  const { player, rival, reaction, wording, talk } = target;
-  const day = target.day && gameDay(target.day);
+  const { player, rival, reaction, wording, talk, next } = target;
+  const day = dayOf(next);
+  const split = splitOf(next);
   if (!player) {
     return (
       <Card title={l10n.getString("provoked-team-read")}>
         <p>
           {day
             ? l10n.getString("provoked-team", { day })
-            : l10n.getString("provoked-team-after-defeat")}
+            : l10n.getString("provoked-team-after-defeat", { split })}
         </p>
       </Card>
     );
@@ -63,7 +70,7 @@ function Target({ number, target }: OfArticle & { readonly target: TargetAside }
         <p className="text-label text-muted">
           {day
             ? l10n.getString("provoked-reaction", { reaction, day })
-            : l10n.getString("provoked-reaction-after-defeat", { reaction })}
+            : l10n.getString("provoked-reaction-after-defeat", { reaction, split })}
         </p>
       </Says>
       <Talk number={number} player={player} talk={talk} isHurt={reaction === "hurt"} />
@@ -179,7 +186,8 @@ function Told({ isNew, children }: ToldProps) {
 function Talker({ number, talker }: OfArticle & { readonly talker: TalkerAside }) {
   const { l10n } = useLocalization();
   const standing = useStand(number);
-  const { player, rivals, wording, stand, quiet_days: days } = talker;
+  const { player, rivals, wording, stand, quiet_days: days, next } = talker;
+  const day = dayOf(next);
   const { nickname } = player;
   const last = standing.variables;
   const busy = { status: "busy", label: l10n.getString("answer-saving") } as const;
@@ -195,9 +203,12 @@ function Talker({ number, talker }: OfArticle & { readonly talker: TalkerAside }
     <Card title={l10n.getString("provoker-title", { player: nickname, team: rivals.name })}>
       {talker.will_want_revenge && (
         <p>
-          {talker.day
-            ? l10n.getString("provoker-revenge", { team: rivals.name, day: gameDay(talker.day) })
-            : l10n.getString("provoker-revenge-after-win", { team: rivals.name })}
+          {day
+            ? l10n.getString("provoker-revenge", { team: rivals.name, day })
+            : l10n.getString("provoker-revenge-after-win", {
+                team: rivals.name,
+                split: splitOf(next),
+              })}
         </p>
       )}
       {stand ? (
@@ -206,7 +217,7 @@ function Talker({ number, talker }: OfArticle & { readonly talker: TalkerAside }
             {l10n.getString("provoker-told", { stand, player: nickname })}
           </Told>
           <blockquote>
-            {stand === "back" && !talker.day
+            {stand === "back" && !day
               ? l10n.getString("provoker-backed-after-win", { wording })
               : l10n.getString("provoker-reply", { stand, wording })}
           </blockquote>

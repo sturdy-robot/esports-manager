@@ -8,7 +8,7 @@ use serde::Serialize;
 use specta::Type;
 
 use super::{ArticlePlayer, NewsArchive};
-use crate::taunts::{OpenTaunt, Side, open_taunt, talks_left};
+use crate::taunts::{self, OpenTaunt, Side, open_taunt, talks_left};
 use crate::{Action, Approach, BrokenSave, Outcome, Reaction, Stand, TeamSummary};
 
 /// How many different ways a player has to say each thing.
@@ -24,6 +24,28 @@ pub enum ArticleAside {
     Talker(TalkerAside),
 }
 
+/// When the two teams play against each other again, as far as anyone knows.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum NextMeeting {
+    /// On this day.
+    On(String),
+    /// Nobody knows, but it can still happen in this split.
+    Perhaps,
+    /// Not in this split, because it is over.
+    NotThisSplit,
+}
+
+impl From<taunts::NextMeeting> for NextMeeting {
+    fn from(next: taunts::NextMeeting) -> Self {
+        match next {
+            taunts::NextMeeting::On(day) => Self::On(day.to_string()),
+            taunts::NextMeeting::Perhaps => Self::Perhaps,
+            taunts::NextMeeting::NotThisSplit => Self::NotThisSplit,
+        }
+    }
+}
+
 /// How one of the user's players took it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 pub struct TargetAside {
@@ -31,8 +53,8 @@ pub struct TargetAside {
     pub player: Option<ArticlePlayer>,
     /// The name of the rival who did it.
     pub rival: String,
-    /// The day of the match ahead. Without one, the rival did it after winning.
-    pub day: Option<String>,
+    /// When the two teams meet again. Without a day, the rival did it after winning.
+    pub next: NextMeeting,
     /// How they took it.
     pub reaction: Reaction,
     /// Which of the wordings the player uses, from 0 to 2.
@@ -65,8 +87,8 @@ pub struct TalkerAside {
     pub player: ArticlePlayer,
     /// The team of the rival.
     pub rivals: TeamSummary,
-    /// The day of the match ahead. Without one, they did it after winning.
-    pub day: Option<String>,
+    /// When the two teams meet again. Without a day, they did it after winning.
+    pub next: NextMeeting,
     /// Whether the other team will want revenge.
     pub will_want_revenge: bool,
     /// Which of the wordings the player uses, from 0 to 2.
@@ -81,12 +103,7 @@ pub(super) fn read(
     save: &mut impl NewsArchive,
     article: u32,
 ) -> Result<Option<ArticleAside>, BrokenSave> {
-    let Some(OpenTaunt {
-        kept,
-        match_day,
-        side,
-    }) = open_taunt(save, article)?
-    else {
+    let Some(OpenTaunt { kept, next, side }) = open_taunt(save, article)? else {
         return Ok(None);
     };
     let about = kept.about;
@@ -96,12 +113,12 @@ pub(super) fn read(
         super::facts::article_player(talker, &save.player(talker)?),
         super::facts::article_player(rival, &save.player(rival)?),
     );
-    let (day, wording) = (match_day.map(|day| day.to_string()), article % WORDINGS);
+    let (next, wording) = (next.into(), article % WORDINGS);
     let aside = match side {
         Side::Target => ArticleAside::Target(TargetAside {
             player: (!about.is_about_team).then_some(rival),
             rival: talker.nickname,
-            day,
+            next,
             reaction: about.reaction.into(),
             wording,
             talk: talk(save, action)?,
@@ -111,7 +128,7 @@ pub(super) fn read(
             ArticleAside::Talker(TalkerAside {
                 player: talker,
                 rivals: TeamSummary::new(&about.rival.1, &team, logo.as_ref()),
-                day,
+                next,
                 will_want_revenge: about.reaction == domain::Reaction::Motivated,
                 wording,
                 quiet_days: domain::QUIET_DAYS,

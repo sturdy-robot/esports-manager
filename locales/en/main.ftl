@@ -1006,11 +1006,19 @@ provoked-line-after-defeat =
     }
 provoked-reaction-after-defeat =
     { $reaction ->
-        [motivated] More motivated if the teams meet again this split
+        [motivated]
+            { $split ->
+                [over] Motivated, but the split is over
+               *[on] More motivated if the teams meet again this split
+            }
         [unmoved] Not bothered by it
        *[hurt] Lost some morale
     }
-provoked-team-after-defeat = Everyone is more motivated if the teams meet again this split
+provoked-team-after-defeat =
+    { $split ->
+        [over] Everyone is motivated, but the split is over
+       *[on] Everyone is more motivated if the teams meet again this split
+    }
 provoked-talk = Talk to { $player }
 provoked-how = How do you talk to { $player }?
 provoked-none-left = You can't start more talks today. You can talk again tomorrow.
@@ -1079,7 +1087,11 @@ hurt-reply =
     }
 provoker-title = { $player } provoked { $team }
 provoker-revenge = { $team } will want revenge on { DATETIME($day, weekday: "long") }
-provoker-revenge-after-win = { $team } will want revenge if the teams meet again this split
+provoker-revenge-after-win =
+    { $split ->
+        [over] { $team } want revenge, but the split is over
+       *[on] { $team } will want revenge if the teams meet again this split
+    }
 provoker-back = Back { $player }
 provoker-tone-down = Ask to tone it down
 provoker-quiet = If you ask for that, { $player } won't provoke anyone for { $days } days.

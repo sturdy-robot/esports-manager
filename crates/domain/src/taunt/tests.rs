@@ -57,8 +57,27 @@ fn a_league_has_about_one_a_week_in_any_calendar() {
     for weekdays in [&[5, 6][..], &[5], &[0, 2, 4, 6], &[0, 1, 2, 3, 4, 5, 6]] {
         let count = in_a_hundred_weeks(weekdays, false);
         assert!((80..=120).contains(&count), "{weekdays:?}: {count}");
+        // In a real league, a few of these evenings have nobody who may do it.
         let count = in_a_hundred_weeks(weekdays, true);
-        assert!((170..=230).contains(&count), "{weekdays:?}: {count}");
+        assert!((170..=250).contains(&count), "{weekdays:?}: {count}");
+    }
+}
+
+#[test]
+fn the_evening_after_the_last_match_counts_half() {
+    let dates = BTreeSet::from([day("2027-02-10")]);
+    let count = |today: &str| {
+        let mut random = random();
+        let all = (0..7000).filter(|_| someone_taunts(&dates, day(today), false, &mut random));
+        all.count()
+    };
+    // Three evenings before the match, and half a one after it.
+    for today in ["2027-02-07", "2027-02-10"] {
+        assert!(
+            (1900..2100).contains(&count(today)),
+            "{today}: {}",
+            count(today)
+        );
     }
 }
 

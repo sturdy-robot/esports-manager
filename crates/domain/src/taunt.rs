@@ -38,7 +38,8 @@ pub const QUIET_DAYS: u8 = 28;
 ///
 /// It comes to about one a week, or two when the next match is in a bracket. So
 /// that it does in any calendar, this looks at how many days of the week around
-/// today could have one.
+/// today have a match ahead. The evening after the last one counts half, because
+/// often nobody who won may do it again so soon.
 #[must_use]
 pub fn someone_taunts(
     dates: &BTreeSet<Date>,
@@ -46,17 +47,24 @@ pub fn someone_taunts(
     is_bracket: bool,
     random: &mut impl Rng,
 ) -> bool {
-    let has_match = |day: &Date| {
-        let mut next = (0..=TAUNT_DAYS).map(|days| day.saturating_add(i32::from(days).days()));
+    let is_before_match = |day: &Date| {
+        let mut next = (1..=TAUNT_DAYS).map(|days| day.saturating_add(i32::from(days).days()));
         next.any(|next| dates.contains(&next))
     };
-    if !has_match(&today) {
+    let share = |day: Date| {
+        if is_before_match(&day) {
+            2
+        } else {
+            u32::from(dates.contains(&day))
+        }
+    };
+    if share(today) == 0 {
         return false;
     }
     let week = (-3..=3).map(|days: i32| today.saturating_add(days.days()));
-    let days = u32::try_from(week.filter(has_match).count()).unwrap_or(1);
-    let a_week = if is_bracket { 2 } else { 1 };
-    Chance::out_of_1000(Chance::ALWAYS * a_week / days.max(1)).happens(random)
+    let days: u32 = week.map(share).sum();
+    let a_week = if is_bracket { 4 } else { 2 };
+    Chance::out_of_1000(Chance::ALWAYS * a_week / days).happens(random)
 }
 
 /// What makes someone more likely to provoke a rival.

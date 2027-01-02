@@ -755,6 +755,15 @@ export type MorePlaces = {
 	stage: string,
 };
 
+/**  When the two teams play against each other again, as far as anyone knows. */
+export type NextMeeting = 
+/**  On this day. */
+{ on: string } | 
+/**  Nobody knows, but it can still happen in this split. */
+"perhaps" | 
+/**  Not in this split, because it is over. */
+"not_this_split";
+
 /**  No browser opened, so the user has to go to the address themselves. */
 export type NoBrowser = {
 	address: string,
@@ -1265,8 +1274,8 @@ export type TalkerAside = {
 	player: ArticlePlayer,
 	/**  The team of the rival. */
 	rivals: TeamSummary,
-	/**  The day of the match ahead. Without one, they did it after winning. */
-	day?: string | null,
+	/**  When the two teams meet again. Without a day, they did it after winning. */
+	next: NextMeeting,
 	/**  Whether the other team will want revenge. */
 	will_want_revenge: boolean,
 	/**  Which of the wordings the player uses, from 0 to 2. */
@@ -1283,8 +1292,8 @@ export type TargetAside = {
 	player?: ArticlePlayer | null,
 	/**  The name of the rival who did it. */
 	rival: string,
-	/**  The day of the match ahead. Without one, the rival did it after winning. */
-	day?: string | null,
+	/**  When the two teams meet again. Without a day, the rival did it after winning. */
+	next: NextMeeting,
 	/**  How they took it. */
 	reaction: Reaction,
 	/**  Which of the wordings the player uses, from 0 to 2. */
