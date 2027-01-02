@@ -151,6 +151,7 @@ fn facts_that_exclude_each_other_make_no_storyline() {
         (TeamFact::WinnerWon(three), TeamFact::WinnerHadLost(six)),
         (TeamFact::LoserLost(three), TeamFact::LoserHadWon(six)),
         (TeamFact::LoserWonLast, TeamFact::WinnerWonLast(three)),
+        (TeamFact::FirstTitle, TeamFact::TitleAgain),
     ] {
         assert_eq!(new(&[one, other]), Err(BadStoryline::Never(one, other)));
         assert_eq!(new(&[other, one]), Err(BadStoryline::Never(other, one)));
