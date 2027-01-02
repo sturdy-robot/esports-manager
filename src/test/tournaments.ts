@@ -12,15 +12,10 @@ import type {
   TournamentPage,
   TournamentSummary,
 } from "../bindings";
+import { isOver, type Moment, PLAY_IN_FACTS, PLAYOFFS_FACTS, playIn, playoffs } from "./bracket";
 import { TEAM } from "./team";
 
 const LOGO = TEAM.logo ?? null;
-
-/** The day of a career, and whether its matches are over. */
-export interface Moment {
-  readonly today: string;
-  readonly isPlayed: boolean;
-}
 
 const TEAMS: readonly TeamSummary[] = [
   TEAM,
@@ -89,12 +84,6 @@ const DAYS: readonly (readonly [string, readonly (readonly [number, number])[]])
 
 const idOf = (place: number) => TEAMS[place]?.id ?? "";
 
-/** The days on which every team plays. */
-export const MATCH_DAYS: readonly string[] = DAYS.map(([day]) => day);
-
-const isOver = (day: string, { today, isPlayed }: Moment) =>
-  isPlayed ? day <= today : day < today;
-
 function days(moment: Moment): MatchDayView[] {
   return DAYS.map(([day, pairs], index) => ({
     number: index + 1,
@@ -107,6 +96,7 @@ function days(moment: Moment): MatchDayView[] {
         second: idOf(isSwapped ? winner : loser),
         hour: 13 + order,
         score: isOver(day, moment) ? (isSwapped ? [0, 1] : [1, 0]) : null,
+        is_deciding: false,
       };
     }),
   }));
@@ -139,6 +129,8 @@ function roundRobin(moment: Moment): RoundRobinView {
   };
 }
 
+const seeds = (moment: Moment) => lines(moment).map(({ team }) => team);
+
 const stages = (moment: Moment): StageView[] => [
   {
     key: "regular",
@@ -147,6 +139,7 @@ const stages = (moment: Moment): StageView[] => [
     ends: "2027-02-13",
     every_team: true,
     round_robin: roundRobin(moment),
+    bracket: null,
   },
   {
     key: "play_in",
@@ -155,14 +148,16 @@ const stages = (moment: Moment): StageView[] => [
     ends: "2027-02-18",
     every_team: false,
     round_robin: null,
+    bracket: { matches: playIn(moment, seeds(moment)), facts: PLAY_IN_FACTS },
   },
   {
     key: "playoffs",
     name: "Playoffs",
-    starts: "2027-02-20",
+    starts: "2027-02-19",
     ends: "2027-02-28",
     every_team: false,
     round_robin: null,
+    bracket: { matches: playoffs(moment, seeds(moment)), facts: PLAYOFFS_FACTS },
   },
 ];
 
@@ -228,7 +223,11 @@ const LINES: readonly TournamentLine[] = [
 /** A stage of a split whose calendar isn't out yet. */
 function withoutCalendar(stage: StageView): StageView {
   const { round_robin } = stage;
-  return { ...stage, round_robin: round_robin ? { ...round_robin, table: [], days: [] } : null };
+  return {
+    ...stage,
+    round_robin: round_robin ? { ...round_robin, table: [], days: [] } : null,
+    bracket: null,
+  };
 }
 
 /** The list, as a page's address asks for it with `/?tournaments=`. */
@@ -243,6 +242,9 @@ export function answerTournaments(wanted: string | null): readonly TournamentLin
   }
 }
 
+const stageOn = ({ today }: Moment) =>
+  stages({ today, isPlayed: false }).find(({ ends }) => ends >= today)?.key ?? "playoffs";
+
 /** The page of the user's league, on a day of its first split. */
 export function tournamentPage(moment: Moment): TournamentPage {
   return {
@@ -254,7 +256,7 @@ export function tournamentPage(moment: Moment): TournamentPage {
     splits: [...SPLITS],
     split: CUP.key,
     stages: stages(moment),
-    stage: "regular",
+    stage: stageOn(moment),
   };
 }
 

@@ -562,7 +562,6 @@ tournament-stages = Stages
 stage-dates = From { DATETIME($first, day: "numeric", month: "long") } to { DATETIME($last, day: "numeric", month: "long") }
 stage-waits-for-teams = The teams come from the stage before it.
 stage-waits-for-split = The calendar comes out when the split before it ends.
-stage-every-team = Every team plays in it.
 stage-table = Table
 stage-all-days = All match days
 standings-place = Place
@@ -598,8 +597,97 @@ match-score = { $first } – { $second }
 # $hour is from 0 to 23
 match-time = { $hour }:00
 
+# A bracket
+# $round is what people call a match. $number counts the other rounds.
+# $first and $second are places, such as "5th"
+bracket-round =
+    { $round ->
+        [final] Final
+        [grand_final] Grand final
+        [upper_final] Upper final
+        [lower_final] Lower final
+        [semifinal] Semifinal
+        [quarterfinal] Quarterfinal
+        [third_place] Third place
+        [lower] Lower round { $number }
+        [places] { $first } against { $second }
+        [last_place] Last place
+       *[number] Round { $number }
+    }
+bracket-winner =
+    { $round ->
+        [final] Winner of the final
+        [grand_final] Winner of the grand final
+        [upper_final] Winner of the upper final
+        [lower_final] Winner of the lower final
+        [semifinal] Winner of the semifinal
+        [quarterfinal] Winner of the quarterfinal
+        [third_place] Winner of the third place match
+        [lower] Winner of lower round { $number }
+        [places] Winner of { $first } against { $second }
+        [last_place] Winner of the last place
+       *[number] Winner of round { $number }
+    }
+bracket-loser =
+    { $round ->
+        [final] Loser of the final
+        [grand_final] Loser of the grand final
+        [upper_final] Loser of the upper final
+        [lower_final] Loser of the lower final
+        [semifinal] Loser of the semifinal
+        [quarterfinal] Loser of the quarterfinal
+        [third_place] Loser of the third place match
+        [lower] Loser of lower round { $number }
+        [places] Loser of { $first } against { $second }
+        [last_place] Loser of the last place
+       *[number] Loser of round { $number }
+    }
+# $place is a place such as "5th"
+bracket-place = { $place }, { $stage }
+# A place in the list of a tournament's teams
+bracket-seed = Team { $number }
+bracket-two-places = { $first } and { $last }
+bracket-places = { $first } to { $last }
+bracket-day = { DATETIME($day, day: "numeric", month: "short") }
+bracket-today = Today
+bracket-part =
+    { $part ->
+        [lower] Lower bracket
+        [final] Final
+       *[upper] Upper bracket
+    }
+# Read before the choice between both parts
+bracket-parts = Part of the bracket
+# $stage is the name of a later stage, such as "Playoffs"
+bracket-winner-goes-on = The winner is in { $stage }
+bracket-loser-is-out = The loser is out
+bracket-how = How it works
+bracket-gives-places =
+    { $count ->
+        [1] One place in { $stage }
+        [2] Two places in { $stage }
+       *[other] { $count } places in { $stage }
+    }
+bracket-gives-places-help = For the other teams, the split ends here.
+# $places is such as "5th and 6th"
+bracket-second-chance = { $places } get a second chance
+bracket-second-chance-help = The loser of the first match plays again.
+bracket-must-win =
+    { $times ->
+        [2] { $places } must win twice
+       *[other] { $places } must win { $times } times
+    }
+bracket-must-win-help = One loss ends their split.
+bracket-two-losses = One loss isn't the end
+bracket-two-losses-help = A team that loses in the upper bracket moves to the lower one. A second loss sends it home.
+bracket-one-loss = One loss is the end
+bracket-one-loss-help = A team that loses can't win the title anymore.
+bracket-skips-help = They had the best places ({ $stage }).
+
 # The bars of a career
 career-place = { place-ordinal } in <league>{ $league }</league>
+# $stage is the play-in or the playoffs, in which the team still plays
+career-stage = { $stage }, <league>{ $league }</league>
 career-continue = Continue
 # While time moves to the next day that needs the user
 career-moving = Moving on
@@ -635,7 +723,9 @@ match-play = Play
 match-playing = Playing
 match-won = You won!
 match-lost = You lost
-match-day-of = Match day { $number }, { $league }
+match-deciding = Deciding game
+# $part is a tournament, or a stage such as "Playoffs"
+match-round-of = { $round }, { $part }
 # Read in place of the large score
 match-final = { $us } { $ours }, { $them } { $theirs }
 match-changes = What changed
@@ -643,6 +733,17 @@ match-changes = What changed
 match-place-up = { $now }, up from { $before }
 match-place-down = { $now }, down from { $before }
 match-place-same = Still { $now }
+# What comes next after a match of a bracket. $round is such as "Semifinal"
+match-next = { $round } is next
+match-next-help = On { DATETIME($day, weekday: "long", day: "numeric", month: "long") }
+match-goes-on = You are in { $stage }
+match-goes-on-help = Your place there is safe.
+match-champion = You are the champions!
+match-champion-help = Nobody is left to beat in this split.
+match-out = Your split is over
+match-out-help = The next one has its own calendar.
+match-tie = One more game today
+match-tie-help = You are level with { $team }, so a single game decides the place.
 match-record = { $won } won and { $lost } lost
 match-to-home = Back to Home
 

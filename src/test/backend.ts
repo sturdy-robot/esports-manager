@@ -220,7 +220,7 @@ function answerNextMatch() {
   }
 }
 
-function answerMatchToday() {
+function answerMatchesToday() {
   if (wanted("matches") === "broken") {
     throw new Error("the matches are broken");
   }
@@ -256,8 +256,8 @@ export function answerCommands(): void {
         return answerSave();
       case "get_next_match":
         return answerNextMatch();
-      case "get_match_today":
-        return answerMatchToday();
+      case "get_matches_today":
+        return answerMatchesToday();
       case "get_inbox":
         return inbox.list();
       case "get_articles":

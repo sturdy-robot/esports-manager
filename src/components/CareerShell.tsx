@@ -4,7 +4,7 @@
 
 import { Localized, useLocalization } from "@fluent/react";
 import type { ReactNode } from "react";
-import type { Career } from "../bindings";
+import type { Career, OwnLeague } from "../bindings";
 import { useContinue } from "../hooks/useContinue";
 import { useInbox } from "../hooks/useInbox";
 import { HOME, MATCH, open, tournamentAddress } from "../lib/address";
@@ -106,23 +106,32 @@ function Now({ career: { today, league }, isOnHome, waiting }: NowProps) {
       <p aria-live="polite" className="sr-only">
         {waiting > 0 && l10n.getString("inbox-waiting", { count: waiting })}
       </p>
-      {typeof league?.place === "number" && (
-        <Localized
-          id="career-place"
-          vars={{ place: ordinal(league.place), league: league.tournament.name }}
-          elems={{
-            league: (
-              // biome-ignore lint/a11y/useAnchorContent: the message has the text
-              <a
-                href={tournamentAddress(league.tournament.id)}
-                className="-my-3 inline-flex min-h-11 min-w-11 items-center text-link hover:underline"
-              />
-            ),
-          }}
-        >
-          <p />
-        </Localized>
-      )}
+      {league && <League league={league} />}
     </div>
+  );
+}
+
+/** The stage in which the team still plays, or else its place in the table. */
+function League({ league: { tournament, place, bracket } }: { readonly league: OwnLeague }) {
+  const common = {
+    elems: {
+      league: (
+        // biome-ignore lint/a11y/useAnchorContent: the message has the text
+        <a
+          href={tournamentAddress(tournament.id)}
+          className="-my-3 inline-flex min-h-11 min-w-11 items-center text-link hover:underline"
+        />
+      ),
+    },
+    children: <p />,
+  };
+  const league = tournament.name;
+  if (bracket) {
+    return <Localized id="career-stage" vars={{ stage: bracket, league }} {...common} />;
+  }
+  return (
+    typeof place === "number" && (
+      <Localized id="career-place" vars={{ place: ordinal(place), league }} {...common} />
+    )
   );
 }

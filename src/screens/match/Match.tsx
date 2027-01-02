@@ -3,21 +3,26 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useLocalization } from "@fluent/react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ErrorState } from "../../components/ui/States";
-import { useMatchToday } from "../../hooks/useMatches";
+import { useMatchesToday } from "../../hooks/useMatches";
 import { HOME } from "../../lib/address";
 import { focusTitle } from "../../lib/focus";
 import { BeforeMatch } from "./BeforeMatch";
 import type { MatchTheme } from "./MatchFrame";
 import { MatchResult } from "./MatchResult";
 
-/** Today's match, before or after it. Without one, the user goes to Home. */
+/** Today's match, before or after it. Without one, the user goes to Home. A
+ * result stays until they leave, although another game can follow it. */
 export function Match(theme: MatchTheme) {
   const { l10n } = useLocalization();
-  const today = useMatchToday();
-  const hasNone = today.isSuccess && !today.data;
-  const score = today.data?.game.score;
+  const today = useMatchesToday();
+  const [isWatching, setIsWatching] = useState(false);
+  const hasNone = today.isSuccess && today.data.length === 0;
+  const last = today.data?.findLast(({ game }) => game.score);
+  const next = today.data?.find(({ game }) => !game.score);
+  const shown = isWatching ? (last ?? next) : (next ?? last);
+  const score = shown?.game.score;
   useEffect(() => {
     if (hasNone) {
       // The address of a match that isn't there stays out of the history.
@@ -44,12 +49,12 @@ export function Match(theme: MatchTheme) {
     );
   }
   // Rust answers at once, so waiting shows nothing.
-  if (!today.data) {
+  if (!shown) {
     return null;
   }
   return score ? (
-    <MatchResult {...theme} today={today.data} score={score} />
+    <MatchResult {...theme} today={shown} score={score} next={next} />
   ) : (
-    <BeforeMatch {...theme} today={today.data} />
+    <BeforeMatch {...theme} today={shown} onPlay={() => setIsWatching(true)} />
   );
 }

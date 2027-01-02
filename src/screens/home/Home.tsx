@@ -4,9 +4,9 @@
 
 import { useLocalization } from "@fluent/react";
 import type { Career } from "../../bindings";
-import { daysToShow, lastTable } from "../../components/league/days";
+import { bracketDay, daysToShow, lastTable } from "../../components/league/days";
 import { LeagueTable } from "../../components/league/LeagueTable";
-import { MatchDay } from "../../components/league/MatchDay";
+import { BracketDay, MatchDay } from "../../components/league/MatchDay";
 import { OwnLineUp } from "../../components/OwnLineUp";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { useTournament } from "../../hooks/useTournaments";
@@ -51,6 +51,13 @@ export function Home({ career }: { readonly career: Career }) {
 /** The newest results. A day without any has nothing to say. */
 function LastMatchDay({ id }: { readonly id: string }) {
   const page = useTournament(id, null);
-  const { last } = daysToShow(page.data ? (lastTable(page.data)?.round_robin?.days ?? []) : []);
-  return page.data && last && <MatchDay day={last} page={page.data} />;
+  if (!page.data) {
+    return null;
+  }
+  const inBracket = bracketDay(page.data);
+  if (inBracket) {
+    return <BracketDay {...inBracket} page={page.data} />;
+  }
+  const { last } = daysToShow(lastTable(page.data)?.round_robin?.days ?? []);
+  return last && <MatchDay day={last} page={page.data} />;
 }

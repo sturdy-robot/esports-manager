@@ -3,15 +3,18 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type ReactLocalization, useLocalization } from "@fluent/react";
-import type { MatchToday, OwnMatch } from "../../bindings";
+import type { AfterMatch, MatchToday, OwnMatch, TeamSummary } from "../../bindings";
+import { bracketDay } from "../../components/league/days";
 import { LeagueTable } from "../../components/league/LeagueTable";
-import { MatchDay } from "../../components/league/MatchDay";
+import { BracketDay, MatchDay } from "../../components/league/MatchDay";
+import { matchRoundText, roundText } from "../../components/league/roundText";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { Crest } from "../../components/ui/Crest";
 import { Icon } from "../../components/ui/Icon";
 import { useTournament } from "../../hooks/useTournaments";
 import { HOME, open } from "../../lib/address";
+import { gameDay } from "../../lib/dates";
 import { ordinal } from "../../lib/ordinal";
 import { MatchFrame, type MatchTheme } from "./MatchFrame";
 
@@ -19,24 +22,30 @@ interface MatchResultProps extends MatchTheme {
   readonly today: MatchToday;
   /** How many games each won, the user's team first. */
   readonly score: readonly [number, number];
+  /** The game that decides a tie after this match, if there is one. */
+  readonly next: MatchToday | undefined;
 }
 
 /** How today's match ended, and what it changed. */
-export function MatchResult({ today, score, ...theme }: MatchResultProps) {
+export function MatchResult({ today, score, next, ...theme }: MatchResultProps) {
   const { l10n } = useLocalization();
   const { game } = today;
   const league = game.tournament;
+  const isUs = (team: TeamSummary) => team.id === game.us.team.id;
   return (
     <MatchFrame
       {...theme}
       match={game}
       canLeave={false}
       title={score[0] > score[1] ? l10n.getString("match-won") : l10n.getString("match-lost")}
-      detail={l10n.getString("match-day-of", { number: game.match_day, league: league.name })}
+      detail={l10n.getString("match-round-of", {
+        round: matchRoundText(l10n, game.round),
+        part: league.name,
+      })}
       about={({ team, place }) =>
         typeof place === "number" && (
           <p className="text-muted">
-            {placeText(l10n, place, team.id === game.us.team.id ? today.place_before : undefined)}
+            {placeText(l10n, place, isUs(team) && !today.after ? today.place_before : undefined)}
           </p>
         )
       }
@@ -52,7 +61,9 @@ export function MatchResult({ today, score, ...theme }: MatchResultProps) {
       <Score match={game} score={score} />
       <div className="grid min-w-0 items-start gap-4 @4xl:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-4 @4xl:order-last">
-          <Changes today={today} />
+          <Card title={l10n.getString("match-changes")}>
+            <Changes today={today} next={next} />
+          </Card>
           <Results match={game} />
         </div>
         <LeagueTable id={league.id} />
@@ -116,30 +127,86 @@ function placeText(l10n: ReactLocalization, now: number, before: number | null |
     : l10n.getString("match-place-down", places);
 }
 
-function Changes({ today: { game, place_before } }: { readonly today: MatchToday }) {
+interface ChangesProps {
+  readonly today: MatchToday;
+  readonly next: MatchToday | undefined;
+}
+
+function Changes({ today: { game, place_before, after }, next }: ChangesProps) {
   const { l10n } = useLocalization();
   const { place, won, lost } = game.us;
+  if (after) {
+    return <Change {...afterText(l10n, after)} />;
+  }
   return (
-    <Card title={l10n.getString("match-changes")}>
-      <div className="flex items-start gap-3">
-        <span className="text-muted">
-          <Icon name="tournaments" />
-        </span>
-        <div className="min-w-0 break-words">
-          {typeof place === "number" && (
-            <p className="font-semibold">{placeText(l10n, place, place_before)}</p>
-          )}
-          <p className="text-muted">{l10n.getString("match-record", { won, lost })}</p>
-        </div>
-      </div>
-    </Card>
+    <>
+      <Change
+        title={typeof place === "number" ? placeText(l10n, place, place_before) : undefined}
+        help={l10n.getString("match-record", { won, lost })}
+      />
+      {next && (
+        <Change
+          title={l10n.getString("match-tie")}
+          help={l10n.getString("match-tie-help", { team: next.game.them.team.name })}
+        />
+      )}
+    </>
   );
+}
+
+interface ChangeProps {
+  readonly title: string | undefined;
+  readonly help: string;
+}
+
+function Change({ title, help }: ChangeProps) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="text-muted">
+        <Icon name="tournaments" />
+      </span>
+      <div className="min-w-0 break-words">
+        {title && <p className="font-semibold">{title}</p>}
+        <p className="text-muted">{help}</p>
+      </div>
+    </div>
+  );
+}
+
+/** What a match of a bracket means for the user's team. */
+function afterText(l10n: ReactLocalization, after: AfterMatch): ChangeProps {
+  switch (after.kind) {
+    case "plays_on":
+      return {
+        title: l10n.getString("match-next", { round: roundText(l10n, after.round) }),
+        help: l10n.getString("match-next-help", { day: gameDay(after.day) }),
+      };
+    case "goes_on":
+      return {
+        title: l10n.getString("match-goes-on", { stage: after.stage }),
+        help: l10n.getString("match-goes-on-help"),
+      };
+    case "champion":
+      return {
+        title: l10n.getString("match-champion"),
+        help: l10n.getString("match-champion-help"),
+      };
+    case "out":
+      return { title: l10n.getString("match-out"), help: l10n.getString("match-out-help") };
+  }
 }
 
 /** Every match of the same day. */
 function Results({ match: { tournament, day } }: { readonly match: OwnMatch }) {
   const page = useTournament(tournament.id, null);
-  const days = page.data?.stages.flatMap(({ round_robin }) => round_robin?.days ?? []);
-  const today = days?.find((one) => one.day === day);
-  return page.data && today && <MatchDay day={today} page={page.data} />;
+  if (!page.data) {
+    return null;
+  }
+  const days = page.data.stages.flatMap(({ round_robin }) => round_robin?.days ?? []);
+  const today = days.find((one) => one.day === day);
+  if (today) {
+    return <MatchDay day={today} page={page.data} />;
+  }
+  const inBracket = bracketDay(page.data, day);
+  return inBracket && <BracketDay {...inBracket} page={page.data} />;
 }

@@ -42,6 +42,8 @@ const NAMES = [
   "Wednesday 10 February",
   "Saturday 13 February",
 ];
+/** Short dates, which the pseudo-language leaves alone too. */
+const DAYS = [17, 18, 19, 20, 21, 22, 27, 28].map((day) => `${day} Feb`);
 const LEAGUE = "#/tournaments/tournament:lagoon";
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 600;
 const title = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
@@ -51,9 +53,15 @@ async function openList(page: Page, answer = ""): Promise<void> {
   await expect(title(page, "Tournaments")).toBeVisible();
 }
 
-async function openLeague(page: Page): Promise<void> {
-  await page.goto(`/${LEAGUE}`);
+async function openLeague(page: Page, answer = ""): Promise<void> {
+  await page.goto(`/${answer}${LEAGUE}`);
   await expect(title(page, "Lagoon League")).toBeVisible();
+}
+
+async function openStage(page: Page, name: string, answer = ""): Promise<void> {
+  await openLeague(page, answer);
+  await page.getByRole("tab", { name }).click();
+  await expect(page.getByRole("tabpanel", { name })).toBeVisible();
 }
 
 /** The tournaments under a title, as a table or as a list. */
@@ -87,7 +95,11 @@ for (const colorScheme of ["dark", "light"] as const) {
     await check();
     await page.getByRole("button", { name: "All match days" }).click();
     await check();
-    await page.getByRole("tab", { name: "Playoffs" }).click();
+    for (const stage of ["Play-in", "Playoffs"]) {
+      await page.getByRole("tab", { name: stage }).click();
+      await check();
+    }
+    await openStage(page, "Playoffs", "?day=playoffs");
     await check();
   });
 }
@@ -149,13 +161,55 @@ test("all match days take the place of the table, and give it back", async ({ pa
   await expect(page.getByRole("button", { name: "All match days" })).toBeFocused();
 });
 
-test("a stage without teams says when it is played", async ({ page }) => {
+// spec: COMP-017
+test("a play-in says where its teams come from, and what a match is for", async ({ page }) => {
+  await openStage(page, "Play-in");
+  await expect(page.getByRole("list", { name: "Play-in" }).locator("> li")).toHaveText([
+    /^.*5.*th.* against .*6.*th.*17 Feb.*5.*th.*Regular season.*6.*th.*The winner is in .Playoffs/,
+    /^.*7.*th.* against .*8.*th.*17 Feb.*The loser is out$/,
+    /^Last place.*18 Feb.*Loser of .*5.*th.*Winner of .*7.*th.*The winner is in .Playoffs/,
+  ]);
+  const facts = page.getByRole("region", { name: "How it works" }).getByRole("listitem");
+  await expect(facts).toHaveText([
+    /^Two places in .Playoffs/,
+    /^.*5.*th.* and .*6.*th.* get a second chance/,
+    /^.*7.*th.* and .*8.*th.* must win twice/,
+  ]);
+});
+
+// spec: COMP-017
+test("the keyboard opens the playoffs before their teams are known", async ({ page }) => {
   await openLeague(page);
   await page.getByRole("tab", { name: "Regular season" }).focus();
   await page.keyboard.press("End");
-  await expect(page.getByRole("tabpanel", { name: "Playoffs" })).toContainText(
-    /From .20 February. to .28 February/,
-  );
+  const playoffs = page.getByRole("tabpanel", { name: "Playoffs" });
+  const final = playoffs.getByRole("listitem").filter({ hasText: /^Grand final/ });
+  await expect(final).toHaveText(/28 Feb.*Winner of the upper final.*Winner of the lower final/);
+});
+
+test("the playoffs show who plays on", async ({ page }) => {
+  await openStage(page, "Playoffs", "?day=playoffs");
+  const playoffs = page.getByRole("tabpanel", { name: "Playoffs" });
+  const match = (name: RegExp) => playoffs.getByRole("listitem").filter({ hasText: name });
+  // A small window begins with the part in which the user's team plays.
+  await expect(match(/^Lower round .2/)).toHaveText(/Today.*Jacaré Esports.*Trovoada/);
+  const upper = page.getByRole("radio", { name: "Upper bracket" });
+  if (await upper.isVisible()) {
+    await upper.click();
+    await expect(match(/^Lower round/)).toHaveCount(0);
+  }
+  await expect(match(/^Semifinal/).first()).toHaveText(/Jacaré Esports.*2.*Garoa.*3/);
+  await expect(match(/^Grand final/)).toBeVisible();
+});
+
+test("the lines of a bracket are there when they fit", async ({ page }) => {
+  test.skip(isPhone(page), "a phone never has the room");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openStage(page, "Playoffs", "?day=playoffs");
+  await expect(page.getByRole("radio", { name: "Upper bracket" })).toHaveCount(0);
+  await expectNothingClipped(page);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByRole("radio", { name: "Upper bracket" })).toBeVisible();
 });
 
 // spec: COMP-013
@@ -180,6 +234,11 @@ test("translates everything and fits longer text", async ({ page }) => {
   await page.getByRole("tabpanel").getByRole("button").click();
   await expectAllTranslated(page, NAMES);
   await expectNothingClipped(page);
+  for (const stage of ["Play-in", "Playoffs"]) {
+    await page.getByRole("tab", { name: stage }).click();
+    await expectAllTranslated(page, [...NAMES, ...DAYS]);
+    await expectNothingClipped(page);
+  }
 });
 
 test("the table's heads are short in Portuguese", async ({ page }) => {
@@ -195,6 +254,8 @@ test("fits text at 200%", async ({ page }) => {
     await expectNothingClipped(page);
   }
   await page.getByRole("button", { name: "All match days" }).click();
+  await expectNothingClipped(page);
+  await page.getByRole("tab", { name: "Playoffs" }).click();
   await expectNothingClipped(page);
 });
 

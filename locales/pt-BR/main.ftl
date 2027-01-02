@@ -564,7 +564,6 @@ tournament-stages = Fases
 stage-dates = De { DATETIME($first, day: "numeric", month: "long") } a { DATETIME($last, day: "numeric", month: "long") }
 stage-waits-for-teams = Os times vêm da fase anterior.
 stage-waits-for-split = O calendário sai quando o split anterior acabar.
-stage-every-team = Todos os times jogam nela.
 stage-table = Tabela
 stage-all-days = Todas as rodadas
 standings-place = Posição
@@ -600,9 +599,98 @@ match-score = { $first } – { $second }
 # $hour vai de 0 a 23
 match-time = { $hour }:00
 
+# As chaves
+# $round é como as pessoas chamam uma partida. $number conta as outras rodadas.
+# $first e $second são posições, como "5º"
+bracket-round =
+    { $round ->
+        [final] Final
+        [grand_final] Grande final
+        [upper_final] Final superior
+        [lower_final] Final inferior
+        [semifinal] Semifinal
+        [quarterfinal] Quartas de final
+        [third_place] Terceiro lugar
+        [lower] Inferior, { $number }ª rodada
+        [places] { $first } contra { $second }
+        [last_place] Última vaga
+       *[number] { $number }ª rodada
+    }
+bracket-winner =
+    { $round ->
+        [final] Quem vencer a final
+        [grand_final] Quem vencer a grande final
+        [upper_final] Quem vencer a final superior
+        [lower_final] Quem vencer a final inferior
+        [semifinal] Quem vencer a semifinal
+        [quarterfinal] Quem vencer nas quartas
+        [third_place] Quem vencer o terceiro lugar
+        [lower] Quem vencer a { $number }ª rodada inferior
+        [places] Quem vencer { $first } contra { $second }
+        [last_place] Quem vencer a última vaga
+       *[number] Quem vencer a { $number }ª rodada
+    }
+bracket-loser =
+    { $round ->
+        [final] Quem perder a final
+        [grand_final] Quem perder a grande final
+        [upper_final] Quem perder a final superior
+        [lower_final] Quem perder a final inferior
+        [semifinal] Quem perder a semifinal
+        [quarterfinal] Quem perder nas quartas
+        [third_place] Quem perder o terceiro lugar
+        [lower] Quem perder a { $number }ª rodada inferior
+        [places] Quem perder { $first } contra { $second }
+        [last_place] Quem perder a última vaga
+       *[number] Quem perder a { $number }ª rodada
+    }
+# $place é uma posição, como "5º"
+bracket-place = { $place }, { $stage }
+# Uma posição na lista de times de um campeonato
+bracket-seed = Time { $number }
+bracket-two-places = { $first } e { $last }
+bracket-places = { $first } a { $last }
+bracket-day = { DATETIME($day, day: "numeric", month: "short") }
+bracket-today = Hoje
+bracket-part =
+    { $part ->
+        [lower] Chave inferior
+        [final] Final
+       *[upper] Chave superior
+    }
+# Lido antes da escolha entre as duas partes
+bracket-parts = Parte da chave
+# $stage é o nome de uma fase seguinte, como "Playoffs"
+bracket-winner-goes-on = Quem vencer vai para: { $stage }
+bracket-loser-is-out = Quem perder está fora
+bracket-how = Como funciona
+bracket-gives-places =
+    { $count ->
+        [1] Uma vaga: { $stage }
+        [2] Duas vagas: { $stage }
+       *[other] { $count } vagas: { $stage }
+    }
+bracket-gives-places-help = Para os outros times, o split acaba aqui.
+# $places é como "5º e 6º"
+bracket-second-chance = { $places } têm uma segunda chance
+bracket-second-chance-help = Quem perder a primeira partida joga de novo.
+bracket-must-win =
+    { $times ->
+        [2] { $places } precisam vencer duas vezes
+       *[other] { $places } precisam vencer { $times } vezes
+    }
+bracket-must-win-help = Uma derrota acaba com o split deles.
+bracket-two-losses = Uma derrota não é o fim
+bracket-two-losses-help = Quem perde na chave superior vai para a inferior. Com a segunda derrota, está fora.
+bracket-one-loss = Uma derrota é o fim
+bracket-one-loss-help = Quem perde não pode mais ganhar o título.
+bracket-skips-help = Ficaram nas melhores posições ({ $stage }).
+
 # The bars of a career
 # No article before the league, as its name can take "no" or "na"
 career-place = { place-ordinal } lugar, <league>{ $league }</league>
+# $stage é a fase em que o time ainda joga, como "Playoffs"
+career-stage = { $stage }, <league>{ $league }</league>
 career-continue = Continuar
 # While time moves to the next day that needs the user
 career-moving = Avançando
@@ -632,7 +720,9 @@ match-play = Jogar
 match-playing = Jogando
 match-won = Vitória!
 match-lost = Derrota
-match-day-of = Rodada { $number }, { $league }
+match-deciding = Jogo de desempate
+# $part é um campeonato, ou uma fase como "Playoffs"
+match-round-of = { $round }, { $part }
 # Read in place of the large score
 match-final = { $us } { $ours }, { $them } { $theirs }
 match-changes = O que mudou
@@ -640,6 +730,17 @@ match-changes = O que mudou
 match-place-up = Subiu para { $now }, antes { $before }
 match-place-down = Caiu para { $now }, antes { $before }
 match-place-same = Ainda em { $now }
+# O que vem depois de uma partida da chave. $round é como "Semifinal"
+match-next = A seguir: { $round }
+match-next-help = { DATETIME($day, weekday: "long", day: "numeric", month: "long") }
+match-goes-on = Vaga garantida: { $stage }
+match-goes-on-help = Seu time continua no split.
+match-champion = Seu time ganhou o título!
+match-champion-help = Não sobrou ninguém para vencer neste split.
+match-out = Seu split acabou
+match-out-help = O próximo tem um calendário só dele.
+match-tie = Mais um jogo hoje
+match-tie-help = Seu time está empatado com { $team }, e um único jogo decide a posição.
 match-record = { $won ->
         [one] { $won } vitória
        *[other] { $won } vitórias

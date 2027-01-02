@@ -168,7 +168,7 @@ Every card and table has all three of the last ones.
 
 ## Not designed yet
 
-The 2D map, brackets and the weekly planner's editor get their design with their own screens.
+The 2D map and the weekly planner's editor get their design with their own screens.
 
 ## Pictures
 

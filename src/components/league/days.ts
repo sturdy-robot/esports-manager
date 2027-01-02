@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import type { MatchDayView, StageView, TournamentPage } from "../../bindings";
+import type { MatchDayView, MatchView, StageView, TournamentPage } from "../../bindings";
+import { lastDay, matchesOn } from "../../lib/bracket";
 
 interface DaysToShow {
   /** The first day that still has matches to play. */
@@ -25,4 +26,23 @@ export function daysToShow(days: readonly MatchDayView[]): DaysToShow {
 export function lastTable({ stages, stage }: TournamentPage): StageView | undefined {
   const now = stages.findIndex(({ key }) => key === stage);
   return stages.slice(0, now + 1).findLast(({ round_robin }) => round_robin?.days.length);
+}
+
+interface DayOfBracket {
+  /** What people call the stage. */
+  readonly stage: string;
+  readonly day: string;
+  readonly matches: readonly MatchView[];
+}
+
+/** What a play-in or the playoffs play on one day, or on the last day with a result. */
+export function bracketDay({ stages }: TournamentPage, wanted?: string): DayOfBracket | undefined {
+  return stages
+    .flatMap(({ name: stage, bracket }) => {
+      const all = bracket?.matches ?? [];
+      const day = wanted ?? lastDay(all);
+      const matches = day ? matchesOn(all, day) : [];
+      return day && matches.length > 0 ? [{ stage, day, matches }] : [];
+    })
+    .at(-1);
 }
