@@ -9,6 +9,7 @@ export const INBOX = "#/inbox";
 /** What the portals write. */
 export const NEWS = "#/news";
 export const SQUAD = "#/squad";
+const PLAYERS = "#/players";
 /** Today's match, before and after it. */
 export const MATCH = "#/match";
 /** In a small window, the places that its bar has no room for. */
@@ -27,8 +28,17 @@ export function tournamentAddress(id: string): string {
 
 /** The id of the tournament that an address names, if it names one. */
 export function tournamentIn(address: string): string | undefined {
-  const start = `${TOURNAMENTS}/`;
-  return address.startsWith(start) ? address.slice(start.length) : undefined;
+  return idIn(TOURNAMENTS, address);
+}
+
+/** The page of one player, such as `#/players/player:pavio`. */
+export function playerAddress(id: string): string {
+  return `${PLAYERS}/${id}`;
+}
+
+/** The id of the player that an address names, if it names one. */
+export function playerIn(address: string): string | undefined {
+  return idIn(PLAYERS, address);
 }
 
 /** The page of one message, such as `#/inbox/3`. */
@@ -51,9 +61,13 @@ export function articleIn(address: string): number | undefined {
   return numberIn(NEWS, address);
 }
 
-function numberIn(place: string, address: string): number | undefined {
+function idIn(place: string, address: string): string | undefined {
   const start = `${place}/`;
-  const number = address.startsWith(start) ? Number(address.slice(start.length)) : Number.NaN;
+  return address.startsWith(start) ? address.slice(start.length) : undefined;
+}
+
+function numberIn(place: string, address: string): number | undefined {
+  const number = Number(idIn(place, address) ?? Number.NaN);
   return Number.isInteger(number) && number > 0 ? number : undefined;
 }
 

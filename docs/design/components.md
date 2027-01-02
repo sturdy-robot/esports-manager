@@ -59,7 +59,7 @@ Screens are built from these. When a screen needs something new, add it here fir
 | `TeamLink`, `PlayerLink` | Every mention of a team or a player | Crest or picture, then the name, as one link. A smaller version fits in a sentence | Native link |
 | `PlayerCard` | A player in the cards view | Picture, OVR, potential, name, role, stamina, morale, form, last match and best champion. The name opens the page | `Card`, `PlayerLink` |
 | `PlayerDeck` | The cards of the cards view | As many side by side as fit | Native list |
-| `PlayerName` | A table's first cell, for a player | Picture, then the name | `PlayerPicture` |
+| `PlayerName` | A table's first cell in New Game, where a player has no page yet | Picture, then the name | `PlayerPicture` |
 | `DetailList` | A few names with one value each | The value is at the end of the line and goes under the name when both don't fit | Native description list |
 | `PlayerRow` | A player where a table has no room for columns | Picture, name, role, morale if the player is the user's, and OVR. Wraps with large text | `PlayerPicture`, `RoleIcon`, `Morale` |
 | `ViewSwitch` | Showing people as a list or as cards | Beside the page title. Icon and word | Radix Radio Group |

@@ -10,3 +10,8 @@ export function focusTitle(): void {
   const opened = document.querySelector<HTMLElement>("[data-opened]");
   (opened ?? document.querySelector("h1"))?.focus();
 }
+
+/** Moves the focus to a tab, when something else opened it. */
+export function focusTab(value: string): void {
+  document.querySelector<HTMLElement>(`[role=tab][data-tab="${value}"]`)?.focus();
+}

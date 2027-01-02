@@ -11,6 +11,7 @@ import { BackLink } from "../../components/ui/BackLink";
 import { Card } from "../../components/ui/Card";
 import { Crest } from "../../components/ui/Crest";
 import { PageHeader } from "../../components/ui/PageHeader";
+import { PlayerInText } from "../../components/ui/PlayerLink";
 import { PlayerPicture } from "../../components/ui/PlayerPicture";
 import { Quote } from "../../components/ui/Quote";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
@@ -113,7 +114,7 @@ interface PieceProps {
   readonly withPictures: ReturnType<typeof useArticlePictures>;
 }
 
-/** A name in a sentence has its picture before it. Teams and players have no page yet. */
+/** A name in a sentence has its picture before it. Teams have no page yet. */
 function Piece({ word, withPictures }: PieceProps) {
   if ("text" in word) {
     return word.text;
@@ -130,12 +131,12 @@ function Piece({ word, withPictures }: PieceProps) {
   }
   if ("player" in word) {
     return withPictures([word.player]).map(({ id, nickname, picture }) => (
-      <span key={id} className="font-medium">
+      <PlayerInText key={id} id={id}>
         <InText>
           <PlayerPicture id={id} picture={picture} size="text" />
         </InText>
         {nickname}
-      </span>
+      </PlayerInText>
     ));
   }
   return (

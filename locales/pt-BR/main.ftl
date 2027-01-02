@@ -209,6 +209,94 @@ squad-age = Idade
 squad-count = { NUMBER($count) }
 squad-average-age-value = { NUMBER($age, maximumFractionDigits: 1) }
 
+# A página de um jogador. $player é o nickname
+player-others = Resto do time
+player-before = Anterior: { $player }
+player-after = A seguir: { $player }
+player-unknown = Não encontramos esta pessoa
+player-unknown-help = Ela pode ser de outra carreira. Volte para a equipe.
+player-failed = Não foi possível abrir esta página
+player-failed-help = Seu último save está seguro.
+player-nationality = Nacionalidade
+player-no-team = Sem time
+player-languages = Idiomas
+# $language é como "inglês"
+player-language =
+    { $level ->
+        [native] { $language } (nativo)
+        [fluent] { $language } (fluente)
+        [good] { $language } (bom)
+        [basic] { $language } (básico)
+       *[very-basic] { $language } (poucas palavras)
+    }
+player-overview = Resumo
+player-skills = Habilidades
+player-talks = Conversas
+player-now = Agora
+player-form = Fase
+player-personality = Personalidade
+player-best-skills = Melhores habilidades
+player-all-skills = Todas as habilidades
+player-moba-skills = Habilidades de MOBA
+player-general-skills = Habilidades gerais
+player-ranges = Você conhece uma faixa para cada habilidade. O número real está em algum ponto dela.
+skill = Habilidade
+skill-now = Agora
+# $role é como "Mid"
+skill-counts-for = Conta para { $role }
+skill-counts =
+    { $counts ->
+        [high] Muito
+        [medium] Mais ou menos
+        [low] Um pouco
+       *[none] Nada
+    }
+skill-name =
+    { $skill ->
+        [mentality] Mentalidade
+        [focus] Foco
+        [tilt-resistance] Resistência ao tilt
+        [communication] Comunicação
+        [laning] Fase de rotas
+        [farming] Farm
+        [reflexes] Reflexos
+        [accuracy] Precisão
+        [kiting] Kiting
+        [positioning] Posicionamento
+        [improvisation] Improviso
+        [support] Suporte
+        [objective-control] Controle de objetivos
+       *[game-sense] Leitura de jogo
+    }
+player-last-matches = Últimas partidas
+player-all-matches = Todas as partidas
+player-matches-none = Nenhuma partida ainda
+player-matches-none-help = As partidas de { $player } vão aparecer aqui.
+player-matches-won = Vitórias
+# Como 7 – 6
+player-games = Jogos ganhos e perdidos
+player-match-day = Data
+player-match-against = Contra
+player-match-result = Resultado
+# Abates, mortes e assistências
+player-match-kda = K/D/A
+player-match-mark = Atuação de { $player }
+player-kda = { $kills }/{ $deaths }/{ $assists }
+player-kda-spoken =
+    { $kills ->
+        [one] { $kills } abate
+       *[other] { $kills } abates
+    }, { $deaths ->
+        [one] { $deaths } morte
+       *[other] { $deaths } mortes
+    }, { $assists ->
+        [one] { $assists } assistência
+       *[other] { $assists } assistências
+    }
+player-earlier-talks = Conversas anteriores
+player-talks-none = Nenhuma conversa ainda
+player-talks-none-help = Quando { $player } quiser conversar, você pode responder aqui ou na caixa de entrada.
+
 # The bars around every page
 bars-main = Principal
 bars-collapse = Recolher a barra lateral
@@ -781,7 +869,7 @@ inbox-none-answered = Nenhuma resposta ainda
 inbox-none-answered-help = O resultado de cada mensagem vai aparecer aqui.
 inbox-failed = Não foi possível abrir a caixa de entrada
 inbox-failed-help = Seu último jogo salvo está a salvo, e nenhuma mensagem se perdeu.
-message-wants-to-talk = { $player } quer conversar
+message-wants-to-talk = <player>{ $player }</player> quer conversar
 # O assunto da conversa. $rival é o outro time da última partida
 message-topic =
     { $topic ->
@@ -844,11 +932,11 @@ answer-not-saved = Não foi possível salvar sua resposta.
 # O resultado da conversa
 message-outcome =
     { $outcome ->
-        [great] { $player } está muito melhor
-        [good] { $player } gostou da conversa
-        [cold] { $player } não se convenceu
-        [bad] { $player } ficou com raiva de você
-       *[ignored] { $player } acha que você não liga
+        [great] <player>{ $player }</player> está muito melhor
+        [good] <player>{ $player }</player> gostou da conversa
+        [cold] <player>{ $player }</player> não se convenceu
+        [bad] <player>{ $player }</player> ficou com raiva de você
+       *[ignored] <player>{ $player }</player> acha que você não liga
     }
 message-you =
     { $approach ->
@@ -955,7 +1043,7 @@ quoted = “{ $text }”
 article-unknown = Esta matéria não está aqui
 article-unknown-help = Ela pode ser de outra carreira. Volte para as notícias.
 # Abaixo de uma matéria com provocações. $wording é 0, 1 ou 2, para não ser sempre igual
-provoked-read = { $player } leu a matéria
+provoked-read = <player>{ $player }</player> leu a matéria
 provoked-team-read = Seu time leu a matéria
 provoked-line =
     { $reaction ->
@@ -1088,7 +1176,7 @@ hurt-reply =
                *[bad] “Cobrar essa vitória agora só me deixa pior. Já tá difícil lidar com tudo isso.”
             }
     }
-provoker-title = { $player } provocou { $team }
+provoker-title = <player>{ $player }</player> provocou { $team }
 provoker-revenge = { $team } vai querer dar o troco na partida de { DATETIME($day, weekday: "long") }
 provoker-revenge-after-win =
     { $split ->

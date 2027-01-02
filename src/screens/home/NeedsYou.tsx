@@ -2,11 +2,12 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { useLocalization } from "@fluent/react";
+import { Localized, useLocalization } from "@fluent/react";
 import { AnswerGroup } from "../../components/inbox/AnswerGroup";
 import { Known } from "../../components/inbox/Known";
 import { MessageRow } from "../../components/inbox/MessageRow";
 import { Card } from "../../components/ui/Card";
+import { PlayerInText } from "../../components/ui/PlayerLink";
 import { PlayerPicture } from "../../components/ui/PlayerPicture";
 import { useInbox } from "../../hooks/useInbox";
 import { useSquadPictures } from "../../hooks/usePictures";
@@ -30,13 +31,17 @@ export function NeedsYou() {
       <div className="flex items-start gap-3">
         {player && <PlayerPicture id={player.id} picture={player.picture} size="list" />}
         <div className="flex min-w-0 flex-col gap-1 break-words">
-          <p className="font-semibold">
-            {l10n.getString("message-wants-to-talk", { player: first.player.nickname })}
-          </p>
+          <Localized
+            id="message-wants-to-talk"
+            vars={{ player: first.player.nickname }}
+            elems={{ player: <PlayerInText id={first.player.id} /> }}
+          >
+            <p className="font-semibold" />
+          </Localized>
           <p className="text-card">
             {l10n.getString("message-opening", { topic, wording, rival: rival.name })}
           </p>
-          <Known player={first.player} />
+          <Known player={first.player} trust={first.player.trust} />
         </div>
       </div>
       {/* What came of it is on the message's own page. */}

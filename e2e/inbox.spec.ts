@@ -91,7 +91,8 @@ test("an answer to the first message stays in view", async ({ page }) => {
   await page.goto("/?inbox=many#/inbox");
   await button(page, "Encourage").click();
   await expect(title(page, /Pavio.*feels heard/)).toBeFocused();
-  await expect(page.getByRole("main").getByRole("link")).toHaveCount(2);
+  const others = page.getByRole("main").getByRole("link", { name: /wants to talk/ });
+  await expect(others).toHaveCount(2);
 });
 
 test("the last answer leaves an empty inbox", async ({ page }) => {
@@ -151,7 +152,9 @@ test("a small window goes back from a message to the list", async ({ page }) => 
 test("the address of a message that isn't there shows the inbox", async ({ page }) => {
   await page.goto("/?inbox=one#/inbox/99");
   await expect(title(page, /^Inbox$/)).toBeVisible();
-  await expect(page.getByRole("main").getByRole("link", { name: /Pipa/ })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByRole("link", { name: /Pipa.*wants to talk/ }),
+  ).toBeVisible();
 });
 
 test("an answer that isn't kept can be given again", async ({ page }) => {

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { useLocalization } from "@fluent/react";
+import { Localized, useLocalization } from "@fluent/react";
 import { type ReactNode, useEffect } from "react";
 import type { Message as MessageData, MessageEnding, Topic } from "../../bindings";
 import { AnswerGroup } from "../../components/inbox/AnswerGroup";
@@ -11,6 +11,7 @@ import { ProvokedReply } from "../../components/inbox/ProvokedReply";
 import { Button } from "../../components/ui/Button";
 import { Icon } from "../../components/ui/Icon";
 import { Morale } from "../../components/ui/Morale";
+import { PlayerInText } from "../../components/ui/PlayerLink";
 import { PlayerPicture } from "../../components/ui/PlayerPicture";
 import { useSquadPictures } from "../../hooks/usePictures";
 import { messageAddress, open } from "../../lib/address";
@@ -33,6 +34,7 @@ export function Message({ message, others, isPage, isChosen }: MessageProps) {
   const [player] = useSquadPictures()([message.player]);
   const { ending, topic, wording, rival } = message;
   const { nickname } = message.player;
+  const name = { player: <PlayerInText id={message.player.id} /> };
   const isOver = Boolean(ending);
   // The title changes with the answer.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the new title needs it
@@ -52,9 +54,19 @@ export function Message({ message, others, isPage, isChosen }: MessageProps) {
           data-opened={isChosen ? "" : undefined}
           className="min-w-min grow basis-0 break-words font-semibold text-name"
         >
-          {ending
-            ? l10n.getString("message-outcome", { outcome: ending.outcome, player: nickname })
-            : l10n.getString("message-wants-to-talk", { player: nickname })}
+          {ending ? (
+            <Localized
+              id="message-outcome"
+              vars={{ outcome: ending.outcome, player: nickname }}
+              elems={name}
+            >
+              <span />
+            </Localized>
+          ) : (
+            <Localized id="message-wants-to-talk" vars={{ player: nickname }} elems={name}>
+              <span />
+            </Localized>
+          )}
         </Title>
         {ending ? <YourAnswer ending={ending} /> : <LastDay message={message} />}
       </header>
@@ -63,7 +75,7 @@ export function Message({ message, others, isPage, isChosen }: MessageProps) {
       ) : (
         <>
           <Words>{l10n.getString("message-opening", { topic, wording, rival: rival.name })}</Words>
-          <Known player={message.player} />
+          <Known player={message.player} trust={message.player.trust} />
           <dl className="border-divider border-y py-3">
             <dt className="text-label text-muted">{l10n.getString("player-morale")}</dt>
             <dd className="font-semibold">
@@ -140,7 +152,7 @@ function Answered({ message: { player, topic }, ending, others }: AnsweredProps)
           )}
         </Words>
       )}
-      <Known player={player} hasTrust={false} />
+      <Known player={player} />
       <dl className="flex flex-wrap gap-x-8 gap-y-3 border-divider border-y py-3 *:min-w-min *:grow *:basis-0">
         <div>
           <dt className="text-label text-muted">{l10n.getString("player-morale")}</dt>

@@ -31,6 +31,11 @@ function namer(l10n: ReactLocalization): Namer {
   };
 }
 
+/** The name of one country in the language of the texts. */
+export function countryName(l10n: ReactLocalization, code: string): string {
+  return namer(l10n)(code);
+}
+
 interface Country {
   readonly code: string;
   readonly name: string;

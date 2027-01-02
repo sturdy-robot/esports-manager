@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { useLocalization } from "@fluent/react";
+import { Localized, useLocalization } from "@fluent/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type {
   ArticleAside,
@@ -19,6 +19,7 @@ import { MoveNotice } from "../../components/MoveNotice";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { Icon } from "../../components/ui/Icon";
+import { PlayerInText } from "../../components/ui/PlayerLink";
 import { PlayerPicture } from "../../components/ui/PlayerPicture";
 import { useStand, useTalkAbout } from "../../hooks/useNews";
 import { useArticlePictures } from "../../hooks/usePictures";
@@ -60,7 +61,17 @@ function Target({ number, target }: OfArticle & { readonly target: TargetAside }
     );
   }
   return (
-    <Card title={l10n.getString("provoked-read", { player: player.nickname })}>
+    <Card
+      title={
+        <Localized
+          id="provoked-read"
+          vars={{ player: player.nickname }}
+          elems={{ player: <PlayerInText id={player.id} /> }}
+        >
+          <span />
+        </Localized>
+      }
+    >
       <Says number={number} player={player}>
         <blockquote>
           {day
@@ -100,7 +111,7 @@ interface TalkProps extends OfArticle {
   readonly isHurt: boolean;
 }
 
-function Talk({ number, player: { nickname }, talk, isHurt }: TalkProps) {
+function Talk({ number, player: { id, nickname }, talk, isHurt }: TalkProps) {
   const { l10n } = useLocalization();
   const talking = useTalkAbout(number);
   const [isOpen, setOpen] = useState(false);
@@ -115,9 +126,13 @@ function Talk({ number, player: { nickname }, talk, isHurt }: TalkProps) {
         <blockquote className="break-words">
           <ProvokedReply isHurt={isHurt} approach={approach} outcome={outcome} />
         </blockquote>
-        <p className="text-label text-muted">
-          {l10n.getString("message-outcome", { outcome, player: nickname })}
-        </p>
+        <Localized
+          id="message-outcome"
+          vars={{ outcome, player: nickname }}
+          elems={{ player: <PlayerInText id={id} /> }}
+        >
+          <p className="text-label text-muted" />
+        </Localized>
       </div>
     );
   }
@@ -200,7 +215,17 @@ function Talker({ number, talker }: OfArticle & { readonly talker: TalkerAside }
     />
   );
   return (
-    <Card title={l10n.getString("provoker-title", { player: nickname, team: rivals.name })}>
+    <Card
+      title={
+        <Localized
+          id="provoker-title"
+          vars={{ player: nickname, team: rivals.name }}
+          elems={{ player: <PlayerInText id={player.id} /> }}
+        >
+          <span />
+        </Localized>
+      }
+    >
       {talker.will_want_revenge && (
         <p>
           {day

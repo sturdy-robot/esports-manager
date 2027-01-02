@@ -209,6 +209,94 @@ squad-age = Age
 squad-count = { NUMBER($count) }
 squad-average-age-value = { NUMBER($age, maximumFractionDigits: 1) }
 
+# The page of a player. $player is their nickname
+player-others = Other players of the team
+player-before = Previous: { $player }
+player-after = Next: { $player }
+player-unknown = This player isn't here
+player-unknown-help = They may be from another career. Go back to the squad.
+player-failed = This player's page couldn't open
+player-failed-help = Your last save is safe.
+player-nationality = Nationality
+player-no-team = No team
+player-languages = Languages
+# $language is such as "English"
+player-language =
+    { $level ->
+        [native] { $language } (native)
+        [fluent] { $language } (fluent)
+        [good] { $language } (good)
+        [basic] { $language } (basic)
+       *[very-basic] { $language } (a few words)
+    }
+player-overview = Overview
+player-skills = Skills
+player-talks = Talks
+player-now = Right now
+player-form = Form
+player-personality = Personality
+player-best-skills = Best skills
+player-all-skills = All skills
+player-moba-skills = MOBA skills
+player-general-skills = General skills
+player-ranges = You know a range for each skill. The real number is somewhere in it.
+skill = Skill
+skill-now = Now
+# $role is such as "Mid"
+skill-counts-for = Counts for { $role }
+skill-counts =
+    { $counts ->
+        [high] A lot
+        [medium] Some
+        [low] A little
+       *[none] Not at all
+    }
+skill-name =
+    { $skill ->
+        [mentality] Mentality
+        [focus] Focus
+        [tilt-resistance] Tilt resistance
+        [communication] Communication
+        [laning] Laning
+        [farming] Farming
+        [reflexes] Reflexes
+        [accuracy] Accuracy
+        [kiting] Kiting
+        [positioning] Positioning
+        [improvisation] Improvisation
+        [support] Support
+        [objective-control] Objective control
+       *[game-sense] Game sense
+    }
+player-last-matches = Last matches
+player-all-matches = All matches
+player-matches-none = No matches yet
+player-matches-none-help = The matches that { $player } plays will be here.
+player-matches-won = Won
+# Such as 7 – 6
+player-games = Games won and lost
+player-match-day = Date
+player-match-against = Against
+player-match-result = Result
+# Kills, deaths and assists
+player-match-kda = K/D/A
+player-match-mark = { $player } played
+player-kda = { $kills }/{ $deaths }/{ $assists }
+player-kda-spoken =
+    { $kills ->
+        [one] { $kills } kill
+       *[other] { $kills } kills
+    }, { $deaths ->
+        [one] { $deaths } death
+       *[other] { $deaths } deaths
+    }, { $assists ->
+        [one] { $assists } assist
+       *[other] { $assists } assists
+    }
+player-earlier-talks = Earlier talks
+player-talks-none = No talks yet
+player-talks-none-help = When { $player } wants to talk, you can answer here or in your inbox.
+
 # The bars around every page
 bars-main = Main
 bars-collapse = Collapse the sidebar
@@ -778,7 +866,7 @@ inbox-none-answered = No answers yet
 inbox-none-answered-help = The result of each message will be here.
 inbox-failed = The inbox couldn't open
 inbox-failed-help = Your last save is safe, and no message is lost.
-message-wants-to-talk = { $player } wants to talk
+message-wants-to-talk = <player>{ $player }</player> wants to talk
 # What the talk is about. $rival is the other team of the last match
 message-topic =
     { $topic ->
@@ -841,11 +929,11 @@ answer-not-saved = The game couldn't save your answer.
 # What came of the talk
 message-outcome =
     { $outcome ->
-        [great] { $player } feels much better
-        [good] { $player } feels heard
-        [cold] { $player } isn't convinced
-        [bad] { $player } is upset with you
-       *[ignored] { $player } feels ignored
+        [great] <player>{ $player }</player> feels much better
+        [good] <player>{ $player }</player> feels heard
+        [cold] <player>{ $player }</player> isn't convinced
+        [bad] <player>{ $player }</player> is upset with you
+       *[ignored] <player>{ $player }</player> feels ignored
     }
 message-you =
     { $approach ->
@@ -952,7 +1040,7 @@ quoted = “{ $text }”
 article-unknown = This article isn't here
 article-unknown-help = It may be from another career. Go back to the news.
 # Below an article about trash talk. $wording is 0, 1 or 2, so people don't always say the same
-provoked-read = { $player } has read this
+provoked-read = <player>{ $player }</player> has read this
 provoked-team-read = Your team has read this
 provoked-line =
     { $reaction ->
@@ -1085,7 +1173,7 @@ hurt-reply =
                *[bad] “Telling me I have to win on stage right now just makes this harder. Now I feel even worse.”
             }
     }
-provoker-title = { $player } provoked { $team }
+provoker-title = <player>{ $player }</player> provoked { $team }
 provoker-revenge = { $team } will want revenge on { DATETIME($day, weekday: "long") }
 provoker-revenge-after-win =
     { $split ->

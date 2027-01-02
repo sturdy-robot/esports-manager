@@ -9,6 +9,8 @@ import {
   isIn,
   messageAddress,
   messageIn,
+  playerAddress,
+  playerIn,
   tournamentAddress,
   tournamentIn,
 } from "./address";
@@ -22,6 +24,13 @@ test("the address of a tournament has its id", () => {
 test("other addresses have no tournament", () => {
   expect(tournamentIn("#/tournaments")).toBeUndefined();
   expect(tournamentIn("#/squad")).toBeUndefined();
+});
+
+test("the address of a player has their id", () => {
+  const address = playerAddress("player:pavio");
+  expect(address).toBe("#/players/player:pavio");
+  expect(playerIn(address)).toBe("player:pavio");
+  expect(playerIn("#/squad")).toBeUndefined();
 });
 
 test("a page belongs to the place it opens from", () => {

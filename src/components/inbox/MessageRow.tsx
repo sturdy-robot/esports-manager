@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { useLocalization } from "@fluent/react";
+import { Localized, useLocalization } from "@fluent/react";
 import type { Message } from "../../bindings";
 import { useSquadPictures } from "../../hooks/usePictures";
 import { messageAddress } from "../../lib/address";
@@ -28,9 +28,13 @@ export function MessageRow({ message, isOpen = false }: MessageRowProps) {
     >
       {player && <PlayerPicture id={player.id} picture={player.picture} size="list" />}
       <span className="min-w-0 break-words">
-        <span className="block font-semibold">
-          {l10n.getString("message-wants-to-talk", { player: message.player.nickname })}
-        </span>{" "}
+        <Localized
+          id="message-wants-to-talk"
+          vars={{ player: message.player.nickname }}
+          elems={{ player: <span /> }}
+        >
+          <span className="block font-semibold" />
+        </Localized>{" "}
         <span className="block text-muted">
           {l10n.getString("message-topic", { topic, rival: rival.name })}
         </span>
