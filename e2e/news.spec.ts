@@ -85,7 +85,7 @@ test("an article opens from the list, and leads to others", async ({ page }) => 
   await expect(title(page, "Capivaras win match 17")).toBeFocused();
 });
 
-// spec: NEWS-028
+// spec: NEWS-029
 test("trash talk shows both players", async ({ page }) => {
   await page.goto("/#/news/11");
   await expect(title(page, /^Brasa calls out Pavio/)).toBeVisible();
