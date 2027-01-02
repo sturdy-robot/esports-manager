@@ -228,3 +228,33 @@ fn a_table_has_the_teams_that_came_from_elsewhere() {
     };
     assert_eq!(order(&found)[0], order(&first)[0]);
 }
+
+// spec: COMP-012
+// A save that exists keeps its fixtures when the game gets new rules.
+#[test]
+fn the_draws_of_the_first_season_never_change() {
+    let career = season(cup(US), 7);
+    play_until(&career, "2027-10-01");
+    let save = career.save.borrow();
+    let drawn = ["one", "two"].map(|split| {
+        let all = stage(&save, split, "all");
+        let game = |one: &KeptMatch| {
+            let (first, second) = &one.game.teams;
+            format!("{} {first} {second}", one.game.date)
+        };
+        all.iter().take(3).map(game).collect::<Vec<_>>()
+    });
+    let expected = [
+        [
+            "2027-01-16 team:us team:strong",
+            "2027-01-23 team:strong team:weak",
+            "2027-01-30 team:weak team:us",
+        ],
+        [
+            "2027-07-17 team:strong team:us",
+            "2027-07-24 team:us team:weak",
+            "2027-07-31 team:weak team:strong",
+        ],
+    ];
+    assert_eq!(drawn, expected);
+}
