@@ -78,7 +78,7 @@ impl Scoop<Any> for Match {
         self.facts.contains(fact) || own.is_some_and(|facts| facts.contains(fact))
     }
 
-    fn knows(&self, gap: Gap, _: Option<&PlayerId>) -> bool {
+    fn knows(&self, gap: Gap, _: &[Any], _: Option<&PlayerId>) -> bool {
         self.unknown != Some(gap)
     }
 

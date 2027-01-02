@@ -1,0 +1,158 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! What the table, the calendar and the bracket say about a match.
+
+use std::collections::BTreeMap;
+
+use domain::{Gap, Play, Stakes, Standing, TablePlace, TeamId};
+
+use super::scoop::number;
+use super::{Value, Won};
+use crate::bracket::{self, BracketOutcome};
+use crate::results::DayResult;
+use crate::{BrokenSave, KeptMatch, KeptTournament, MatchId, Save, draw};
+
+/// The stage of a match, before the day and after all of today's matches.
+pub(super) struct StageToday {
+    kept: KeptTournament,
+    won: MatchId,
+    /// Its table before and after the day. A bracket has none.
+    tables: Option<(Vec<Standing>, Vec<Standing>)>,
+    /// What the split still has after today, in order.
+    later: Vec<KeptMatch>,
+}
+
+impl StageToday {
+    pub(super) fn read(
+        save: &mut dyn Save,
+        won: &Won<'_>,
+        today: &[DayResult],
+    ) -> Result<Option<Self>, BrokenSave> {
+        let id = &won.due.id;
+        let Some(kept) = save.tournament(&id.tournament)? else {
+            return Ok(None);
+        };
+        let before = save.matches(&id.tournament, &id.split)?;
+        let after = with_results(&before, id, today);
+        let split = kept.tournament.splits.get(&id.split);
+        let stage = split.and_then(|split| split.stages.all().get(&id.stage));
+        let tables = stage.and_then(|stage| match &stage.play {
+            Play::RoundRobin(round_robin) => {
+                let table = |matches: &[KeptMatch]| {
+                    let own = draw::of_stage(matches, &id.stage);
+                    draw::table(round_robin, kept.tournament.teams.as_slice(), &own)
+                };
+                Some((table(&before), table(&after)))
+            }
+            Play::Bracket(_) => None,
+        });
+        let mut later: Vec<KeptMatch> = after;
+        later.retain(|one| one.score.is_none());
+        later.sort_by_key(|one| one.game.date);
+        Ok(Some(Self {
+            won: id.clone(),
+            kept,
+            tables,
+            later,
+        }))
+    }
+
+    pub(super) fn places(&self, team: &TeamId) -> (Option<TablePlace>, Option<TablePlace>) {
+        let tables = self.tables.as_ref();
+        tables.map_or((None, None), |(before, now)| {
+            (at(before, team), at(now, team))
+        })
+    }
+
+    /// Writes down what the table and the calendar say about a team.
+    pub(super) fn tell(
+        &self,
+        party: &str,
+        team: &TeamId,
+        values: &mut BTreeMap<&'static str, Value>,
+    ) {
+        let gap = |what: &str| {
+            let name = format!("{party}_{what}");
+            let mut all = Gap::OF_MATCH.iter().map(|gap| gap.as_str());
+            all.find(|gap| *gap == name)
+        };
+        let table = self.tables.as_ref().map(|(_, now)| now);
+        let line = table.and_then(|table| table.iter().find(|line| line.team == *team));
+        if let (Some(name), Some(place)) = (gap("place"), self.places(team).1) {
+            values.insert(name, Value::Place(number(place.place)));
+        }
+        if let (Some(name), Some(line)) = (gap("record"), line) {
+            let won = line.won.iter().filter(|has_won| **has_won).count();
+            let lost = line.won.len() - won;
+            values.insert(name, Value::Text(format!("{won}\u{2013}{lost}")));
+        }
+        let mut later = self.later.iter().map(|one| &one.game.teams);
+        let next = later.find_map(|(first, second)| {
+            if first == team {
+                Some(second)
+            } else {
+                (second == team).then_some(first)
+            }
+        });
+        if let (Some(name), Some(next)) = (gap("next"), next) {
+            values.insert(name, Value::Team(next.clone()));
+        }
+    }
+
+    /// What the match decided, if it is in a bracket.
+    pub(super) fn stakes(&self) -> Stakes {
+        let split = self.kept.tournament.splits.get(&self.won.split);
+        let view = split.and_then(|split| {
+            let stage = split.stages.all().get(&self.won.stage)?;
+            let Play::Bracket(bracket) = &stage.play else {
+                return None;
+            };
+            let stage = bracket::Stage {
+                bracket,
+                stages: &split.stages,
+                key: &self.won.stage,
+                teams: None,
+                matches: &[],
+            };
+            let place = usize::from(self.won.number).checked_sub(1)?;
+            stage.view().matches.into_iter().nth(place)
+        });
+        view.map_or_default(|one| Stakes {
+            is_final: one.winner == BracketOutcome::Champion,
+            is_loser_out: one.loser == BracketOutcome::Out,
+            is_winner_in: matches!(one.winner, BracketOutcome::GoesOn { .. }),
+        })
+    }
+}
+
+/// The matches of a split with all of today's results in them.
+fn with_results(before: &[KeptMatch], id: &MatchId, today: &[DayResult]) -> Vec<KeptMatch> {
+    let mut all = before.to_vec();
+    for DayResult { due, score, .. } in today {
+        let other = &due.id;
+        if (&other.tournament, &other.split) != (&id.tournament, &id.split) {
+            continue;
+        }
+        // The save doesn't have the deciding games of today.
+        all.retain(|one| (&one.stage, one.number) != (&other.stage, other.number));
+        all.push(KeptMatch {
+            stage: other.stage.clone(),
+            number: other.number,
+            game: due.game.clone(),
+            score: Some(*score),
+        });
+    }
+    all.sort_by_key(|one| one.number);
+    all
+}
+
+fn at(table: &[Standing], team: &TeamId) -> Option<TablePlace> {
+    let place = table.iter().position(|line| line.team == *team)?;
+    Some(TablePlace {
+        place: place + 1,
+        of: table.len(),
+        played: table.get(place)?.won.len(),
+    })
+}

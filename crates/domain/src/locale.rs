@@ -26,6 +26,13 @@ impl Locale {
         (is_language && is_country).then(|| Self(code.to_owned()))
     }
 
+    /// The language without the country, such as `pt`.
+    #[must_use]
+    pub fn language(&self) -> &str {
+        let Self(code) = self;
+        code.split_once('-').map_or(code, |(language, _)| language)
+    }
+
     /// The language that most packages have.
     #[must_use]
     pub fn english() -> Self {
@@ -48,6 +55,8 @@ mod tests {
         for code in ["en", "pt-BR", "yue"] {
             assert_eq!(Locale::new(code).unwrap().to_string(), code);
         }
+        let languages = ["en", "pt-BR"].map(|code| Locale::new(code).unwrap());
+        assert_eq!(languages.each_ref().map(Locale::language), ["en", "pt"]);
         for wrong in [
             "", "e", "EN", "pt-", "pt-br", "pt-BRA", "-BR", "pt-BR-x", "en1",
         ] {

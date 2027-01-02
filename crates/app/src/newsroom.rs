@@ -4,38 +4,58 @@
 
 //! What the portals write each day.
 
+mod desk;
+mod scoop;
+mod stage;
+mod stars;
+
 use std::collections::BTreeMap;
 
 use domain::{
-    Candidate, Chance, Date, Effect, MatchFacts, Occasion, Play, Scene, SceneId, Standing, StoryId,
-    TeamId, Tone, TournamentId, has_satire, satire, scene_for, story_about,
+    Available, Chance, Date, Effect, ExcerptId, PlayerId, PortalId, RegionId, Scene, SceneId,
+    StoryId, Storyline, StorylineId, TeamId, Told, Tone, TournamentId, has_satire,
 };
-use rand_chacha::ChaCha8Rng;
 
-use crate::random::stream;
+use self::desk::Desk;
+use self::scoop::MatchScoop;
+use crate::news_fact::NewsFact;
 use crate::results::DayResult;
-use crate::{BrokenSave, DueMatch, FIRST_SEASON, KeptMatch, Save, draw};
-
-/// A longer streak is never counted, because nobody has one.
-const LONGEST_STREAK: u8 = u8::MAX;
-
-/// A team leads a table after this many matches. Before, it says little.
-const LEADS_AFTER: usize = 3;
+use crate::{BrokenSave, DueMatch, FIRST_SEASON, Save};
 
 /// Something that a portal wrote.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Article {
     /// The day it came out.
     pub day: Date,
-    /// The story it tells.
-    pub story: StoryId,
+    /// Who wrote it.
+    pub portal: PortalId,
     /// The drawing on top, if the world has one for it.
     pub scene: Option<SceneId>,
-    /// The match it is about. Satire has none.
-    pub about: Option<AboutMatch>,
+    /// What it says.
+    pub content: ArticleContent,
 }
 
-/// What an article says about a match.
+/// What an article is made of.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ArticleContent {
+    /// A whole story, which never happened.
+    Satire(StoryId),
+    /// Excerpts about a match.
+    Match(MatchArticle),
+}
+
+/// An article about a match.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MatchArticle {
+    /// The match.
+    pub about: AboutMatch,
+    /// Its title, its summary and its paragraphs, in this order.
+    pub excerpts: Vec<UsedExcerpt>,
+    /// The storyline that it is about, if the match had one.
+    pub storyline: Option<UsedStoryline>,
+}
+
+/// What every article about a match knows.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AboutMatch {
     /// Where it was played.
@@ -48,8 +68,44 @@ pub struct AboutMatch {
     pub games: (u8, u8),
     /// Whether the match lists the winner second, so a picture has it on the right.
     pub is_winner_second: bool,
-    /// How many matches the streak has, in a story about one.
-    pub streak: Option<u32>,
+}
+
+/// An excerpt in an article, with what the game filled in that day.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UsedExcerpt {
+    /// Which one.
+    pub id: ExcerptId,
+    /// Chooses between words that say the same.
+    pub pick: u32,
+    /// What each gap stands for, by its name. The teams, the score and the
+    /// tournament aren't here, because the article has them.
+    pub values: BTreeMap<String, Value>,
+}
+
+/// What a gap of a text stands for.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Value {
+    /// A team.
+    Team(TeamId),
+    /// A player.
+    Player(PlayerId),
+    /// Something to count.
+    Number(u32),
+    /// A place in a table, from 1.
+    Place(u32),
+    /// Something that is the same in every language, such as `5–2`.
+    Text(String),
+}
+
+/// A storyline that an article told.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UsedStoryline {
+    /// Which one.
+    pub id: StorylineId,
+    /// The team it was about.
+    pub team: TeamId,
+    /// How long the run was, if it was about one.
+    pub run: Option<u32>,
 }
 
 /// An article in a save.
@@ -64,10 +120,18 @@ pub struct KeptArticle {
 /// What the portals can choose from, and the article in which each was used last.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct NewsChoices {
-    /// When each story fits.
-    pub stories: BTreeMap<StoryId, (Occasion, Option<u32>)>,
+    /// Where the readers of each portal are. Nothing means everywhere.
+    pub portals: BTreeMap<PortalId, Option<RegionId>>,
+    /// What makes a match worth telling.
+    pub storylines: BTreeMap<StorylineId, Storyline<NewsFact>>,
+    /// When the news last told a storyline about a team.
+    pub told: BTreeMap<(StorylineId, TeamId), Told>,
+    /// When each excerpt fits.
+    pub excerpts: BTreeMap<ExcerptId, Available<NewsFact>>,
+    /// Who tells each satirical story.
+    pub satire: BTreeMap<StoryId, (PortalId, Option<u32>)>,
     /// What each drawing is for.
-    pub scenes: BTreeMap<SceneId, (Scene, Option<u32>)>,
+    pub scenes: BTreeMap<SceneId, (Scene<NewsFact>, Option<u32>)>,
     /// The number of the last article, or 0 without any.
     pub last_article: u32,
 }
@@ -96,9 +160,9 @@ pub(crate) fn about_matches(
     }
     let mut desk = Desk::open(save, today, "news")?;
     for result in matches {
-        let tone = tone(save, &team, &result)?;
-        let facts = facts(save, &result, results)?;
-        desk.write(&result, &facts, tone);
+        let scoop = MatchScoop::gather(save, &result, results, &desk.choices.portals)?;
+        let tone = tone(save, &team, &result, &scoop)?;
+        desk.write(&result, &scoop, tone);
     }
     Ok(desk.articles)
 }
@@ -121,6 +185,7 @@ pub(crate) fn at_night(
 /// A match with a winner.
 struct Won<'a> {
     due: &'a DueMatch,
+    result: &'a DayResult,
     winner: &'a TeamId,
     loser: &'a TeamId,
     games: (u8, u8),
@@ -142,11 +207,16 @@ impl<'a> Won<'a> {
         };
         Some(Self {
             due,
+            result,
             winner,
             loser,
             games,
             chance,
         })
+    }
+
+    fn is_winner_second(&self) -> bool {
+        self.winner == &self.due.game.teams.1
     }
 }
 
@@ -156,159 +226,60 @@ fn is_league_of(save: &mut dyn Save, team: &TeamId, result: &Won<'_>) -> Result<
     Ok(kept.is_some_and(|kept| kept.tournament.teams.as_slice().contains(team)))
 }
 
-fn tone(save: &mut dyn Save, team: &TeamId, result: &Won<'_>) -> Result<Tone, BrokenSave> {
+/// Nobody's own team gets harsh news for a normal defeat. A background can change
+/// that for a season, and so does losing to another region as the favourite.
+fn tone(
+    save: &mut dyn Save,
+    team: &TeamId,
+    result: &Won<'_>,
+    scoop: &MatchScoop<'_>,
+) -> Result<Tone, BrokenSave> {
     if result.loser != team {
         return Ok(Tone::Any);
     }
     let is_new = result.due.id.season == FIRST_SEASON;
-    let is_harsh = is_new && save.effects()?.contains(&Effect::HarsherNews);
-    Ok(if is_harsh { Tone::Harsh } else { Tone::Kind })
-}
-
-fn facts(
-    save: &mut dyn Save,
-    result: &Won<'_>,
-    today: &[DayResult],
-) -> Result<MatchFacts, BrokenSave> {
-    Ok(MatchFacts {
-        chance: result.chance,
-        best_of: result.due.game.best_of,
-        lost_games: result.games.1,
-        winner_streak: streak(save, result.winner, true)?,
-        loser_streak: streak(save, result.loser, false)?,
-        is_leader: is_leader(save, result, today)?,
+    if is_new && save.effects()?.contains(&Effect::HarsherNews) {
+        return Ok(Tone::Harsh);
+    }
+    let was_favourite = result.chance < result.chance.against();
+    Ok(if was_favourite && scoop.is_between_regions() {
+        Tone::Any
+    } else {
+        Tone::Kind
     })
 }
 
-/// How many matches in a row a team has won, or lost. The save doesn't have
-/// today's, which is one more.
-fn streak(save: &mut dyn Save, team: &TeamId, has_won: bool) -> Result<u32, BrokenSave> {
-    let before = save.last_results(team, LONGEST_STREAK)?;
-    let in_a_row = before.iter().take_while(|(game, score)| {
-        let (first, second) = score.games();
-        let is_first = game.teams.0 == *team;
-        (first.cmp(&second).is_gt() == is_first) == has_won
-    });
-    Ok(in_a_row.fold(1, |count, _| count + 1))
-}
-
-/// Whether the winner is first in the table of its stage, after all of today's
-/// matches.
-fn is_leader(
-    save: &mut dyn Save,
-    result: &Won<'_>,
-    today: &[DayResult],
-) -> Result<bool, BrokenSave> {
-    let id = &result.due.id;
-    let Some(kept) = save.tournament(&id.tournament)? else {
-        return Ok(false);
-    };
-    let split = kept.tournament.splits.get(&id.split);
-    let stage = split.and_then(|split| split.stages.all().get(&id.stage));
-    let Some(Play::RoundRobin(round_robin)) = stage.map(|stage| &stage.play) else {
-        return Ok(false);
-    };
-    let mut matches = save.matches(&id.tournament, &id.split)?;
-    matches.retain(|one| one.stage == id.stage);
-    for DayResult { due, score, .. } in today {
-        let other = &due.id;
-        if (&other.tournament, &other.split, &other.stage) != (&id.tournament, &id.split, &id.stage)
-        {
-            continue;
+impl NewsChoices {
+    /// Remembers what a new article used, so the next one takes something else.
+    pub(crate) fn note(&mut self, article: &Article) {
+        self.last_article += 1;
+        let number = self.last_article;
+        let scene = article.scene.as_ref();
+        if let Some((_, last_used)) = scene.and_then(|scene| self.scenes.get_mut(scene)) {
+            *last_used = Some(number);
         }
-        // The save doesn't have the deciding games of today.
-        matches.retain(|one| one.number != other.number);
-        matches.push(KeptMatch {
-            stage: other.stage.clone(),
-            number: other.number,
-            game: due.game.clone(),
-            score: Some(*score),
-        });
-    }
-    matches.sort_by_key(|one| one.number);
-    let own: Vec<&KeptMatch> = matches.iter().collect();
-    let table = draw::table(round_robin, kept.tournament.teams.as_slice(), &own);
-    let leads = |line: &Standing| line.team == *result.winner && line.won.len() >= LEADS_AFTER;
-    Ok(table.first().is_some_and(leads))
-}
-
-/// Writes the articles of a day. Those of the same day also take turns.
-struct Desk {
-    today: Date,
-    random: ChaCha8Rng,
-    choices: NewsChoices,
-    articles: Vec<Article>,
-}
-
-impl Desk {
-    fn open(save: &mut dyn Save, today: Date, label: &str) -> Result<Self, BrokenSave> {
-        Ok(Self {
-            today,
-            random: stream(save.seed()?, &format!("{label}:{today}")),
-            choices: save.news_choices()?,
-            articles: Vec::new(),
-        })
-    }
-
-    /// Writes about a match, if a story fits it.
-    fn write(&mut self, result: &Won<'_>, facts: &MatchFacts, tone: Tone) {
-        let stories = candidates(&self.choices.stories);
-        let Some((story, event)) = story_about(stories, facts, tone, &mut self.random) else {
-            return;
-        };
-        let about = AboutMatch {
-            tournament: result.due.id.tournament.clone(),
-            winner: result.winner.clone(),
-            loser: result.loser.clone(),
-            games: result.games,
-            is_winner_second: result.winner == &result.due.game.teams.1,
-            streak: facts.streak(event),
-        };
-        let story = story.clone();
-        self.print(story, Some(about));
-    }
-
-    /// Writes satire, if the world has any.
-    fn joke(&mut self) {
-        let stories = candidates(&self.choices.stories);
-        if let Some(story) = satire(stories, &mut self.random).cloned() {
-            self.print(story, None);
+        match &article.content {
+            ArticleContent::Satire(story) => {
+                if let Some((_, last_used)) = self.satire.get_mut(story) {
+                    *last_used = Some(number);
+                }
+            }
+            ArticleContent::Match(article) => {
+                let used = |id: &ExcerptId| article.excerpts.iter().any(|one| one.id == *id);
+                let excerpts = self.excerpts.iter_mut();
+                for (_, one) in excerpts.filter(|(id, _)| used(id)) {
+                    one.last_used = Some(number);
+                }
+                if let Some(UsedStoryline { id, team, run }) = &article.storyline {
+                    let told = Told {
+                        article: number,
+                        run: run.and_then(|run| usize::try_from(run).ok()),
+                    };
+                    self.told.insert((id.clone(), team.clone()), told);
+                }
+            }
         }
     }
-
-    fn print(&mut self, story: StoryId, about: Option<AboutMatch>) {
-        let NewsChoices {
-            stories,
-            scenes,
-            last_article,
-        } = &mut self.choices;
-        *last_article += 1;
-        let used = Some(*last_article);
-        let Some((occasion, last_used)) = stories.get_mut(&story) else {
-            return;
-        };
-        *last_used = used;
-        let scene = scene_for(candidates(scenes), *occasion, &mut self.random).cloned();
-        if let Some((_, last_used)) = scene.as_ref().and_then(|scene| scenes.get_mut(scene)) {
-            *last_used = used;
-        }
-        self.articles.push(Article {
-            day: self.today,
-            story,
-            scene,
-            about,
-        });
-    }
-}
-
-fn candidates<K, T: Copy>(
-    things: &BTreeMap<K, (T, Option<u32>)>,
-) -> impl Iterator<Item = Candidate<&K, T>> {
-    things.iter().map(|(id, (thing, last_used))| Candidate {
-        id,
-        thing: *thing,
-        last_used: *last_used,
-    })
 }
 
 #[cfg(test)]

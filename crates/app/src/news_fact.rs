@@ -1,0 +1,216 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+use domain::{BadFact, Fact, Gap, Listed, Party, PlayerFact, TeamFact, Theme};
+use moba::GameFact;
+
+/// Something that an article needs to be true about a match. The teams and the
+/// players are the same in every genre, and the games aren't (ADR 0002).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum NewsFact {
+    /// About the teams, the series or what was at stake.
+    Team(TeamFact),
+    /// About a player.
+    Player(PlayerFact),
+    /// About the games of a MOBA.
+    Moba(GameFact),
+}
+
+impl NewsFact {
+    /// Finds a fact by its name in files, such as `WinnerWon` with 3.
+    ///
+    /// # Errors
+    ///
+    /// Returns what is wrong with the name or the number.
+    pub fn named(name: &str, number: Option<i64>) -> Result<Self, BadFact> {
+        let or_else = |found: Result<Self, BadFact>, next: Result<Self, BadFact>| match found {
+            Err(BadFact::Unknown) => next,
+            Ok(_) | Err(BadFact::NoNumber | BadFact::Count | BadFact::Amount) => found,
+        };
+        let team = TeamFact::named(name, number).map(Self::Team);
+        let player = PlayerFact::named(name, number).map(Self::Player);
+        let game = GameFact::named(name, number).map(Self::Moba);
+        or_else(or_else(team, player), game)
+    }
+
+    /// The name of every fact.
+    pub fn names() -> impl Iterator<Item = &'static str> {
+        let teams = TeamFact::ALL.iter().map(|(name, _)| *name);
+        let players = PlayerFact::ALL.iter().map(|(name, _)| *name);
+        let games = GameFact::ALL.iter().map(|(name, _)| *name);
+        teams.chain(players).chain(games)
+    }
+
+    /// Its name in files.
+    #[must_use]
+    pub fn name(&self) -> &'static str {
+        match self {
+            Self::Team(fact) => fact.name(),
+            Self::Player(fact) => fact.name(),
+            Self::Moba(fact) => fact.name(),
+        }
+    }
+
+    /// Its number, if it has one.
+    #[must_use]
+    pub fn number(&self) -> Option<u32> {
+        match self {
+            Self::Team(fact) => fact.number(),
+            Self::Player(fact) => fact.number(),
+            Self::Moba(fact) => fact.number(),
+        }
+    }
+
+    /// Everything that a text about these facts can name.
+    #[must_use]
+    pub fn gaps_of(facts: &[Self]) -> Vec<Gap> {
+        let has_player = facts.iter().any(|fact| fact.theme() == Theme::Player);
+        let of_player = GameFact::OF_PLAYER.into_iter().filter(|_| has_player);
+        let own = facts.iter().flat_map(Fact::gaps).copied();
+        let mut gaps: Vec<Gap> = Gap::OF_MATCH.into_iter().chain(own).collect();
+        gaps.extend(of_player);
+        gaps.dedup();
+        gaps
+    }
+
+    /// Everything that any text can name.
+    #[must_use]
+    pub fn every_gap() -> Vec<Gap> {
+        let named = |name| Self::named(name, None).or_else(|_| Self::named(name, Some(1)));
+        let all: Vec<Self> = Self::names().filter_map(|name| named(name).ok()).collect();
+        Self::gaps_of(&all)
+    }
+}
+
+/// As a file has it, such as `WinnerWon(3)`.
+impl std::fmt::Display for NewsFact {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.write_str(self.name())?;
+        self.number()
+            .map_or(Ok(()), |number| write!(formatter, "({number})"))
+    }
+}
+
+impl Fact for NewsFact {
+    fn is_like(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Team(one), Self::Team(other)) => one.is_like(other),
+            (Self::Player(one), Self::Player(other)) => one.is_like(other),
+            (Self::Moba(one), Self::Moba(other)) => one.is_like(other),
+            (Self::Team(_) | Self::Player(_) | Self::Moba(_), _) => false,
+        }
+    }
+
+    fn excludes(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Team(one), Self::Team(other)) => one.excludes(other),
+            (Self::Player(one), Self::Player(other)) => one.excludes(other),
+            (Self::Moba(one), Self::Moba(other)) => one.excludes(other),
+            (Self::Team(_) | Self::Player(_) | Self::Moba(_), _) => false,
+        }
+    }
+
+    fn theme(&self) -> Theme {
+        match self {
+            Self::Team(fact) => fact.theme(),
+            Self::Player(fact) => fact.theme(),
+            Self::Moba(fact) => fact.theme(),
+        }
+    }
+
+    fn party(&self) -> Party {
+        match self {
+            Self::Team(fact) => fact.party(),
+            Self::Player(fact) => fact.party(),
+            Self::Moba(fact) => fact.party(),
+        }
+    }
+
+    fn gaps(&self) -> &'static [Gap] {
+        match self {
+            Self::Team(fact) => fact.gaps(),
+            Self::Player(fact) => fact.gaps(),
+            Self::Moba(fact) => fact.gaps(),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeSet;
+
+    use domain::{BadFact, Fact, Gap};
+
+    use super::NewsFact;
+
+    fn fact(name: &str) -> NewsFact {
+        let plain = NewsFact::named(name, None);
+        plain.or_else(|_| NewsFact::named(name, Some(3))).unwrap()
+    }
+
+    #[test]
+    fn every_fact_has_a_name_of_its_own() {
+        let names: Vec<&str> = NewsFact::names().collect();
+        assert_eq!(names.iter().collect::<BTreeSet<_>>().len(), names.len());
+        for name in names {
+            let fact = fact(name);
+            let number = fact.number().map(|number| format!("({number})"));
+            let text = format!("{name}{}", number.unwrap_or_default());
+            assert_eq!(fact.to_string(), text);
+            assert!(fact.is_like(&fact));
+            assert!(!fact.excludes(&fact), "{name}");
+        }
+        assert_eq!(NewsFact::named("Rain", None), Err(BadFact::Unknown));
+        assert_eq!(NewsFact::named("Upset", Some(3)), Err(BadFact::NoNumber));
+        assert_eq!(NewsFact::named("Comeback", None), Err(BadFact::Amount));
+        assert_eq!(NewsFact::named("WinnerWon", None), Err(BadFact::Count));
+    }
+
+    /// The facts in the tables of the spec are those that the game knows.
+    // spec: PKGE-038
+    #[test]
+    fn the_spec_names_every_fact() {
+        let spec = include_str!("../../../docs/specs/storylines.md");
+        let (_, tables) = spec.split_once("### Facts about the teams").unwrap();
+        let (tables, _) = tables.split_once("All the player facts").unwrap();
+        let cells = tables
+            .lines()
+            .filter_map(|line| line.strip_prefix("| `")?.split_once(" | "));
+        let named: BTreeSet<&str> = cells
+            .flat_map(|(names, _)| names.split("`, `"))
+            .map(|name| name.trim_end_matches('`').split('(').next().unwrap())
+            .collect();
+        assert_eq!(named, NewsFact::names().collect());
+    }
+
+    #[test]
+    fn facts_of_different_kinds_go_together() {
+        let (team, player, game) = (fact("Upset"), fact("GreatDay"), fact("Long"));
+        for (one, other) in [(team, player), (player, game), (game, team)] {
+            assert!(!one.is_like(&other) && !one.excludes(&other));
+        }
+        assert!(fact("Sweep").excludes(&fact("LastGame")));
+        assert!(fact("GreatDay").excludes(&fact("BadDay")));
+        assert!(fact("Pentakill").excludes(&fact("QuadraKill")));
+    }
+
+    #[test]
+    fn a_text_can_name_what_its_facts_have() {
+        let names = |facts: &[&str]| {
+            let facts: Vec<NewsFact> = facts.iter().map(|name| fact(name)).collect();
+            let gaps = NewsFact::gaps_of(&facts).into_iter().map(Gap::as_str);
+            gaps.collect::<BTreeSet<_>>()
+        };
+        let plain = names(&[]);
+        assert!(plain.contains("winner") && !plain.contains("streak"));
+        assert!(names(&["WinnerWon"]).contains("streak"));
+        let player = names(&["GreatDay"]);
+        assert!(player.contains("player") && player.contains("kda"));
+        assert!(names(&["Comeback"]).contains("gold"));
+        let every: BTreeSet<&str> = NewsFact::every_gap().into_iter().map(Gap::as_str).collect();
+        for name in ["streak", "kda", "gold", "minutes", "player_team"] {
+            assert!(every.contains(name), "{name}");
+        }
+    }
+}

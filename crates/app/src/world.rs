@@ -5,11 +5,12 @@
 use std::collections::BTreeMap;
 
 use domain::{
-    Background, BackgroundId, Id, Kind, Name, Personality, PlayerId, Portal, PortalId, Region,
-    RegionId, Scene, SceneId, StartDates, Story, StoryId, Team, TeamId, Tournament, TournamentId,
+    Background, BackgroundId, Excerpt, ExcerptId, Id, Kind, Name, Personality, PlayerId, Portal,
+    PortalId, Region, RegionId, Scene, SceneId, StartDates, Story, StoryId, Storyline, StorylineId,
+    Team, TeamId, Tournament, TournamentId,
 };
 
-use crate::{Image, Problem, Version};
+use crate::{Image, NewsFact, Problem, Version};
 
 /// Marks the id of a package.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -75,8 +76,14 @@ pub struct News {
     pub portal_logos: BTreeMap<PortalId, Svg>,
     /// What each drawing is for, and the drawing. It has the two colours as
     /// `var(--a)` and `var(--b)`.
-    pub scenes: BTreeMap<SceneId, (Scene, Svg)>,
-    /// Every story. Its portal is there and writes its kind of news.
+    pub scenes: BTreeMap<SceneId, (Scene<NewsFact>, Svg)>,
+    /// What makes a match worth telling.
+    pub storylines: BTreeMap<StorylineId, Storyline<NewsFact>>,
+    /// What articles about matches are made of. The portal of each one is there and
+    /// writes about results, and so is its storyline. Each of those portals can
+    /// write about any match.
+    pub excerpts: BTreeMap<ExcerptId, Excerpt<NewsFact>>,
+    /// Every satirical story. Its portal is there and writes satire.
     pub stories: BTreeMap<StoryId, Story>,
 }
 

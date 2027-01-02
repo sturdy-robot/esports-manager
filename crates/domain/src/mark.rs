@@ -31,6 +31,12 @@ impl Mark {
         Self::Perfect,
     ];
 
+    /// How far it is from the worst one, which is 0.
+    #[must_use]
+    pub const fn step(self) -> u32 {
+        self as u32
+    }
+
     /// The mark for several games together. Half a step counts as the better one.
     #[must_use]
     pub fn average(marks: &[Self]) -> Option<Self> {

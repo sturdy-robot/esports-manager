@@ -30,7 +30,7 @@ pub use storyline::{
 };
 pub use template::{Gap, Part, Pick, Template};
 
-use crate::{Id, Kind, Name};
+use crate::{Id, Kind, Name, RegionId};
 
 /// Marks the id of a portal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -72,6 +72,8 @@ pub struct Portal {
     pub name: Name,
     /// The kinds of news it writes.
     pub writes: BTreeSet<NewsKind>,
+    /// Where its readers are. Without a region, they are everywhere.
+    pub region: Option<RegionId>,
 }
 
 /// What a piece of news is about.
