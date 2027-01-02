@@ -45,9 +45,9 @@ mod world;
 
 pub use about::{About, about};
 pub use articles::{
-    ArticleCard, ArticleFace, ArticleList, ArticlePage, ArticleParagraph, ArticlePlayer,
-    ArticleResult, ArticleRivals, ArticleSide, NewsArchive, PortalSummary, Word, article,
-    article_pictures, articles,
+    ArticleAside, ArticleCard, ArticleFace, ArticleList, ArticlePage, ArticleParagraph,
+    ArticlePlayer, ArticleResult, ArticleRivals, ArticleSide, NewsArchive, PortalSummary,
+    TalkAbout, TalkerAside, TargetAside, Word, article, article_pictures, articles,
 };
 pub use bracket::{
     BracketFact, BracketMatchView, BracketOutcome, BracketSide, BracketSource, BracketView,
@@ -94,12 +94,12 @@ pub use settings::{
 pub use squad::{MoraleStep, RoleSummary, Squad, SquadPlayer, squad};
 pub use start::{Careers, Choices, NotStarted, Pronouns, Start, start};
 pub use talks::{Ending, KeptTalk, Talk, answer};
-pub use taunts::AboutTaunt;
+pub use taunts::{AboutTaunt, Action, KeptTaunt, Response, stand_by, talk_about};
 pub use timeline::{NotMoved, Plan, Step, Timeline};
 pub use tournament_page::{StageView, TournamentPage, tournament_page};
 pub use tournaments::{Moment, SplitSummary, TournamentLine, TournamentSummary, tournaments};
 pub use version::{NotAVersion, Version};
-pub use words::{Approach, Description, Outcome, Topic, TrustStep};
+pub use words::{Approach, Description, Outcome, Reaction, Stand, Topic, TrustStep};
 pub use world::{
     GenreContent, News, PackageId, PackageInfo, PackageKind, Svg, World, WorldSource, WorldSummary,
     validate,

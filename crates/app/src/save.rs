@@ -15,7 +15,7 @@ use serde::Serialize;
 use specta::Type;
 
 use crate::{
-    AboutTaunt, DueMatch, GameRecords, GenreContent, Image, KeptTalk, MatchId, NewsChoices, Svg,
+    DueMatch, GameRecords, GenreContent, Image, KeptTalk, KeptTaunt, MatchId, NewsChoices, Svg,
 };
 
 /// A career that the game keeps, such as in a file. Each method reads only what
@@ -161,13 +161,13 @@ pub trait Save {
     /// See [`Save::now`].
     fn next_match_day(&mut self, team: &TeamId) -> Result<Option<Date>, BrokenSave>;
 
-    /// Everyone who provoked a rival since this day, and when. The first one comes
-    /// first.
+    /// Every provocation since this day, and what the coach did about it. The first
+    /// one comes first.
     ///
     /// # Errors
     ///
     /// See [`Save::now`].
-    fn taunts(&mut self, since: Date) -> Result<Vec<(Date, AboutTaunt)>, BrokenSave>;
+    fn taunts(&mut self, since: Date) -> Result<Vec<KeptTaunt>, BrokenSave>;
 
     /// The stories and scenes of the career, and when the news used each one.
     ///

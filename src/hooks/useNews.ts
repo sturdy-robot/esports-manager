@@ -2,9 +2,9 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { commands } from "../bindings";
-import { NEWS_ARTICLES } from "../lib/careerQueries";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type Approach, commands, type NotMoved, type Stand } from "../bindings";
+import { NEWS_ARTICLES, refreshDay } from "../lib/careerQueries";
 
 /** The newest articles in a language, or `null` outside a career. */
 export function useArticles(language: string, most: number) {
@@ -21,5 +21,23 @@ export function useArticle(number: number, language: string) {
   return useQuery({
     queryKey: [NEWS_ARTICLES, "one", language, number],
     queryFn: () => commands.getArticle(number, language),
+  });
+}
+
+/** Talks to the user's player about this article. It is busy until the page shows what came of it. */
+export function useTalkAbout(number: number) {
+  const client = useQueryClient();
+  return useMutation<null, NotMoved, Approach>({
+    mutationFn: (approach) => commands.talkAboutArticle(number, approach),
+    onSuccess: () => refreshDay(client),
+  });
+}
+
+/** Tells the user's player what the user thinks of what they said in this article. */
+export function useStand(number: number) {
+  const client = useQueryClient();
+  return useMutation<null, NotMoved, Stand>({
+    mutationFn: (stand) => commands.standByPlayer(number, stand),
+    onSuccess: () => refreshDay(client),
   });
 }

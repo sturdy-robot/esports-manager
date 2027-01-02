@@ -82,6 +82,11 @@ impl Career {
                 ending: None,
             });
         }
+        save.talks.extend(step.held.clone());
+        if let Some((article, response)) = step.response {
+            let kept = save.taunts.iter_mut().find(|one| one.article == article);
+            kept.unwrap().response = Some(response);
+        }
         for article in &step.articles {
             save.news.note(article);
         }

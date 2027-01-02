@@ -18,12 +18,13 @@ import { useArticle } from "../../hooks/useNews";
 import { useArticlePictures } from "../../hooks/usePictures";
 import { articleAddress, NEWS, tournamentAddress } from "../../lib/address";
 import { languageOf } from "../../lib/languages";
+import { Aside } from "./Aside";
 
 /** One article, with more from the same portal beside it. */
 export function Article({ number }: { readonly number: number }) {
   const { l10n } = useLocalization();
   const article = useArticle(number, languageOf(l10n));
-  const { card, body = [], more = [] } = article.data ?? {};
+  const { card, aside, body = [], more = [] } = article.data ?? {};
   const news = l10n.getString("place-news");
   return (
     <div className="@container flex min-w-0 flex-col gap-4">
@@ -31,29 +32,32 @@ export function Article({ number }: { readonly number: number }) {
       <div
         className={`grid items-start gap-4 ${more.length > 0 ? "@4xl:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]" : ""}`}
       >
-        <article className="min-w-0 bg-raised">
-          {card && <ArticlePicture article={card} size="page" />}
-          <div className="flex max-w-3xl flex-col gap-4 px-4 py-6 md:px-7">
-            {/* One title from the start, so it keeps the focus while the article loads. */}
-            <PageHeader title={card?.headline ?? news} />
-            {card && <Byline article={card} isFull />}
-            <Body number={number} body={body} />
-            {article.isPending && <LoadingState rows={5} />}
-            {article.data === null && (
-              <EmptyState
-                title={l10n.getString("article-unknown")}
-                help={l10n.getString("article-unknown-help")}
-              />
-            )}
-            {article.isError && (
-              <ErrorState
-                title={l10n.getString("news-failed")}
-                help={l10n.getString("news-failed-help")}
-                onRetry={() => article.refetch()}
-              />
-            )}
-          </div>
-        </article>
+        <div className="flex min-w-0 flex-col gap-4">
+          <article className="min-w-0 bg-raised">
+            {card && <ArticlePicture article={card} size="page" />}
+            <div className="flex max-w-3xl flex-col gap-4 px-4 py-6 md:px-7">
+              {/* One title from the start, so it keeps the focus while the article loads. */}
+              <PageHeader title={card?.headline ?? news} />
+              {card && <Byline article={card} isFull />}
+              <Body number={number} body={body} />
+              {article.isPending && <LoadingState rows={5} />}
+              {article.data === null && (
+                <EmptyState
+                  title={l10n.getString("article-unknown")}
+                  help={l10n.getString("article-unknown-help")}
+                />
+              )}
+              {article.isError && (
+                <ErrorState
+                  title={l10n.getString("news-failed")}
+                  help={l10n.getString("news-failed-help")}
+                  onRetry={() => article.refetch()}
+                />
+              )}
+            </div>
+          </article>
+          {aside && <Aside number={number} aside={aside} />}
+        </div>
         {card && more.length > 0 && (
           <Card title={l10n.getString("article-more", { portal: card.portal.name })}>
             <ul className="flex flex-col gap-2">

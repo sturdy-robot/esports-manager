@@ -69,10 +69,10 @@ pub use person::{Language, LanguageLevel, Person, Pronouns};
 pub use personality::{Description, Personality, Trait};
 pub use skill::{GeneralSkills, Skill};
 pub use start::StartDates;
-pub use talk::{Approach, Day, Listener, Outcome, Topic};
+pub use talk::{Approach, Day, Listener, Outcome, TALKS_A_DAY, Topic};
 pub use taunt::{
-    History, Meeting, Reaction, Rivalry, TARGET_REST, TAUNT_DAYS, TAUNT_REST, answers_taunt,
-    someone_taunts, taunt_weight,
+    History, Meeting, QUIET_DAYS, Reaction, Rivalry, Stand, TARGET_REST, TAUNT_DAYS, TAUNT_REST,
+    answers_taunt, someone_taunts, taunt_weight,
 };
 pub use team::{Region, RegionId, RegionKind, Tag, Team};
 pub use tournament::{

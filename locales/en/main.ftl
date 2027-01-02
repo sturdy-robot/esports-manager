@@ -782,6 +782,8 @@ message-wants-to-talk = { $player } wants to talk
 message-topic =
     { $topic ->
         [losing-streak] Losses in a row
+        [provoked] Trash talk from { $rival }
+        [hurt-by-rival] Trash talk from { $rival }
        *[surprise-win] The win over { $rival }
     }
 # What the player says. $wording is 0, 1 or 2, so they don't always say the same
@@ -901,7 +903,7 @@ message-from = From
 message-about = About
 message-answer = Your answer
 message-when = When
-message-outcome-title = What came of it
+message-outcome-title = Result
 message-day = { DATETIME($day, weekday: "short", day: "numeric", month: "short") }
 message-answered =
     { $approach ->
@@ -948,6 +950,96 @@ article-more = More from { $portal }
 quoted = “{ $text }”
 article-unknown = This article isn't here
 article-unknown-help = It may be from another career. Go back to the news.
+# Below an article about trash talk. $wording is 0, 1 or 2, so people don't always say the same
+provoked-read = { $player } has read this
+provoked-team-read = Your team has read this
+provoked-line =
+    { $reaction ->
+        [motivated]
+            { $wording ->
+                [0] “Just read the interview with { $rival }. Honestly, I want to get on stage right now.”
+                [1] “Saw the article, coach. Now I just want to practice even harder and win this match.”
+               *[2] “Reading what { $rival } said only gave me more reason to win. I really want to play now.”
+            }
+        [unmoved]
+            { $wording ->
+                [0] “Yeah, I saw what { $rival } said. Doesn't bother me at all.”
+                [1] “I read the article, coach. Interviews don't decide matches, so I'm not worried about it.”
+               *[2] “Let { $rival } talk. I'm just thinking about our game plan for the match.”
+            }
+       *[hurt]
+            { $wording ->
+                [0] “I saw the interview with { $rival }. I keep thinking about what was said, even though I shouldn't.”
+                [1] “Read the article. It actually got to me, coach, I won't pretend it didn't.”
+               *[2] “What { $rival } said really bothered me. I'll deal with it before the match.”
+            }
+    }
+provoked-reaction =
+    { $reaction ->
+        [motivated] More motivated for { DATETIME($day, weekday: "long") }
+        [unmoved] Not bothered by it
+       *[hurt] Lost some morale
+    }
+provoked-team = Everyone is more motivated for { DATETIME($day, weekday: "long") }
+provoked-talk = Talk to { $player }
+provoked-how = How do you talk to { $player }?
+provoked-none-left = You can't start more talks today. You can talk again tomorrow.
+provoked-reply =
+    { $approach ->
+        [listen]
+            { $outcome ->
+                [great] “Thanks for letting me talk, coach. I feel much calmer now, that was what I needed.”
+                [good] “It helped to talk about it a bit. I feel a little better about the match now.”
+                [cold] “I said everything I wanted to say, but I don't feel any different.”
+               *[bad] “Talking about the interview again only made me more upset. Now I feel worse.”
+            }
+        [encourage]
+            { $outcome ->
+                [great] “That really means a lot, coach. I trust my play again, I'm ready for the match.”
+                [good] “Thanks, coach. Hearing you say you believe in my level actually helps.”
+                [cold] “I get that you think I'm good, coach. That just doesn't really help right now.”
+               *[bad] “That praise didn't sound real to me. Honestly, it just made me doubt myself more.”
+            }
+        [be-direct]
+            { $outcome ->
+                [great] “I needed that, coach. Having clear gameplay things to fix makes the match feel much simpler.”
+                [good] “You're right about those mistakes. Working on them before the match will help.”
+                [cold] “I get what I need to fix for the match. I just can't focus on that right now.”
+               *[bad] “Listing what I do wrong right after that interview just made me feel much worse.”
+            }
+       *[demand-more]
+            { $outcome ->
+                [great] “That's what I wanted to hear, coach. I'm going to win on that stage.”
+                [good] “Fair enough, winning on stage is what actually matters. I feel more focused now.”
+                [cold] “Of course I want to win on stage. Asking me for that doesn't really change anything.”
+               *[bad] “Telling me I have to win on stage right now just makes this harder. Now I feel even worse.”
+            }
+    }
+provoker-title = { $player } provoked { $team }
+provoker-revenge = { $team } will want revenge on { DATETIME($day, weekday: "long") }
+provoker-back = Back { $player }
+provoker-tone-down = Ask to tone it down
+provoker-quiet = If you ask for that, { $player } won't provoke anyone for { $days } days.
+provoker-told =
+    { $stand ->
+        [back] You backed { $player }
+       *[tone-down] You asked { $player } to tone it down
+    }
+provoker-reply =
+    { $stand ->
+        [back]
+            { $wording ->
+                [0] “Glad you support what I said, coach. Now we just have to prove it on stage.”
+                [1] “Good to hear you're fine with it. I meant every word in that interview.”
+               *[2] “Appreciate that. I don't regret saying it, and it feels good knowing you agree.”
+            }
+       *[tone-down]
+            { $wording ->
+                [0] “Alright, coach, I'll stop. Just feels a bit strict, honestly.”
+                [1] “Fine, I'll keep my interviews quiet from now on. I still think it wasn't that bad.”
+               *[2] “Okay, I won't do it again. I just wish I could say what I actually think.”
+            }
+    }
 news-older = Show older news
 news-none = No news yet
 news-none-help = The first stories come with the first matches.

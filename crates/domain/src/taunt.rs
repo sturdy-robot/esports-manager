@@ -19,6 +19,8 @@ pub const TAUNT_DAYS: u8 = 3;
 pub const TAUNT_REST: u8 = 14;
 /// Nobody is provoked twice in this many days.
 pub const TARGET_REST: u8 = 7;
+/// For how many days nobody hears from a player whose coach asked them to stop.
+pub const QUIET_DAYS: u8 = 28;
 
 /// Whether someone in a league provokes a rival today, when one of these days has
 /// a match that isn't played yet. `dates` has every match day of the league, also
@@ -129,6 +131,30 @@ impl Reaction {
             Self::Motivated | Self::Unmoved => before,
             Self::Hurt => before.plus(about(-4, random)),
         }
+    }
+}
+
+/// What a coach does about one of their own players who provoked a rival.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Stand {
+    /// Says that they are right.
+    Back,
+    /// Asks them to stop for a while.
+    ToneDown,
+}
+
+impl Stand {
+    /// Every one of them.
+    pub const ALL: [Self; 2] = [Self::Back, Self::ToneDown];
+
+    /// The player's morale afterwards.
+    #[must_use]
+    pub fn morale(self, before: Morale, random: &mut impl Rng) -> Morale {
+        let usual = match self {
+            Self::Back => 4,
+            Self::ToneDown => -2,
+        };
+        before.plus(about(usual, random))
     }
 }
 

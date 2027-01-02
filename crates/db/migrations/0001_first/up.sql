@@ -353,7 +353,13 @@ CREATE TABLE taunts (
     about_team INTEGER NOT NULL CHECK (about_team IN (0, 1)),
     -- 1 when the match lists the talker's team second.
     talker_second INTEGER NOT NULL CHECK (talker_second IN (0, 1)),
-    reaction TEXT NOT NULL
+    reaction TEXT NOT NULL,
+    -- What the coach did about it, and when. A talk has its number too.
+    response TEXT,
+    responded TEXT,
+    talk INTEGER REFERENCES talks (number),
+    CHECK ((response IS NULL) = (responded IS NULL)),
+    CHECK ((response IS 'talk') = (talk IS NOT NULL))
 ) STRICT;
 
 -- What the portals wrote, in order. It is a satirical story, about a match, or

@@ -16,12 +16,16 @@ use std::fs;
 use std::path::Path;
 
 use app::{
-    AboutMatch, AboutTaunt, Article, ArticleContent, BrokenSave, Careers, GenreContent,
-    KeptArticle, MatchArticle, MatchId, NewsArchive, NewsChoices, NewsFact, NotMoved, Save, Step,
-    TauntArticle, Timeline, UsedExcerpt, UsedQuote, UsedStoryline, Value,
+    AboutMatch, AboutTaunt, Action, Article, ArticleContent, BrokenSave, Careers, Ending,
+    GenreContent, KeptArticle, KeptTalk, KeptTaunt, MatchArticle, MatchId, NewsArchive,
+    NewsChoices, NewsFact, NotMoved, Response, Save, Step, Talk, TauntArticle, Timeline,
+    UsedExcerpt, UsedQuote, UsedStoryline, Value,
 };
 use db::Saves;
-use domain::{Available, AvailableQuote, Colour, Excerpt, Gap, Key, Reaction, Told, Weekday};
+use domain::{
+    Approach, Available, AvailableQuote, Colour, Excerpt, Gap, Key, Outcome, Reaction, Stand, Told,
+    Topic, Weekday,
+};
 use small::{coach, drawn, now, world};
 use stamp::stamp;
 use tamper::tamper;
@@ -358,8 +362,17 @@ fn a_save_keeps_who_provoked_whom() {
         let ArticleContent::Taunt(article) = &one.content else {
             panic!("{one:?}");
         };
-        (one.day, article.about.clone())
+        article.about.clone()
     });
+    let about = (1..)
+        .zip(&written)
+        .zip(about)
+        .map(|((article, one), about)| KeptTaunt {
+            article,
+            day: one.day,
+            about,
+            response: None,
+        });
     let about: Vec<_> = about.collect();
     assert_eq!(since("2027-01-10"), about);
     assert_eq!(since("2027-01-11"), about[1..]);
@@ -372,6 +385,62 @@ fn a_save_keeps_who_provoked_whom() {
     let short = short.unwrap().unwrap();
     let short: Vec<String> = short.iter().map(|(_, words)| words.to_string()).collect();
     assert_eq!(short, ["happy pt-BR", "happy en"]);
+}
+
+/// What the coach did about the provocation in the first article. A talk about it
+/// is over at once.
+#[cfg(test)]
+fn response(action: Action) -> Step {
+    let today = now().today;
+    let held = KeptTalk {
+        number: 1,
+        talk: Talk {
+            player: "player:b".parse().unwrap(),
+            topic: Topic::Provoked,
+            rival: "team:us".parse().unwrap(),
+            asked: today,
+        },
+        ending: Some(Ending {
+            day: today,
+            approach: Some(Approach::Listen),
+            outcome: Outcome::Good,
+        }),
+    };
+    let day = today;
+    Step {
+        held: matches!(action, Action::Talk(_)).then_some(held),
+        response: Some((1, Response { day, action })),
+        ..Step::on(today)
+    }
+}
+
+// spec: PRES-013
+#[test]
+fn a_save_keeps_what_the_coach_did_about_it() {
+    let stands = Stand::ALL.map(Action::Stand);
+    for action in [Action::Talk(1)].into_iter().chain(stands) {
+        let home = tempfile::tempdir().unwrap();
+        let saves = career(home.path());
+        write(&saves, vec![taunt("2027-01-10", Reaction::Hurt)]).unwrap();
+        let respond = || {
+            let mut step = Some(response(action));
+            saves.advance(&mut |_| Ok(step.take()))
+        };
+        respond().unwrap();
+        let kept = || {
+            let since = "2027-01-10".parse().unwrap();
+            let taunts = saves.ask(|save| save.taunts(since)).unwrap().unwrap();
+            (taunts, saves.ask(Save::talks).unwrap().unwrap())
+        };
+        let (taunts, talks) = kept();
+        let day = now().today;
+        assert_eq!(taunts[0].response, Some(Response { day, action }));
+        let expected: Vec<KeptTalk> = response(action).held.into_iter().collect();
+        assert_eq!(talks, expected);
+        // Nobody can do two things about it, and then no talk is kept either.
+        assert_eq!(respond(), Err(NotMoved::Refused));
+        assert_eq!(kept(), (taunts, talks));
+    }
 }
 
 #[test]
@@ -444,6 +513,16 @@ fn damaged_articles_are_named() {
         ("UPDATE taunts SET reaction = 'shrug'", "shrug", articles),
         ("UPDATE taunts SET reaction = 'shrug'", "shrug", taunts),
         ("UPDATE articles SET day = 'soon'", "soon", taunts),
+        (
+            "UPDATE taunts SET response = 'shrug', responded = '2027-01-11'",
+            "shrug",
+            taunts,
+        ),
+        (
+            "UPDATE taunts SET response = 'back', responded = 'later'",
+            "later",
+            taunts,
+        ),
         (
             "UPDATE article_values SET value = '8' WHERE kind = 'weekday'",
             "8",

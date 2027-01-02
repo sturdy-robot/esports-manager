@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The talks that players asked for.
+//! The talks between the coach and the players.
 
 use app::{Ending, KeptTalk, Talk};
 use diesel::prelude::*;
@@ -44,6 +44,13 @@ pub(crate) fn add(connection: &mut SqliteConnection, talk: &Talk) -> Result<(), 
         ))
         .execute(connection)?;
     Ok(())
+}
+
+/// Adds a talk that is already over.
+pub(crate) fn held(connection: &mut SqliteConnection, kept: &KeptTalk) -> Result<(), SaveError> {
+    add(connection, &kept.talk)?;
+    kept.ending
+        .map_or(Ok(()), |ending| end(connection, kept.number, ending))
 }
 
 /// Ends a talk. One that is over can't end again.
@@ -92,7 +99,7 @@ impl TalkRow {
     fn read(&self) -> Result<KeptTalk, SaveError> {
         let of = format!("talk {}", self.number);
         let number = u32::try_from(self.number).map_err(|_| bad(&self.number, "number", &of))?;
-        let topic = find(&TOPICS, topic_text, &self.topic);
+        let topic = find(&Topic::ALL, topic_text, &self.topic);
         let talk = Talk {
             player: id(&self.player, "player", &of)?,
             topic: topic.ok_or_else(|| bad(&self.topic, "topic", &of))?,
@@ -126,12 +133,12 @@ fn find<T: Copy>(all: &[T], text_of: impl Fn(T) -> &'static str, text: &str) -> 
     all.iter().copied().find(|one| text_of(*one) == text)
 }
 
-const TOPICS: [Topic; 2] = [Topic::LosingStreak, Topic::SurpriseWin];
-
 const fn topic_text(topic: Topic) -> &'static str {
     match topic {
         Topic::LosingStreak => "losing_streak",
         Topic::SurpriseWin => "surprise_win",
+        Topic::Provoked => "provoked",
+        Topic::HurtByRival => "hurt_by_rival",
     }
 }
 

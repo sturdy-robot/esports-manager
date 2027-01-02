@@ -9,7 +9,9 @@ use jiff::civil::Date;
 use rand_chacha::ChaCha8Rng;
 use rand_chacha::rand_core::SeedableRng;
 
-use super::{History, Meeting, Reaction, Rivalry, answers_taunt, someone_taunts, taunt_weight};
+use super::{
+    History, Meeting, Reaction, Rivalry, Stand, answers_taunt, someone_taunts, taunt_weight,
+};
 use crate::variation::tests::range;
 use crate::{Morale, Personality, Trait};
 
@@ -158,6 +160,13 @@ fn only_someone_hurt_loses_morale() {
     assert_eq!(after(Reaction::Motivated), (50, 50));
     assert_eq!(after(Reaction::Unmoved), (50, 50));
     assert_eq!(after(Reaction::Hurt), (45, 47));
+}
+
+// spec: PRES-013
+#[test]
+fn a_player_likes_support_more_than_criticism() {
+    let after = |stand: Stand| range(|random| u8::from(stand.morale(Morale::OKAY, random)));
+    assert_eq!(Stand::ALL.map(after), [(53, 55), (47, 49)]);
 }
 
 /// Matches from the newest: `W` won, `L` lost, and a small letter for a final.

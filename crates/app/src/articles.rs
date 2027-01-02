@@ -4,6 +4,7 @@
 
 //! What the news page shows.
 
+mod aside;
 mod facts;
 mod pictures;
 mod telling;
@@ -17,6 +18,7 @@ use domain::{
 use serde::Serialize;
 use specta::Type;
 
+pub use self::aside::{ArticleAside, TalkAbout, TalkerAside, TargetAside};
 pub use self::pictures::article_pictures;
 use self::telling::Telling;
 use crate::{BrokenSave, KeptArticle, Save, Svg, TeamSummary, TournamentSummary};
@@ -184,6 +186,9 @@ pub struct ArticlePage {
     pub card: ArticleCard,
     /// Its paragraphs.
     pub body: Vec<ArticleParagraph>,
+    /// What it means for the user's team, and what the user can do about it. It goes
+    /// away after the match.
+    pub aside: Option<ArticleAside>,
     /// The newest articles of the same portal, without this one.
     pub more: Vec<ArticleCard>,
 }
@@ -261,6 +266,7 @@ pub fn article(
     Ok(Some(ArticlePage {
         more: cards(save, others, language)?,
         card: telling.card(save, &kept)?,
+        aside: aside::read(save, number)?,
         body: telling.body,
     }))
 }

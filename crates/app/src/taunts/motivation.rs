@@ -18,7 +18,7 @@ pub(crate) struct Provoked(Vec<AboutTaunt>);
 impl Provoked {
     pub(crate) fn before(save: &mut dyn Save, day: Date) -> Result<Self, BrokenSave> {
         let all = save.taunts(days_before(day, TAUNT_DAYS))?.into_iter();
-        Ok(Self(all.map(|(_, about)| about).collect()))
+        Ok(Self(all.map(|one| one.about).collect()))
     }
 
     /// Everyone of a team who wants to win this match even more.

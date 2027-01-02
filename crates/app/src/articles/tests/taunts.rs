@@ -28,7 +28,7 @@ fn provocation(quote: &[(&str, &str)]) -> Quote<NewsFact> {
 }
 
 /// Ana provokes Bia before a match.
-fn with_taunt(quote: &[(&str, &str)], is_talker_second: bool) -> OneTeam {
+pub(super) fn with_taunt(quote: &[(&str, &str)], is_talker_second: bool) -> OneTeam {
     let mut save = save(1);
     let people = &mut save.content.players;
     for (name, team) in [("Ana", "team:strong"), ("Bia", "team:us")] {
@@ -79,7 +79,8 @@ fn with_taunt(quote: &[(&str, &str)], is_talker_second: bool) -> OneTeam {
     save
 }
 
-const BOTH: [(&str, &str); 2] = [("en", "Easy, {$target}."), ("pt-BR", "Fácil, {$target}.")];
+pub(super) const BOTH: [(&str, &str); 2] =
+    [("en", "Easy, {$target}."), ("pt-BR", "Fácil, {$target}.")];
 
 #[test]
 fn trash_talk_is_an_article_with_both_players() {

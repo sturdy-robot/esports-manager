@@ -29,16 +29,16 @@ const SURPRISE: u32 = 5;
 /// The talks that go better for a coach with [`Effect::BetterFirstTalks`].
 const FIRST_TALKS: usize = 3;
 
-/// A talk that a player asks for.
+/// A talk between the coach and a player. Most of them start with the player.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Talk {
-    /// Who asks.
+    /// Who the coach talks to.
     pub player: PlayerId,
     /// What it is about.
     pub topic: Topic,
     /// The other team of the last match.
     pub rival: TeamId,
-    /// The day they asked.
+    /// The day it was asked for.
     pub asked: Date,
 }
 
@@ -86,26 +86,36 @@ pub fn answer(career: &impl Timeline, number: u32, approach: Approach) -> Result
         };
         let today = save.now()?.today;
         let mut feelings = Feelings::read(save)?;
-        let listener = Listener {
-            personality: save.personality(&talk.player)?,
-            trust: feelings.trust_of(&talk.player),
-        };
-        let is_better =
-            answered(&talks) < FIRST_TALKS && save.effects()?.contains(&Effect::BetterFirstTalks);
-        let mut random = how_it_goes(save, number)?;
-        // The day comes first, so it is the same whatever the coach answers.
-        let day = Day::draw(&mut random);
-        let outcome = approach.outcome(talk.topic, listener, is_better, day);
-        feelings.after_talk(&talk.player, outcome, &mut random);
-        let ending = Ending {
-            day: today,
-            approach: Some(approach),
-            outcome,
-        };
+        let ending = hold(save, (number, talk), approach, &mut feelings)?;
         Ok(Some(Step {
             endings: vec![(number, ending)],
             ..feelings.step(today)
         }))
+    })
+}
+
+/// How a talk goes today, and what it changes.
+pub(crate) fn hold(
+    save: &mut dyn Save,
+    (number, talk): (u32, &Talk),
+    approach: Approach,
+    feelings: &mut Feelings,
+) -> Result<Ending, BrokenSave> {
+    let listener = Listener {
+        personality: save.personality(&talk.player)?,
+        trust: feelings.trust_of(&talk.player),
+    };
+    let is_better = answered(&save.talks()?) < FIRST_TALKS
+        && save.effects()?.contains(&Effect::BetterFirstTalks);
+    let mut random = how_it_goes(save, number)?;
+    // The day comes first, so it is the same whatever the coach answers.
+    let day = Day::draw(&mut random);
+    let outcome = approach.outcome(talk.topic, listener, is_better, day);
+    feelings.after_talk(&talk.player, outcome, &mut random);
+    Ok(Ending {
+        day: save.now()?.today,
+        approach: Some(approach),
+        outcome,
     })
 }
 
@@ -178,8 +188,11 @@ pub(crate) fn who_asks(
     let Some((topic, rival)) = reason(save, &team, today)? else {
         return Ok(None);
     };
-    let is_recent = |kept: &KeptTalk| days_later(kept.talk.asked, DAYS_BETWEEN) > tomorrow;
-    if save.talks()?.last().is_some_and(is_recent) {
+    let is_recent = |kept: &KeptTalk| {
+        // The coach's own talks don't count.
+        !kept.talk.topic.is_up_to_coach() && days_later(kept.talk.asked, DAYS_BETWEEN) > tomorrow
+    };
+    if save.talks()?.iter().any(is_recent) {
         return Ok(None);
     }
     let GenreContent::Moba(content) = save.players_of(&team)?;

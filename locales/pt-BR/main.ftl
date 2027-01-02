@@ -785,6 +785,8 @@ message-wants-to-talk = { $player } quer conversar
 message-topic =
     { $topic ->
         [losing-streak] Derrotas seguidas
+        [provoked] Provocações de { $rival }
+        [hurt-by-rival] Provocações de { $rival }
        *[surprise-win] A vitória sobre { $rival }
     }
 # O que a pessoa diz. $wording é 0, 1 ou 2, para não ser sempre igual
@@ -904,7 +906,7 @@ message-from = De
 message-about = Assunto
 message-answer = Sua resposta
 message-when = Quando
-message-outcome-title = O que aconteceu
+message-outcome-title = Resultado
 message-day = { DATETIME($day, weekday: "short", day: "numeric", month: "short") }
 message-answered =
     { $approach ->
@@ -951,6 +953,96 @@ article-more = Mais de { $portal }
 quoted = “{ $text }”
 article-unknown = Esta matéria não está aqui
 article-unknown-help = Ela pode ser de outra carreira. Volte para as notícias.
+# Abaixo de uma matéria com provocações. $wording é 0, 1 ou 2, para não ser sempre igual
+provoked-read = { $player } leu a matéria
+provoked-team-read = Seu time leu a matéria
+provoked-line =
+    { $reaction ->
+        [motivated]
+            { $wording ->
+                [0] “Li o que { $rival } falou. Agora tô com ainda mais vontade de jogar essa partida.”
+                [1] “Vi a matéria agora, coach. Quero que o jogo chegue logo pra gente responder no palco.”
+               *[2] “Li a entrevista de { $rival }. Na real, isso só me fez querer vencer ainda mais.”
+            }
+        [unmoved]
+            { $wording ->
+                [0] “Li o que { $rival } disse. Pra mim não muda nada, vou jogar do mesmo jeito.”
+                [1] “Vi a matéria, coach. Nem me importei muito, tô focando só no nosso treino.”
+               *[2] “{ $rival } pode falar o que quiser. A gente só precisa fazer o nosso jogo.”
+            }
+       *[hurt]
+            { $wording ->
+                [0] “Li o que { $rival } falou. Não vou mentir, isso me incomodou bastante.”
+                [1] “Vi a matéria agora. Fiquei pensando nisso desde que li, tá difícil ignorar.”
+               *[2] “O que { $rival } falou me deixou mal, coach. Sei que devia ignorar, mas não tá fácil.”
+            }
+    }
+provoked-reaction =
+    { $reaction ->
+        [motivated] Com mais motivação para a partida de { DATETIME($day, weekday: "long") }
+        [unmoved] Nem se importou
+       *[hurt] Perdeu um pouco de moral
+    }
+provoked-team = Todo mundo tem mais motivação para a partida de { DATETIME($day, weekday: "long") }
+provoked-talk = Conversar com { $player }
+provoked-how = Como você conversa com { $player }?
+provoked-none-left = Você não pode começar mais conversas hoje. Amanhã dá para conversar de novo.
+provoked-reply =
+    { $approach ->
+        [listen]
+            { $outcome ->
+                [great] “Valeu por me ouvir, coach. Eu precisava muito falar sobre isso, agora tô bem melhor.”
+                [good] “Ajudou poder falar sobre isso. Agora já consigo focar melhor no jogo.”
+                [cold] “Eu falei o que tava pensando, mas não mudou muita coisa. Continuo igual.”
+               *[bad] “Falar disso só me deixou pior. Era melhor a gente nem ter falado sobre essa entrevista.”
+            }
+        [encourage]
+            { $outcome ->
+                [great] “Eu precisava ouvir isso de você, coach. Agora tô confiante de novo pro jogo.”
+                [good] “Valeu por lembrar disso. Saber que você confia no meu jogo já ajuda bastante.”
+                [cold] “Eu sei que você tá tentando ajudar, mas elogio agora não tá fazendo diferença.”
+               *[bad] “Parece que você só tá falando isso pra agradar. Agora tô duvidando ainda mais do meu jogo.”
+            }
+        [be-direct]
+            { $outcome ->
+                [great] “Era exatamente disso que eu precisava, coach. Agora eu sei bem o que ajustar pra essa partida.”
+                [good] “Faz sentido o que você apontou. Pensar no que eu preciso melhorar no jogo já ajuda.”
+                [cold] “Entendi o que você quer que eu melhore, mas agora não tô conseguindo pensar nisso.”
+               *[bad] “A entrevista já tava me incomodando e agora você só aponta meus erros. Isso piorou tudo.”
+            }
+       *[demand-more]
+            { $outcome ->
+                [great] “Pode deixar, coach. Eu precisava ouvir isso, vou entrar no palco pra ganhar esse jogo.”
+                [good] “Verdade, no fim o que importa é vencer lá no palco. Isso já me ajuda a focar.”
+                [cold] “Eu já sei que a gente tem que ganhar no palco. Falar isso agora não muda nada.”
+               *[bad] “Cobrar essa vitória agora só me deixa pior. Já tá difícil lidar com tudo isso.”
+            }
+    }
+provoker-title = { $player } provocou { $team }
+provoker-revenge = { $team } vai querer dar o troco na partida de { DATETIME($day, weekday: "long") }
+provoker-back = Apoiar { $player }
+provoker-tone-down = Pedir para maneirar
+provoker-quiet = Se você pedir isso, { $player } fica { $days } dias sem provocar ninguém.
+provoker-told =
+    { $stand ->
+        [back] Você apoiou { $player }
+       *[tone-down] Você pediu para { $player } maneirar
+    }
+provoker-reply =
+    { $stand ->
+        [back]
+            { $wording ->
+                [0] “Que bom que você concorda, coach. Eu só falei o que eu realmente penso.”
+                [1] “Valeu por me apoiar nisso. Agora é só jogar bem e provar tudo no palco.”
+               *[2] “Fico feliz de ouvir isso. Eu confio no nosso time e quis falar sem medo.”
+            }
+       *[tone-down]
+            { $wording ->
+                [0] “Tá bom, coach, eu paro. Só acho que não falei nada demais.”
+                [1] “Entendi, não vou mais falar disso em entrevista. Mas continuo achando que eu tinha razão.”
+               *[2] “Beleza, vou evitar esse tipo de comentário. Só não entendo por que virou esse problema todo.”
+            }
+    }
 news-older = Mostrar notícias mais antigas
 news-none = Nenhuma notícia ainda
 news-none-help = As primeiras matérias chegam com as primeiras partidas.

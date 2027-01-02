@@ -10,7 +10,9 @@ use domain::{Date, Morale, PlayerId, Trust};
 use serde::Serialize;
 use specta::Type;
 
-use crate::{Article, BrokenSave, DueMatch, Ending, NotSaved, PlayedMatch, Save, Talk};
+use crate::{
+    Article, BrokenSave, DueMatch, Ending, KeptTalk, NotSaved, PlayedMatch, Response, Save, Talk,
+};
 
 /// What one step changes in a career.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -29,6 +31,11 @@ pub struct Step {
     pub asked: Option<Talk>,
     /// The talks that ended, by their numbers.
     pub endings: Vec<(u32, Ending)>,
+    /// A talk that the coach started, which is already over. It comes after all the
+    /// others.
+    pub held: Option<KeptTalk>,
+    /// What the coach did about the provocation in an article, by its number.
+    pub response: Option<(u32, Response)>,
     /// What the news wrote. It comes after all the others, in this order.
     pub articles: Vec<Article>,
 }
@@ -45,6 +52,8 @@ impl Step {
             trust: BTreeMap::new(),
             asked: None,
             endings: Vec::new(),
+            held: None,
+            response: None,
             articles: Vec::new(),
         }
     }
