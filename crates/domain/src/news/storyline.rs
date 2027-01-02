@@ -1,0 +1,173 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! What makes a match worth telling, and which storyline leads.
+
+use std::cmp::Reverse;
+use std::collections::BTreeSet;
+
+use rand::{Rng, RngExt};
+
+use crate::{Id, Kind};
+
+/// A storyline about a run comes back when the run is this much longer.
+const LONGER: usize = 3;
+
+/// Marks the id of a storyline.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum StorylineKind {}
+
+impl Kind for StorylineKind {
+    const NAME: &'static str = "storyline";
+}
+
+/// Names a storyline, such as `storyline:unbeaten_falls`.
+pub type StorylineId = Id<StorylineKind>;
+
+/// Something that can be true about a match.
+pub trait Fact: Clone {
+    /// Whether both say the same thing, perhaps with another number.
+    fn is_like(&self, other: &Self) -> bool;
+
+    /// Whether the other one can never be true together with this one. One of the
+    /// two directions is enough.
+    fn excludes(&self, other: &Self) -> bool;
+}
+
+/// How much fans talk about a storyline.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Size {
+    /// For a day.
+    Small,
+    /// For a few days.
+    Big,
+    /// It is remembered.
+    Huge,
+}
+
+/// Facts that are worth telling when all of them are true.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Storyline<F> {
+    size: Size,
+    facts: Vec<F>,
+    before: BTreeSet<StorylineId>,
+}
+
+/// Why facts don't make a storyline.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum BadStoryline<F> {
+    /// It has none.
+    NoFacts,
+    /// It says the same thing twice.
+    Twice(F),
+    /// These two are never true together.
+    Never(F, F),
+}
+
+impl<F: Fact> Storyline<F> {
+    /// Makes a storyline. It takes the place of those in `before` when they fit too.
+    ///
+    /// # Errors
+    ///
+    /// Returns why no match could ever have it.
+    pub fn new(
+        size: Size,
+        facts: Vec<F>,
+        before: BTreeSet<StorylineId>,
+    ) -> Result<Self, BadStoryline<F>> {
+        if facts.is_empty() {
+            return Err(BadStoryline::NoFacts);
+        }
+        for (index, one) in facts.iter().enumerate() {
+            for other in facts.iter().skip(index + 1) {
+                if one.is_like(other) {
+                    return Err(BadStoryline::Twice(one.clone()));
+                }
+                if one.excludes(other) || other.excludes(one) {
+                    return Err(BadStoryline::Never(one.clone(), other.clone()));
+                }
+            }
+        }
+        Ok(Self {
+            size,
+            facts,
+            before,
+        })
+    }
+
+    /// How much fans talk about it.
+    #[must_use]
+    pub const fn size(&self) -> Size {
+        self.size
+    }
+
+    /// What has to be true.
+    #[must_use]
+    pub fn facts(&self) -> &[F] {
+        &self.facts
+    }
+}
+
+/// The last time that the news told a storyline about a team.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Told {
+    /// The number of the article. A higher one is later.
+    pub article: u32,
+    /// How long the run was, if it was about one.
+    pub run: Option<usize>,
+}
+
+impl Told {
+    /// Whether the same run was news a moment ago. A shorter one is another run.
+    fn is_about(self, run: Option<usize>) -> bool {
+        let both = self.run.zip(run);
+        both.is_some_and(|(told, now)| (told + 1..told + LONGER).contains(&now))
+    }
+}
+
+/// A storyline that is true for a match.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Fit<S> {
+    /// Who it is about, such as the player that all of its facts share.
+    pub subject: S,
+    /// How long the run is, if it is about one that can go on.
+    pub run: Option<usize>,
+}
+
+/// Every storyline worth telling about a match, the one that leads first.
+///
+/// The biggest comes first, and then the one that was told longest ago. `fits`
+/// says whether facts are true together.
+pub fn worth_telling<'a, F: Fact + 'a, S>(
+    all: impl IntoIterator<Item = (&'a StorylineId, &'a Storyline<F>, Option<Told>)>,
+    fits: impl Fn(&[F]) -> Option<Fit<S>>,
+    random: &mut impl Rng,
+) -> Vec<(&'a StorylineId, Fit<S>)> {
+    let fitting: Vec<_> = all
+        .into_iter()
+        .filter_map(|(id, storyline, told)| Some((id, storyline, told, fits(&storyline.facts)?)))
+        .collect();
+    let replaced: BTreeSet<&StorylineId> = fitting
+        .iter()
+        .flat_map(|(_, storyline, ..)| &storyline.before)
+        .collect();
+    let mut fresh: Vec<_> = fitting
+        .into_iter()
+        .filter(|(id, _, told, fit)| {
+            !replaced.contains(id) && !told.is_some_and(|told| told.is_about(fit.run))
+        })
+        .map(|(id, storyline, told, fit)| {
+            let last = told.map(|told| told.article);
+            (
+                (Reverse(storyline.size), last, random.random::<u64>()),
+                (id, fit),
+            )
+        })
+        .collect();
+    fresh.sort_by_key(|(rank, _)| *rank);
+    fresh.into_iter().map(|(_, found)| found).collect()
+}
+
+#[cfg(test)]
+mod tests;

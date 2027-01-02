@@ -5,13 +5,19 @@
 //! What the news is made of: portals, scenes and stories.
 
 mod choice;
+mod fact;
 mod story;
+mod storyline;
 mod template;
 
 use std::collections::BTreeSet;
 
 pub use choice::{Candidate, MatchFacts, Tone, has_satire, satire, scene_for, story_about};
+pub use fact::{Situation, Stakes, TablePlace, TeamFact, TeamForm};
 pub use story::{Headline, Paragraph, Story, StoryText};
+pub use storyline::{
+    BadStoryline, Fact, Fit, Size, Storyline, StorylineId, StorylineKind, Told, worth_telling,
+};
 pub use template::{Fill, Part, Template};
 
 use crate::{Id, Kind, Name};
