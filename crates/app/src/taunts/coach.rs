@@ -67,6 +67,8 @@ pub(crate) fn open_taunt(
     let next = match kept.about.moment {
         Moment::BeforeMatch => day_of(save, now.today, of_match)?.map(NextMeeting::On),
         Moment::AfterWin if last > Some(kept.day) => None,
+        // The next matches are saved together with the results that lead to them,
+        // so a split that goes on always has one without a score.
         Moment::AfterWin => Some(
             if save
                 .matches(&of_match.tournament, &of_match.split)?
