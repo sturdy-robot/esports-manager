@@ -207,6 +207,12 @@ mod tests {
     }
 
     #[test]
+    fn a_coach_only_starts_talks_about_provocations() {
+        let own = Topic::ALL.into_iter().filter(|one| one.is_up_to_coach());
+        assert!(own.eq([Topic::Provoked, Topic::HurtByRival]));
+    }
+
+    #[test]
     fn the_situation_counts() {
         let someone = listener(50, |_| ());
         let (good, cold) = (Outcome::Good, Outcome::Cold);
