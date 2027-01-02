@@ -92,14 +92,9 @@ impl Stage<'_> {
 
     /// The best teams of the stage before, if they wait for the first round.
     fn skips(&self, placed: &[Placed<'_>]) -> Option<BracketFact> {
-        let waits = |seed: &usize| {
-            let first = self.bracket.way(*seed).map(|way| way.first);
-            placed
-                .iter()
-                .any(|one| Some(one.key) == first && one.column > 1)
-        };
-        let most = 2 * placed.len();
-        let count = (1..=most).take_while(waits).count();
+        let waits = |key| placed.iter().any(|one| one.key == key && one.column > 1);
+        let ways = (1..).map_while(|seed| self.bracket.way(seed));
+        let count = ways.take_while(|way| waits(way.first)).count();
         let (stage, place) = self.stages.source(self.key, count)?;
         // Otherwise they come from several stages, and were not the best of one.
         (place == count).then(|| BracketFact::Skips {

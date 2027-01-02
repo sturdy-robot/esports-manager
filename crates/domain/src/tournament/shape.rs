@@ -352,6 +352,15 @@ mod tests {
     }
 
     #[test]
+    fn two_matches_side_by_side_have_no_final() {
+        let games = vec![("one", 1, seed(1), seed(4)), ("other", 1, seed(2), seed(3))];
+        // The first place says who won one of them, and not both.
+        let ranking = vec![winner("one"), loser("other"), winner("other"), loser("one")];
+        let parts = places(games, ranking).into_iter().map(|one| one.2);
+        assert_eq!(parts.collect::<Vec<_>>(), [BracketPart::Single; 2]);
+    }
+
+    #[test]
     fn a_seed_says_how_far_it_has_to_go() {
         let bracket = play_in(games(), ranking());
         let (first, second) = (key("first"), key("second"));

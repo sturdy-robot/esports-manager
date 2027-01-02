@@ -254,7 +254,10 @@ mod tests {
     fn a_page_shows_another_split_when_asked() {
         let mut save = save(cup(TEAMS), &[]);
         let mut page = |split| tournament_page(&mut save, "tournament:cup", Some(split)).unwrap();
-        assert_eq!(page("two").unwrap().split, "two");
+        let two = page("two").unwrap();
+        assert_eq!(two.split, "two");
+        // Nothing of it is drawn yet.
+        assert!(two.stages.iter().all(|stage| stage.bracket.is_none()));
         assert_eq!(page("three"), None);
     }
 
