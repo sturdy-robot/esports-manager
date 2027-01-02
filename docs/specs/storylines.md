@@ -47,6 +47,9 @@ A number in parentheses can be changed in each storyline.
 | `Final` | It decided the title |
 | `LoserOut` | The loser can't go on in this split or event |
 | `WinnerIn` | The winner made sure of a place in the next stage or event |
+| `WinnerPlaysOn` | The winner plays another match of the same bracket |
+| `WinnerWaits` | The same, and nobody knows yet against whom |
+| `LoserLastChance` | The loser plays another match of the same bracket, and is out if it loses again |
 | `LoserWasChampion` | The loser won the last edition |
 | `FirstTitle`, `TitleAgain` | The winner won its first title here, or its second in a row |
 | `LostFinals(2)` | The loser has now lost that many finals in a row |
@@ -151,7 +154,7 @@ They need the [facts to come](#facts-to-come).
 
 - **From the results alone:** everything about the teams, and the sizes, runs and places.
 - **With the record of a game:** the series, the games and the players.
-- **With playoffs:** `Final`, `LoserOut` and `WinnerIn`. CBLOKO has playoffs in its first weeks, so these come first.
+- **With playoffs:** `Final`, `LoserOut`, `WinnerIn`, and what a result leads to in a bracket. CBLOKO has playoffs in its first weeks, so these come first.
 - **With international events and next seasons:** the rest of what was at stake.
 - **With a table that knows which places are safe:** into the playoffs at the last moment.
 - **With [trash talk](press.md):** what was said.
@@ -241,6 +244,12 @@ None of its own. The article page and the feed show them.
 - **Given** a final that also ended the loser's seven wins in a row
 - **When** the article appears
 - **Then** its title is about the team that won the title, and the seven wins can have a paragraph
+
+### STRY-009: Lost, but not out
+
+- **Given** the first match of a bracket in which everyone can lose once
+- **When** it ends, before anyone knows who the winner plays next
+- **Then** the news can say that the winner waits for its opponent, and that the loser is out if it loses again
 
 ## Open questions
 

@@ -16,7 +16,7 @@ use super::stage::StageToday;
 use super::{Value, Won, stars};
 use crate::news_fact::NewsFact;
 use crate::results::{DayResult, GameRecords};
-use crate::{BrokenSave, GenreContent, Save};
+use crate::{BrokenSave, DueMatch, GenreContent, Save};
 
 /// A longer run is never counted, because nobody has one.
 const LONGEST_RUN: u8 = u8::MAX;
@@ -41,7 +41,7 @@ impl<'a> MatchScoop<'a> {
     pub(super) fn gather(
         save: &mut dyn Save,
         won: &Won<'a>,
-        today: &[DayResult],
+        (today, new): (&[DayResult], &[DueMatch]),
         portals: &BTreeMap<PortalId, Option<RegionId>>,
     ) -> Result<Self, BrokenSave> {
         let GameRecords::Moba(records) = &won.result.games;
@@ -52,7 +52,7 @@ impl<'a> MatchScoop<'a> {
         let stars = stars::of(save, &won.due.id)?;
         let (players, days) = days(&games, &stars);
         let earlier = won.earlier(today);
-        let stage = StageToday::read(save, won, earlier, today)?;
+        let stage = StageToday::read(save, won, earlier, (today, new))?;
         let mut values = BTreeMap::new();
         if let Some(stage) = &stage {
             stage.tell("winner", won.winner, &mut values);
@@ -87,7 +87,9 @@ impl<'a> MatchScoop<'a> {
             loser,
             winner_won_last: run(&between, won.winner, true),
             loser_won_last: run(&between, won.winner, false) > 0,
-            stakes: stage.as_ref().map_or_default(StageToday::stakes),
+            stakes: stage
+                .as_ref()
+                .map_or_default(|stage| stage.stakes(won.winner)),
         };
         let roles = [roles(save, won.winner)?, roles(save, won.loser)?];
         let mut region = |team: &TeamId| Ok::<_, BrokenSave>(save.team(team)?.0.region);

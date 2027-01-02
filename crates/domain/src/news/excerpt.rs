@@ -30,11 +30,19 @@ pub enum Place {
     Result,
     /// One of the other paragraphs.
     Detail,
+    /// The last paragraph, which says what comes next.
+    Next,
 }
 
 impl Place {
     /// Every one, in order.
-    pub const ALL: [Self; 4] = [Self::Title, Self::Summary, Self::Result, Self::Detail];
+    pub const ALL: [Self; 5] = [
+        Self::Title,
+        Self::Summary,
+        Self::Result,
+        Self::Detail,
+        Self::Next,
+    ];
 
     /// What every article about a match has.
     pub const NEEDED: [Self; 3] = [Self::Title, Self::Summary, Self::Result];
@@ -45,7 +53,7 @@ impl Place {
         match self {
             Self::Title => 100,
             Self::Summary => 160,
-            Self::Result | Self::Detail => 500,
+            Self::Result | Self::Detail | Self::Next => 500,
         }
     }
 }
@@ -111,7 +119,7 @@ impl<F> Rule<F> {
     pub const fn must_name(&self) -> &'static [Gap] {
         match self.place {
             Place::Result => &[Gap::WINNER, Gap::LOSER, Gap::SCORE],
-            Place::Title | Place::Summary | Place::Detail => &[],
+            Place::Title | Place::Summary | Place::Detail | Place::Next => &[],
         }
     }
 }
@@ -177,11 +185,11 @@ mod tests {
     #[test]
     fn only_the_result_has_to_name_the_teams() {
         let must = Place::ALL.map(|place| rule(place).must_name().len());
-        assert_eq!(must, [0, 0, 3, 0]);
+        assert_eq!(must, [0, 0, 3, 0, 0]);
         let result = rule(Place::Result);
         assert_eq!(result.must_name(), [Gap::WINNER, Gap::LOSER, Gap::SCORE]);
         assert!(Place::ALL.is_sorted());
-        assert_eq!(Place::ALL.map(Place::most), [100, 160, 500, 500]);
+        assert_eq!(Place::ALL.map(Place::most), [100, 160, 500, 500, 500]);
     }
 
     // spec: NEWS-016

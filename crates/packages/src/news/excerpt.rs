@@ -74,6 +74,7 @@ pub(crate) fn excerpt(piece: Piece<'_>, problems: &mut Vec<Problem>) -> Option<E
         raw::Part::Summary => Place::Summary,
         raw::Part::Result => Place::Result,
         raw::Part::Detail => Place::Detail,
+        raw::Part::Next => Place::Next,
     };
     let subject = subject(storyline, when, place);
     let subject = subject.map_err(|(field, reason)| problems.push(piece.problem_in(field, reason)));
@@ -175,7 +176,7 @@ impl Words<'_> {
         let rule = match place {
             Place::Title => Rule::Headline { most },
             Place::Summary => Rule::About { most },
-            Place::Result | Place::Detail => Rule::Paragraph { most },
+            Place::Result | Place::Detail | Place::Next => Rule::Paragraph { most },
         };
         let found = text.to_owned();
         problems.push(

@@ -227,6 +227,7 @@ const fn part_text(place: Place) -> &'static str {
         Place::Summary => "summary",
         Place::Result => "result",
         Place::Detail => "detail",
+        Place::Next => "next",
     }
 }
 

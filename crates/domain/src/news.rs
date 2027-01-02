@@ -21,7 +21,7 @@ pub use compose::{Available, Draft, Scoop, compose, who};
 pub use excerpt::{
     Excerpt, ExcerptId, ExcerptKind, Place, RegionSide, Rule, Subject, shared_language,
 };
-pub use fact::{Situation, Stakes, TablePlace, TeamFact, TeamForm};
+pub use fact::{AfterLoss, AfterWin, Situation, Stakes, TablePlace, TeamFact, TeamForm};
 pub use listed::{BadFact, Fact, Form, Listed, Party, Theme, is_same_kind};
 pub use player_fact::{PlayerDay, PlayerFact};
 pub use story::{Headline, Paragraph, Story, StoryText};

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use super::{Situation, Stakes, TablePlace, TeamFact, TeamForm};
+use super::{AfterLoss, AfterWin, Situation, Stakes, TablePlace, TeamFact, TeamForm};
 use crate::news::listed::{BadFact, Fact, Listed, Party, Theme};
 use crate::news::template::Gap;
 use crate::{BestOf, Chance, Count};
@@ -179,31 +179,31 @@ fn a_longer_match_has_a_course() {
     assert!(with(5, 2, 2).has(led(2)) && !with(5, 2, 1).has(led(2)));
 }
 
+// spec: STRY-009
 #[test]
 fn a_bracket_decides_more() {
-    let with = |stakes| Situation {
-        stakes,
-        ..match_of(1)
+    let has = |winner, loser| {
+        let one = Situation {
+            stakes: Stakes { winner, loser },
+            ..match_of(1)
+        };
+        let all = [
+            TeamFact::Final,
+            TeamFact::WinnerIn,
+            TeamFact::WinnerPlaysOn,
+            TeamFact::WinnerWaits,
+            TeamFact::LoserLastChance,
+            TeamFact::LoserOut,
+        ];
+        all.map(|fact| u8::from(one.has(fact)))
     };
-    let has = |one: Situation| {
-        [TeamFact::Final, TeamFact::LoserOut, TeamFact::WinnerIn].map(|fact| one.has(fact))
-    };
-    let none = Stakes::default();
-    let is_final = Stakes {
-        is_final: true,
-        ..none
-    };
-    let is_loser_out = Stakes {
-        is_loser_out: true,
-        ..none
-    };
-    let is_winner_in = Stakes {
-        is_winner_in: true,
-        ..none
-    };
-    assert_eq!(has(with(is_final)), [true, false, false]);
-    assert_eq!(has(with(is_loser_out)), [false, true, false]);
-    assert_eq!(has(with(is_winner_in)), [false, false, true]);
+    let lost = AfterLoss::Nothing;
+    assert_eq!(has(AfterWin::Nothing, lost), [0, 0, 0, 0, 0, 0]);
+    assert_eq!(has(AfterWin::Title, lost), [1, 0, 0, 0, 0, 0]);
+    assert_eq!(has(AfterWin::LaterStage, lost), [0, 1, 0, 0, 0, 0]);
+    let next = |is_known| AfterWin::NextMatch { is_known };
+    assert_eq!(has(next(true), AfterLoss::LastChance), [0, 0, 1, 0, 1, 0]);
+    assert_eq!(has(next(false), AfterLoss::Out), [0, 0, 1, 1, 0, 1]);
 }
 
 #[test]

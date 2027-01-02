@@ -127,6 +127,26 @@ pub(crate) fn play_in(teams: [&str; 3]) -> Tournament {
     tournament(teams, vec![split("One", stages)])
 }
 
+/// The one that loses the first match can still win the title.
+pub(crate) fn second_chance(teams: [&str; 3]) -> Tournament {
+    let (won, lost) = (
+        |text| Side::Winner(key(text)),
+        |text| Side::Loser(key(text)),
+    );
+    let matches = vec![
+        ("first", "2027-03-13", seed(1), seed(2)),
+        ("second", "2027-03-20", lost("first"), seed(3)),
+        ("third", "2027-03-27", won("first"), won("second")),
+    ];
+    let ranking = vec![won("third"), lost("third"), lost("second")];
+    let stages = vec![stage(
+        "Final",
+        Entrants::Everyone,
+        bracket(matches, ranking),
+    )];
+    tournament(teams, vec![split("One", stages)])
+}
+
 fn knockout_stages() -> Vec<(Key, Stage)> {
     let (won, lost) = (
         |text| Side::Winner(key(text)),

@@ -60,7 +60,7 @@ fn a_favourite_that_loses_abroad_can_get_harsh_news() {
             save.rivals.get_mut(strong).unwrap().region = region.parse().unwrap();
             let lost = result("strong", "us", (1, 0), chance);
             let day = days_later(today(), days);
-            let articles = about_matches(&mut save, day, &[lost]).unwrap();
+            let articles = about_matches(&mut save, day, &[lost], &[]).unwrap();
             names(&articles[0]).remove(0)
         });
         titles.collect::<BTreeSet<_>>()

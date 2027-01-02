@@ -23,7 +23,7 @@ use crate::results::{DayResult, GameRecords};
 use crate::save::fake::OneTeam;
 use crate::test_world::career::{career, id};
 use crate::test_world::played_cup::{self, Game, TEAMS};
-use crate::test_world::{key, knockout, league, play_in, player};
+use crate::test_world::{key, knockout, league, play_in, player, second_chance};
 use crate::{DueMatch, NewsFact, go_on, play_match};
 
 const TODAY: &str = "2027-01-23";
@@ -156,7 +156,7 @@ fn result(first: &str, second: &str, games: (u8, u8), chance: u32) -> DayResult 
 }
 
 fn written(save: &mut OneTeam, results: &[DayResult]) -> Vec<Article> {
-    about_matches(save, today(), results).unwrap()
+    about_matches(save, today(), results, &[]).unwrap()
 }
 
 fn of_match(article: &Article) -> &MatchArticle {
@@ -296,7 +296,7 @@ fn articles_of_one_day_take_turns() {
         save.news.last_article = 4;
         let arena = save.news.scenes.get_mut(&"scene:arena".parse().unwrap());
         arena.unwrap().1 = Some(4);
-        let articles = about_matches(&mut save, date, &day).unwrap();
+        let articles = about_matches(&mut save, date, &day, &[]).unwrap();
         let scenes: Vec<String> = articles
             .iter()
             .filter_map(|one| one.scene.as_ref().map(ToString::to_string))
@@ -312,7 +312,7 @@ fn a_world_without_words_has_no_news() {
     let won = result("us", "weak", (1, 0), 600);
     for day in ["2027-01-23", "2027-01-24", "2027-01-25", "2027-01-26"] {
         let day = day.parse().unwrap();
-        let articles = at_night(&mut save, day, from_ref(&won));
+        let articles = at_night(&mut save, day, from_ref(&won), &[]);
         assert_eq!(articles.unwrap(), []);
     }
 }
@@ -323,7 +323,7 @@ fn satire_comes_about_once_a_week() {
     let mut day = today();
     let mut jokes = 0;
     for _ in 0..365 {
-        for article in at_night(&mut save, day, &[]).unwrap() {
+        for article in at_night(&mut save, day, &[], &[]).unwrap() {
             let joke = ArticleContent::Satire("story:joke".parse().unwrap());
             assert_eq!((article.content, article.day), (joke, day));
             assert_eq!(article.portal.to_string(), "portal:jokes");

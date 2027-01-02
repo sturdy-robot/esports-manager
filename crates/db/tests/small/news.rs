@@ -89,7 +89,7 @@ fn excerpts() -> BTreeMap<ExcerptId, Excerpt<NewsFact>> {
             side: match place {
                 Place::Summary => Some(RegionSide::Won),
                 Place::Detail => Some(RegionSide::Lost),
-                Place::Title | Place::Result => None,
+                Place::Title | Place::Result | Place::Next => None,
             },
             is_harsh: is_detail,
         };
@@ -105,6 +105,12 @@ fn excerpts() -> BTreeMap<ExcerptId, Excerpt<NewsFact>> {
         excerpt("excerpt:summary", Place::Summary, run, "That is {$streak}"),
         excerpt("excerpt:result", Place::Result, Subject::Any, result),
         excerpt("excerpt:detail", Place::Detail, great, star),
+        excerpt(
+            "excerpt:next",
+            Place::Next,
+            Subject::Any,
+            "{$winner_next} next",
+        ),
     ])
 }
 

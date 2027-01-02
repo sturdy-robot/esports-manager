@@ -6,13 +6,13 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Gap, Play, Stakes, Standing, TablePlace, TeamId};
+use domain::{AfterLoss, AfterWin, Gap, Match, Play, Stakes, Standing, TablePlace, TeamId};
 
 use super::scoop::number;
 use super::{Value, Won};
-use crate::bracket::{self, BracketOutcome};
+use crate::bracket::{self, BracketOutcome, BracketView};
 use crate::results::DayResult;
-use crate::{BrokenSave, KeptMatch, KeptTournament, MatchId, Save, draw};
+use crate::{BrokenSave, DueMatch, KeptMatch, KeptTournament, MatchId, Save, draw};
 
 /// The stage of a match, before the day and after all of today's matches.
 pub(super) struct StageToday {
@@ -21,7 +21,7 @@ pub(super) struct StageToday {
     /// Its table before and after the day. A bracket has none.
     tables: Option<(Vec<Standing>, Vec<Standing>)>,
     /// What the split still has after today, in order.
-    later: Vec<KeptMatch>,
+    later: Vec<Match>,
 }
 
 impl StageToday {
@@ -29,7 +29,7 @@ impl StageToday {
         save: &mut dyn Save,
         won: &Won<'_>,
         earlier: &[DayResult],
-        today: &[DayResult],
+        (today, new): (&[DayResult], &[DueMatch]),
     ) -> Result<Option<Self>, BrokenSave> {
         let id = &won.due.id;
         let Some(kept) = save.tournament(&id.tournament)? else {
@@ -54,9 +54,16 @@ impl StageToday {
             }
             Play::Bracket(_) => None,
         });
-        let mut later: Vec<KeptMatch> = after;
-        later.retain(|one| one.score.is_none());
-        later.sort_by_key(|one| one.game.date);
+        let is_here = |one: &&DueMatch| {
+            let other = &one.id;
+            let is_today = today.iter().any(|played| played.due.id == *other);
+            (&other.tournament, &other.split) == (&id.tournament, &id.split) && !is_today
+        };
+        let new = new.iter().filter(is_here).map(|one| &one.game);
+        let known = after.iter().filter(|one| one.score.is_none());
+        let known = known.map(|one| &one.game);
+        let mut later: Vec<Match> = known.chain(new).cloned().collect();
+        later.sort_by_key(|game| game.date);
         Ok(Some(Self {
             won: id.clone(),
             kept,
@@ -94,42 +101,68 @@ impl StageToday {
             let lost = line.won.len() - won;
             values.insert(name, Value::Text(format!("{won}\u{2013}{lost}")));
         }
-        let mut later = self.later.iter().map(|one| &one.game.teams);
-        let next = later.find_map(|(first, second)| {
+        if let (Some(name), Some(next)) = (gap("next"), self.next_of(team)) {
+            values.insert(name, Value::Team(next.clone()));
+        }
+    }
+
+    /// Who a team plays next, if anyone knows.
+    fn next_of(&self, team: &TeamId) -> Option<&TeamId> {
+        self.later.iter().find_map(|game| {
+            let (first, second) = &game.teams;
             if first == team {
                 Some(second)
             } else {
                 (second == team).then_some(first)
             }
-        });
-        if let (Some(name), Some(next)) = (gap("next"), next) {
-            values.insert(name, Value::Team(next.clone()));
-        }
+        })
     }
 
     /// What the match decided, if it is in a bracket.
-    pub(super) fn stakes(&self) -> Stakes {
-        let split = self.kept.tournament.splits.get(&self.won.split);
-        let view = split.and_then(|split| {
-            let stage = split.stages.all().get(&self.won.stage)?;
-            let Play::Bracket(bracket) = &stage.play else {
-                return None;
-            };
-            let stage = bracket::Stage {
-                bracket,
-                stages: &split.stages,
-                key: &self.won.stage,
-                teams: None,
-                matches: &[],
-            };
-            let place = usize::from(self.won.number).checked_sub(1)?;
-            stage.view().matches.into_iter().nth(place)
-        });
-        view.map_or_default(|one| Stakes {
-            is_final: one.winner == BracketOutcome::Champion,
-            is_loser_out: one.loser == BracketOutcome::Out,
-            is_winner_in: matches!(one.winner, BracketOutcome::GoesOn { .. }),
-        })
+    pub(super) fn stakes(&self, winner: &TeamId) -> Stakes {
+        let matches = self.bracket().map_or_else(Vec::new, |view| view.matches);
+        let one = usize::from(self.won.number).checked_sub(1);
+        let Some(one) = one.and_then(|place| matches.get(place)) else {
+            return Stakes::default();
+        };
+        let is_last = |of: u32| {
+            let next = matches.get(usize::try_from(of).unwrap_or(usize::MAX));
+            next.is_some_and(|next| next.loser == BracketOutcome::Out)
+        };
+        Stakes {
+            winner: match &one.winner {
+                BracketOutcome::Champion => AfterWin::Title,
+                BracketOutcome::GoesOn { .. } => AfterWin::LaterStage,
+                BracketOutcome::PlaysOn { .. } => AfterWin::NextMatch {
+                    is_known: self.next_of(winner).is_some(),
+                },
+                BracketOutcome::Out => AfterWin::Nothing,
+            },
+            loser: match one.loser {
+                BracketOutcome::Out => AfterLoss::Out,
+                BracketOutcome::PlaysOn { of } if is_last(of) => AfterLoss::LastChance,
+                BracketOutcome::PlaysOn { .. }
+                | BracketOutcome::GoesOn { .. }
+                | BracketOutcome::Champion => AfterLoss::Nothing,
+            },
+        }
+    }
+
+    /// The bracket of the match, if it is in one.
+    fn bracket(&self) -> Option<BracketView> {
+        let split = self.kept.tournament.splits.get(&self.won.split)?;
+        let stage = split.stages.all().get(&self.won.stage)?;
+        let Play::Bracket(bracket) = &stage.play else {
+            return None;
+        };
+        let stage = bracket::Stage {
+            bracket,
+            stages: &split.stages,
+            key: &self.won.stage,
+            teams: None,
+            matches: &[],
+        };
+        Some(stage.view())
     }
 }
 
