@@ -7,6 +7,7 @@ import { type ReactNode, useEffect } from "react";
 import type { Message as MessageData, MessageEnding, Topic } from "../../bindings";
 import { AnswerGroup } from "../../components/inbox/AnswerGroup";
 import { Known } from "../../components/inbox/Known";
+import { ProvokedReply } from "../../components/inbox/ProvokedReply";
 import { Button } from "../../components/ui/Button";
 import { Icon } from "../../components/ui/Icon";
 import { Morale } from "../../components/ui/Morale";
@@ -128,9 +129,15 @@ function Answered({ message: { player, topic }, ending, others }: AnsweredProps)
     <>
       {approach && (
         <Words>
-          {isUpToUser(topic)
-            ? l10n.getString("provoked-reply", { approach, outcome })
-            : l10n.getString("message-reply", { approach, outcome })}
+          {isUpToUser(topic) ? (
+            <ProvokedReply
+              isHurt={topic === "hurt-by-rival"}
+              approach={approach}
+              outcome={outcome}
+            />
+          ) : (
+            l10n.getString("message-reply", { approach, outcome })
+          )}
         </Words>
       )}
       <Known player={player} hasTrust={false} />

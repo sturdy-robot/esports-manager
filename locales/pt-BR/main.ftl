@@ -906,7 +906,7 @@ message-from = De
 message-about = Assunto
 message-answer = Sua resposta
 message-when = Quando
-message-outcome-title = Resultado
+message-outcome-title = O que aconteceu
 message-day = { DATETIME($day, weekday: "short", day: "numeric", month: "short") }
 message-answered =
     { $approach ->
@@ -988,6 +988,38 @@ provoked-talk = Conversar com { $player }
 provoked-how = Como você conversa com { $player }?
 provoked-none-left = Você não pode começar mais conversas hoje. Amanhã dá para conversar de novo.
 provoked-reply =
+    { $approach ->
+        [listen]
+            { $outcome ->
+                [great] “Curti muito você perguntar o que eu acho, coach. Faz diferença quando você me ouve assim.”
+                [good] “Valeu por perguntar minha opinião. Sempre bom conversar sobre essas coisas antes do jogo.”
+                [cold] “Na real, não tenho nada pra falar sobre essa entrevista. Essa conversa não muda muita coisa.”
+               *[bad] “Não tô a fim de falar dessa matéria agora. Não entendo por que a gente tá nesse assunto.”
+            }
+        [encourage]
+            { $outcome ->
+                [great] “Ouvir isso de você significa muito pra mim, coach. Valeu por confiar no meu jogo.”
+                [good] “É bom ouvir isso de você. Legal saber que você pensa assim do meu jogo.”
+                [cold] “Eu já sei o quanto eu jogo. Isso não muda nada pra mim.”
+               *[bad] “Por que você tá me elogiando assim? Você acha que eu preciso ouvir isso agora?”
+            }
+        [be-direct]
+            { $outcome ->
+                [great] “Era bem isso que eu queria ouvir antes do jogo. Gosto quando você diz o que eu tenho pra melhorar.”
+                [good] “Faz sentido o que você falou. Vou prestar atenção nisso no jogo.”
+                [cold] “Eu já sabia disso tudo. Já tava planejando ajustar essas coisas no jogo.”
+               *[bad] “Precisava falar dos meus erros bem agora? Não é hora pra isso, coach.”
+            }
+       *[demand-more]
+            { $outcome ->
+                [great] “Eu também quero essa vitória. Gosto muito quando você pede isso pra mim.”
+                [good] “Concordo com você. A gente vai entrar pra ganhar esse jogo.”
+                [cold] “Eu sempre quero ganhar qualquer jogo. Pedir isso pra essa partida não faz diferença.”
+               *[bad] “Eu não comecei nada disso. Não é justo você me pressionar por algo que eu não fiz.”
+            }
+    }
+# O mesmo, de alguém que se magoou com a provocação
+hurt-reply =
     { $approach ->
         [listen]
             { $outcome ->

@@ -95,7 +95,8 @@ What people say in public: the press conference after the user's matches, quotes
 - A player who was provoked reacts by personality. Ambitious or hot-headed people get [motivation](#motivation). Calm people don't react. Everyone else has an equal chance of motivation, no reaction, or losing 4 morale.
 - **When it is about a player of the user's team,** a card below the article has a line from them and how they took it. The user can talk to them about it once. This [1on1](talks.md#talks-that-the-user-starts) counts towards the day's [limit](talks.md#limits). The next press conference can ask about it.
 - When it is about the user's whole team, the card says that everyone is more motivated. There is nobody in particular to talk to.
-- **When a player of the user's team does it,** the team gains 0.5% of its fans, and the other team can get motivation. The card says when the other team will want revenge. The user can back the player, which gives them 4 morale, or ask them to tone it down. Then the player loses 2 morale, and doesn't provoke anyone for 28 days. The user can do one of the two, once. Both numbers [vary a little](players.md#condition).
+- A talk changes morale and trust, like any other. It never changes whether the player is motivated.
+- **When a player of the user's team does it,** the team gains 0.5% of its fans, and the other team can get motivation. The card says when the other team will want revenge. The user can back the player, which gives them 4 morale, or ask them to tone it down. Then the player loses 2 morale, and doesn't provoke anyone for 28 days. The 28 days start on the day the user asks. The user can do one of the two, once. Both numbers [vary a little](players.md#condition).
 
 ### Motivation
 

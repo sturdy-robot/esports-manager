@@ -121,6 +121,17 @@ test("the answered messages say what came of each", async ({ page }) => {
   await expectGood(page);
 });
 
+// spec: PRES-018
+test("a talk about trash talk is with the answered ones", async ({ page }) => {
+  await page.goto("/?inbox=talked#/inbox/4");
+  const message = page.getByRole("article");
+  await expect(message).toContainText("you believe in my level");
+  await expectGood(page);
+  await page.goto("/?inbox=talked#/inbox");
+  await page.getByRole("tab", { name: "Answered" }).click();
+  await expect(page.getByRole("main")).toContainText(/Pavio.*Trash talk from .*Garoa/s);
+});
+
 test("nothing answered yet says so", async ({ page }) => {
   await page.goto("/#/inbox");
   await page.getByRole("tab", { name: "Answered" }).click();

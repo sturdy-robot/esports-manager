@@ -171,11 +171,15 @@ mod tests {
                 None => {}
             }
         }
-        let (target, talker) = (target.unwrap(), talker.unwrap());
+        let (Some(target), Some(talker)) = (target, talker) else {
+            panic!("the career with this seed has changed, so try others: {target:?} {talker:?}");
+        };
 
         super::talk_about_article(app.state(), target, Approach::Listen).unwrap();
         let after = format!("{:?}", aside(target));
         assert!(after.contains("approach: Listen"), "{after}");
+        let inbox = matches::get_inbox(app.state()).unwrap().unwrap();
+        assert_eq!((inbox.open.len(), inbox.over.len()), (0, 1));
         super::stand_by_player(app.state(), talker, Stand::ToneDown).unwrap();
         let after = format!("{:?}", aside(talker));
         assert!(after.contains("stand: Some(ToneDown)"), "{after}");

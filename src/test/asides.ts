@@ -29,7 +29,11 @@ export class AsideStandIn {
   private problem: NotMoved | undefined;
 
   constructor(wanted: string | null) {
-    const target = wanted === "tired" ? ({ ...TARGET, talk: "none_left" } as const) : TARGET;
+    const target = {
+      ...TARGET,
+      reaction: wanted === "hurt" ? "hurt" : "motivated",
+      talk: wanted === "tired" ? "none_left" : "ready",
+    } as const;
     this.problem = wanted === "unsaved" ? "full" : undefined;
     this.asides = new Map<number, ArticleAside>([
       [TAUNT, { target }],
