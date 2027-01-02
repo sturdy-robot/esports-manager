@@ -9,6 +9,11 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # What `mutants` compares with.
 base := "origin/develop"
 
+# One part of the browser tests (1/4 to 4/4) or the mutation tests (0/4 to 3/4).
+# GitHub runs the parts side by side. Empty runs everything.
+part := ""
+shard := if part == "" { "" } else { "--shard " + part }
+
 default:
     @just --list
 
@@ -117,7 +122,7 @@ unit:
 
 # First run: `pnpm exec playwright install chromium`.
 e2e:
-    pnpm exec playwright test
+    pnpm exec playwright test {{shard}}
 
 reuse:
     reuse lint
@@ -132,7 +137,7 @@ smoke:
 mutants:
     mkdir -p target/mutants dist
     git diff "$(git merge-base {{base}} HEAD)" > target/changes.diff
-    TMPDIR="$PWD/target/mutants" cargo mutants --workspace --in-diff target/changes.diff
+    TMPDIR="$PWD/target/mutants" cargo mutants --workspace --in-diff target/changes.diff {{shard}}
 
 mutants-all:
     mkdir -p target/mutants dist

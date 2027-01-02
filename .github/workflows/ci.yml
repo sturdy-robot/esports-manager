@@ -83,8 +83,12 @@ jobs:
       - run: just install
       - run: just frontend
 
-  e2e:
-    name: Browser tests
+  e2e-parts:
+    name: Browser tests, part ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -98,12 +102,21 @@ jobs:
           cache: pnpm
       - run: just install
       - run: pnpm exec playwright install --with-deps chromium
-      - run: just e2e
+      - run: just part=${{ matrix.part }}/4 e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.part }}
           path: playwright-report
+
+  # The branch protection asks for this name. A skipped job would count as passed.
+  e2e:
+    name: Browser tests
+    needs: e2e-parts
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.e2e-parts.result }}" = success
 
   smoke:
     name: Desktop smoke test
@@ -128,9 +141,13 @@ jobs:
       - run: cargo install tauri-driver --locked
       - run: just smoke
 
-  mutants:
-    name: Mutation tests on changed code
+  mutants-parts:
+    name: Mutation tests, part ${{ matrix.part }}
     if: github.event_name == 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -145,12 +162,20 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: just,cargo-mutants
-      - run: just base=origin/${{ github.base_ref }} mutants
+      - run: just base=origin/${{ github.base_ref }} part=${{ matrix.part }}/4 mutants
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: mutants
+          name: mutants-${{ matrix.part }}
           path: mutants.out
+
+  mutants:
+    name: Mutation tests on changed code
+    needs: mutants-parts
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.mutants-parts.result }}" = success
 
   platforms:
     name: Tests on ${{ matrix.os }}
