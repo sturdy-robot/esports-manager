@@ -68,7 +68,7 @@ pub(super) fn of(
             (&game.teams.0, (second, first))
         };
         totals.played += 1;
-        totals.won += u32::from(score.0 > score.1);
+        totals.won += u32::from(score.0.cmp(&score.1).is_gt());
         totals.games.0 += u32::from(score.0);
         totals.games.1 += u32::from(score.1);
         marks.push(record.mark);

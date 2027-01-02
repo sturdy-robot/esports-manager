@@ -276,6 +276,21 @@ fn a_page_has_every_match_of_the_player() {
 }
 
 #[test]
+fn a_defeat_is_not_a_win() {
+    let mut save = save();
+    // Ana's team is the second one.
+    for (day, score) in [
+        ("2027-01-16", (0, 2)),
+        ("2027-01-23", (1, 2)),
+        ("2027-01-30", (2, 0)),
+    ] {
+        plays(&mut save, day, score, &[Mark::Good]);
+    }
+    let totals = page(&mut save, "ana").totals;
+    assert_eq!((totals.played, totals.won), (3, 2));
+}
+
+#[test]
 fn only_our_own_players_show_how_they_feel_and_their_talks() {
     let mut save = save();
     let ana = || "player:ana".parse().unwrap();
