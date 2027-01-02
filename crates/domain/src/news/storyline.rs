@@ -36,6 +36,8 @@ pub enum Size {
     Big,
     /// It is remembered.
     Huge,
+    /// It is part of the league's history, such as a title. Nothing else leads before it.
+    Historic,
 }
 
 /// Facts that are worth telling when all of them are true.
@@ -68,21 +70,7 @@ impl<F: Fact> Storyline<F> {
         facts: Vec<F>,
         before: BTreeSet<StorylineId>,
     ) -> Result<Self, BadStoryline<F>> {
-        if facts.is_empty() {
-            return Err(BadStoryline::NoFacts);
-        }
-        let pairs = facts.iter().enumerate().flat_map(|(index, one)| {
-            let others = facts.iter().skip(index + 1);
-            others.map(move |other| (*one, *other))
-        });
-        for (one, other) in pairs {
-            if one.is_like(&other) {
-                return Err(BadStoryline::Twice(one));
-            }
-            if one.excludes(&other) || other.excludes(&one) {
-                return Err(BadStoryline::Never(one, other));
-            }
-        }
+        check_together(&facts)?;
         Ok(Self {
             size,
             facts,
@@ -113,6 +101,30 @@ impl<F: Fact> Storyline<F> {
     pub fn party(&self) -> Party {
         self.facts.first().map_or(Party::Winner, Fact::party)
     }
+}
+
+/// Checks facts that have to be true together.
+///
+/// # Errors
+///
+/// Returns why no match could ever have them.
+pub fn check_together<F: Fact>(facts: &[F]) -> Result<(), BadStoryline<F>> {
+    if facts.is_empty() {
+        return Err(BadStoryline::NoFacts);
+    }
+    let pairs = facts.iter().enumerate().flat_map(|(index, one)| {
+        let others = facts.iter().skip(index + 1);
+        others.map(move |other| (*one, *other))
+    });
+    for (one, other) in pairs {
+        if one.is_like(&other) {
+            return Err(BadStoryline::Twice(one));
+        }
+        if one.excludes(&other) || other.excludes(&one) {
+            return Err(BadStoryline::Never(one, other));
+        }
+    }
+    Ok(())
 }
 
 /// The last time that the news told a storyline about a team.

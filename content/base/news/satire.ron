@@ -6,244 +6,552 @@
     stories: {
         "story:bush_study": (
             portal: "portal:moita",
-            when: Anytime,
             text: {
                 "en": (
-                    headline: "New report declares river bush completely empty after author looks at it from base",
-                    summary: "Peer reviewers asked whether anyone walked into the grass, and the lead researcher described the question as hostile.",
+                    headline: "Player assures team unwarded bush is empty, walks in and dies a second time",
+                    summary: "With no vision in the river, the player insisted the enemy could not possibly be waiting in the same spot twice.",
                     body: [
-                        "A thick academic paper published by the Institute for Calm Map Movement concludes that the small patch of tall grass near the river contains zero enemies and can be entered without wards. The findings have already been printed and taped above two scrim room monitors, mostly because the cover has a nice blue chart.",
-                        "During a brief press call, the author admitted he had reached the conclusion by squinting at the dark area from the edge of the fountain. “It looked quiet,” he told reporters, adding that throwing a spell inside would have ruined the natural environment of the test.",
-                        "Asked if he plans to walk in there himself for a second study, he closed his laptop and said his grant only covers theory.",
+                        "A ranked player died in under two seconds after walking alone into an unwarded river bush. Before stepping forward, the player told teammates the enemy squad was on the other side of the map and there was no reason to waste a ward.",
+                        "After the first death, the player argued the call was still right and blamed bad timing. \"Nobody sits there for that long,\" the player said while walking back out of base with a ward ready to place.",
+                        "Three minutes later, the player approached the exact same dark bush and announced it had to be clear now. \"No way they do it twice,\" the player said moments before dying to the same five champions.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Pesquisa garante que moita do rio está vazia mesmo sem autor chegar perto",
-                    summary: "O relatório recomenda entrar andando de costas para economizar sentinela e afirma que desconfiar do mato atrasa o jogo.",
+                    headline: "Jogador garante que não tem ninguém na moita sem ward, entra e morre de novo",
+                    summary: "Sem visão do rio, o jogador garantiu que os rivais não estariam no mesmo lugar duas vezes e decidiu conferir de perto.",
                     body: [
-                        "Um levantamento divulgado pelo Núcleo de Geografia de Rota afirma com margem de erro próxima de zero que aquela moita escura perto do rio não esconde ninguém.",
-                        "A metodologia chamou atenção pela praticidade. Em vez de gastar uma sentinela ou mandar alguém na frente, o pesquisador observou a folhagem de bem longe por alguns segundos e anotou no caderno que nada se mexeu. “Se tivesse gente ali, alguém teria tossido ou deixado cair um biscoito”, explicou em entrevista.",
-                        "O documento sugere que o medo de mato alto é um vício antigo da fila ranqueada e pede mais confiança mútua entre colegas de equipe.",
-                        "Quando perguntado por que ele mesmo contornou a parede pelo caminho mais longo ao demonstrar a tese, o autor disse que estava apenas poupando o sapato.",
+                        "Um jogador de ranqueada morreu em menos de dois segundos ao entrar sozinho em uma moita sem ward no rio. Antes de avançar, disse aos aliados que os rivais estavam na outra lane e que não precisava gastar visão ali.",
+                        "Depois da primeira morte, explicou que a jogada fazia sentido e que só teve azar. \"Ninguém ia ficar esperando ali parado\", afirmou enquanto voltava para a lane com a ward ainda pronta para uso.",
+                        "Três minutos depois, caminhou até a mesma moita ainda sem visão e garantiu que agora estava livre. \"Eles não iam ficar lá de novo\", disse um segundo antes de morrer para os mesmos cinco campeões.",
                     ],
                 ),
             },
         ),
         "story:last_one": (
             portal: "portal:moita",
-            when: Anytime,
             text: {
                 "en": (
-                    headline: "Local player enters seventh consecutive final match before going to sleep",
-                    summary: "A toothbrush left on the desk since early evening remains dry while the queue button keeps getting pressed.",
+                    headline: "Player declares final ranked game of the night for seventh straight time",
+                    summary: "Four hours into solo queue, the player explained that ending on a loss is impossible and stopping on a win makes no sense.",
                     body: [
-                        "It started with a solemn promise to a roommate about fixing a sleep schedule. According to kitchen witnesses, the player poured a glass of water and announced that one quick match would close out the night cleanly. That announcement has now been repeated six more times with slight changes in tone.",
-                        "By the time the garbage truck passed outside, the player was explaining to an empty hallway that you cannot sleep after a bad loss, and you also cannot waste good form after a win. A neighbor across the street confirmed the desk lamp is still on and the chair has not stopped squeaking.",
+                        "A solo queue player queued up promising teammates that the match would be the last one of the night. Four hours and seven games later, the promise still stands and keeps moving to the next match.",
+                        "Every outcome produces an immediate reason to queue again. After a loss, the player refuses to end the session on a bad game. After a win, the player insists it would be foolish to stop while playing well.",
+                        "\"Win or lose, this one is actually the last,\" the player announced before locking in for game eight. Following a quick loss, the player decided that the match did not count because the team tilted early and queued again.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Jogador entra na oitava última partida da noite e já escuta o padeiro na rua",
-                    summary: "A promessa de dormir cedo continua firme, embora o travesseiro siga intacto e o café já esteja na segunda garrafa.",
+                    headline: "Jogador anuncia a última da noite pela sétima vez seguida na ranqueada",
+                    summary: "Após quatro horas de fila, o jogador explicou que não pode sair perdendo e também não pode desperdiçar uma boa fase.",
                     body: [
-                        "A frase “agora é a saideira de verdade” já foi dita tantas vezes no quarto dos fundos que perdeu valor jurídico entre os moradores da casa. Tudo começou quando o jogador avisou que só precisava de uma vitória tranquila para encerrar o expediente e descansar a vista.",
-                        "O problema, segundo o próprio envolvido, é técnico. Perder gera pendência emocional e impede o sono, enquanto vencer prova que a mão finalmente esquentou. “Eu não posso desligar o computador bem na hora em que o pulso ficou bom”, argumentou para o ventilador.",
-                        "O porteiro do prédio relatou que a luz da janela ainda está acesa e que o cheiro de pão quente já subiu pela escada.",
+                        "Um jogador entrou na fila ranqueada prometendo aos amigos que aquela seria a última partida da noite. Quatro horas e sete jogos depois, a promessa continua de pé e segue passando sempre para o jogo seguinte.",
+                        "Cada resultado traz uma justificativa imediata para puxar outra fila. Quando perde, afirma que não dá para encerrar a noite com derrota. Quando ganha, diz que seria um erro parar justamente agora que começou a jogar bem.",
+                        "\"Agora sim é a última, ganhando ou perdendo\", avisou antes de aceitar a oitava partida. Após uma derrota rápida, decidiu que aquele jogo não valeu porque o time tiltou cedo e voltou para a fila.",
                     ],
                 ),
             },
         ),
         "story:jungler_map": (
             portal: "portal:moita",
-            when: Anytime,
             text: {
                 "en": (
-                    headline: "Jungler arrives late to every fight and files formal complaint against the map",
-                    summary: "Teammates say the walk from the river takes seconds, though the player insists the terrain shifted overnight.",
+                    headline: "Jungler arrives after every fight ends and says the team fought without them",
+                    summary: "While four teammates died in the river, the jungler finished clearing camps across the map and criticised the rush.",
                     body: [
-                        "A jungler who arrived well after a skirmish had already ended has formally blamed poor terrain layout for the delay.",
-                        "Speaking from the far side of the jungle while still clearing a camp, the player claimed the shortcut near the stone wall was narrower than advertised. “The angles are hostile,” he said, pointing at a completely ordinary corner that the rest of the team had walked around without trouble.",
-                        "Observers wondered whether stopping for extra camps on the way over might explain the delay. The jungler called that pure gossip and asked why nobody ever questions the placement of the trees.",
-                        "Management has not updated the map, mostly because it does not own the game.",
+                        "A jungler completed a full ranked match without joining a single teamfight, reaching every skirmish just as the fourth teammate fell. On each arrival, the jungler cleared a nearby wave and walked back into the jungle.",
+                        "When teammates complained, the jungler rejected all blame and insisted help was already on the way. \"This team always fights without me,\" the jungler said after crossing the map only once the last camp was cleared.",
+                        "During the final fight at the base, the jungler walked in five seconds after the rest of the squad went down. With no allies left alive, the jungler pinged on the way and told the team to stall longer next time.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Caçador chega atrasado à briga e culpa falta de sinalização na selva",
-                    summary: "Ele afirma que o atalho perto do rio ficou confuso e diz que não tinha como adivinhar onde ficava a própria equipe.",
+                    headline: "Jungler chega quando toda luta já acabou e reclama que o time lutou sem ele",
+                    summary: "Enquanto os aliados morriam no rio, o jogador terminava de farmar na outra ponta do mapa e criticou a pressa da equipe.",
                     body: [
-                        "Depois de aparecer no rio quando os colegas já tinham voltado para a base andando devagar, um caçador pediu revisão urgente na planta baixa do mapa. Na versão dele, o trajeto entre os monstros da parte de cima e o resto da equipe apresenta curvas mal projetadas.",
-                        "“Eu virei ali na pedra e o corredor simplesmente me puxou de volta para o sapo”, justificou o jogador com serenidade. Um colega da rota do meio tentou mostrar que havia uma linha reta sem nenhum obstáculo, mas foi acusado de não entender a rotina de quem trabalha no mato.",
-                        "O caçador agora defende a instalação de placas luminosas perto do rio antes do próximo treino.",
+                        "Um jungler terminou uma partida de trinta minutos sem participar de nenhuma luta em equipe, chegando ao local apenas quando os quatro aliados já estavam mortos. Em todas as vezes, farmava o que sobrava na lane e voltava para a jungle.",
+                        "Questionado pelos companheiros, negou qualquer culpa e garantiu que estava a caminho em todas as jogadas. \"Vocês lutam sem mim toda hora, meu time não ajuda\", disse depois de cruzar o mapa só quando acabou de limpar a jungle.",
+                        "Na luta decisiva pela base, o jungler apareceu cinco segundos após a queda do último aliado. Sem nenhum companheiro vivo por perto, mandou ping avisando que estava chegando e culpou o time por não segurar a luta mais um pouco.",
                     ],
                 ),
             },
         ),
-        "story:fifth_arrow": (
+        "story:ping_award": (
             portal: "portal:moita",
-            when: Anytime,
             text: {
                 "en": (
-                    headline: "Coach adds one final arrow to whiteboard and wipes out entire roster memory",
-                    summary: "Players understood the early setup until a green line crossed a red loop and ended near the office fridge.",
+                    headline: "Player uses only question mark ping and praises own team communication",
+                    summary: "Without offering a single useful call all match, the player spammed the same icon after every mistake and demanded focus.",
                     body: [
-                        "Everything was clear until the cap came off the green marker. Up to that point, the roster had nodded along to a modest plan and seemed ready to play. Then the coach muttered about a backup option and dragged a fifth arrow straight through the middle of the diagram.",
-                        "Silence settled over the review room. The new line curved past the river and ended on the painted drywall where the whiteboard stops. “So now we go left,” one player asked softly, earning a slow shake of the head from the coach, who had also begun squinting at his own handwriting.",
-                        "The team eventually erased the whole board and agreed to just ping when they feel lonely.",
+                        "A ranked player finished an entire match using only the question mark ping, firing it repeatedly on top of teammates who had just died or missed an ability. Not a single danger alert or target call was sent during the game.",
+                        "After the loss, the player dismissed complaints about poor teamwork and pointed to constant map activity. \"I call everything, people just never listen,\" the player said after hitting the ping cooldown limit six times.",
+                        "Asked why none of the other signals were used, the player explained that one icon is enough for anyone who understands the game. The player then queued again and spammed the question mark on the jungler before lanes even started.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Técnico desenha quinta seta no quadro e apaga o entendimento do elenco inteiro",
-                    summary: "A jogada era simples até uma linha pontilhada atravessar o rio e terminar perto do interruptor da sala.",
+                    headline: "Jogador só usa ping de interrogação e afirma ter ótima comunicação no jogo",
+                    summary: "Sem escrever uma palavra útil no chat, o jogador mandou o mesmo sinal em cada erro dos aliados e cobrou mais atenção.",
                     body: [
-                        "Até a quarta seta, a sala de vídeo respirava otimismo. O plano parecia simples e todo mundo balançava a cabeça com aquela confiança rara de quem sabe para onde andar. O colapso começou quando o técnico pegou o canetão verde já meio seco para ilustrar uma alternativa caso o adversário fizesse exatamente o contrário do previsto.",
-                        "A linha nova cortou duas curvas vermelhas e virou um nó difícil de distinguir de uma planta elétrica. Um jogador perguntou baixinho se o quadrado no canto ainda era o objetivo ou a porta da cozinha. Sem conseguir explicar o próprio rabisco, o técnico tampou a caneta e sugeriu resolver o resto na conversa durante a partida.",
-                    ],
-                ),
-            },
-        ),
-        "story:muted_everyone": (
-            portal: "portal:moita",
-            when: Anytime,
-            text: {
-                "en": (
-                    headline: "Player mutes entire team at start of match and discovers birds live outside",
-                    summary: "After silencing voice chat and pings together, the laner spent several quiet moments staring at a tree near the window.",
-                    body: [
-                        "A ranked player has reported an unusual humming sound coming from beyond the apartment glass after toggling every mute button in the lobby.",
-                        "At first, he assumed the headset had developed a static leak. Then he took the earcups off and realized the chirping belonged to small feathered creatures sitting on a power line across the street.",
-                        "“Apparently they have been out there for years,” he said later, visibly moved by the absence of frantic pings.",
-                        "Nobody on the team could reach him for comment during the match, though the chat log shows they tried with great enthusiasm.",
-                        "He has since opened the blinds an inch and bought a small bag of seeds.",
-                    ],
-                ),
-                "pt-BR": (
-                    headline: "Jogador silencia o time inteiro e descobre pela primeira vez que existe bem-te-vi",
-                    summary: "Sem o barulho constante dos sinais na tela, ele abriu a fresta da cortina e ficou surpreso com o movimento na calçada.",
-                    body: [
-                        "Bastou clicar no botão de silenciar logo nos primeiros instantes da partida para que um silêncio estranho tomasse conta do quarto. Sem ninguém reclamando no bate-papo nem martelando alerta em cima do seu boneco, o jogador começou a notar um assobio insistente vindo da rua.",
-                        "Desconfiado de algum defeito no fone, ele tirou o aparelho da cabeça e foi até a janela. Descobriu um bem-te-vi empoleirado no fio do poste em frente ao prédio.",
-                        "“O porteiro me disse que esse passarinho canta aqui faz uns três anos”, contou em tom respeitoso. “Eu achava que a rua era muda.”",
-                        "Ao fim da partida, os quatro colegas ainda digitavam com vigor, mas o jogador já estava pesquisando o preço de um bebedouro de varanda.",
-                    ],
-                ),
-            },
-        ),
-        "story:ward_record": (
-            portal: "portal:moita",
-            when: Anytime,
-            text: {
-                "en": (
-                    headline: "Support lights up the river with 60 wards while teammates walk into every trap",
-                    summary: "The player ran out of inventory slots and patience before the mid laner noticed the minimap was still turned on.",
-                    body: [
-                        "The minimap was so bright by the end that the coach tried to dim the studio monitor with a roll of black tape. Every choke point in the river glowed like a highway toll booth, yet the rest of the roster kept strolling into dark pockets of the jungle as if drawn by a mild magnetic field.",
-                        "Asked about the record while peeling old grip tape off a mouse, the support said the goal had been simple clarity. “I left a trail from the base to the river so nobody would get lost,” the player said. “They stepped right over the lamps to inspect the one dark rock I missed.”",
-                        "During review, the jungler squinted at the glowing replay and admitted they thought the green dots were decorative.",
-                    ],
-                ),
-                "pt-BR": (
-                    headline: "Suporte coloca 60 wards no mapa e elenco ainda entra de cara em toda moita",
-                    summary: "A comissão técnica estuda colar uma seta de papelão no monitor para indicar onde fica o minimapa.",
-                    body: [
-                        "Nunca se gastou tanto controle de visão para produzir tão pouca paz de espírito. O suporte passou a partida inteira iluminando o rio e os acessos da selva até o chão parecer estacionamento de supermercado, mas o restante da equipe insistiu em caminhar no escuro por convicção própria.",
-                        "Nos corredores do estúdio, com o fone pendurado no pescoço e um copo descartável amassado na mão, o jogador explicou que chegou a testar um desenho de seta no mato com as sentinelas. “Achei que o formato ia chamar atenção”, disse. “Mas o topo passou direto achando que era enfeite do terreno.”",
-                        "O atirador tentou defender o grupo alegando que tanta luz no minimapa atrapalha a concentração de quem só quer farmar tranquilo.",
-                        "O analista ouviu a justificativa em silêncio e apenas anotou alguma coisa numa prancheta rachada.",
+                        "Um jogador passou uma partida inteira usando apenas o ping de interrogação, sempre mandado várias vezes seguidas sobre aliados que acabavam de morrer ou errar uma habilidade. Nenhum alerta de perigo ou pedido de gank foi enviado durante o jogo.",
+                        "Ao fim da derrota, o jogador rejeitou críticas sobre falta de coordenação e destacou sua participação no mapa. \"Eu aviso tudo, o pessoal que não presta atenção no que eu passo\", afirmou depois de atingir o limite de bloqueio de pings seis vezes.",
+                        "Questionado sobre o motivo de nunca usar os outros sinais disponíveis, respondeu que um só basta para quem entende do jogo. Em seguida, entrou em outra fila e usou o ping de interrogação no próprio jungler antes mesmo de as lanes começarem.",
                     ],
                 ),
             },
         ),
         "story:patch_notes": (
             portal: "portal:moita",
-            when: Anytime,
             text: {
                 "en": (
-                    headline: "Coach calls latest patch a disaster after refusing to open the notes",
-                    summary: "The printed balance changes are currently wedged under a wobbly cafeteria table while the rant continues uninterrupted.",
+                    headline: "Player complains about new patch for hours before admitting to never reading it",
+                    summary: "After blaming the update for five straight ranked losses, the player confessed to having no idea what actually changed.",
                     body: [
-                        "Nobody has quite worked out how the coach knows the jungle is ruined, given that the patch link is still sitting unread in the team chat. The objection arrived almost immediately anyway, delivered from a squeaky plastic chair beside the water cooler.",
-                        "“You can just feel when they break the whole game,” the coach told anyone pausing for a paper cup. “I do not need a spreadsheet to smell bad design. The lanes are dead and the items make no sense.”",
-                        "When an assistant offered to read the actual numbers aloud, the coach waved a dry erase marker in protest and insisted that reading details only clouds instinct.",
-                        "The update in question mostly adjusted menu fonts and fixed a small bug on the ward skin preview.",
+                        "A solo queue player spent three hours complaining about the new patch after dropping five ranked games in a row. Between queues, the player argued that the balance team broke the game, nerfed a favourite champion too hard and made the lane unplayable.",
+                        "When a teammate asked which specific change hurt the champion, the player paused and admitted to never opening the patch notes. \"I do not need to read them to feel that everything is broken,\" the player replied.",
+                        "Checking the notes for the first time revealed that the champion was not mentioned anywhere in the update. The player stood by the complaint anyway and insisted the numbers were quietly changed because the damage definitely feels lower.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Veterano condena novo patch do jogo sem abrir uma linha das notas",
-                    summary: "Ele garantiu que a indignação veio da experiência acumulada e de um print cortado que recebeu no grupo.",
+                    headline: "Jogador passa horas criticando o novo patch e depois admite que não leu as notas",
+                    summary: "Após culpar a atualização por cinco derrotas seguidas na ranqueada, o jogador revelou que nem sabe o que mudou.",
                     body: [
-                        "Bastou a atualização entrar no ar para o veterano cruzar os braços na cadeira descascada e decretar o fim do equilíbrio competitivo. Ele afirmou que estragaram a selva de um jeito irreversível e que o jogo perdeu a alma. “Nem precisei abrir o texto oficial para saber que virou bagunça”, disse enquanto girava uma caneca lascada sobre um guardanapo.",
-                        "Um colega tentou mostrar o documento aberto no celular para provar que a mudança principal só mexia no volume da tela de escolha. O veterano afastou o aparelho com o cotovelo e explicou que ler detalhes técnicos atrapalha o instinto de quem acompanha o cenário há anos, antes de virar o ventilador de coluna direto para o próprio rosto.",
+                        "Um jogador passou três horas reclamando do novo patch após acumular cinco derrotas seguidas na ranqueada. Entre uma fila e outra, afirmou que o jogo ficou desbalanceado, que nerfaram demais seu campeão e que a lane ficou injogável.",
+                        "Quando um amigo perguntou qual mudança prejudicou o campeão, o jogador hesitou e confessou que não tinha aberto as notas da atualização. \"Não preciso ler para sentir que mexeram em tudo, dá para ver na hora\", rebateu.",
+                        "Ao conferir a lista de mudanças naquele momento, descobriu que seu campeão não sofreu nenhuma alteração no patch. Mesmo assim, manteve a crítica e disse que mudaram alguma coisa escondida porque o dano claramente não está igual.",
                     ],
                 ),
             },
         ),
-        "story:question_mark": (
+        "story:muted_team": (
             portal: "portal:moita",
-            when: Anytime,
             text: {
                 "en": (
-                    headline: "Question mark ping wins top prize for clear communication",
-                    summary: "A panel of linguists praised the yellow icon for replacing entire paragraphs of feedback with one rapid click.",
+                    headline: "Player mutes entire team in first minute and complains nobody communicated",
+                    summary: "With chat and pings disabled from the opening seconds, the player ended the loss frustrated by the lack of calls.",
                     body: [
-                        "The little yellow question mark usually spammed over a teammate in the river has won the national prize for clear communication. Voting wrapped up early in a hotel ballroom where the microphone stand kept sinking two inches whenever a judge leaned forward.",
-                        "The committee argued that spoken language wastes far too much time asking how someone ended up alone with no vision. Four quick clicks convey both deep concern and a quiet recommendation to try another hobby, all without lifting a hand to the keyboard.",
-                        "A veteran jungler stepped up to collect the acrylic trophy on behalf of the scene. He stared at the jury chair for a full second and tapped the wooden lectern six times in quick succession.",
+                        "Twenty seconds into a ranked match, a player muted chat and pings from all four teammates to stay focused. For the next half hour, the player remained completely unaware of every gank warning, retreat call and objective timer.",
+                        "Once the match ended, the player removed the mute just long enough to criticise the squad. \"Zero communication all game, nobody calls anything,\" the player typed after dying four times to roams that had been pinged in advance.",
+                        "Told by teammates that warnings had been sent all match, the player replied that nothing showed up and accused the team of making excuses. In the next game, the player muted everyone again before leaving base.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Ping de interrogação vence prêmio nacional de clareza na comunicação",
-                    summary: "O júri destacou que seis toques rápidos na tela resolvem discussões que antes exigiam texto longo no chat.",
+                    headline: "Jogador muta todos no primeiro minuto e reclama no fim que ninguém se comunicou",
+                    summary: "Com chat e pings bloqueados desde o início da partida, o jogador saiu da derrota irritado com o silêncio do time.",
                     body: [
-                        "A academia de letras comunicacionais surpreendeu o auditório de um centro de convenções ao entregar seu troféu principal ao ping de interrogação amarelo. A cerimônia atrasou dez minutos porque o microfone principal tinha uma espuma torta que insistia em cair no carpete.",
-                        "No parecer oficial, os avaliadores explicaram que o português falado perdeu eficiência perto de um sinal capaz de traduzir espanto e desaprovação moral em meio segundo. Um professor de semiótica resumiu o consenso na saída dizendo que “nunca viu uma pontuação carregar tanta certeza sobre o erro alheio”.",
-                        "Representando os jogadores, um suporte de crachá amassado subiu ao palco para buscar o troféu de acrílico. Ele não disse uma palavra, apenas apontou o indicador para o sapato do apresentador cinco vezes seguidas.",
+                        "Logo aos vinte segundos de partida, um jogador silenciou o chat e os pings dos quatro companheiros para evitar distrações na ranqueada. Durante os trinta minutos seguintes, jogou sem ver nenhum aviso de gank, pedido de recuo ou chamada de objetivo.",
+                        "No fim do jogo, desativou o bloqueio apenas para criticar a falta de organização da equipe. \"Ninguém fala nada nesse time, impossível jogar sem comunicação\", escreveu após morrer quatro vezes para emboscadas que haviam sido avisadas no mapa.",
+                        "Avisado pelos aliados de que todos tinham mandado alertas o jogo inteiro, o jogador respondeu que não viu nada e acusou a equipe de inventar desculpas. Na partida seguinte, voltou a silenciar todo mundo antes mesmo de sair da base.",
                     ],
                 ),
             },
         ),
-        "story:it_depends": (
+        "story:wards_everywhere": (
             portal: "portal:moita",
-            when: Anytime,
             text: {
                 "en": (
-                    headline: "Desk analyst spends forty minutes arriving at the phrase it depends",
-                    summary: "Two interns refilled his paper cup twice while the broadcast crew quietly gave up on cutting to commercials.",
+                    headline: "Support covers entire map in wards and discovers nobody looks at the minimap",
+                    summary: "With the whole river fully warded, three teammates still died to an enemy jungler who walked in plain sight for twenty seconds.",
                     body: [
-                        "Twelve minutes into his answer, the analyst had drawn two overlapping circles on the whiteboard and uncapped a blue marker he never used. All the host had asked was whether a team should contest the first objective.",
-                        "He detoured into historical side selection before pausing after 25 minutes to explain that comfort matters unless someone feels uncomfortable. Behind the cameras, a floor director folded her call sheet into a tiny boat.",
-                        "When the laser pointer died near the 38 minute mark, he began tapping an empty corner of the graphic with his thumb and stressing that context changes everything.",
-                        "Once he finally leaned back in his swivel chair and said “it depends on the draft,” the host thanked him with the hollow gaze of someone who missed the last bus.",
+                        "A support finished a ranked match with the highest vision score in the lobby, keeping the river and every jungle entrance warded from start to finish. Even so, the team gave up four straight kills to an enemy jungler who walked directly over three wards.",
+                        "After dying pushed up in lane while the enemy had been visible for nearly half a minute, a teammate demanded better map control. \"We have no vision, nobody is warding the river,\" the player typed while three allied wards sat active nearby.",
+                        "During the final ten minutes, the support began placing wards directly in front of teammates in the hope someone would notice incoming ganks. The effort failed to stop the loss, and the team agreed afterward that they needed more wards.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Analista leva quarenta minutos na bancada para responder que depende",
-                    summary: "O apresentador só queria saber se vale brigar pelo primeiro objetivo, mas o debate passou por três metas antigos.",
+                    headline: "Suporte cobre o mapa inteiro de wards e descobre que ninguém olha o minimapa",
+                    summary: "Mesmo com o rio inteiro coberto de wards, três aliados morreram para um jungler que caminhou visível por vinte segundos.",
                     body: [
-                        "A pergunta na mesa era simples e cabia em uma frase curta. Mesmo assim, o analista destampou um pincel quase seco e começou a riscar setas no quadro branco sobre o comportamento das rotas há duas temporadas.",
-                        "Com vinte minutos de fala, um estagiário trocou a pilha do apontador a laser sem conseguir interromper o raciocínio sobre a teoria dos espaços vazios no mapa. A garrafa térmica da bancada secou antes da metade da explicação.",
-                        "Perto de completar quarenta minutos, ele largou a planilha impressa sobre a mesa para alertar que toda regra muda conforme o momento do confronto.",
-                        "Quando finalmente concluiu que tudo depende de como o jogo se desenhar, o diretor de corte suspirou tão alto que o áudio vazou no microfone reserva.",
+                        "Um suporte terminou a partida com a maior pontuação de visão do jogo, mantendo o rio e as entradas da jungle cheios de wards do começo ao fim. Apesar disso, o time sofreu quatro ganks seguidos de um jungler rival que atravessou três wards sem mudar de rota.",
+                        "Após morrer avançado na lane enquanto o inimigo aparecia no mapa havia quase meio minuto, um dos aliados ainda cobrou mais visão. \"Falta ward nesse rio, não dá para jogar sem visão\", escreveu enquanto três wards do suporte estavam ativas ao lado.",
+                        "Nos últimos dez minutos, o suporte passou a colocar wards bem na frente dos aliados para ver se alguém notava o perigo. O esforço não evitou a derrota, e a equipe terminou a partida dizendo que faltou visão no mapa.",
                     ],
                 ),
             },
         ),
-        "story:short_stream": (
+        "story:analyst_depends": (
             portal: "portal:moita",
-            when: Anytime,
             text: {
                 "en": (
-                    headline: "Streamer wraps up brief Monday broadcast sometime late on Wednesday",
-                    summary: "Viewers who tuned in for a quick warmup watched two different delivery drivers ask if the camera was still live.",
+                    headline: "Analyst talks for twelve minutes straight and concludes that it depends",
+                    summary: "Asked whether a champion is strong on the new patch, the broadcast expert covered every scenario without picking a side.",
                     body: [
-                        "A broadcast announced on Monday evening as a quick warmup before dinner finally signed off on Wednesday night after a foam headset cushion came loose on air. By Tuesday afternoon, the streamer had stopped explaining why he was still sitting under the same ring light and began greeting returning viewers as if they had only stepped out to fetch the mail.",
-                        "Moderators rotated through four shifts while a buzzing power strip under the desk earned its own nickname in chat. Before closing the feed, the streamer yawned and reminded everyone he needed to keep things short tonight because of an early morning, and the chat politely agreed not to mention what day it was.",
+                        "An esports analyst spoke for twelve uninterrupted minutes on a broadcast after being asked whether a champion is strong or weak on the new patch. The breakdown covered lane priority, river control, team composition and match tempo.",
+                        "After listing three reasons the champion takes over games and three reasons it fails completely, the analyst gave a final answer. \"At the end of the day, it really depends on the draft, the state of the map and execution,\" the analyst said.",
+                        "The host then asked whether players should pick the champion in ranked solo queue. The analyst answered yes in certain spots, no in several others and asked for another fifteen minutes to walk through every condition.",
                     ],
                 ),
                 "pt-BR": (
-                    headline: "Live rapidinha de segunda acaba na noite de quarta sem explicação",
-                    summary: "O streamer avisou que só ia esquentar a mão antes do jantar e atravessou dois dias úteis com a mesma camiseta.",
+                    headline: "Analista fala por doze minutos ao vivo e conclui que a resposta depende",
+                    summary: "Questionado se um campeão está forte no novo patch, o comentarista passou por todos os cenários possíveis sem escolher um lado.",
                     body: [
-                        "Uma transmissão aberta na segunda sob a promessa de durar pouco só foi encerrada na quarta à noite, quando a espuma do fone soltou ao vivo e caiu dentro de uma caneca lascada. Ainda na terça de manhã, o streamer deixou de justificar por que a cadeira descascada seguia ocupada e passou a dar boa noite para quem chegava com café fresco.",
-                        "Os moderadores organizaram escala de revezamento enquanto o filtro de linha no chão esquentava o suficiente para virar assunto fixo no chat. Na despedida, ele bocejou e pediu desculpas por “fazer uma transmissão curta demais”, já que precisava descansar para a terça que tinha ficado para trás.",
+                        "Um analista falou por doze minutos sem interrupção durante uma transmissão ao ser perguntado se um campeão está forte ou fraco no novo patch. A explicação passou por prioridade de lane, controle de rio, composição do time e ritmo de partida.",
+                        "Após listar três motivos pelos quais o campeão domina o jogo e outros três pelos quais ele não funciona, o analista chegou ao ponto principal. \"No fim das contas, depende muito do contexto, do draft e de quem executa melhor\", concluiu.",
+                        "Em seguida, o apresentador perguntou se valia a pena escolher o campeão na fila ranqueada. O analista respondeu que sim em certas situações, que não em várias outras e pediu mais quinze minutos para explicar quando cada caso se aplica.",
+                    ],
+                ),
+            },
+        ),
+        "story:smurf": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Player stuck in same rank for four years confirms teammates remain the problem",
+                    summary: "After thousands of solo queue matches with different allies, the player says bad luck in matchmaking explains everything.",
+                    body: [
+                        "A ranked player completed a fourth straight year in the same division after finishing another losing streak in solo queue. Over that period, the player shared the map with thousands of different teammates and found fault with almost all of them.",
+                        "Asked about the streak, the player dismissed any link to personal play. \"My team never helps,\" the player said after dying in the enemy jungle with no wards placed. \"Every time I queue up I get four people who do not want to win.\"",
+                        "Match records show the player kept the same death average across all four years. The player is already back in queue, waiting for a team worthy of their real rank.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Jogador preso no mesmo elo há quatro anos garante que a culpa é do time",
+                    summary: "Após milhares de partidas na ranqueada com aliados diferentes, o jogador afirma que o azar na fila explica tudo.",
+                    body: [
+                        "Um jogador de ranqueada completou quatro anos seguidos no mesmo elo depois de mais uma sequência de derrotas na fila solo. Nesse tempo, jogou ao lado de milhares de aliados diferentes e encontrou defeitos em quase todos.",
+                        "Ao comentar a fase, o jogador negou que o próprio desempenho tenha relação com o resultado. \"Meu time não ajuda\", disse depois de morrer na selva inimiga sem nenhuma ward no mapa. \"Toda partida caem quatro pessoas que não querem ganhar.\"",
+                        "O histórico mostra a mesma média de mortes nos últimos quatro anos. Mesmo assim, o jogador já puxou outra fila à espera de aliados à altura do seu verdadeiro nível.",
+                    ],
+                ),
+            },
+        ),
+        "story:new_main": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Player announces permanent new main champion for third time this week",
+                    summary: "A single ranked loss convinced the player to abandon a champion they had sworn to master two days earlier.",
+                    body: [
+                        "Following one loss in solo queue, a player announced a complete switch to a new main champion. The plan came two days after a similar pledge for another champion, which had replaced a previous favourite earlier in the week.",
+                        "The player blamed the defeated champion rather than missing three abilities in a row. \"This champion is unplayable after the patch,\" the player said, despite not having read the patch notes. \"I am only playing the new one now so I can actually climb.\"",
+                        "Before locking the new pick into ranked, the player skipped practice mode and watched forty seconds of a guide. The champion remains permanent until the next bad lane.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Jogador anuncia novo main definitivo pela terceira vez na mesma semana",
+                    summary: "Uma única derrota na ranqueada fez o jogador abandonar o campeão que jurou dominar dois dias antes.",
+                    body: [
+                        "Logo após uma derrota na ranqueada, um jogador anunciou a troca total para um novo main. O plano veio dois dias depois da mesma promessa com outro campeão, que já tinha substituído um favorito anterior na mesma semana.",
+                        "O jogador culpou o campeão derrotado em vez dos três erros seguidos na rota. \"Esse boneco ficou injogável depois do patch\", disse, mesmo sem ter lido as notas da atualização. \"Agora vou jogar só com esse novo para subir de verdade.\"",
+                        "Antes de puxar a próxima fila com o escolhido, o jogador pulou o modo de treino e viu quarenta segundos de um guia. O novo main segue definitivo até a próxima rota difícil.",
+                    ],
+                ),
+            },
+        ),
+        "story:autofill": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Player who offers to play any role cannot play the one assigned",
+                    summary: "Moments after saying they could play anywhere in champion select, the player asked every teammate to swap.",
+                    body: [
+                        "A player entered champion select announcing they could fill any position, only to object the instant the matchmaker assigned the open role. Within ten seconds, the player had offered to trade with all four teammates.",
+                        "When nobody accepted the swap, the player explained the sudden gap in their champion pool. \"I can play anything,\" the player typed in chat. \"Just not jungle, I have no idea what to do there and we will lose.\"",
+                        "The player ended up locking a mid lane champion into the assigned role anyway and warned the lobby not to expect ganks. After dying twice to neutral monsters, the player reminded everyone that the lobby should have swapped.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Jogador diz que vai de qualquer coisa, menos a única função que sobrou",
+                    summary: "Segundos após dizer que joga em qualquer posição, o jogador pediu troca para o time inteiro na seleção de campeões.",
+                    body: [
+                        "Um jogador entrou na seleção de campeões avisando que preenchia qualquer posição, mas reclamou no segundo em que recebeu a função vaga. Em menos de dez segundos, já tinha pedido troca para os outros quatro colegas.",
+                        "Sem resposta do time, o jogador explicou o limite da própria oferta. \"Eu vou de qualquer coisa\", escreveu no chat. \"Menos selva, não sei gankar e a gente vai perder se eu for.\"",
+                        "O jogador acabou escolhendo um campeão da rota do meio para a função e avisou que ninguém devia esperar ajuda. Depois de morrer duas vezes para monstros neutros, lembrou o time de que bastava ter trocado.",
+                    ],
+                ),
+            },
+        ),
+        "story:gg_early": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Player who begged team to surrender at minute eight is first to celebrate win",
+                    summary: "After spending twenty minutes calling the match unwinnable, the player declared the victory easy in postgame chat.",
+                    body: [
+                        "A player who declared a ranked match over at minute eight became the loudest voice celebrating when the enemy base fell twenty minutes later. The early surrender call came right after the player died once in lane.",
+                        "Throughout the middle of the match, the player urged teammates to stop trying and move on. \"Just open, this game is done,\" the player typed twice while refusing to join fights. \"Stop wasting my time.\"",
+                        "Once the rest of the team won a late fight around the river and pushed to end, the player ran in for the final hit. Before the victory screen finished loading, the player typed \"too easy\" and praised their own patience.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Jogador que pediu rendição aos oito minutos é o primeiro a comemorar a vitória",
+                    summary: "Depois de passar vinte minutos dizendo que a partida tinha acabado, o jogador afirmou no chat final que a vitória foi fácil.",
+                    body: [
+                        "Um jogador que deu a ranqueada como perdida aos oito minutos foi o primeiro a comemorar quando a base inimiga caiu vinte minutos depois. O pedido de rendição veio logo após sua primeira morte na rota.",
+                        "Durante boa parte da partida, o jogador tentou convencer o time a desistir. \"Entrega logo, já acabou\", escreveu duas vezes no chat enquanto evitava as lutas. \"Parem de gastar o meu tempo.\"",
+                        "Quando os outros quatro venceram uma luta decisiva no rio e avançaram até o fim, o jogador correu para dar o último golpe. Antes de a tela de vitória carregar, mandou \"fácil demais\" no chat e elogiou o próprio controle emocional.",
+                    ],
+                ),
+            },
+        ),
+        "story:coach_watch": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Player who spots every pro mistake repeats all of them in next ranked game",
+                    summary: "With full map vision on the broadcast, the player offered sharp critiques before dying blind in a river bush.",
+                    body: [
+                        "While watching a professional match with full map vision, a ranked player spotted every bad rotation and greedy push in real time. Each error drew immediate commentary on how obvious the correct play had been.",
+                        "The player immediately criticised the decisions made by the pros. \"Nobody walks into that bush without a ward,\" the player said. \"Anyone can see that ambush coming.\"",
+                        "Ten minutes later, in their own solo queue match, the player walked into an unwarded river bush alone and died to four enemies. The player blamed the team for failing to ping.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Espectador que aponta cada erro profissional repete todos na própria ranqueada",
+                    summary: "Com visão total do mapa na transmissão, o jogador fez análises precisas antes de morrer sem visão em um arbusto do rio.",
+                    body: [
+                        "Enquanto assistia a uma partida profissional com visão completa do mapa, um jogador de ranqueada identificou em segundos cada rotação errada e cada avanço precipitado. Todas as jogadas renderam comentários sobre o quanto a escolha certa era óbvia.",
+                        "O jogador criticou de imediato os erros vistos na transmissão. \"Ninguém entra naquele arbusto sem ward\", comentou. \"Qualquer um vê que tem emboscada ali.\"",
+                        "Dez minutos depois, já na própria fila ranqueada, o jogador entrou sozinho em um arbusto do rio sem visão e morreu para quatro inimigos. Em seguida, reclamou que o time não deu ping.",
+                    ],
+                ),
+            },
+        ),
+        "story:no_flash": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Player announces enemy has no flash, immediately dies to enemy flash",
+                    summary: "Confident in a call made purely from memory, the player called for a gank and dove straight into a spell that was never down.",
+                    body: [
+                        "A lane player pinged the enemy champion three times and typed that their flash was down, urging the jungler to come immediately for a free kill. Four seconds after the dive began, the enemy flashed behind them and killed both of them.",
+                        "Pressed by the jungler in team chat, the player stood by the original call. \"They definitely burned it earlier,\" the player said, referring to a brief skirmish six minutes before. \"It is not my fault the cooldown is wrong.\"",
+                        "Neither player checked the timestamp in chat before committing to the fight. After respawning, the player pinged the enemy lane again and informed the team that flash was truly down this time.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Jogador avisa que inimigo está sem flash e morre para o flash segundos depois",
+                    summary: "Confiante em uma conta feita de cabeça, o jogador chamou o gank e avançou direto contra um feitiço que já estava disponível.",
+                    body: [
+                        "Um jogador pingou o adversário três vezes e avisou no chat que o inimigo estava sem flash, chamando o caçador para gankar de graça. Quatro segundos após o início da jogada, o rival usou o flash para desviar do golpe e abateu os dois.",
+                        "Cobrado pelo aliado no chat do time, o jogador manteve a versão inicial. \"Gastou sim, eu vi\", respondeu, lembrando uma troca rápida seis minutos antes. \"Não tenho culpa se esse tempo de recarga está errado.\"",
+                        "Nenhum dos dois conferiu o horário do feitiço no chat antes de avançar. Assim que voltou à base, o jogador pingou a rota outra vez para avisar que, agora sim, o inimigo estava sem flash.",
+                    ],
+                ),
+            },
+        ),
+        "story:five_seconds": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Player says they are five seconds away while buying items across the map",
+                    summary: "Teammates held a contested river objective on the strength of a timeline no champion in the game could meet.",
+                    body: [
+                        "As four teammates lined up to contest a river objective, the fifth player pinged on the way and promised to arrive in five seconds. At that moment, the player was standing in base comparing item stats and had not started walking.",
+                        "After the four teammates lost the fight forty seconds later, the player finally crossed the middle of the map and questioned the engagement. \"I said I was coming,\" the player told the team. \"You just had to stall for five seconds.\"",
+                        "Seeing the entire team already dead, the player turned around to farm a side lane and typed that nobody ever waits for backup.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Jogador promete chegar em cinco segundos enquanto compra itens no outro lado do mapa",
+                    summary: "Os aliados seguraram uma disputa no rio confiando em um prazo impossível para qualquer campeão do jogo.",
+                    body: [
+                        "Enquanto quatro aliados se posicionavam para disputar um objetivo no rio, o quinto jogador deu ping de caminho e garantiu que chegava em cinco segundos. Naquele instante, ainda comprava itens na base do outro lado do mapa.",
+                        "Quando os colegas perderam a luta quarenta segundos depois, o jogador finalmente passava pelo meio do mapa e cobrou o grupo. \"Eu avisei que estava indo\", disse ao time. \"Era só segurar cinco segundos.\"",
+                        "Ao ver que os quatro já tinham morrido, o jogador virou para farmar na rota lateral e escreveu no chat que ninguém nunca espera o reforço.",
+                    ],
+                ),
+            },
+        ),
+        "story:warmup": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Player blames ranked loss on still warming up during ninth game of the day",
+                    summary: "After six hours of solo queue and seven losses, the player insists their real form only arrives around game ten.",
+                    body: [
+                        "A player who ended a ninth straight solo queue match with twelve deaths assured teammates that the score did not count because it was still a warmup. The session had started six hours earlier and already included seven losses.",
+                        "When a teammate pointed out the match history, the player stood firm on the slow start. \"Relax, it is just a game and I am still warming up,\" the player said in postgame chat. \"The first nine are always rough until I lock in.\"",
+                        "Match records show the player had called game four, game six and game eight warmups as well. Moments later, the player queued for match ten and promised teammates that the real session was finally starting.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Jogador culpa falta de aquecimento por derrota na nona partida do dia",
+                    summary: "Após seis horas de fila ranqueada e sete derrotas, o jogador garante que só entra no ritmo a partir do décimo jogo.",
+                    body: [
+                        "Um jogador que terminou a nona ranqueada seguida com doze mortes garantiu aos aliados que o placar não valia porque ainda era aquecimento. A sessão havia começado seis horas antes e já somava sete derrotas.",
+                        "Quando um colega citou o histórico do dia, o jogador manteve a justificativa. \"Calma, é só um jogo, ainda estou aquecendo\", disse no chat final depois de feedar a rota. \"As primeiras partidas sempre são assim até eu engrenar.\"",
+                        "O registro do chat mostra que o jogador também chamou a quarta, a sexta e a oitava partidas de aquecimento. Segundos depois, puxou a décima fila prometendo que agora ia jogar sério.",
+                    ],
+                ),
+            },
+        ),
+        "story:bronze_teacher": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Bronze player spends every death timer explaining how to play to the team",
+                    summary: "With seven deaths in fifteen minutes, the player said they can only fix the team's macro when they are not alive.",
+                    body: [
+                        "A solo queue player spent over three minutes of a ranked match typing lane assignments and ward timings into team chat. Every message was sent while waiting to respawn in base.",
+                        "When teammates brought up the score, the player said the deaths were not the problem and blamed the team's map awareness. \"Nobody here looks at the minimap. Someone has to think for this team\", they wrote in chat.",
+                        "Late in the match, the player began explaining the exact fight that would save the game. They had to stop typing when they respawned, and finished the sentence twenty seconds later after dying in the river.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Jogador Bronze aproveita que está morto para ensinar o time a jogar",
+                    summary: "Com sete mortes em quinze minutos, o jogador disse que só consegue organizar a partida quando para de jogar.",
+                    body: [
+                        "Um jogador de ranqueada passou mais de três minutos da partida explicando no chat o que os colegas deviam fazer no mapa. Todas as instruções foram enviadas enquanto ele aguardava renascer na base.",
+                        "Quando os colegas citaram seu placar, ele disse que o problema não eram as próprias mortes, mas a falta de noção do grupo. \"Vocês não olham o mapa, meu time não ajuda. Alguém tem que pensar nessa partida\", escreveu no chat.",
+                        "No fim do jogo, ele começou a explicar a luta que viraria a partida. Precisou parar de digitar quando renasceu e terminou a frase vinte segundos depois, ao morrer no rio.",
+                    ],
+                ),
+            },
+        ),
+        "story:scrim_secret": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Team saves secret strategy for the right moment, finishes season without using it",
+                    summary: "The coaching staff confirmed that the composition practised in scrims remains completely hidden for next year.",
+                    body: [
+                        "After spending months telling reporters it was hiding a special tactic, a team ended its season eliminated without showing it once. Throughout the entire split, the roster stuck to the safest standard picks in the patch.",
+                        "The coach explained that no match reached the level of urgency required to reveal the plan. \"We're not going to leak scrim tech in a regular series. When the moment actually matters, nobody will be ready for it\", they said.",
+                        "Even in the elimination match, the coach refused to show the strategy so opponents could not prepare for it. The team is now deciding whether to save the pick for next season or hold it for an even bigger match.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Time guarda estratégia secreta para a hora certa e termina a temporada sem usar",
+                    summary: "A comissão técnica confirmou que a tática preparada nos treinos fechados segue intacta para o próximo ano.",
+                    body: [
+                        "Após meses comentando em entrevistas que escondia uma tática especial, uma equipe encerrou a temporada eliminada sem revelar a jogada nenhuma vez. Durante todo o campeonato, o time repetiu as mesmas escolhas seguras de sempre.",
+                        "O treinador explicou que nenhum confronto atingiu a importância necessária para expor o plano. \"Não vamos queimar o que treinamos em scrim num jogo comum. Quando chegar o momento decisivo, ninguém vai saber responder\", afirmou.",
+                        "Mesmo no jogo da eliminação, o treinador preferiu não mostrar a jogada para não entregar o segredo aos adversários. Agora, a equipe avalia se guarda a tática para o próximo ano ou para um torneio ainda mais importante.",
+                    ],
+                ),
+            },
+        ),
+        "story:meta_slide": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Fans declare the meta officially dead for thirteenth patch in a row",
+                    summary: "The community agrees the game is ruined beyond repair, just as it agreed during the previous twelve patches.",
+                    body: [
+                        "Less than two hours after the latest patch went live, forums filled with posts declaring that the current meta has finally ruined the game. A study found that the same accounts posted the exact same warning after each of the last twelve patches.",
+                        "One poster who has called every patch unplayable explained that this time is different. \"Maybe I overreacted before, but this patch actually broke the game. Nothing's viable anymore\", they wrote before queuing for another ranked match.",
+                        "Many of the same fans have already started praising the previous patch, which on release was also called the worst in history. The current meta is expected to become widely respected as soon as the next patch arrives.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Torcedores declaram que o meta morreu pelo décimo terceiro patch seguido",
+                    summary: "A comunidade concorda que o jogo acabou de vez, exatamente como concordou nos últimos doze patches.",
+                    body: [
+                        "Menos de duas horas depois do novo patch entrar no ar, fóruns e redes ficaram cheios de análises garantindo que o meta atual destruiu o jogo. Uma pesquisa mostrou que as mesmas contas publicaram o mesmo aviso nas doze atualizações anteriores.",
+                        "Um jogador que critica cada mudança explicou que agora a situação é diferente. \"Nos outros patches eu exagerei, mas nesse aqui não dá para jogar. Mataram todos os campeões bons\", escreveu antes de puxar outra fila.",
+                        "Os mesmos torcedores já começaram a elogiar o patch anterior, que quando saiu também era chamado de o pior da história. A expectativa é que o meta atual volte a ser considerado ótimo assim que o próximo for lançado.",
+                    ],
+                ),
+            },
+        ),
+        "story:sleep_early": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Team sets early bedtime rule and stays up all night checking who is online",
+                    summary: "All five players stayed logged into the game client past midnight to make sure no teammate broke curfew.",
+                    body: [
+                        "To arrive rested before a match, a team set a strict rule that every player had to sleep by ten at night. By two in the morning, all five starters were still online in the game client watching the friends list.",
+                        "The team captain, who said they only stayed awake to enforce the rule, defended their presence on the server. \"I only logged in to make sure the jungler wasn't in solo queue. Since they were online, I had to keep an eye on them\", the captain explained.",
+                        "The jungler said they were only checking on the support, who was monitoring the top laner. Since everyone was already awake anyway, the roster agreed to play one quick game before going to sleep.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Time cria regra para dormir cedo e fica inteiro online vigiando quem está acordado",
+                    summary: "Os cinco jogadores passaram a madrugada no cliente do jogo para garantir que nenhum colega furasse o combinado.",
+                    body: [
+                        "Para chegar descansada antes de uma partida, uma equipe determinou que todos deveriam dormir às dez da noite. Às duas da manhã, o elenco inteiro continuava conectado no cliente conferindo a lista de amigos.",
+                        "O capitão, que só ficou acordado para fiscalizar os colegas, disse que a medida era necessária para manter a disciplina. \"Só entrei para ver se o jungler estava na fila. Já que ele estava online, decidi ficar de olho\", explicou.",
+                        "O jungler afirmou que só entrou para cobrar o suporte, que por sua vez estava vigiando o top. Como todos já estavam acordados mesmo, os cinco decidiram jogar só mais uma ranqueada rápida antes de dormir.",
+                    ],
+                ),
+            },
+        ),
+        "story:cs_diff": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "0/12 player points out they have more minions than their lane opponent",
+                    summary: "Despite giving up twelve kills and every outer tower, the player insisted the lane matchup actually went in their favour.",
+                    body: [
+                        "After ending the laning phase with zero kills and twelve deaths, a player asked teammates to check the scoreboard before assigning blame. They argued that a lead of eleven minions over their opponent proved they had not lost lane.",
+                        "While the lane opponent roamed the map with three completed items, the player stayed in a side lane to protect their farming numbers. \"Check the scoreboard, I'm up in minions. I didn't feed, I just got camped\", they typed in chat.",
+                        "In the lobby after the defeat, the player pointed to their minion count one more time before leaving. That final lead of eleven minions was achieved while their opponent spent the last ten minutes taking objectives and ending the game.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Jogador 0/12 lembra ao time que tem mais farm que o adversário da rota",
+                    summary: "Apesar de entregar doze abates e quatro torres, ele afirmou que o confronto individual foi equilibrado.",
+                    body: [
+                        "Após terminar a fase de rotas sem nenhum abate e com doze mortes, um jogador pediu ao time que olhasse a tabela com calma antes de reclamar. Segundo ele, a vantagem de onze minions sobre o rival provava que ele não tinha perdido a rota.",
+                        "Enquanto o adversário já tinha três itens fechados e andava pelo mapa, o jogador continuou limpando ondas na lateral para manter o número. \"Pode olhar o placar, estou na frente no farm. Eu não feedei, só tomei muito gank\", disse no chat.",
+                        "Depois da derrota, ele ainda ficou no chat final destacando o próprio farm. A vantagem de onze minions só existiu porque o adversário passou os últimos dez minutos levando objetivos e fechando o jogo.",
+                    ],
+                ),
+            },
+        ),
+        "story:lag": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Player blames mistake on lag spike that hit only them and lasted one second",
+                    summary: "The server stayed stable for the other nine players, yet the player insisted their connection froze at the exact moment they missed.",
+                    body: [
+                        "After missing a key ability and dying alone in the enemy jungle, a player immediately announced in chat that their connection had spiked. The other nine players in the match reported no lag at any point during the play.",
+                        "Even though the player's ping read completely normal seconds later, they insisted the spike happened at the exact instant they went in. \"I froze right there for a full second, it's fine now. Without lag I kill them easily\", they wrote.",
+                        "For the rest of the match, the same mysterious lag returned only when the player missed an ability or got caught out of position. During every fight where they got a kill, their connection held steady.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Jogador culpa lag de um segundo que ninguém mais teve na partida",
+                    summary: "O servidor seguiu estável para os outros nove participantes, mas ele garantiu que travou na hora exata do erro.",
+                    body: [
+                        "Depois de errar uma habilidade decisiva e morrer sozinho na selva inimiga, um jogador avisou no chat que tinha sofrido uma queda brusca de conexão. Os outros nove jogadores da partida relataram funcionamento normal durante o lance.",
+                        "Mesmo com o ping normal segundos depois, ele insistiu que o problema surgiu só no instante da luta. \"Aqui travou tudo bem na hora, agora já voltou ao normal. Sem esse lag eu matava fácil\", escreveu.",
+                        "No decorrer da partida, o mesmo lag misterioso voltou a aparecer sempre que ele errava uma habilidade ou morria fora de posição. Nas jogadas em que conseguiu um abate, a internet seguiu perfeita.",
+                    ],
+                ),
+            },
+        ),
+        "story:draft_expert": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Fan knew the draft was terrible the moment the defeat was confirmed",
+                    summary: "Silent throughout champion select, the fan announced after the loss that the result had been obvious from the first pick.",
+                    body: [
+                        "After staying completely quiet during champion select, a fan posted seconds after the match ended to call the draft an obvious disaster. They told readers that anyone who understands the game could see the loss coming from the start.",
+                        "When others pointed out there had been no complaints before the match began, the fan said they had not bothered stating the obvious. \"The second they locked that mid champion, it was over. You don't need to be a coach to see this draft had no damage\", they wrote.",
+                        "In the next match, the same roster played nearly the same composition and won. Minutes after the victory, the fan praised the coaching staff for its bold draft and said they had liked the idea from the very beginning.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Torcedor já sabia que o draft era horrível assim que a derrota foi confirmada",
+                    summary: "Em silêncio durante a seleção de campeões, ele garantiu após a derrota que o resultado era óbvio desde o início.",
+                    body: [
+                        "Sem publicar nenhum comentário enquanto os campeões eram escolhidos, um torcedor foi às redes logo após a queda da base para criticar o plano da equipe. Segundo ele, qualquer pessoa que entende do jogo já sabia que a composição não funcionaria.",
+                        "Ao ser lembrado de que não reclamou antes do início, ele respondeu que nem precisava avisar o óbvio. \"Quando vi aquela escolha no meio, já sabia que ia perder. Dava para ver na hora que esse draft não tinha dano\", escreveu.",
+                        "Na partida seguinte, o mesmo time repetiu quase a mesma composição e venceu. Pouco depois da vitória, o torcedor elogiou a coragem da comissão técnica e afirmou que tinha gostado da ideia desde o início.",
+                    ],
+                ),
+            },
+        ),
+        "story:dragon_call": (
+            portal: "portal:moita",
+            text: {
+                "en": (
+                    headline: "Three go dragon, one hits tower, one recalls, and all five say they followed the call",
+                    summary: "After the play ended in a disaster, every player on the team explained that the other four misheard the shotcall.",
+                    body: [
+                        "During a key moment near the river, a team managed to split into three different plays at once. Three players started the dragon without vision, one stayed pushing a side lane tower, and the fifth recalled to base with half health.",
+                        "After the three players in the river died and gave over the objective, everyone defended their own decision. \"I pinged dragon three times, you just had to come\", the jungler said. The side laner replied that they had clearly called for a tower trade.",
+                        "The fifth player said they heard someone call to reset and buy items, which is why they went back to base. By the end of the argument, all five agreed that the call had been clear and that the only mistake was the rest of the team ignoring it.",
+                    ],
+                ),
+                "pt-BR": (
+                    headline: "Três vão no dragão, um na torre e um volta base, mas todos juram que seguiram a call",
+                    summary: "Depois da jogada terminar em desastre, cada jogador do time explicou que os outros quatro entenderam o pedido errado.",
+                    body: [
+                        "Durante um momento decisivo no rio, uma equipe conseguiu se dividir em três direções ao mesmo tempo. Três jogadores começaram o dragão sem visão, um seguiu batendo na torre da rota lateral e o quinto voltou para a base com metade da vida.",
+                        "Após os três do rio morrerem e o adversário ficar com o objetivo, a discussão começou no chat e nos pings. \"Eu pinguei dragão três vezes, era só vir\", disse o jungler. O jogador da rota lateral respondeu que tinha avisado para trocar pela torre.",
+                        "O quinto jogador disse que ouviu alguém mandar voltar e fechar item, por isso foi para a base. No fim da discussão, os cinco concordaram que a call estava clara e o único erro foi o resto do time ter ignorado.",
                     ],
                 ),
             },

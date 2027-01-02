@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useLocalization } from "@fluent/react";
+import type { ReactNode } from "react";
 import type { ArticleCard, ArticlePage, Word } from "../../bindings";
 import { ArticlePicture, Scene } from "../../components/news/ArticlePicture";
 import { Byline } from "../../components/news/Byline";
@@ -10,8 +11,10 @@ import { BackLink } from "../../components/ui/BackLink";
 import { Card } from "../../components/ui/Card";
 import { Crest } from "../../components/ui/Crest";
 import { PageHeader } from "../../components/ui/PageHeader";
+import { PlayerPicture } from "../../components/ui/PlayerPicture";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
 import { useArticle } from "../../hooks/useNews";
+import { useArticlePictures } from "../../hooks/usePictures";
 import { articleAddress, NEWS, tournamentAddress } from "../../lib/address";
 import { languageOf } from "../../lib/languages";
 
@@ -33,7 +36,7 @@ export function Article({ number }: { readonly number: number }) {
             {/* One title from the start, so it keeps the focus while the article loads. */}
             <PageHeader title={card?.headline ?? news} />
             {card && <Byline article={card} isFull />}
-            <Body body={body} />
+            <Body number={number} body={body} />
             {article.isPending && <LoadingState rows={5} />}
             {article.data === null && (
               <EmptyState
@@ -66,11 +69,16 @@ export function Article({ number }: { readonly number: number }) {
   );
 }
 
-function Body({ body }: Pick<ArticlePage, "body">) {
+interface BodyProps extends Pick<ArticlePage, "body"> {
+  readonly number: number;
+}
+
+function Body({ number, body }: BodyProps) {
+  const withPictures = useArticlePictures(number);
   return paragraphs(body).map(({ key, words }) => (
     <p key={key} className="break-words leading-relaxed">
       {words.map((word, place) => (
-        <Piece key={`${key}-${place.toString()}`} word={word} />
+        <Piece key={`${key}-${place.toString()}`} word={word} withPictures={withPictures} />
       ))}
     </p>
   ));
@@ -81,36 +89,51 @@ function paragraphs(body: ArticlePage["body"]) {
   return body.map((words, place) => ({ key: place.toString(), words }));
 }
 
-/** A name in a sentence has its logo before it. Teams have no page yet. */
-function Piece({ word }: { readonly word: Word }) {
+interface PieceProps {
+  readonly word: Word;
+  readonly withPictures: ReturnType<typeof useArticlePictures>;
+}
+
+/** A name in a sentence has its picture before it. Teams and players have no page yet. */
+function Piece({ word, withPictures }: PieceProps) {
   if ("text" in word) {
     return word.text;
   }
   if ("team" in word) {
     return (
       <span className="font-medium">
-        <Logo logo={word.team.logo} />
+        <InText>
+          <Crest logo={word.team.logo} size="text" />
+        </InText>
         {word.team.name}
       </span>
     );
+  }
+  if ("player" in word) {
+    return withPictures([word.player]).map(({ id, nickname, picture }) => (
+      <span key={id} className="font-medium">
+        <InText>
+          <PlayerPicture id={id} picture={picture} size="text" />
+        </InText>
+        {nickname}
+      </span>
+    ));
   }
   return (
     <a
       href={tournamentAddress(word.tournament.id)}
       className="-my-3 inline-block min-w-11 py-3 text-link hover:underline"
     >
-      <Logo logo={word.tournament.logo} />
+      <InText>
+        <Crest logo={word.tournament.logo} size="text" />
+      </InText>
       {word.tournament.name}
     </a>
   );
 }
 
-function Logo({ logo }: { readonly logo: string | null | undefined }) {
-  return (
-    <span className="me-1 inline-block align-middle">
-      <Crest logo={logo} size="text" />
-    </span>
-  );
+function InText({ children }: { readonly children: ReactNode }) {
+  return <span className="me-1 inline-block align-middle">{children}</span>;
 }
 
 function Other({ article }: { readonly article: ArticleCard }) {

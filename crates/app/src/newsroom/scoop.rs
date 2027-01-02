@@ -51,7 +51,8 @@ impl<'a> MatchScoop<'a> {
         };
         let stars = stars::of(save, &won.due.id)?;
         let (players, days) = days(&games, &stars);
-        let stage = StageToday::read(save, won, today)?;
+        let earlier = won.earlier(today);
+        let stage = StageToday::read(save, won, earlier, today)?;
         let mut values = BTreeMap::new();
         if let Some(stage) = &stage {
             stage.tell("winner", won.winner, &mut values);
@@ -60,7 +61,7 @@ impl<'a> MatchScoop<'a> {
         let mut form = |team: &TeamId| {
             let places = stage.as_ref().map(|stage| stage.places(team));
             let (before, now) = places.unwrap_or_default();
-            let results = save.last_results(team, LONGEST_RUN)?;
+            let results = last_results(save, team, earlier)?;
             Ok::<_, BrokenSave>((
                 TeamForm {
                     won: run(&results, team, true),
@@ -172,6 +173,20 @@ impl<'a> MatchScoop<'a> {
     }
 }
 
+/// The matches that a team played before this one, also today. The newest comes
+/// first.
+fn last_results(
+    save: &mut dyn Save,
+    team: &TeamId,
+    earlier: &[DayResult],
+) -> Result<Vec<(Match, Score)>, BrokenSave> {
+    let today = earlier.iter().rev().map(|one| (&one.due.game, one.score));
+    let own = today.filter(|(game, _)| [&game.teams.0, &game.teams.1].contains(&team));
+    let mut all: Vec<_> = own.map(|(game, score)| (game.clone(), score)).collect();
+    all.extend(save.last_results(team, LONGEST_RUN)?);
+    Ok(all)
+}
+
 impl Scoop<NewsFact> for MatchScoop<'_> {
     fn players(&self) -> &[PlayerId] {
         &self.players
@@ -278,7 +293,7 @@ fn days(
 
 /// Whether the article itself has what this gap stands for.
 pub(super) fn is_in_article(gap: Gap) -> bool {
-    [Gap::WINNER, Gap::LOSER, Gap::SCORE, Gap::LEAGUE].contains(&gap)
+    Gap::IN_ARTICLE.contains(&gap)
 }
 
 pub(super) fn number(of: usize) -> u32 {

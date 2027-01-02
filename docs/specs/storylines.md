@@ -17,7 +17,7 @@ What makes a match worth telling. A storyline is a situation that fans remember,
 
 - **A storyline is a set of facts that are all true for one match.** Nothing else decides it, so an article never says something that didn't happen.
 - Packages define storylines. A mod can add one without any code, because it only puts facts together.
-- A storyline is `Huge`, `Big` or `Small`. The biggest one leads the article. A second one can have a paragraph too.
+- A storyline is `Historic`, `Huge`, `Big` or `Small`. The biggest one leads the article, so a title always does. A second one can have a paragraph too.
 - Between two of the same size, the one told longest ago about that team leads.
 - **A storyline about a run comes back only when the run has grown by three or has ended.** So a team that always wins isn't the same news every week.
 - A match without a storyline gets an ordinary article, and it may say that the match was ordinary or boring.
@@ -58,12 +58,13 @@ A number in parentheses can be changed in each storyline.
 
 | Fact | When it is true |
 |---|---|
+| `OneGame`, `Series` | The match was a single game, or could have more than one |
 | `Sweep` | The winner lost no game, in a match of more than one |
 | `LastGame` | The last possible game decided it |
 | `LoserLed(2)` | The loser was ahead by that many games |
 | `Comeback(5000)` | The winner was behind by that much gold in the last game |
 | `BadCall` | A decision of the losing team turned a game that it was winning. The record says which one, such as a Baron attempt |
-| `Tilt` | The losing team was ahead in the series or in the game, and then most of its players got worse from game to game |
+| `Tilt` | The losing team won the first game and led the series, and then most of its players got worse from game to game |
 | `Quick(25)`, `Long(42)` | A game ended before that minute, or after it |
 | `Bloody`, `Quiet` | A game had more than one kill a minute, or fewer than one every three |
 | `LeagueRecord` | The shortest, longest or bloodiest game of the season in this league, after at least 20 games |
@@ -93,8 +94,10 @@ All the player facts of one storyline are about the same player. Its texts call 
 | The unbeaten team falls | `LoserHadWon(6)` | Huge |
 | The unbeaten team falls to one of the last | `LoserHadWon(6)`, `WinnerInLast(2)` | Huge, instead of the one above |
 | The underdogs win | `Upset` | Big |
-| The underdogs win the title | `Upset`, `Final` | Huge |
-| Good at home, lost abroad | `Abroad`, `LoserOut`, `LoserWasBestAtHome` | Huge |
+| A team wins the title | `Final` | Historic |
+| The underdogs win the title | `Upset`, `Final` | Historic, instead of the one above |
+| A team is out | `LoserOut` | Big |
+| Good at home, lost abroad | `Abroad`, `LoserOut`, `LoserWasBestAtHome` | Huge, instead of "a team is out" |
 | A small region beats a big one | `Abroad`, `WeakerRegionWon` | Huge |
 | From 2–0 down | `LoserLed(2)` | Huge |
 | One bad call | `BadCall`, `LoserLed(1)` | Big |
@@ -110,11 +113,11 @@ All the player facts of one storyline are about the same player. Its texts call 
 | A win at last | `WinnerHadLost(5)` | Big |
 | In free fall | `LoserLost(5)` | Big |
 | They always lose to this team | `WinnerWonLast(4)` | Small |
-| The champion is out | `LoserWasChampion`, `LoserOut` | Huge |
-| A first title | `FirstTitle` | Huge |
-| Champions again | `TitleAgain` | Huge |
+| The champion is out | `LoserWasChampion`, `LoserOut` | Huge, instead of "a team is out" |
+| A first title | `FirstTitle` | Historic, instead of "a team wins the title" |
+| Champions again | `TitleAgain` | Historic, instead of "a team wins the title" |
 | Second place, again | `LostFinals(2)` | Big |
-| Into the playoffs at the last moment | `WinnerIn`, `LoserOut`, `Rivals` | Big |
+| Into the playoffs at the last moment | `WinnerIn`, `LoserOut`, `Rivals` | Big, instead of "a team is out" |
 | A game for the record books | `LeagueRecord` | Small |
 | A comeback in gold | `Comeback(5000)` | Small |
 | Revenge | `LoserWonLast` | Small |
@@ -126,6 +129,7 @@ All the player facts of one storyline are about the same player. Its texts call 
 - **With the record of a game:** the series, the games and the players.
 - **With playoffs:** `Final`, `LoserOut` and `WinnerIn`. CBLOKO has playoffs in its first weeks, so these come first.
 - **With international events and next seasons:** the rest of what was at stake.
+- **With a table that knows which places are safe:** into the playoffs at the last moment.
 - **With transfers and retirement:** the old team, the debut and the return.
 
 A package can already use every fact. One that the game can't know yet is never true.
@@ -174,7 +178,7 @@ None of its own. The article page and the feed show them.
 
 - **Given** a team whose sixth win in a row led an article
 - **When** it wins its seventh and its eighth
-- **Then** neither is led by that storyline, and the ninth can be
+- **Then** neither article tells that storyline again, not even in a paragraph, and the ninth can
 
 ### STRY-003: From 2–0 down
 
@@ -205,6 +209,12 @@ None of its own. The article page and the feed show them.
 - **Given** a storyline with `Sweep` and `LastGame`
 - **When** the game reads the package
 - **Then** the problem has the file, the line and both facts
+
+### STRY-008: A title is the news
+
+- **Given** a final that also ended the loser's seven wins in a row
+- **When** the article appears
+- **Then** its title is about the team that won the title, and the seven wins can have a paragraph
 
 ## Open questions
 

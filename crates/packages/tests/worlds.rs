@@ -5,6 +5,7 @@
 //! Loads worlds from real folders, right and wrong ones.
 
 #[cfg(test)]
+#[expect(dead_code, reason = "each test file uses a part of it")]
 mod disk;
 
 use std::path::PathBuf;
@@ -232,6 +233,8 @@ fn a_misspelled_list_shows_the_real_ones() {
         "tournaments",
         "portals",
         "scenes",
+        "storylines",
+        "excerpts",
         "stories",
     ]
     .map(str::to_owned)

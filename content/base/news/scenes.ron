@@ -2,15 +2,15 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// The drawings behind the articles. One with an event is only for that event.
+// The drawings behind the articles. One with facts is only for a match that has them.
 (
     scenes: {
         "scene:arena": (picture: "news/scenes/arena.svg", kind: Results),
         "scene:desk": (picture: "news/scenes/desk.svg", kind: Results),
-        "scene:sweep": (picture: "news/scenes/sweep.svg", kind: Results, event: Sweep),
-        "scene:upset": (picture: "news/scenes/upset.svg", kind: Results, event: Upset),
-        "scene:marathon": (picture: "news/scenes/marathon.svg", kind: Results, event: Close),
-        "scene:empty": (picture: "news/scenes/empty.svg", kind: Results, event: LosingStreak),
+        "scene:sweep": (picture: "news/scenes/sweep.svg", kind: Results, when: [Sweep]),
+        "scene:upset": (picture: "news/scenes/upset.svg", kind: Results, when: [Upset]),
+        "scene:marathon": (picture: "news/scenes/marathon.svg", kind: Results, when: [LastGame]),
+        "scene:empty": (picture: "news/scenes/empty.svg", kind: Results, when: [LoserLost(3)]),
         "scene:contract": (picture: "news/scenes/contract.svg", kind: Transfers),
         "scene:departure": (picture: "news/scenes/departure.svg", kind: Transfers),
         "scene:jersey": (picture: "news/scenes/jersey.svg", kind: Transfers),

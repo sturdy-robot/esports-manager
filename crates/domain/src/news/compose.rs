@@ -164,9 +164,11 @@ impl<'a, F: Fact, S: Scoop<F>> Desk<'a, F, S> {
         let mut headline = Told::nothing();
         let title = self.best(Place::Title, lead, &headline, random)?;
         headline.add(&title);
-        // The summary doesn't say the same as the title.
-        let summary = self.best(Place::Summary, lead, &headline, random)?;
+        let summary = self.summary(lead, &headline, random)?;
         let mut told = Told::nothing();
+        if summary.storyline.is_none() {
+            told.add(&summary);
+        }
         let result = self.best(Place::Result, lead, &told, random)?;
         told.add(&result);
         let mut details = Vec::new();
@@ -217,14 +219,45 @@ impl<'a, F: Fact, S: Scoop<F>> Desk<'a, F, S> {
             let is_about = |fact: &F| lead_facts.iter().any(|lead| lead.is_like(fact));
             if one.storyline.is_some() {
                 // Another storyline never takes the first places.
-                (one.storyline == lead).then_some(0)
-            } else if !one.facts.is_empty() && one.facts.iter().all(is_about) {
+                return (one.storyline == lead).then_some(0);
+            }
+            if self.is_wanted(one) {
                 Some(1)
-            } else {
+            } else if !one.facts.is_empty() && one.facts.iter().all(is_about) {
                 Some(2)
+            } else {
+                Some(3)
             }
         };
-        self.first_by(self.fitting(place, told), rank, random)
+        first_by(self.fitting(place, told), rank, random)
+    }
+
+    /// One that tells something new, or more about the lead. One that fits any match
+    /// is the last choice.
+    fn summary(
+        &self,
+        lead: Option<usize>,
+        headline: &Told<F>,
+        random: &mut impl Rng,
+    ) -> Option<Fitting<'a, F>> {
+        let says_more = |one: &Fitting<'a, F>| {
+            let is_wanted = self.is_wanted(one);
+            let is_new = one.storyline.is_none() && (is_wanted || !one.facts.is_empty());
+            is_new.then_some(Reverse(is_wanted))
+        };
+        let of_lead = |one: &Fitting<'a, F>| (one.storyline == lead).then_some(());
+        if lead.is_some() {
+            let new = self.fitting(Place::Summary, headline);
+            if let Some(new) = first_by(new, says_more, random) {
+                return Some(new);
+            }
+            let nothing = Told::nothing();
+            let more = self.fitting(Place::Summary, &nothing);
+            if let Some(more) = first_by(more, of_lead, random) {
+                return Some(more);
+            }
+        }
+        self.best(Place::Summary, lead, headline, random)
     }
 
     fn detail(
@@ -233,26 +266,16 @@ impl<'a, F: Fact, S: Scoop<F>> Desk<'a, F, S> {
         told: &Told<F>,
         random: &mut impl Rng,
     ) -> Option<Fitting<'a, F>> {
-        let rank = |one: &Fitting<'a, F>| Some(order(one, lead));
-        self.first_by(self.fitting(Place::Detail, told), rank, random)
+        let rank = |one: &Fitting<'a, F>| {
+            let is_wanted = self.is_wanted(one);
+            Some((is_other(one, lead), Reverse(is_wanted), order(one, lead)))
+        };
+        first_by(self.fitting(Place::Detail, told), rank, random)
     }
 
-    /// The one with the lowest rank that was used longest ago. Chance decides
-    /// between those that are equal.
-    fn first_by<R: Ord>(
-        &self,
-        all: impl Iterator<Item = Fitting<'a, F>>,
-        rank: impl Fn(&Fitting<'a, F>) -> Option<R>,
-        random: &mut impl Rng,
-    ) -> Option<Fitting<'a, F>> {
-        let wants_harsh = self.tone == Tone::Harsh;
-        all.filter_map(|one| {
-            let is_wanted = wants_harsh && one.one.rule.is_harsh;
-            let rank = (Reverse(is_wanted), rank(&one)?, one.one.last_used);
-            Some(((rank, random.random::<u64>()), one))
-        })
-        .min_by(|(one, _), (other, _)| one.cmp(other))
-        .map(|(_, one)| one)
+    /// Whether it is harsh, for a user who gets harsh news.
+    fn is_wanted(&self, one: &Fitting<'a, F>) -> bool {
+        self.tone == Tone::Harsh && one.one.rule.is_harsh
     }
 
     /// Every excerpt for this place that is true and tells nothing twice.
@@ -304,12 +327,30 @@ impl<'a, F: Fact, S: Scoop<F>> Desk<'a, F, S> {
     }
 }
 
+/// The one with the lowest rank that was used longest ago. Chance decides
+/// between those that are equal.
+fn first_by<'a, F, R: Ord>(
+    all: impl Iterator<Item = Fitting<'a, F>>,
+    rank: impl Fn(&Fitting<'a, F>) -> Option<R>,
+    random: &mut impl Rng,
+) -> Option<Fitting<'a, F>> {
+    all.filter_map(|one| {
+        let rank = (rank(&one)?, one.one.last_used);
+        Some(((rank, random.random::<u64>()), one))
+    })
+    .min_by(|(one, _), (other, _)| one.cmp(other))
+    .map(|(_, one)| one)
+}
+
+fn is_other<F>(one: &Fitting<'_, F>, lead: Option<usize>) -> bool {
+    one.storyline != lead
+}
+
 /// Where a paragraph goes after the result: the lead, the other storylines, how
 /// players did, the match, and the table.
 fn order<F: Fact>(one: &Fitting<'_, F>, lead: Option<usize>) -> (bool, bool, Option<Theme>) {
-    let is_other = one.storyline != lead || lead.is_none();
     let theme = one.facts.iter().map(Fact::theme).max();
-    (is_other, one.storyline.is_none(), theme)
+    (is_other(one, lead), one.storyline.is_none(), theme)
 }
 
 #[cfg(test)]

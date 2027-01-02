@@ -123,10 +123,32 @@ pub enum BadNews {
         /// The kinds that the portal writes.
         writes: Vec<String>,
     },
-    /// Only a scene for results can be for one event.
-    EventWithoutMatch,
-    /// Satire has no loser to be hard on.
-    HarshSatire,
+    /// Only a scene for results can need facts about a match.
+    FactsWithoutMatch,
+    /// An excerpt tells a storyline or needs facts, and not both.
+    TwoSubjects,
+    /// A detail has to be about something.
+    DetailForAny,
+    /// The same fact is there twice.
+    SameFact(String),
+    /// These two facts are never true together.
+    NeverTogether(String, String),
+    /// The result doesn't say who beat whom.
+    MissingNames {
+        /// What it has to name.
+        names: Vec<String>,
+        /// The language in which it doesn't.
+        language: String,
+    },
+    /// A portal can't write about every match, because nothing fits any match.
+    NoPart {
+        /// The portal.
+        portal: String,
+        /// The part of an article that is missing.
+        part: String,
+    },
+    /// The excerpts of a portal have no language in common.
+    NoSharedLanguage(String),
     /// The article is empty or too long.
     Paragraphs {
         /// The most it can have.
@@ -233,6 +255,8 @@ pub enum Rule {
         /// The highest one.
         most: u8,
     },
+    /// A number that can be high, such as an amount of gold.
+    Amount,
     /// [`domain::BestOf`].
     BestOf {
         /// The longest one.
@@ -256,6 +280,10 @@ pub enum Rule {
     SceneId,
     /// [`domain::StoryId`].
     StoryId,
+    /// [`domain::StorylineId`].
+    StorylineId,
+    /// [`domain::ExcerptId`].
+    ExcerptId,
     /// [`domain::RegionId`].
     RegionId,
     /// [`domain::BackgroundId`].

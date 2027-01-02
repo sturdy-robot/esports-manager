@@ -81,9 +81,8 @@ pub trait Listed: Fact + 'static {
                 count.map(make).ok_or(BadFact::Count)
             }
             (Form::Amount(make), number) => {
-                let amount = number.and_then(|number| u32::try_from(number).ok());
-                let amount = amount.filter(|amount| *amount > 0);
-                amount.map(make).ok_or(BadFact::Amount)
+                let amount = number.and_then(amount).ok_or(BadFact::Amount)?;
+                Ok(make(amount))
             }
         }
     }
@@ -126,4 +125,21 @@ pub enum BadFact {
 /// Whether two facts of the same kind only differ in their number.
 pub fn is_same_kind<F>(one: &F, other: &F) -> bool {
     discriminant(one) == discriminant(other)
+}
+
+/// An amount that a fact can have, which is never nothing.
+fn amount(number: i64) -> Option<u32> {
+    u32::try_from(number).ok().filter(|amount| *amount != 0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::amount;
+
+    // spec: PKGE-038
+    #[test]
+    fn an_amount_is_never_nothing() {
+        let all = [-1, 0, 1, 3000, i64::MAX].map(amount);
+        assert_eq!(all, [None, None, Some(1), Some(3000), None]);
+    }
 }

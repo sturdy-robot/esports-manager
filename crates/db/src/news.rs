@@ -2,59 +2,116 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The portals, scenes and stories of a career, and what the portals wrote.
+//! What the news is made of.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
-use app::{Article, BrokenSave, KeptArticle, News, NewsArchive, NewsChoices, Svg};
-use diesel::dsl::max;
+use app::{BrokenSave, KeptArticle, News, NewsArchive, NewsChoices, NewsFact, Svg};
 use diesel::prelude::*;
-use domain::{Keyed, Locale, Name, PortalId, SceneId, Story, StoryId};
+use domain::{
+    Available, Excerpt, ExcerptId, Gap, Keyed, Locale, Name, Person, PlayerId, Portal, PortalId,
+    SceneId, Story, StoryId, Storyline, StorylineId, Template,
+};
 
-use crate::news_rows::{ArticleRow, StoryRow, TextRow, count, scene, scene_texts};
+use crate::article_rows::count;
+use crate::news_rows::{ExcerptRow, SceneRow, StorylineRow, TextRow, template};
 use crate::rows::{bad, id, name};
-use crate::schema::{articles, portals, scenes, stories, story_paragraphs, story_texts};
-use crate::{SaveError, SaveFile};
+use crate::schema::{
+    excerpt_texts, excerpts, portals, scenes, stories, story_paragraphs, story_texts, storylines,
+    storylines_before,
+};
+use crate::{SaveError, SaveFile, articles, read};
 
-/// Copies what the news of a world is made of.
 pub(crate) fn begin(connection: &mut SqliteConnection, news: &News) -> Result<(), SaveError> {
     let News {
         portals: all,
         portal_logos,
         scenes: drawings,
-        stories: told,
+        storylines: told,
+        excerpts: pieces,
+        stories: satire,
     } = news;
     for (id, portal) in all {
+        let Portal {
+            name,
+            // Each text already has a portal that writes its kind of news.
+            writes: _,
+            region,
+        } = portal;
         let logo = portal_logos.get(id).map(|Svg(text)| text);
         diesel::insert_into(portals::table)
             .values((
                 portals::id.eq(id.to_string()),
-                portals::name.eq(portal.name.to_string()),
-                // Each story already has a portal that writes its kind of news.
+                portals::name.eq(name.to_string()),
                 portals::logo.eq(logo),
+                portals::region.eq(region.as_ref().map(ToString::to_string)),
             ))
             .execute(connection)?;
     }
     for (id, (scene, Svg(drawing))) in drawings {
-        let (kind, event) = scene_texts(*scene);
         diesel::insert_into(scenes::table)
-            .values((
-                scenes::id.eq(id.to_string()),
-                scenes::kind.eq(kind),
-                scenes::event.eq(event),
-                scenes::drawing.eq(drawing),
-            ))
+            .values((SceneRow::new(id, scene), scenes::drawing.eq(drawing)))
             .execute(connection)?;
     }
-    for (id, one) in told {
+    begin_storylines(connection, told)?;
+    for (id, one) in pieces {
+        excerpt(connection, id, one)?;
+    }
+    for (id, one) in satire {
         story(connection, id, one)?;
+    }
+    Ok(())
+}
+
+fn begin_storylines(
+    connection: &mut SqliteConnection,
+    all: &BTreeMap<StorylineId, Storyline<NewsFact>>,
+) -> Result<(), SaveError> {
+    for (id, storyline) in all {
+        diesel::insert_into(storylines::table)
+            .values(StorylineRow::new(id, storyline))
+            .execute(connection)?;
+    }
+    for (id, storyline) in all {
+        for other in storyline.before() {
+            diesel::insert_into(storylines_before::table)
+                .values((
+                    storylines_before::storyline.eq(id.to_string()),
+                    storylines_before::other.eq(other.to_string()),
+                ))
+                .execute(connection)?;
+        }
+    }
+    Ok(())
+}
+
+fn excerpt(
+    connection: &mut SqliteConnection,
+    id: &ExcerptId,
+    excerpt: &Excerpt<NewsFact>,
+) -> Result<(), SaveError> {
+    diesel::insert_into(excerpts::table)
+        .values(ExcerptRow::new(id, excerpt))
+        .execute(connection)?;
+    for (place, (language, words)) in (1..).zip(excerpt.texts.iter()) {
+        diesel::insert_into(excerpt_texts::table)
+            .values((
+                excerpt_texts::excerpt.eq(id.to_string()),
+                excerpt_texts::place.eq::<i32>(place),
+                excerpt_texts::language.eq(language.to_string()),
+                excerpt_texts::words.eq(words.to_string()),
+            ))
+            .execute(connection)?;
     }
     Ok(())
 }
 
 fn story(connection: &mut SqliteConnection, id: &StoryId, story: &Story) -> Result<(), SaveError> {
     diesel::insert_into(stories::table)
-        .values(StoryRow::new(id, story))
+        .values((
+            stories::id.eq(id.to_string()),
+            stories::portal.eq(story.portal.to_string()),
+        ))
         .execute(connection)?;
     for (place, (language, text)) in (1..).zip(story.texts.iter()) {
         diesel::insert_into(story_texts::table)
@@ -75,116 +132,89 @@ fn story(connection: &mut SqliteConnection, id: &StoryId, story: &Story) -> Resu
 }
 
 /// Adds an article after all the others.
-pub(crate) fn add(connection: &mut SqliteConnection, article: &Article) -> Result<(), SaveError> {
-    let last = last_number(connection)?;
-    diesel::insert_into(articles::table)
-        .values(ArticleRow::new(last + 1, article))
-        .execute(connection)?;
-    Ok(())
-}
-
-fn last_number(connection: &mut SqliteConnection) -> Result<i32, SaveError> {
-    let last: Option<i32> = articles::table
-        .select(max(articles::number))
-        .first(connection)?;
-    Ok(last.unwrap_or(0))
-}
-
-/// What the portals can choose from, without its words and drawings.
 pub(crate) fn choices(connection: &mut SqliteConnection) -> Result<NewsChoices, SaveError> {
-    let used: Vec<(String, Option<i32>)> = articles::table
-        .group_by(articles::story)
-        .select((articles::story, max(articles::number)))
+    let rows: Vec<(String, Option<String>)> = portals::table
+        .select((portals::id, portals::region))
         .load(connection)?;
-    let last_use = last_uses(used)?;
-    let rows: Vec<StoryRow> = stories::table
-        .select(StoryRow::as_select())
-        .load(connection)?;
-    let told = rows
-        .iter()
-        .map(|row| {
-            let used = last_use.get(&row.id).copied();
-            Ok((id(&row.id, "id", &row.id)?, (row.when()?, used)))
-        })
-        .collect::<Result<_, SaveError>>()?;
+    let portals = rows.iter().map(|(of, region)| {
+        let region = region.as_ref().map(|region| id(region, "region", of));
+        Ok((id(of, "id", of)?, region.transpose()?))
+    });
+    let portals = portals.collect::<Result<_, SaveError>>()?;
 
-    let used: Vec<(Option<String>, Option<i32>)> = articles::table
-        .group_by(articles::scene)
-        .select((articles::scene, max(articles::number)))
+    let before: Vec<(String, String)> = storylines_before::table.load(connection)?;
+    let rows: Vec<StorylineRow> = storylines::table
+        .select(StorylineRow::as_select())
         .load(connection)?;
-    let shown = used.into_iter().filter_map(|(id, last)| Some((id?, last)));
-    let last_use = last_uses(shown)?;
-    let rows: Vec<(String, Option<String>, Option<String>)> = scenes::table
-        .select((scenes::id, scenes::kind, scenes::event))
+    let storylines = rows.iter().map(|row| row.read(&before));
+    let storylines = storylines.collect::<Result<_, _>>()?;
+
+    let last_use = articles::last_stories(connection)?;
+    let rows: Vec<(String, String)> = stories::table
+        .select((stories::id, stories::portal))
         .load(connection)?;
-    let drawn = rows
-        .iter()
-        .map(|(of, kind, event)| {
-            let scene = scene(kind.as_deref(), event.as_deref(), of)?;
-            Ok((id(of, "id", of)?, (scene, last_use.get(of).copied())))
-        })
-        .collect::<Result<_, SaveError>>()?;
+    let satire = rows.iter().map(|(of, portal)| {
+        let last = last_use.get(of).copied();
+        Ok((id(of, "id", of)?, (id(portal, "portal", of)?, last)))
+    });
+    let satire = satire.collect::<Result<_, SaveError>>()?;
+
+    let last_use = articles::last_scenes(connection)?;
+    let rows: Vec<SceneRow> = scenes::table
+        .select(SceneRow::as_select())
+        .load(connection)?;
+    let scenes = rows.iter().map(|row| {
+        let (id, scene) = row.read()?;
+        Ok((id, (scene, last_use.get(&row.id).copied())))
+    });
+    let scenes = scenes.collect::<Result<_, SaveError>>()?;
+
+    let last = articles::last_number(connection)?;
     Ok(NewsChoices {
-        stories: told,
-        scenes: drawn,
-        last_article: count(last_number(connection)?, "number", "the last article")?,
+        portals,
+        storylines,
+        told: articles::told(connection)?,
+        excerpts: available(connection)?,
+        satire,
+        scenes,
+        last_article: count(last, "number", "the last article")?,
     })
 }
 
-/// The last article of each thing, by the thing's id.
-fn last_uses(
-    used: impl IntoIterator<Item = (String, Option<i32>)>,
-) -> Result<BTreeMap<String, u32>, SaveError> {
-    used.into_iter()
-        .filter_map(|(of, last)| last.map(|last| (of, last)))
-        .map(|(of, last)| {
-            let last = count(last, "number", &of)?;
-            Ok((of, last))
+fn available(
+    connection: &mut SqliteConnection,
+) -> Result<BTreeMap<ExcerptId, Available<NewsFact>>, SaveError> {
+    let mut gaps: BTreeMap<String, BTreeSet<Gap>> = BTreeMap::new();
+    let texts: Vec<(String, String)> = excerpt_texts::table
+        .select((excerpt_texts::excerpt, excerpt_texts::words))
+        .load(connection)?;
+    for (of, words) in texts {
+        let template = template(&words, &of)?;
+        gaps.entry(of).or_default().extend(template.gaps());
+    }
+    let last_use = articles::last_excerpts(connection)?;
+    let rows: Vec<ExcerptRow> = excerpts::table
+        .select(ExcerptRow::as_select())
+        .load(connection)?;
+    rows.iter()
+        .map(|row| {
+            let (id, rule) = row.read()?;
+            let available = Available {
+                rule,
+                gaps: gaps.remove(&row.id).unwrap_or_default(),
+                last_used: last_use.get(&row.id).copied(),
+            };
+            Ok((id, available))
         })
         .collect()
 }
 
-fn read_articles(
-    connection: &mut SqliteConnection,
-    portal: Option<&PortalId>,
-    most: u32,
-) -> Result<Vec<KeptArticle>, SaveError> {
-    let mut newest = articles::table
-        .inner_join(stories::table)
-        .order(articles::number.desc())
-        .limit(most.into())
-        .select(ArticleRow::as_select())
-        .into_boxed();
-    if let Some(portal) = portal {
-        newest = newest.filter(stories::portal.eq(portal.to_string()));
-    }
-    let rows: Vec<ArticleRow> = newest.load(connection)?;
-    rows.iter().map(ArticleRow::read).collect()
-}
-
-fn read_article(
-    connection: &mut SqliteConnection,
-    number: u32,
-) -> Result<Option<KeptArticle>, SaveError> {
-    // A higher number isn't in any save.
-    let Ok(number) = i32::try_from(number) else {
-        return Ok(None);
-    };
-    let row = articles::table
-        .find(number)
-        .select(ArticleRow::as_select())
-        .first(connection)
-        .optional()?;
-    row.as_ref().map(ArticleRow::read).transpose()
-}
-
 fn read_story(connection: &mut SqliteConnection, of: &StoryId) -> Result<Story, SaveError> {
     let of = of.to_string();
-    let row: StoryRow = stories::table
+    let portal: String = stories::table
         .find(&of)
-        .select(StoryRow::as_select())
+        .select(stories::portal)
         .first(connection)?;
-    let when = row.when()?;
     let rows: Vec<TextRow> = story_texts::table
         .filter(story_texts::story.eq(&of))
         .order(story_texts::place)
@@ -202,14 +232,34 @@ fn read_story(connection: &mut SqliteConnection, of: &StoryId) -> Result<Story, 
             let body: Vec<String> = own.map(|(_, words)| words.clone()).collect();
             let language = Locale::new(&text.language);
             let language = language.ok_or_else(|| bad(&text.language, "language", &of))?;
-            Ok((language, text.read(&body, when)?))
+            Ok((language, text.read(&body)?))
         })
         .collect::<Result<Vec<_>, SaveError>>()?;
     Ok(Story {
-        portal: id(&row.portal, "portal", &of)?,
-        when,
+        portal: id(&portal, "portal", &of)?,
         texts: Keyed::new(texts).map_err(|_| bad(&of, "story", &of))?,
     })
+}
+
+fn read_excerpt(
+    connection: &mut SqliteConnection,
+    of: &ExcerptId,
+) -> Result<Keyed<Template, Locale>, SaveError> {
+    let of = of.to_string();
+    let rows: Vec<(String, String)> = excerpt_texts::table
+        .filter(excerpt_texts::excerpt.eq(&of))
+        .order(excerpt_texts::place)
+        .select((excerpt_texts::language, excerpt_texts::words))
+        .load(connection)?;
+    let texts = rows
+        .iter()
+        .map(|(code, words)| {
+            let language = Locale::new(code).ok_or_else(|| bad(code, "language", &of))?;
+            Ok((language, template(words, &of)?))
+        })
+        .collect::<Result<Vec<_>, SaveError>>()?;
+    // Without any text, the save has no such excerpt.
+    Keyed::new(texts).map_err(|_| bad(&of, "excerpt", &of))
 }
 
 fn read_portal(
@@ -238,11 +288,19 @@ impl NewsArchive for SaveFile {
         portal: Option<&PortalId>,
         most: u32,
     ) -> Result<Vec<KeptArticle>, BrokenSave> {
-        Ok(read_articles(&mut self.connection, portal, most)?)
+        Ok(articles::newest(&mut self.connection, portal, most)?)
     }
 
     fn article(&mut self, number: u32) -> Result<Option<KeptArticle>, BrokenSave> {
-        Ok(read_article(&mut self.connection, number)?)
+        Ok(articles::one(&mut self.connection, number)?)
+    }
+
+    fn excerpt(&mut self, id: &ExcerptId) -> Result<Keyed<Template, Locale>, BrokenSave> {
+        Ok(read_excerpt(&mut self.connection, id)?)
+    }
+
+    fn player(&mut self, id: &PlayerId) -> Result<Person, BrokenSave> {
+        Ok(read::person(&mut self.connection, id)?)
     }
 
     fn story(&mut self, id: &StoryId) -> Result<Story, BrokenSave> {

@@ -8,22 +8,22 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use app::{
-    BadNews, GenreContent, News, PackageId, PackageInfo, Problem, Reason, Svg, Version, World,
-    WorldSource,
+    GenreContent, PackageId, PackageInfo, Problem, Reason, Svg, Version, World, WorldSource,
 };
 use domain::{
-    Background, BackgroundId, BackgroundKind, PlayerKind, Portal, PortalKind, Region, RegionKind,
-    Scene, SceneKind, StartDates, Story, StoryKind, Team, TeamKind, Tournament, TournamentKind,
+    Background, BackgroundId, BackgroundKind, PlayerKind, Region, RegionKind, StartDates, Team,
+    TeamKind, Tournament, TournamentKind,
 };
 use moba::{Player, Role, RoleKind};
 
 use crate::checked::Checked;
 use crate::convert::PlayerExtras;
 use crate::files::{self, PackageFiles, SourceFile};
+use crate::news::entries::{Lists, NewsEntries};
 use crate::picture::Pictures;
 use crate::piece::Piece;
 use crate::reader::{Entries, Entry, Reader, Seen, values};
-use crate::{convert, news as parts, raw, tournament};
+use crate::{convert, raw, tournament};
 
 /// The only version of the format so far.
 const FORMAT: u32 = 1;
@@ -70,9 +70,7 @@ struct Draft<'a> {
     tournaments: Entries<'a, TournamentKind, (Tournament, Option<Svg>)>,
     roles: Entries<'a, RoleKind, Role>,
     players: Entries<'a, PlayerKind, (Player, PlayerExtras)>,
-    portals: Entries<'a, PortalKind, (Portal, Option<Svg>)>,
-    scenes: Entries<'a, SceneKind, (Scene, Option<Svg>)>,
-    stories: Entries<'a, StoryKind, Story>,
+    news: NewsEntries<'a>,
 }
 
 impl<'a> Draft<'a> {
@@ -174,6 +172,8 @@ impl<'a> Draft<'a> {
             tournaments,
             portals,
             scenes,
+            storylines,
+            excerpts,
             stories,
         }) = whole.read(&mut self.problems)
         else {
@@ -200,13 +200,14 @@ impl<'a> Draft<'a> {
         reader.add(players, &mut self.players, |player| {
             convert::player(player, pictures)
         });
-        reader.add(portals, &mut self.portals, |portal| {
-            parts::portal(portal, pictures)
-        });
-        reader.add(scenes, &mut self.scenes, |scene| {
-            parts::scene(scene, pictures)
-        });
-        reader.add_parts(stories, &mut self.stories, parts::story);
+        let news = Lists {
+            portals,
+            scenes,
+            storylines,
+            excerpts,
+            stories,
+        };
+        self.news.add(news, &mut reader, pictures);
     }
 
     fn check_references(&mut self) {
@@ -216,11 +217,11 @@ impl<'a> Draft<'a> {
         let teams = self
             .teams
             .values()
-            .map(|Entry { value, piece }| (piece, "region", value.0.region.to_string()));
+            .map(|Entry { value, piece }| (*piece, "region", value.0.region.to_string()));
         let players = self.players.values().flat_map(|Entry { value, piece }| {
             let team = value.0.team.as_ref();
-            let team = team.map(|team| (piece, "team", team.to_string()));
-            let role = (piece, "role", value.0.role.to_string());
+            let team = team.map(|team| (*piece, "team", team.to_string()));
+            let role = (*piece, "role", value.0.role.to_string());
             team.into_iter().chain([role])
         });
         let tournaments = self
@@ -228,19 +229,15 @@ impl<'a> Draft<'a> {
             .values()
             .flat_map(|Entry { value, piece }| {
                 let region = value.0.region.as_ref();
-                let region = region.map(|region| (piece, "region", region.to_string()));
+                let region = region.map(|region| (*piece, "region", region.to_string()));
                 let teams = value.0.teams.as_slice().iter();
-                let teams = teams.map(move |team| (piece, "teams", team.to_string()));
+                let teams = teams.map(move |team| (*piece, "teams", team.to_string()));
                 region.into_iter().chain(teams)
             });
-        let stories = self
-            .stories
-            .values()
-            .map(|Entry { value, piece }| (piece, "portal", value.portal.to_string()));
         let missing = teams
             .chain(players)
             .chain(tournaments)
-            .chain(stories)
+            .chain(self.news.mentions())
             .filter(|(_, _, id)| !self.ids.contains_key(id));
         for (piece, field, id) in missing {
             let reason = Reason::NoSuchThing(id.clone());
@@ -249,27 +246,11 @@ impl<'a> Draft<'a> {
         }
     }
 
-    /// Reports the stories that their portal wouldn't write.
-    fn check_portals(&mut self) {
-        for Entry {
-            value: story,
-            piece,
-        } in self.stories.values()
-        {
-            let Some(portal) = self.portals.get(&story.portal) else {
-                continue;
-            };
-            let (writes, kind) = (&portal.value.0.writes, story.when.kind());
-            if !writes.contains(&kind) {
-                let portal = story.portal.to_string();
-                let reason = Reason::News(BadNews::OtherPortal {
-                    portal: portal.clone(),
-                    kind: format!("{kind:?}"),
-                    writes: writes.iter().map(|kind| format!("{kind:?}")).collect(),
-                });
-                self.problems
-                    .extend(piece.mentions(Some("portal"), &portal, &reason));
-            }
+    /// Reports the parts of the news that don't go together.
+    fn check_news(&mut self) {
+        self.problems.extend(self.news.check());
+        if self.problems.is_empty() && !self.has_hidden_ids {
+            self.problems.extend(self.news.check_portals());
         }
     }
 
@@ -293,7 +274,7 @@ impl<'a> Draft<'a> {
 
     fn finish(mut self) -> Result<World, Vec<Problem>> {
         self.check_references();
-        self.check_portals();
+        self.check_news();
         self.check_new_game();
         // Without dates there is always a problem.
         let Some(start) = self.start.filter(|_| self.problems.is_empty()) else {
@@ -312,7 +293,6 @@ impl<'a> Draft<'a> {
             tournament_logos.extend(logo.map(|logo| (id.clone(), logo)));
             tournaments.insert(id, tournament);
         }
-        let news = news(self.portals, self.scenes, self.stories);
         let mut pictures = BTreeMap::new();
         let mut players = BTreeMap::new();
         let mut personalities = BTreeMap::new();
@@ -336,34 +316,11 @@ impl<'a> Draft<'a> {
             tournament_logos,
             pictures,
             personalities,
-            news,
+            news: self.news.finish(),
             genre: GenreContent::Moba(moba::Content {
                 roles: values(self.roles),
                 players,
             }),
         })
     }
-}
-
-/// Puts the parts of the news together.
-fn news(
-    portals: Entries<'_, PortalKind, (Portal, Option<Svg>)>,
-    scenes: Entries<'_, SceneKind, (Scene, Option<Svg>)>,
-    stories: Entries<'_, StoryKind, Story>,
-) -> News {
-    let mut news = News {
-        stories: values(stories),
-        ..News::default()
-    };
-    for (id, (portal, logo)) in values(portals) {
-        news.portal_logos
-            .extend(logo.map(|logo| (id.clone(), logo)));
-        news.portals.insert(id, portal);
-    }
-    for (id, (scene, drawing)) in values(scenes) {
-        // Without a drawing there is always a problem, and no world.
-        news.scenes
-            .extend(drawing.map(|drawing| (id, (scene, drawing))));
-    }
-    news
 }

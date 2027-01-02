@@ -65,8 +65,12 @@ pub enum TeamFact {
     Abroad,
     /// The winner's region is weaker than the loser's.
     WeakerRegionWon,
-    /// The loser is the champion or the leader of its own league.
+    /// The loser won the title of its own league, or leads it.
     LoserWasBestAtHome,
+    /// The match was a single game.
+    OneGame,
+    /// The match could have more than one game.
+    Series,
     /// The winner lost no game of a longer match.
     Sweep,
     /// The last possible game decided it.
@@ -184,6 +188,8 @@ impl Situation {
             | TeamFact::Abroad
             | TeamFact::WeakerRegionWon
             | TeamFact::LoserWasBestAtHome => false,
+            TeamFact::OneGame => !is_long,
+            TeamFact::Series => is_long,
             TeamFact::Sweep => is_long && self.lost_games == 0,
             TeamFact::LastGame => is_long && self.lost_games == self.best_of.games() / 2,
             TeamFact::LoserLed(least) => usize::from(self.loser_led) >= least.get(),
@@ -226,6 +232,10 @@ impl Fact for TeamFact {
         matches!(
             (self, other),
             (Self::Sweep, Self::LastGame | Self::LoserLed(_))
+                | (
+                    Self::OneGame,
+                    Self::Series | Self::Sweep | Self::LastGame | Self::LoserLed(_)
+                )
                 | (Self::WinnerWon(_), Self::WinnerHadLost(_))
                 | (Self::LoserLost(_), Self::LoserHadWon(_))
                 | (Self::LoserWonLast, Self::WinnerWonLast(_))
@@ -307,6 +317,8 @@ impl Listed for TeamFact {
         ("Abroad", Form::Plain(Self::Abroad)),
         ("WeakerRegionWon", Form::Plain(Self::WeakerRegionWon)),
         ("LoserWasBestAtHome", Form::Plain(Self::LoserWasBestAtHome)),
+        ("OneGame", Form::Plain(Self::OneGame)),
+        ("Series", Form::Plain(Self::Series)),
         ("Sweep", Form::Plain(Self::Sweep)),
         ("LastGame", Form::Plain(Self::LastGame)),
         ("LoserLed", Form::Count(Self::LoserLed)),

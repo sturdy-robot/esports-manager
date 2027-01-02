@@ -26,7 +26,8 @@ pub use listed::{BadFact, Fact, Form, Listed, Party, Theme, is_same_kind};
 pub use player_fact::{PlayerDay, PlayerFact};
 pub use story::{Headline, Paragraph, Story, StoryText};
 pub use storyline::{
-    BadStoryline, Fit, Size, Storyline, StorylineId, StorylineKind, Told, worth_telling,
+    BadStoryline, Fit, Size, Storyline, StorylineId, StorylineKind, Told, check_together,
+    worth_telling,
 };
 pub use template::{Gap, Part, Pick, Template};
 

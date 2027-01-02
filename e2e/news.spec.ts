@@ -65,6 +65,9 @@ test("an article opens from the list, and leads to others", async ({ page }) => 
   const article = main(page).getByRole("article");
   await expect(article).toContainText("Tuesday 9 February");
   await expect(article).toContainText("Capivaras beat Boitatá 2–1 in Cup.");
+  await expect(article).toContainText("Pavio finished 9/2/5.");
+  // spec: NEWS-027
+  await expect(article.locator("p", { hasText: "Pavio" }).locator("img")).toBeVisible();
   // The picture has the sides of the match, where the winner was second.
   await expect(article).toContainText("1–2");
   await expect(article.getByRole("link", { name: "Cup" })).toHaveAttribute(

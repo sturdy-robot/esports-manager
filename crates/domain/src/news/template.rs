@@ -31,6 +31,9 @@ impl Gap {
     /// The role of the player.
     pub const ROLE: Self = Self::plain("role");
 
+    /// What a text about any match can name, because the article has it.
+    pub const IN_ARTICLE: [Self; 4] = [Self::WINNER, Self::LOSER, Self::SCORE, Self::LEAGUE];
+
     /// What any text about a match can name. The ones from the table and the
     /// calendar aren't there for every match.
     pub const OF_MATCH: [Self; 10] = [
@@ -242,6 +245,7 @@ mod tests {
         assert_eq!(template.parts(), parts);
         assert_eq!(template.to_string(), text);
         assert_eq!(template.gaps().collect::<Vec<_>>(), ALL);
+        assert_eq!(ALL.map(Gap::as_str), ["winner", "loser", "score"]);
         let plain = Template::new("No gaps", &[]).unwrap();
         assert_eq!(plain.parts(), [words("No gaps")]);
     }

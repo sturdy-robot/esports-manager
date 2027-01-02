@@ -149,8 +149,37 @@ fn bad_news(texts: &Texts, problem: &BadNews) -> Result<String, TextError> {
                 ("writes", writes.join(", ").into()),
             ],
         ),
-        BadNews::EventWithoutMatch => texts.text("problem-event-without-match", &[]),
-        BadNews::HarshSatire => texts.text("problem-harsh-satire", &[]),
+        BadNews::FactsWithoutMatch => texts.text("problem-facts-without-match", &[]),
+        BadNews::TwoSubjects => texts.text("problem-two-subjects", &[]),
+        BadNews::DetailForAny => texts.text("problem-detail-for-any", &[]),
+        BadNews::SameFact(fact) => {
+            texts.text("problem-same-fact", &[("fact", fact.as_str().into())])
+        }
+        BadNews::NeverTogether(one, other) => texts.text(
+            "problem-never-together",
+            &[
+                ("one", one.as_str().into()),
+                ("other", other.as_str().into()),
+            ],
+        ),
+        BadNews::MissingNames { names, language } => texts.text(
+            "problem-missing-names",
+            &[
+                ("names", names.join(", ").into()),
+                ("language", language.as_str().into()),
+            ],
+        ),
+        BadNews::NoPart { portal, part } => texts.text(
+            "problem-no-part",
+            &[
+                ("portal", portal.as_str().into()),
+                ("part", part.as_str().into()),
+            ],
+        ),
+        BadNews::NoSharedLanguage(portal) => texts.text(
+            "problem-no-shared-language",
+            &[("portal", portal.as_str().into())],
+        ),
         BadNews::Paragraphs { most } => {
             texts.text("problem-paragraphs", &[("most", (*most).into())])
         }
@@ -214,6 +243,9 @@ fn not_allowed(texts: &Texts, rule: Rule, found: &str) -> Result<String, TextErr
         Rule::PortalId => texts.text("problem-portal-id", &[value]),
         Rule::SceneId => texts.text("problem-scene-id", &[value]),
         Rule::StoryId => texts.text("problem-story-id", &[value]),
+        Rule::StorylineId => texts.text("problem-storyline-id", &[value]),
+        Rule::ExcerptId => texts.text("problem-excerpt-id", &[value]),
+        Rule::Amount => texts.text("problem-amount", &[value]),
         Rule::Tag => texts.text("problem-tag", &[value]),
         Rule::Skill { least, most } => texts.text(
             "problem-skill",

@@ -10,8 +10,8 @@ use app::{
 };
 use diesel::prelude::*;
 use domain::{
-    Background, Coach, Date, Effect, Key, Language, LanguageLevel, Match, Morale, Personality,
-    PlayerId, Score, Team, TeamId, TournamentId, Trust,
+    Background, Coach, Date, Effect, Key, Language, LanguageLevel, Match, Morale, Person,
+    Personality, PlayerId, Score, Team, TeamId, TournamentId, Trust,
 };
 use moba::{Player, Role, RoleId};
 
@@ -81,6 +81,14 @@ impl Save for SaveFile {
 
     fn games(&mut self, id: &MatchId) -> Result<GameRecords, BrokenSave> {
         Ok(games::read(&mut self.connection, id)?)
+    }
+
+    fn season_games(
+        &mut self,
+        tournament: &TournamentId,
+        season: u16,
+    ) -> Result<Vec<GameRecords>, BrokenSave> {
+        Ok(games::of_season(&mut self.connection, tournament, season)?)
     }
 
     fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {
@@ -231,6 +239,24 @@ fn pictures_of(
         .select(PictureRow::as_select())
         .load(connection)?;
     rows.into_iter().map(PictureRow::read).collect()
+}
+
+/// Who a player is.
+pub(crate) fn person(
+    connection: &mut SqliteConnection,
+    id: &PlayerId,
+) -> Result<Person, SaveError> {
+    let row: PlayerRow = players::table
+        .find(id.to_string())
+        .select(PlayerRow::as_select())
+        .first(connection)?;
+    let languages: Vec<LanguageRow> = player_languages::table
+        .filter(player_languages::player.eq(&row.id))
+        .select(LanguageRow::as_select())
+        .load(connection)?;
+    let languages = languages.iter().map(LanguageRow::read);
+    let (_, person, _) = row.read(languages.collect::<Result<_, _>>()?)?;
+    Ok(person)
 }
 
 /// What each player of a team speaks, by the player's id.

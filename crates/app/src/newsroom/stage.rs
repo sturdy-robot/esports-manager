@@ -28,14 +28,20 @@ impl StageToday {
     pub(super) fn read(
         save: &mut dyn Save,
         won: &Won<'_>,
+        earlier: &[DayResult],
         today: &[DayResult],
     ) -> Result<Option<Self>, BrokenSave> {
         let id = &won.due.id;
         let Some(kept) = save.tournament(&id.tournament)? else {
             return Ok(None);
         };
-        let before = save.matches(&id.tournament, &id.split)?;
+        let mut before = save.matches(&id.tournament, &id.split)?;
         let after = with_results(&before, id, today);
+        let mut known = before.iter().map(|one| (&one.stage, one.number));
+        // The day's other matches are at the same time, except before a deciding game.
+        if !known.any(|one| one == (&id.stage, id.number)) {
+            before = with_results(&before, id, earlier);
+        }
         let split = kept.tournament.splits.get(&id.split);
         let stage = split.and_then(|split| split.stages.all().get(&id.stage));
         let tables = stage.and_then(|stage| match &stage.play {

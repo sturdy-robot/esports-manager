@@ -4,10 +4,10 @@
 
 //! What the news is made of.
 
-use domain::{About, Headline, Locale, Name, Paragraph, PortalId};
+use domain::{About, Headline, Locale, Name, Paragraph, PortalId, RegionId, StorylineId};
 use serde::Deserialize;
 
-use crate::checked::{Checked, Pairs};
+use crate::checked::{Checked, Pairs, WrittenFact};
 
 /// In `portals`: a site that publishes news.
 #[derive(Debug, Deserialize)]
@@ -19,6 +19,9 @@ pub(crate) struct Portal {
     pub(crate) logo: Option<String>,
     /// The kinds of news it writes, such as `[Results]`.
     pub(crate) writes: Vec<NewsKind>,
+    /// Where its readers are, such as `"region:brazil"`. Without it, they are
+    /// everywhere.
+    pub(crate) region: Option<Checked<RegionId>>,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -42,50 +45,83 @@ pub(crate) struct Scene {
     pub(crate) picture: String,
     /// The kind of news it is for.
     pub(crate) kind: NewsKind,
-    /// The only event it is for. Leave it out if it suits any news of the kind.
-    pub(crate) event: Option<MatchEvent>,
+    /// The facts that it needs, such as `[Upset]`. Leave it out if it suits any
+    /// news of the kind.
+    pub(crate) when: Option<Vec<WrittenFact>>,
+}
+
+/// In `storylines`: what makes a match worth telling.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Storyline {
+    /// How much fans talk about it. The biggest one leads an article.
+    pub(crate) size: Size,
+    /// What has to be true, such as `[LoserHadWon(6), WinnerInLast(2)]`.
+    pub(crate) facts: Vec<WrittenFact>,
+    /// The storylines that it takes the place of when they fit too.
+    pub(crate) before: Option<Vec<Checked<StorylineId>>>,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]
-pub(crate) enum MatchEvent {
-    Upset,
-    WinningStreak,
-    LosingStreak,
-    Leader,
-    Close,
-    Sweep,
-    Win,
+pub(crate) enum Size {
+    Small,
+    Big,
+    Huge,
+    Historic,
 }
 
-/// In `stories`: something that a portal tells.
+/// In `excerpts`: a piece of an article about a match.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Excerpt {
+    /// Who writes it, such as `"portal:menos"`.
+    pub(crate) portal: Checked<PortalId>,
+    /// Where it goes in the article.
+    pub(crate) part: Part,
+    /// The storyline that it tells. Leave it out for one that needs facts, or that
+    /// fits any match.
+    pub(crate) storyline: Option<Checked<StorylineId>>,
+    /// The facts that it needs, such as `[GreatDay]`.
+    pub(crate) when: Option<Vec<WrittenFact>>,
+    /// The facts that it doesn't go with.
+    pub(crate) unless: Option<Vec<WrittenFact>>,
+    /// Whether it is only for a match in which a team of the portal's region beat
+    /// one from elsewhere, or lost to it.
+    pub(crate) side: Option<Side>,
+    /// Whether it is hard on the loser. Without it, it isn't.
+    pub(crate) harsh: Option<bool>,
+    /// Its words in each language, such as `"en"` or `"pt-BR"`. The game fills in
+    /// `{$winner}`, `{$loser}`, `{$score}`, `{$league}` and what its facts have.
+    pub(crate) text: Pairs<Checked<Locale>, String>,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub(crate) enum Part {
+    Title,
+    Summary,
+    Result,
+    Detail,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub(crate) enum Side {
+    Won,
+    Lost,
+}
+
+/// In `stories`: satire, which is about nothing that happened.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Story {
     /// Who tells it, such as `"portal:menos"`.
     pub(crate) portal: Checked<PortalId>,
-    /// When it fits. `Anytime` is for satire, and the others are about a match.
-    pub(crate) when: Occasion,
-    /// Whether it is hard on the loser. Without it, it isn't.
-    pub(crate) harsh: Option<bool>,
     /// Its words in each language, such as `"en"` or `"pt-BR"`. Someone whose
     /// language isn't there reads it in English, or else in the first one.
     pub(crate) text: Pairs<Checked<Locale>, StoryText>,
 }
 
-#[derive(Debug, Clone, Copy, Deserialize)]
-pub(crate) enum Occasion {
-    Upset,
-    WinningStreak,
-    LosingStreak,
-    Leader,
-    Close,
-    Sweep,
-    Win,
-    Anytime,
-}
-
-/// A story in one language. The game fills in `{$winner}`, `{$loser}`,
-/// `{$score}` and `{$league}`, and `{$streak}` in a story about one.
+/// A story in one language. Words such as `{bread/cake}` are alternatives, and
+/// the game picks one.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct StoryText {

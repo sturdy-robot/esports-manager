@@ -175,19 +175,16 @@ pub(super) fn values(
 /// A number with its thousands apart, where the game knows how a language does it.
 fn grouped(number: u32, language: &Locale) -> String {
     let mark = match language.language() {
-        "en" => ",",
-        "pt" => ".",
+        "en" => ',',
+        "pt" => '.',
         _ => return number.to_string(),
     };
-    let mut groups = Vec::new();
-    let mut left = number;
-    while left >= 1000 {
-        groups.push(format!("{:03}", left % 1000));
-        left /= 1000;
-    }
-    groups.push(left.to_string());
-    groups.reverse();
-    groups.join(mark)
+    let digits = number.to_string();
+    let with_marks = digits.char_indices().flat_map(|(place, digit)| {
+        let is_apart = place > 0 && (digits.len() - place).is_multiple_of(3);
+        is_apart.then_some(mark).into_iter().chain([digit])
+    });
+    with_marks.collect()
 }
 
 /// A place in a table, such as `3rd`. A language that the game doesn't know gets

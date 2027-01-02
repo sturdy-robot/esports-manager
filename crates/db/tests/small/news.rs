@@ -6,66 +6,124 @@
 
 use std::collections::BTreeMap;
 
-use app::{News, Svg};
+use app::{News, NewsFact, Svg};
 use domain::{
-    Keyed, Locale, MatchEvent, Name, NewsKind, Occasion, Portal, Scene, Story, StoryText, Template,
+    Excerpt, ExcerptId, Keyed, Locale, Name, NewsKind, Place, Portal, RegionSide, Rule, Scene,
+    SceneId, Size, Story, StoryText, Storyline, StorylineId, Subject, Template,
 };
 
-/// `end` is the last paragraph, and different in each language.
-fn text(words: &str, end: &str, when: Occasion) -> StoryText {
-    let template = || Template::new(words, when.fills()).unwrap();
-    StoryText {
-        headline: template(),
-        summary: template(),
-        body: vec![template(), Template::new(end, &[]).unwrap()],
+fn template(words: &str) -> Template {
+    Template::new(words, &NewsFact::every_gap()).unwrap()
+}
+
+/// The same words in two languages, with the language at the end.
+fn both(words: &str) -> Keyed<Template, Locale> {
+    let texts = ["pt-BR", "en"].map(|code| {
+        let words = template(&format!("{words} {code}"));
+        (Locale::new(code).unwrap(), words)
+    });
+    Keyed::new(texts.into()).unwrap()
+}
+
+fn joke() -> Story {
+    let texts = ["pt-BR", "en"].map(|code| {
+        let text = StoryText {
+            headline: template("Ha"),
+            summary: template("Haha"),
+            body: vec![template("Ha {ha/hi}"), template(code)],
+        };
+        (Locale::new(code).unwrap(), text)
+    });
+    Story {
+        portal: "portal:all".parse().unwrap(),
+        texts: Keyed::new(texts.into()).unwrap(),
     }
 }
 
-/// One story and one scene for each event, a scene for each kind, and a joke.
-pub(crate) fn news() -> News {
-    let story = |id: String, when: Occasion, words: &str| {
-        let texts =
-            ["pt-BR", "en"].map(|code| (Locale::new(code).unwrap(), text(words, code, when)));
-        let story = Story {
-            portal: "portal:all".parse().unwrap(),
-            when,
-            texts: Keyed::new(texts.into()).unwrap(),
-        };
-        (id.parse().unwrap(), story)
-    };
-    let about = MatchEvent::ALL.map(|event| {
-        let when = Occasion::Match {
-            event,
-            is_harsh: event == MatchEvent::Sweep,
-        };
-        story(
-            format!("story:{event:?}").to_lowercase(),
-            when,
-            "{$winner} win",
-        )
-    });
-    let joke = story("story:joke".to_owned(), Occasion::Anytime, "Ha");
-    let drawing = |name: &str| Svg(format!("<svg>{name}</svg>"));
-    let scene = |name: String, scene: Scene| {
+fn fact(name: &str) -> NewsFact {
+    let plain = NewsFact::named(name, None);
+    plain.or_else(|_| NewsFact::named(name, Some(3))).unwrap()
+}
+
+fn drawing(name: &str) -> Svg {
+    Svg(format!("<svg>{name}</svg>"))
+}
+
+/// A scene for each kind and each fact.
+fn scenes() -> BTreeMap<SceneId, (Scene<NewsFact>, Svg)> {
+    let scene = |name: &str, kind: NewsKind, when: Vec<NewsFact>| {
         let name = name.to_lowercase();
-        (
-            format!("scene:{name}").parse().unwrap(),
-            (scene, drawing(&name)),
-        )
+        let id = format!("scene:{name}").parse().unwrap();
+        (id, (Scene { kind, when }, drawing(&name)))
     };
-    let kinds = NewsKind::ALL.map(|kind| scene(format!("{kind:?}"), Scene::Of(kind)));
-    let events = MatchEvent::ALL.map(|event| scene(format!("{event:?}"), Scene::When(event)));
-    let portal = |name: &str| Portal {
+    let kinds = NewsKind::ALL.map(|kind| scene(&format!("{kind:?}"), kind, Vec::new()));
+    let facts = NewsFact::names().map(|name| scene(name, NewsKind::Results, vec![fact(name)]));
+    kinds.into_iter().chain(facts).collect()
+}
+
+fn storylines() -> BTreeMap<StorylineId, Storyline<NewsFact>> {
+    let storyline = |id: &str, size, facts: &[&str], before: &[&str]| {
+        let facts = facts.iter().map(|name| fact(name)).collect();
+        let before = before.iter().map(|id| id.parse().unwrap()).collect();
+        let storyline = Storyline::new(size, facts, before).unwrap();
+        (id.parse().unwrap(), storyline)
+    };
+    let (run, win) = ("storyline:run", "storyline:win");
+    BTreeMap::from([
+        storyline(run, Size::Big, &["WinnerWon", "Sweep"], &[win]),
+        storyline("storyline:upset", Size::Huge, &["Upset"], &[run, win]),
+        storyline(win, Size::Small, &["WinnerFirst"], &[]),
+    ])
+}
+
+/// Every kind of excerpt.
+fn excerpts() -> BTreeMap<ExcerptId, Excerpt<NewsFact>> {
+    let excerpt = |id: &str, place, subject, words: &str| {
+        let is_detail = place == Place::Detail;
+        let unless = is_detail.then(|| fact("Sweep"));
+        let rule = Rule {
+            portal: "portal:all".parse().unwrap(),
+            place,
+            subject,
+            unless: unless.into_iter().collect(),
+            side: match place {
+                Place::Summary => Some(RegionSide::Won),
+                Place::Detail => Some(RegionSide::Lost),
+                Place::Title | Place::Result => None,
+            },
+            is_harsh: is_detail,
+        };
+        let texts = both(words);
+        (id.parse().unwrap(), Excerpt { rule, texts })
+    };
+    let run = Subject::Storyline("storyline:run".parse().unwrap());
+    let great = Subject::Facts(vec![fact("GreatDay"), fact("Comeback")]);
+    let result = "{$winner} {$score} {$loser}";
+    let star = "{$player: O|A} {$role} {$player}";
+    BTreeMap::from([
+        excerpt("excerpt:title", Place::Title, Subject::Any, "{$winner} win"),
+        excerpt("excerpt:summary", Place::Summary, run, "That is {$streak}"),
+        excerpt("excerpt:result", Place::Result, Subject::Any, result),
+        excerpt("excerpt:detail", Place::Detail, great, star),
+    ])
+}
+
+pub(crate) fn news() -> News {
+    let portal = |name: &str, region: Option<&str>| Portal {
         name: Name::new(name).unwrap(),
         writes: NewsKind::ALL.into(),
+        region: region.map(|region| region.parse().unwrap()),
     };
+    let plain = portal("Plain", Some("region:brazil"));
     News {
         portals: BTreeMap::from([
-            ("portal:all".parse().unwrap(), portal("All")),
-            ("portal:plain".parse().unwrap(), portal("Plain")),
+            ("portal:all".parse().unwrap(), portal("All", None)),
+            ("portal:plain".parse().unwrap(), plain),
         ]),
         portal_logos: BTreeMap::from([("portal:all".parse().unwrap(), drawing("all"))]),
-        scenes: kinds.into_iter().chain(events).collect(),
-        stories: about.into_iter().chain([joke]).collect(),
+        scenes: scenes(),
+        storylines: storylines(),
+        excerpts: excerpts(),
+        stories: BTreeMap::from([("story:joke".parse().unwrap(), joke())]),
     }
 }

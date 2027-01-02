@@ -115,6 +115,19 @@ pub(crate) fn league(teams: [&str; 3], times: i64, best_of: i64) -> Tournament {
 
 /// The best team of the first stage waits in the final.
 pub(crate) fn knockout(teams: [&str; 3]) -> Tournament {
+    tournament(teams, vec![split("One", knockout_stages())])
+}
+
+/// A knockout whose two best teams meet again in a last stage.
+pub(crate) fn play_in(teams: [&str; 3]) -> Tournament {
+    let winner = vec![Side::Winner(key("only")), Side::Loser(key("only"))];
+    let only = bracket(vec![("only", "2027-04-03", seed(1), seed(2))], winner);
+    let mut stages = knockout_stages();
+    stages.push(stage("Title", best("final", 2), only));
+    tournament(teams, vec![split("One", stages)])
+}
+
+fn knockout_stages() -> Vec<(Key, Stage)> {
     let (won, lost) = (
         |text| Side::Winner(key(text)),
         |text| Side::Loser(key(text)),
@@ -124,9 +137,8 @@ pub(crate) fn knockout(teams: [&str; 3]) -> Tournament {
         ("last", "2027-03-20", seed(1), won("first")),
     ];
     let ranking = vec![won("last"), lost("last"), lost("first")];
-    let stages = vec![
+    vec![
         stage("All", Entrants::Everyone, round_robin("2027-01-16")),
         stage("Final", best("all", 3), bracket(matches, ranking)),
-    ];
-    tournament(teams, vec![split("One", stages)])
+    ]
 }

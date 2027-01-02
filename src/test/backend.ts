@@ -275,6 +275,7 @@ export function answerCommands(): void {
       case "get_rival_pictures":
         return { "player:zeca": PICTURE };
       case "get_squad_pictures":
+      case "get_article_pictures":
       case "get_offered_pictures":
         return answerPictures();
       case "get_squad":

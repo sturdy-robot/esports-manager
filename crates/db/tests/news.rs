@@ -11,15 +11,17 @@ mod stamp;
 #[cfg(test)]
 mod tamper;
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
 use app::{
-    AboutMatch, Article, BrokenSave, Careers, KeptArticle, NewsArchive, NewsChoices, NotMoved,
-    Save, Step, Timeline,
+    AboutMatch, Article, ArticleContent, BrokenSave, Careers, GenreContent, KeptArticle,
+    MatchArticle, NewsArchive, NewsChoices, NewsFact, NotMoved, Save, Step, Timeline, UsedExcerpt,
+    UsedStoryline, Value,
 };
 use db::Saves;
-use domain::Colour;
+use domain::{Available, Colour, Excerpt, Told};
 use small::{coach, drawn, now, world};
 use stamp::stamp;
 use tamper::tamper;
@@ -44,19 +46,48 @@ fn write(saves: &Saves, articles: Vec<Article>) -> Result<(), NotMoved> {
     saves.advance(&mut |_| Ok(step.take()))
 }
 
+/// An article about a match, with the storylines that it tells.
 #[cfg(test)]
-fn about(streak: Option<u32>) -> Article {
+fn about(storylines: &[(&str, Option<u32>)]) -> Article {
+    let values = [
+        ("player", Value::Player("player:a".parse().unwrap())),
+        ("role", Value::Role("role:mid".parse().unwrap())),
+        ("winner_next", Value::Team("team:us".parse().unwrap())),
+        ("winner_place", Value::Place(3)),
+        ("gold", Value::Number(6200)),
+        ("kda", Value::Text("9/2/5".to_owned())),
+    ];
+    let values = values.map(|(gap, value)| (gap.to_owned(), value));
+    let used = |id: &str, pick, values| UsedExcerpt {
+        id: id.parse().unwrap(),
+        pick,
+        values,
+    };
     Article {
         day: now().today,
-        story: "story:win".parse().unwrap(),
+        portal: "portal:all".parse().unwrap(),
         scene: Some("scene:results".parse().unwrap()),
-        about: Some(AboutMatch {
-            tournament: "tournament:league".parse().unwrap(),
-            winner: "team:them".parse().unwrap(),
-            loser: "team:us".parse().unwrap(),
-            games: (2, 1),
-            is_winner_second: true,
-            streak,
+        content: ArticleContent::Match(MatchArticle {
+            about: AboutMatch {
+                tournament: "tournament:league".parse().unwrap(),
+                winner: "team:them".parse().unwrap(),
+                loser: "team:us".parse().unwrap(),
+                games: (2, 1),
+                is_winner_second: true,
+            },
+            excerpts: vec![
+                used("excerpt:title", u32::MAX, BTreeMap::new()),
+                used("excerpt:result", 0, BTreeMap::new()),
+                used("excerpt:detail", 7, values.into()),
+            ],
+            storylines: storylines
+                .iter()
+                .map(|&(id, run)| UsedStoryline {
+                    id: id.parse().unwrap(),
+                    team: "team:them".parse().unwrap(),
+                    run,
+                })
+                .collect(),
         }),
     }
 }
@@ -65,9 +96,9 @@ fn about(streak: Option<u32>) -> Article {
 fn joke() -> Article {
     Article {
         day: now().today,
-        story: "story:joke".parse().unwrap(),
+        portal: "portal:all".parse().unwrap(),
         scene: None,
-        about: None,
+        content: ArticleContent::Satire("story:joke".parse().unwrap()),
     }
 }
 
@@ -77,16 +108,31 @@ fn a_save_has_its_own_copy_of_the_news() {
     let saves = career(home.path());
     let news = world().news;
     let ask = |saves: &Saves| saves.ask(Save::news_choices).unwrap().unwrap();
-    let choices = NewsChoices {
-        stories: news
-            .stories
+    let of = |excerpt: &Excerpt<NewsFact>| Available {
+        rule: excerpt.rule.clone(),
+        gaps: excerpt
+            .texts
             .iter()
-            .map(|(id, story)| (id.clone(), (story.when, None)))
+            .flat_map(|(_, text)| text.gaps())
             .collect(),
-        scenes: news
-            .scenes
-            .iter()
-            .map(|(id, (scene, _))| (id.clone(), (*scene, None)))
+        last_used: None,
+    };
+    let excerpts = news.excerpts.iter();
+    let scenes = news.scenes.iter();
+    let portals = news.portals.iter();
+    let stories = news.stories.iter();
+    let choices = NewsChoices {
+        portals: portals
+            .map(|(id, portal)| (id.clone(), portal.region.clone()))
+            .collect(),
+        storylines: news.storylines.clone(),
+        told: BTreeMap::new(),
+        excerpts: excerpts.map(|(id, one)| (id.clone(), of(one))).collect(),
+        satire: stories
+            .map(|(id, story)| (id.clone(), (story.portal.clone(), None)))
+            .collect(),
+        scenes: scenes
+            .map(|(id, (scene, _))| (id.clone(), (scene.clone(), None)))
             .collect(),
         last_article: 0,
     };
@@ -94,6 +140,10 @@ fn a_save_has_its_own_copy_of_the_news() {
     for (id, story) in &news.stories {
         let kept = saves.ask(|save| save.story(id)).unwrap().unwrap();
         assert_eq!(kept, *story, "{id}");
+    }
+    for (id, excerpt) in &news.excerpts {
+        let kept = saves.ask(|save| save.excerpt(id)).unwrap().unwrap();
+        assert_eq!(kept, excerpt.texts, "{id}");
     }
     for (id, (_, drawing)) in &news.scenes {
         let kept = saves.ask(|save| save.drawing(id)).unwrap().unwrap();
@@ -121,12 +171,35 @@ fn a_save_keeps_the_colours_of_teams() {
     assert!(broken.detail.contains("red"), "{broken:?}");
 }
 
+#[test]
+fn a_save_knows_who_a_player_is() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = career(home.path());
+    let GenreContent::Moba(content) = world().genre;
+    for (id, player) in &content.players {
+        let kept = saves.ask(|save| NewsArchive::player(save, id)).unwrap();
+        assert_eq!(kept.unwrap(), player.person, "{id}");
+    }
+    let nobody = "player:nobody".parse().unwrap();
+    assert!(
+        saves
+            .ask(|save| NewsArchive::player(save, &nobody))
+            .is_err()
+    );
+}
+
 // spec: NEWS-010
 #[test]
 fn a_save_keeps_its_articles() {
     let home = tempfile::tempdir().unwrap();
     let saves = career(home.path());
-    let written = [about(None), joke(), about(Some(3))];
+    let written = [
+        about(&[("storyline:run", Some(3))]),
+        joke(),
+        about(&[]),
+        about(&[("storyline:run", Some(6))]),
+        about(&[("storyline:upset", None), ("storyline:run", Some(9))]),
+    ];
     write(&saves, written[..2].to_vec()).unwrap();
     write(&saves, written[2..].to_vec()).unwrap();
     drop(saves);
@@ -149,25 +222,32 @@ fn a_save_keeps_its_articles() {
         let articles = saves.ask(|save| save.articles(Some(&portal), 9));
         articles.unwrap().unwrap().len()
     };
-    assert_eq!((of("portal:all"), of("portal:plain")), (3, 0));
+    assert_eq!((of("portal:all"), of("portal:plain")), (5, 0));
 
     let one = |number| saves.ask(|save| save.article(number)).unwrap().unwrap();
     assert_eq!(one(2).as_ref(), Some(&expected[1]));
-    assert_eq!((one(4), one(u32::MAX)), (None, None));
+    assert_eq!((one(6), one(u32::MAX)), (None, None));
 
     let choices = saves.ask(Save::news_choices).unwrap().unwrap();
-    assert_eq!(choices.last_article, 3);
-    let story = |id: &str| choices.stories[&id.parse().unwrap()].1;
-    assert_eq!(
-        (story("story:win"), story("story:joke")),
-        (Some(3), Some(2))
-    );
-    assert_eq!(story("story:upset"), None);
+    assert_eq!(choices.last_article, 5);
+    let excerpt = |id: &str| choices.excerpts[&id.parse().unwrap()].last_used;
+    let used = ["excerpt:title", "excerpt:summary"].map(excerpt);
+    assert_eq!(used, [Some(5), None]);
+    assert_eq!(choices.satire[&"story:joke".parse().unwrap()].1, Some(2));
     let scene = |id: &str| choices.scenes[&id.parse().unwrap()].1;
     assert_eq!(
         (scene("scene:results"), scene("scene:upset")),
-        (Some(3), None)
+        (Some(5), None)
     );
+    let told = |id: &str| {
+        let about = (id.parse().unwrap(), "team:them".parse().unwrap());
+        choices.told.get(&about).copied()
+    };
+    let run = Some(9);
+    assert_eq!(told("storyline:run"), Some(Told { article: 5, run }));
+    let run = None;
+    assert_eq!(told("storyline:upset"), Some(Told { article: 5, run }));
+    assert_eq!(told("storyline:win"), None);
 }
 
 #[test]
@@ -176,48 +256,115 @@ fn an_article_about_nothing_is_not_kept() {
     let saves = career(home.path());
     let unknown = [
         Article {
-            story: "story:nothing".parse().unwrap(),
+            content: ArticleContent::Satire("story:nothing".parse().unwrap()),
             ..joke()
         },
         Article {
             scene: Some("scene:nothing".parse().unwrap()),
             ..joke()
         },
+        about(&[("storyline:nothing", None)]),
     ];
     for article in unknown {
         assert_eq!(write(&saves, vec![article]), Err(NotMoved::Refused));
     }
 }
 
+#[cfg(test)]
+type Ask = fn(&mut db::SaveFile) -> Result<(), BrokenSave>;
+
+/// Breaks a save in each of these ways, and checks that the problem has the value.
+#[cfg(test)]
+fn each_is_named(cases: &[(&str, &str, Ask)]) {
+    for (change, value, ask) in cases {
+        let home = tempfile::tempdir().unwrap();
+        let saves = career(home.path());
+        write(&saves, vec![about(&[("storyline:run", Some(3))])]).unwrap();
+        for file in fs::read_dir(home.path()).unwrap() {
+            let file = file.unwrap().path();
+            if file.extension().is_some_and(|end| end == "sqlite") {
+                tamper(&file, change);
+            }
+        }
+        let broken = saves.ask(*ask).unwrap_err();
+        assert!(broken.detail.contains(value), "{change}: {broken:?}");
+    }
+}
+
 #[test]
-fn damaged_news_is_named() {
-    type Ask = fn(&mut db::SaveFile) -> Result<(), BrokenSave>;
+fn damaged_articles_are_named() {
     let articles: Ask = |save| save.articles(None, 9).map(drop);
     let choices: Ask = |save| save.news_choices().map(drop);
-    let story: Ask = |save| save.story(&"story:win".parse().unwrap()).map(drop);
-    let cases = [
+    each_is_named(&[
         ("UPDATE articles SET day = 'soon'", "soon", articles),
-        ("UPDATE articles SET number = -4", "-4", articles),
         ("UPDATE articles SET won = 999", "999", articles),
-        ("UPDATE articles SET streak = -5", "-5", articles),
+        ("UPDATE article_storylines SET run = -5", "-5", articles),
+        ("UPDATE article_storylines SET run = -5", "-5", choices),
+        ("UPDATE article_excerpts SET pick = -1", "-1", articles),
         (
-            "UPDATE stories SET event = 'rain' WHERE event = 'win'",
+            "UPDATE article_values SET kind = 'rain' WHERE gap = 'kda'",
             "rain",
-            choices,
+            articles,
         ),
         (
-            "UPDATE scenes SET event = 'snow' WHERE event = 'win'",
-            "snow",
-            choices,
+            "UPDATE article_values SET value = 'x' WHERE kind = 'number'",
+            "x",
+            articles,
         ),
+        (
+            "UPDATE article_values SET value = 'y' WHERE kind = 'place'",
+            "y",
+            articles,
+        ),
+    ]);
+}
+
+#[test]
+fn damaged_rules_of_the_news_are_named() {
+    let choices: Ask = |save| save.news_choices().map(drop);
+    each_is_named(&[
+        ("UPDATE scenes SET facts = 'Snow'", "Snow", choices),
         (
             "UPDATE scenes SET kind = 'mud' WHERE kind = 'satire'",
             "mud",
             choices,
         ),
+        ("UPDATE storylines SET size = 'vast'", "vast", choices),
         (
-            "UPDATE story_texts SET headline = '{$who}'",
+            "UPDATE storylines SET facts = 'Sweep LastGame'",
+            "Sweep LastGame",
+            choices,
+        ),
+        ("UPDATE excerpts SET part = 'end'", "end", choices),
+        ("UPDATE excerpts SET side = 'left'", "left", choices),
+        ("UPDATE excerpts SET unless = 'Fog'", "Fog", choices),
+    ]);
+}
+
+#[test]
+fn damaged_words_are_named() {
+    let choices: Ask = |save| save.news_choices().map(drop);
+    let story: Ask = |save| save.story(&"story:joke".parse().unwrap()).map(drop);
+    let excerpt: Ask = |save| save.excerpt(&"excerpt:title".parse().unwrap()).map(drop);
+    each_is_named(&[
+        (
+            "UPDATE excerpt_texts SET words = '{$who}'",
             "{$who}",
+            choices,
+        ),
+        (
+            "UPDATE excerpt_texts SET words = '{$who}'",
+            "{$who}",
+            excerpt,
+        ),
+        (
+            "UPDATE excerpt_texts SET language = 'X' WHERE place = 1",
+            "X",
+            excerpt,
+        ),
+        (
+            "UPDATE story_texts SET headline = '{$winner}'",
+            "{$winner}",
             story,
         ),
         (
@@ -225,18 +372,5 @@ fn damaged_news_is_named() {
             "X",
             story,
         ),
-    ];
-    for (change, value, ask) in cases {
-        let home = tempfile::tempdir().unwrap();
-        let saves = career(home.path());
-        write(&saves, vec![about(Some(3))]).unwrap();
-        for file in fs::read_dir(home.path()).unwrap() {
-            let file = file.unwrap().path();
-            if file.extension().is_some_and(|end| end == "sqlite") {
-                tamper(&file, change);
-            }
-        }
-        let broken = saves.ask(ask).unwrap_err();
-        assert!(broken.detail.contains(value), "{change}: {broken:?}");
-    }
+    ]);
 }

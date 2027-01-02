@@ -4,7 +4,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { commands } from "../bindings";
-import { MATCHES } from "../lib/careerQueries";
+import { MATCHES, NEWS_ARTICLES } from "../lib/careerQueries";
 
 /** The address of each picture, by the player's id. */
 type Pictures = Readonly<Record<string, string>>;
@@ -38,6 +38,15 @@ export function useRivalPictures(): WithPictures {
   const { data, isPending } = useQuery({
     queryKey: [MATCHES, "pictures"],
     queryFn: () => commands.getRivalPictures(),
+  });
+  return join(data, isPending);
+}
+
+/** The pictures of the players that an article can name. */
+export function useArticlePictures(number: number): WithPictures {
+  const { data, isPending } = useQuery({
+    queryKey: [NEWS_ARTICLES, "pictures", number],
+    queryFn: () => commands.getArticlePictures(number),
   });
   return join(data, isPending);
 }

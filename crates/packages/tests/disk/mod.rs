@@ -8,7 +8,8 @@ use std::fs;
 use std::io::Cursor;
 use std::path::PathBuf;
 
-use app::{Problem, World, WorldSource};
+use app::{NewsFact, Problem, World, WorldSource};
+use domain::Locale;
 use packages::Folders;
 use tempfile::TempDir;
 
@@ -60,6 +61,14 @@ pub(crate) fn needs_base(version: &str) -> String {
         "genre: Moba,",
         &format!("genre: Moba,\n  needs: {{\"package:base\": \"{version}\"}},"),
     )
+}
+
+pub(crate) fn locale(code: &str) -> Locale {
+    Locale::new(code).unwrap()
+}
+
+pub(crate) fn fact(name: &str, number: Option<i64>) -> NewsFact {
+    NewsFact::named(name, number).unwrap()
 }
 
 /// The file of a black picture.

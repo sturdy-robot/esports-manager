@@ -90,7 +90,7 @@ pub fn role_words(role: &RoleId, language: &str) -> Option<[&'static str; 2]> {
 mod tests {
     use domain::{Name, Skill};
 
-    use super::{Role, Weights};
+    use super::{Role, Weights, role_words};
     use crate::Skills;
 
     fn role(weights: Skills<u8>) -> Role {
@@ -103,6 +103,24 @@ mod tests {
 
     fn skill(value: i64) -> Skill {
         Skill::new(value).unwrap()
+    }
+
+    #[test]
+    fn a_role_has_its_own_words_in_a_language() {
+        let words = |role: &str, language| {
+            let role = format!("role:{role}").parse().unwrap();
+            role_words(&role, language).map(|[man, woman]| (man, woman))
+        };
+        let same = |word| Some((word, word));
+        assert_eq!(words("jungle", "pt"), Some(("caçador", "caçadora")));
+        assert_eq!(words("bot", "pt"), Some(("atirador", "atiradora")));
+        assert_eq!(words("support", "pt"), same("suporte"));
+        for language in ["en", "ko"] {
+            assert_eq!(words("jungle", language), same("jungler"));
+            assert_eq!(words("bot", language), same("bot laner"));
+            assert_eq!(words("support", language), same("support"));
+        }
+        assert_eq!(words("coach", "en"), None);
     }
 
     #[test]

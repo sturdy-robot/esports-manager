@@ -58,6 +58,8 @@ export const commands = {
 	playMatch: (options?: InvokeOptions) => __TAURI_INVOKE<null>("play_match", undefined, options),
 	/** One article in this language, or nothing if the career doesn't have it. */
 	getArticle: (number: number, language: string, options?: InvokeOptions) => __TAURI_INVOKE<ArticlePage | null>("get_article", { number, language }, options),
+	/** The pictures of the players that an article can name. Nothing outside a career. */
+	getArticlePictures: (number: number, options?: InvokeOptions) => __TAURI_INVOKE<{ [key in string]: string } | null>("get_article_pictures", { number }, options),
 	/**
 	 * The newest articles in this language, such as `pt-BR`, at most this many.
 	 * Nothing outside a career.
@@ -212,6 +214,14 @@ export type ArticlePage = {
 	body: Word[][],
 	/**  The newest articles of the same portal, without this one. */
 	more: ArticleCard[],
+};
+
+/**  What an article needs to mention a player. */
+export type ArticlePlayer = {
+	/**  Their id, such as `player:pavio`. */
+	id: string,
+	/**  The name everyone knows them by. */
+	nickname: string,
 };
 
 /**  The match that an article is about. */
@@ -1284,11 +1294,13 @@ export type UnreadableSave = {
 /**  A piece of a paragraph. */
 export type Word = 
 /**  Words to show as they are. */
-({ text: string }) & { team?: never; tournament?: never } | 
+({ text: string }) & { player?: never; team?: never; tournament?: never } | 
 /**  A team, which leads to its page. */
-({ team: TeamSummary }) & { text?: never; tournament?: never } | 
+({ team: TeamSummary }) & { player?: never; text?: never; tournament?: never } | 
 /**  A tournament, which leads to its page. */
-({ tournament: TournamentSummary }) & { team?: never; text?: never };
+({ tournament: TournamentSummary }) & { player?: never; team?: never; text?: never } | 
+/**  A player. */
+({ player: ArticlePlayer }) & { team?: never; text?: never; tournament?: never };
 
 /**  A package that a career was made from. The career doesn't need it any more. */
 export type WorldPart = {

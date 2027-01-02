@@ -53,6 +53,11 @@ mod tests {
     use super::Mark;
 
     #[test]
+    fn a_mark_has_a_distance_from_the_worst() {
+        assert_eq!(Mark::ALL.map(Mark::step), [0, 1, 2, 3, 4, 5]);
+    }
+
+    #[test]
     fn several_games_have_one_mark() {
         use Mark::{Awesome, Bad, Excellent, Good, Terrible};
         assert_eq!(Mark::average(&[]), None);

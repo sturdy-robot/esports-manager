@@ -170,6 +170,11 @@ fn a_longer_match_has_a_course() {
     assert!(with(3, 0, 0).has(TeamFact::Sweep) && !with(3, 0, 0).has(TeamFact::LastGame));
     assert!(with(5, 2, 2).has(TeamFact::LastGame) && !with(5, 1, 1).has(TeamFact::LastGame));
     assert!(!with(5, 1, 1).has(TeamFact::Sweep));
+    for (games, is_one) in [(1, true), (3, false), (5, false)] {
+        let of = with(games, 0, 0);
+        assert_eq!(of.has(TeamFact::OneGame), is_one, "{games}");
+        assert_eq!(of.has(TeamFact::Series), !is_one, "{games}");
+    }
     let led = |number| TeamFact::LoserLed(count(number));
     assert!(with(5, 2, 2).has(led(2)) && !with(5, 2, 1).has(led(2)));
 }

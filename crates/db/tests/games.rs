@@ -95,9 +95,14 @@ fn games() -> Vec<GameRecord> {
 
 #[cfg(test)]
 fn keep(saves: &Saves, games: &[GameRecord]) {
+    keep_at(saves, first_match(), games);
+}
+
+#[cfg(test)]
+fn keep_at(saves: &Saves, id: MatchId, games: &[GameRecord]) {
     let mut steps = vec![Step {
         results: vec![PlayedMatch {
-            id: first_match(),
+            id,
             score: Score::new(BestOf::new(3).unwrap(), 2, 1).unwrap(),
             games: GameRecords::Moba(games.to_vec()),
         }],
@@ -134,6 +139,29 @@ fn a_save_keeps_what_happened_in_each_game() {
         },
     ];
     assert!(others.into_iter().all(|id| read(id).is_empty()));
+}
+
+#[test]
+fn a_season_has_the_games_of_each_match() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = career(home.path());
+    let read = |tournament: &str, season| {
+        let tournament = tournament.parse().unwrap();
+        let games = saves.ask(|save| save.season_games(&tournament, season));
+        games.unwrap().unwrap()
+    };
+    assert_eq!(read("tournament:league", 1), []);
+    let second = MatchId {
+        number: 2,
+        ..first_match()
+    };
+    // The later match was written first.
+    keep_at(&saves, second, &games()[1..]);
+    keep(&saves, &games());
+    let expected = [games(), games()[1..].to_vec()].map(GameRecords::Moba);
+    assert_eq!(read("tournament:league", 1), expected);
+    assert_eq!(read("tournament:league", 2), []);
+    assert_eq!(read("tournament:event", 1), []);
 }
 
 #[test]

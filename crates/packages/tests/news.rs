@@ -2,36 +2,62 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Reads portals, scenes and stories from real files, right and wrong ones.
+//! Reads the parts of the news from real files, right and wrong ones.
 
 #[cfg(test)]
 #[expect(dead_code, reason = "each test file uses a part of it")]
 mod disk;
 
-use app::{BadNews, BadPicture, Place, Problem, Reason, Rule, Svg};
-use domain::{Colour, Locale, MatchEvent, NewsKind, Occasion, Scene, WordGender};
+use app::{BadNews, BadPicture, NewsFact, Place, Problem, Reason, Rule, Svg};
+use domain::{Colour, Gap, NewsKind, Place as Part, RegionSide, Size, Subject, WordGender};
 
-use disk::{Disk, TEAM, needs_base, one, pixels};
+use disk::{Disk, TEAM, fact, locale, needs_base, one, pixels};
 
 const FILE: &str = "base/news.ron";
 
 /// Its lines start at 1, so a test can count them.
 const NEWS: &str = r#"(
-  portals: {"portal:menos": (name: "Menos", logo: "logo.svg", writes: [Results, Awards])},
+  portals: {"portal:menos": (name: "Menos", logo: "logo.svg", writes: [Results, Satire])},
   scenes: {
     "scene:arena": (picture: "arena.svg", kind: Results),
-    "scene:upset": (picture: "arena.svg", kind: Results, event: Upset),
+    "scene:upset": (picture: "arena.svg", kind: Results, when: [Upset]),
   },
-  stories: {"story:again": (
+  storylines: {
+    "storyline:again": (size: Big, facts: [WinnerWon(3), Sweep]),
+    "storyline:upset_again": (size: Huge, facts: [Upset], before: ["storyline:again"]),
+  },
+  excerpts: {
+    "excerpt:title": (portal: "portal:menos", part: Title, text: {"en": "{$winner} win"}),
+    "excerpt:summary": (portal: "portal:menos", part: Summary, text: {"en": "It was {$score}."}),
+    "excerpt:result": (
+      portal: "portal:menos",
+      part: Result,
+      text: {
+        "pt-BR": "{O|A $winner} ganhou {do|da $loser} por {$score}.",
+        "en": "{$winner} {beat/saw off} {$loser} {$score}.",
+      },
+    ),
+    "excerpt:again": (
+      portal: "portal:menos",
+      part: Detail,
+      storyline: "storyline:again",
+      text: {"en": "That is {$streak} in a row."},
+    ),
+    "excerpt:star": (
+      portal: "portal:menos",
+      part: Detail,
+      when: [GreatDay],
+      unless: [WonAlone],
+      side: Won,
+      harsh: true,
+      text: {"en": "{$player} finished {$kda}."},
+    ),
+  },
+  stories: {"story:duck": (
     portal: "portal:menos",
-    when: WinningStreak,
     text: {
-      "pt-BR": (
-        headline: "{$winner} de novo",
-        summary: "Já são {$streak}.",
-        body: ["{$loser} perdeu.", "Fim."],
-      ),
-      "en": (headline: "{$winner} again", summary: "That is {$streak}.", body: ["{$score}."]),
+      "pt-BR": (headline: "Pato assina", summary: "Por pão.", body: ["Ele veio.", "Fim."]),
+      "en": (headline: "Duck signs", summary: "For bread.", body: ["It {came/swam}."]),
     },
   )},
 )"#;
@@ -61,68 +87,259 @@ fn a_package_says_what_the_news_is_made_of() {
     let menos = "portal:menos".parse().unwrap();
     let portal = &news.portals[&menos];
     assert_eq!(portal.name.to_string(), "Menos");
-    let writes = [NewsKind::Results, NewsKind::Awards];
+    let writes = [NewsKind::Results, NewsKind::Satire];
     assert_eq!(portal.writes, writes.into());
+    assert_eq!(portal.region, None);
     assert_eq!(news.portal_logos[&menos], Svg(DRAWING.to_owned()));
 
-    let scenes: Vec<Scene> = news.scenes.values().map(|(scene, _)| *scene).collect();
-    let expected = [Scene::Of(NewsKind::Results), Scene::When(MatchEvent::Upset)];
-    assert_eq!(scenes, expected);
+    let scenes: Vec<_> = news.scenes.values().map(|(scene, _)| scene).collect();
+    assert!(scenes.iter().all(|scene| scene.kind == NewsKind::Results));
+    let when: Vec<_> = scenes.iter().map(|scene| scene.when.clone()).collect();
+    assert_eq!(when, [vec![], vec![fact("Upset", None)]]);
 
-    let story = &news.stories[&"story:again".parse().unwrap()];
-    let event = MatchEvent::WinningStreak;
-    let is_harsh = false;
-    assert_eq!(story.when, Occasion::Match { event, is_harsh });
+    let story = &news.stories[&"story:duck".parse().unwrap()];
     let languages: Vec<String> = story
         .texts
         .iter()
         .map(|(code, _)| code.to_string())
         .collect();
     assert_eq!(languages, ["pt-BR", "en"]);
-    let text = story.texts.get(&Locale::new("pt-BR").unwrap()).unwrap();
-    assert_eq!(text.headline.to_string(), "{$winner} de novo");
-    assert_eq!(text.summary.to_string(), "Já são {$streak}.");
+    let text = story.texts.get(&locale("pt-BR")).unwrap();
+    assert_eq!(text.headline.to_string(), "Pato assina");
+    assert_eq!(text.summary.to_string(), "Por pão.");
     let body: Vec<String> = text.body.iter().map(ToString::to_string).collect();
-    assert_eq!(body, ["{$loser} perdeu.", "Fim."]);
+    assert_eq!(body, ["Ele veio.", "Fim."]);
+}
+
+#[test]
+fn a_package_has_excerpts() {
+    let news = with(NEWS).load(&["base"]).unwrap().news;
+    let excerpt = |id: &str| &news.excerpts[&format!("excerpt:{id}").parse().unwrap()];
+    let places = ["title", "summary", "result", "again"].map(|id| excerpt(id).rule.place);
+    assert_eq!(places, Part::ALL);
+
+    let result = excerpt("result");
+    assert_eq!(result.rule.portal, "portal:menos".parse().unwrap());
+    assert!(result.rule.is_for_any());
+    let text = result.texts.get(&locale("pt-BR")).unwrap();
+    let gaps = [Gap::WINNER, Gap::WINNER, Gap::LOSER, Gap::LOSER, Gap::SCORE];
+    assert_eq!(text.gaps().collect::<Vec<_>>(), gaps);
+
+    let again = Subject::Storyline("storyline:again".parse().unwrap());
+    assert_eq!(excerpt("again").rule.subject, again);
+
+    let star = &excerpt("star").rule;
+    assert_eq!(star.subject, Subject::Facts(vec![fact("GreatDay", None)]));
+    assert_eq!(star.unless, [fact("WonAlone", None)]);
+    assert_eq!((star.side, star.is_harsh), (Some(RegionSide::Won), true));
+    let lost = NEWS.replace("side: Won", "side: Lost");
+    let news = with(&lost).load(&["base"]).unwrap().news;
+    let star = &news.excerpts[&"excerpt:star".parse().unwrap()].rule;
+    assert_eq!(star.side, Some(RegionSide::Lost));
+}
+
+// spec: STRY-006
+#[test]
+fn a_mod_can_add_a_storyline() {
+    let storyline = r#"(size: Small, facts: [Comeback(3000)], before: ["storyline:again"])"#;
+    let world = with(NEWS)
+        .write("mod/manifest.ron", needs_base("1.0.0"))
+        .write("mod/gold.ron", one("storyline:gold", storyline))
+        .load(&["base", "mod"])
+        .unwrap();
+    let storylines = &world.news.storylines;
+    let of = |id: &str| &storylines[&format!("storyline:{id}").parse().unwrap()];
+    assert_eq!(of("gold").size(), Size::Small);
+    assert_eq!(of("gold").facts(), [fact("Comeback", Some(3000))]);
+    let before = ["storyline:again".parse().unwrap()];
+    assert_eq!(*of("gold").before(), before.into());
+    assert_eq!(of("again").size(), Size::Big);
+    let again = [fact("WinnerWon", Some(3)), fact("Sweep", None)];
+    assert_eq!(of("again").facts(), again);
+    assert_eq!(of("upset_again").size(), Size::Huge);
 }
 
 #[test]
 fn every_word_of_the_format_is_read() {
     let kinds = NewsKind::ALL.map(|kind| format!("{kind:?}"));
-    let all = NEWS.replace("[Results, Awards]", &format!("[{}]", kinds.join(", ")));
+    let all = NEWS.replace("[Results, Satire]", &format!("[{}]", kinds.join(", ")));
     let news = with(&all).load(&["base"]).unwrap().news;
     let portal = news.portals.into_values().next().unwrap();
     assert_eq!(portal.writes, NewsKind::ALL.into());
 
-    for event in MatchEvent::ALL {
-        let text = NEWS
-            .replace("WinningStreak", &format!("{event:?}, harsh: true"))
-            .replace("event: Upset", &format!("event: {event:?}"))
-            .replace("{$streak}", "x");
+    for name in NewsFact::names() {
+        let plain = NewsFact::named(name, None).map(|fact| (name.to_owned(), fact));
+        let (written, fact) = plain.unwrap_or_else(|_| (format!("{name}(7)"), fact(name, Some(7))));
+        let text = NEWS.replace("when: [Upset]", &format!("when: [{written}]"));
         let news = with(&text).load(&["base"]).unwrap().news;
-        let story = news.stories.into_values().next().unwrap();
-        let is_harsh = true;
-        assert_eq!(story.when, Occasion::Match { event, is_harsh });
-        let scene = &news.scenes[&"scene:upset".parse().unwrap()];
-        assert_eq!(scene.0, Scene::When(event));
+        let (scene, _) = &news.scenes[&"scene:upset".parse().unwrap()];
+        assert_eq!(scene.when, [fact], "{written}");
     }
 }
 
+// spec: PKGE-038
 #[test]
-fn satire_needs_nothing_to_happen() {
-    let satire = NEWS
-        .replace("[Results, Awards]", "[Satire]")
-        .replace("WinningStreak", "Anytime");
-    let gaps = ["{$winner}", "{$loser}", "{$score}", "{$streak}"];
-    let satire = gaps.iter().fold(satire, |text, gap| text.replace(gap, "x"));
-    let news = with(&satire).load(&["base"]).unwrap().news;
-    let story = news.stories.into_values().next().unwrap();
-    assert_eq!(story.when, Occasion::Anytime);
+fn a_fact_that_does_not_exist_is_named() {
+    let problem = wrong("when: [Upset]", "when: [Upsett]");
+    assert_eq!(problem.place.map(|place| place.line), Some(5));
+    assert_eq!(problem.field.as_deref(), Some("when[0]"));
+    let Reason::UnknownOption { found, known } = problem.reason else {
+        panic!("{:?}", problem.reason);
+    };
+    assert_eq!(found, "Upsett");
+    assert_eq!(known, NewsFact::names().collect::<Vec<_>>());
 
-    let harsh = satire.replace("Anytime", "Anytime, harsh: true");
-    let problem = with(&harsh).problem();
-    assert_eq!(problem.field.as_deref(), Some("harsh"));
-    assert_eq!(problem.reason, Reason::News(BadNews::HarshSatire));
+    let number = |written: &str| wrong("WinnerWon(3)", written).reason;
+    let refused = |rule, found: &str| Reason::NotAllowed {
+        rule,
+        found: found.to_owned(),
+    };
+    let count = Rule::Count { least: 1, most: 64 };
+    assert_eq!(number("WinnerWon(0)"), refused(count, "0"));
+    assert_eq!(number("WinnerWon(65)"), refused(count, "65"));
+    assert_eq!(number("Comeback(0)"), refused(Rule::Amount, "0"));
+    assert_eq!(number("Comeback(-5)"), refused(Rule::Amount, "-5"));
+    // A number is missing, and one is too many.
+    assert!(matches!(
+        number("WinnerWon"),
+        Reason::WrongType(_) | Reason::Grammar(_)
+    ));
+    assert!(matches!(
+        number("Upset(3)"),
+        Reason::WrongType(_) | Reason::Grammar(_)
+    ));
+}
+
+// spec: STRY-007
+#[test]
+fn facts_have_to_go_together() {
+    let never = |one: &str, other: &str| {
+        Reason::News(BadNews::NeverTogether(one.to_owned(), other.to_owned()))
+    };
+    let facts = "facts: [WinnerWon(3), Sweep]";
+    let wrong_facts = |written: &str| wrong(facts, &format!("facts: [{written}]")).reason;
+    assert_eq!(wrong_facts("Sweep, LastGame"), never("Sweep", "LastGame"));
+    assert_eq!(wrong_facts("LastGame, Sweep"), never("LastGame", "Sweep"));
+    let twice = Reason::News(BadNews::SameFact("WinnerWon(3)".to_owned()));
+    assert_eq!(wrong_facts("WinnerWon(3), WinnerWon(5)"), twice);
+    assert_eq!(wrong_facts(""), Reason::Empty);
+
+    let scene = wrong("when: [Upset]", "when: [Sweep, LastGame]");
+    assert_eq!(scene.reason, never("Sweep", "LastGame"));
+    let excerpt = wrong("when: [GreatDay]", "when: []");
+    assert_eq!(excerpt.field.as_deref(), Some("when"));
+    assert_eq!(excerpt.reason, Reason::Empty);
+}
+
+#[test]
+fn an_excerpt_is_about_one_thing() {
+    let both = wrong(
+        "when: [GreatDay],",
+        "when: [GreatDay], storyline: \"storyline:again\",",
+    );
+    assert_eq!(both.field.as_deref(), Some("when"));
+    assert_eq!(both.reason, Reason::News(BadNews::TwoSubjects));
+
+    let neither = wrong("      storyline: \"storyline:again\",\n", "");
+    assert_eq!(neither.field.as_deref(), Some("part"));
+    assert_eq!(neither.reason, Reason::News(BadNews::DetailForAny));
+}
+
+#[test]
+fn the_news_only_mentions_what_is_there() {
+    let missing = |good: &str, bad: &str, id: &str| {
+        let problem = wrong(good, bad);
+        assert_eq!(problem.reason, Reason::NoSuchThing(id.to_owned()));
+        problem.field.unwrap()
+    };
+    let field = missing(
+        "storyline: \"storyline:again\"",
+        "storyline: \"storyline:x\"",
+        "storyline:x",
+    );
+    assert_eq!(field, "storyline");
+    let field = missing(
+        "before: [\"storyline:again\"]",
+        "before: [\"storyline:x\"]",
+        "storyline:x",
+    );
+    assert_eq!(field, "before");
+    let writes = "writes: [Results, Satire]";
+    let region = |id: &str| format!("{writes}, region: \"{id}\"");
+    let field = missing(writes, &region("region:mars"), "region:mars");
+    assert_eq!(field, "region");
+    let story = "(\n    portal: \"portal:menos\"";
+    let field = missing(story, &story.replace("menos", "mais"), "portal:mais");
+    assert_eq!(field, "portal");
+
+    let news = with(&NEWS.replace(writes, &region("region:brazil")));
+    let news = news.load(&["base"]).unwrap().news;
+    let portal = news.portals.into_values().next().unwrap();
+    assert_eq!(portal.region, Some("region:brazil".parse().unwrap()));
+}
+
+// spec: PKGE-035
+#[test]
+fn a_result_says_who_beat_whom() {
+    let problem = wrong(
+        "{$winner} {beat/saw off} {$loser} {$score}.",
+        "{$winner} won.",
+    );
+    assert_eq!(problem.field.as_deref(), Some("text.en"));
+    let names = vec!["{$loser}".to_owned(), "{$score}".to_owned()];
+    let language = "en".to_owned();
+    let reason = BadNews::MissingNames { names, language };
+    assert_eq!(problem.reason, Reason::News(reason));
+}
+
+// spec: PKGE-036
+#[test]
+fn a_portal_can_write_about_every_match() {
+    for (place, excerpt) in [
+        ("Title", "title"),
+        ("Summary", "summary"),
+        ("Result", "result"),
+    ] {
+        let only_upsets = NEWS.replace(
+            &format!("part: {place},"),
+            &format!("part: {place}, when: [Upset],"),
+        );
+        let problem = with(&only_upsets).problem();
+        let reason = BadNews::NoPart {
+            portal: "portal:menos".to_owned(),
+            part: place.to_owned(),
+        };
+        assert_eq!(problem.reason, Reason::News(reason), "{excerpt}");
+        assert_eq!(problem.place.map(|place| place.line), Some(2));
+    }
+
+    // Nobody has a next match after a final.
+    let only_next = NEWS.replace("part: Title,", "part: Title, when: [Upset],");
+    let next = r#"(portal: "portal:menos", part: Title, text: {"en": "{$winner} now face {$winner_next}"})"#;
+    let problem = with(&only_next)
+        .write("base/next.ron", one("excerpt:next", next))
+        .problem();
+    let reason = BadNews::NoPart {
+        portal: "portal:menos".to_owned(),
+        part: "Title".to_owned(),
+    };
+    assert_eq!(problem.reason, Reason::News(reason));
+
+    // A portal that only jokes needs none of them.
+    let start = NEWS.find("  excerpts: {").unwrap();
+    let end = NEWS.find("  stories: {").unwrap();
+    let joker = format!("{}{}", &NEWS[..start], &NEWS[end..]);
+    assert!(with(&joker).load(&["base"]).is_ok());
+}
+
+// spec: PKGE-037
+#[test]
+fn the_excerpts_of_a_portal_share_a_language() {
+    let korean = NEWS.replace(r#""en": "{$winner} win""#, r#""ko": "{$winner}""#);
+    let problem = with(&korean).problem();
+    let reason = BadNews::NoSharedLanguage("portal:menos".to_owned());
+    assert_eq!(problem.reason, Reason::News(reason));
+    assert_eq!(problem.place.map(|place| place.line), Some(2));
 }
 
 // spec: PKGE-028
@@ -160,9 +377,9 @@ fn a_team_has_a_gender_in_each_language() {
 
 // spec: PKGE-033
 #[test]
-fn a_story_can_follow_the_gender_of_a_name() {
-    let good = "{$winner} de novo";
-    for text in ["{O|A $winner} de novo", "{$winner: Cansado|Cansada}"] {
+fn an_excerpt_can_follow_the_gender_of_a_name() {
+    let good = "{$winner} win";
+    for text in ["{O|A $winner} win", "{$winner: Cansado|Cansada}"] {
         let news = NEWS.replace(good, text);
         assert!(with(&news).load(&["base"]).is_ok(), "{text}");
     }
@@ -202,67 +419,69 @@ fn a_mod_can_add_a_scene() {
         .unwrap();
     assert_eq!(world.news.scenes.len(), 3);
     let (scene, _) = &world.news.scenes[&"scene:bus".parse().unwrap()];
-    assert_eq!(*scene, Scene::Of(NewsKind::Transfers));
+    assert_eq!((scene.kind, scene.when.len()), (NewsKind::Transfers, 0));
 }
 
 // spec: PKGE-030
 #[test]
 fn a_gap_that_the_game_cannot_fill_is_named() {
-    let problem = wrong("{$winner} de novo", "é {$winer} de novo");
+    let problem = wrong("{$winner} win", "So {$winer} win");
     assert_eq!(problem.file, FILE);
-    assert_eq!(problem.place, Some(at(12, 22)));
-    assert_eq!(problem.field.as_deref(), Some("text.pt-BR.headline"));
-    let gaps = [
-        "{$winner}",
-        "{$loser}",
-        "{$score}",
-        "{$league}",
-        "{$streak}",
-    ];
-    let unknown = |found: &str, known: &[&str]| Reason::UnknownOption {
+    assert_eq!(problem.place, Some(at(12, 77)));
+    assert_eq!(problem.field.as_deref(), Some("text.en"));
+    let unknown = |found: &str, facts: &[NewsFact]| Reason::UnknownOption {
         found: found.to_owned(),
-        known: known.iter().map(|gap| (*gap).to_owned()).collect(),
+        known: NewsFact::gaps_of(facts)
+            .iter()
+            .map(ToString::to_string)
+            .collect(),
     };
-    assert_eq!(problem.reason, unknown("{$winer}", &gaps));
+    assert_eq!(problem.reason, unknown("{$winer}", &[]));
 
-    // Only a story about a streak knows how long it is.
-    let problems = with(&NEWS.replace("WinningStreak", "Win")).problems(&["base"]);
-    let fields: Vec<&str> = problems
-        .iter()
-        .filter_map(|one| one.field.as_deref())
-        .collect();
-    assert_eq!(fields, ["text.pt-BR.summary"]);
-    assert_eq!(problems[0].reason, unknown("{$streak}", &gaps[..4]));
+    // Only an excerpt about a streak knows how long it is.
+    let streak = wrong("WinnerWon(3), Sweep", "Sweep");
+    assert_eq!(streak.field.as_deref(), Some("text.en"));
+    assert_eq!(streak.place.map(|place| place.line), Some(26));
+    assert_eq!(streak.reason, unknown("{$streak}", &[fact("Sweep", None)]));
+    let player = wrong("when: [GreatDay]", "when: [Upset]");
+    assert_eq!(player.reason, unknown("{$player}", &[fact("Upset", None)]));
+
+    // A story is about nothing that happened.
+    let story = wrong("For bread.", "For {$winner}.");
+    let (found, known) = ("{$winner}".to_owned(), Vec::new());
+    assert_eq!(story.reason, Reason::UnknownOption { found, known });
+    assert_eq!(story.field.as_deref(), Some("text.en.summary"));
 
     // The file has the brace in another way, so nobody knows its line.
-    let hidden = wrong("Fim.", r"Fim \u{7D}");
-    assert_eq!(hidden.reason, unknown("}", &gaps));
+    let hidden = wrong("It was {$score}.", r"It was it \u{7D}");
+    assert_eq!(hidden.place, None);
+    assert_eq!(hidden.reason, unknown("}", &[]));
 }
 
 // spec: PKGE-031
 #[test]
-fn a_portal_only_tells_its_kinds_of_news() {
-    let problem = wrong("[Results, Awards]", "[Transfers, Awards]");
-    assert_eq!(problem.place, Some(at(8, 13)));
-    assert_eq!(problem.field.as_deref(), Some("portal"));
-    let reason = BadNews::OtherPortal {
-        portal: "portal:menos".to_owned(),
-        kind: "Results".to_owned(),
-        writes: vec!["Transfers".to_owned(), "Awards".to_owned()],
+fn a_portal_only_writes_its_kinds_of_news() {
+    let other = |kind: &str, writes: &str| {
+        Reason::News(BadNews::OtherPortal {
+            portal: "portal:menos".to_owned(),
+            kind: kind.to_owned(),
+            writes: vec![writes.to_owned()],
+        })
     };
-    assert_eq!(problem.reason, Reason::News(reason));
+    let story = wrong("[Results, Satire]", "[Results]");
+    assert_eq!(story.place, Some(at(39, 13)));
+    assert_eq!(story.field.as_deref(), Some("portal"));
+    assert_eq!(story.reason, other("Satire", "Results"));
 
-    let nobody = wrong(
-        "    portal: \"portal:menos\"",
-        "    portal: \"portal:mais\"",
-    );
-    let missing = Reason::NoSuchThing("portal:mais".to_owned());
-    assert_eq!((nobody.place, nobody.reason), (Some(at(8, 13)), missing));
+    let problems = with(&NEWS.replace("[Results, Satire]", "[Satire]")).problems(&["base"]);
+    assert_eq!(problems.len(), 5);
+    let reason = other("Results", "Satire");
+    assert!(problems.iter().all(|problem| problem.reason == reason));
 }
 
 #[test]
 fn a_story_has_words() {
-    let start = NEWS.find("    text: {").unwrap();
+    let start = NEWS.find("    text: {\n      \"pt-BR\": (").unwrap();
     let silent = format!("{}    text: {{}},\n  )}},\n)", &NEWS[..start]);
     let problem = with(&silent).problem();
     assert_eq!(problem.field.as_deref(), Some("text"));
@@ -273,24 +492,27 @@ fn a_story_has_words() {
     assert_eq!(twice.reason, Reason::Repeated("pt-BR".to_owned()));
 
     let too_many = Reason::News(BadNews::Paragraphs { most: 5 });
-    let none = wrong("[\"{$score}.\"]", "[]");
+    let none = wrong("[\"It {came/swam}.\"]", "[]");
     assert_eq!(none.field.as_deref(), Some("text.en.body"));
     assert_eq!(none.reason, too_many);
     let paragraphs = |count| format!("[{}]", vec!["\"x\""; count].join(", "));
-    let long = NEWS.replace("[\"{$score}.\"]", &paragraphs(5));
+    let long = NEWS.replace("[\"It {came/swam}.\"]", &paragraphs(5));
     assert!(with(&long).load(&["base"]).is_ok());
-    assert_eq!(wrong("[\"{$score}.\"]", &paragraphs(6)).reason, too_many);
+    assert_eq!(
+        wrong("[\"It {came/swam}.\"]", &paragraphs(6)).reason,
+        too_many
+    );
 }
 
 #[test]
 fn a_portal_writes_something() {
-    assert_eq!(wrong("[Results, Awards]", "[]").reason, Reason::Empty);
+    assert_eq!(wrong("[Results, Satire]", "[]").reason, Reason::Empty);
 }
 
 #[test]
-fn a_scene_is_wide_and_only_results_have_events() {
-    let problem = wrong("kind: Results, event", "kind: Awards, event");
-    assert_eq!(problem.reason, Reason::News(BadNews::EventWithoutMatch));
+fn a_scene_is_wide_and_only_results_have_facts() {
+    let problem = wrong("kind: Results, when", "kind: Awards, when");
+    assert_eq!(problem.reason, Reason::News(BadNews::FactsWithoutMatch));
 
     let not_a_scene = Reason::Picture(BadPicture::NotAScene("bad.svg".to_owned()));
     let scene = "(picture: \"bad.svg\", kind: Results)";
@@ -329,29 +551,33 @@ fn a_scene_is_wide_and_only_results_have_events() {
 fn each_rule_of_the_news_is_named() {
     let long = "x".repeat(501);
     let cases = [
+        ("Duck signs", &long[..101], Rule::Headline { most: 100 }),
+        ("For bread.", &long[..161], Rule::About { most: 160 }),
+        ("It {came/swam}.", &long, Rule::Paragraph { most: 500 }),
+        ("{$winner} win", &long[..101], Rule::Headline { most: 100 }),
+        ("It was {$score}.", &long[..161], Rule::About { most: 160 }),
         (
-            "{$winner} again",
-            &long[..101],
-            Rule::Headline { most: 100 },
+            "That is {$streak} in a row.",
+            &long,
+            Rule::Paragraph { most: 500 },
         ),
-        (
-            "That is {$streak}.",
-            &long[..161],
-            Rule::About { most: 160 },
-        ),
-        ("{$score}.", &long, Rule::Paragraph { most: 500 }),
-        ("\"en\"", "\"EN\"", Rule::Locale),
+        ("{$winner} win", " win", Rule::Headline { most: 100 }),
+        ("{$winner} win", "", Rule::Headline { most: 100 }),
+        ("\"en\": \"{$winner} win", "\"EN\": \"x", Rule::Locale),
         (
             "portals: {\"portal:menos",
             "portals: {\"Menos",
             Rule::PortalId,
         ),
         ("scene:arena", "Arena", Rule::SceneId),
-        ("story:again", "Again", Rule::StoryId),
+        ("story:duck", "Duck", Rule::StoryId),
+        ("storyline:upset_again", "Again", Rule::StorylineId),
+        ("excerpt:title", "Title", Rule::ExcerptId),
     ];
     for (good, bad, rule) in cases {
         let found = bad
             .trim_start_matches("portals: {")
+            .trim_end_matches("\": \"x")
             .trim_matches('"')
             .to_owned();
         let problems = with(&NEWS.replace(good, bad)).problems(&["base"]);

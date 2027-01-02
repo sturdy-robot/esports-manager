@@ -1,0 +1,73 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// What makes a match worth telling. docs/specs/storylines.md has every fact.
+(
+    storylines: {
+        "storyline:unbeatable": (size: Big, facts: [WinnerWon(6)]),
+        "storyline:unbeaten_falls": (size: Huge, facts: [LoserHadWon(6)]),
+        "storyline:unbeaten_falls_to_last": (
+            size: Huge,
+            facts: [LoserHadWon(6), WinnerInLast(2)],
+            before: ["storyline:unbeaten_falls"],
+        ),
+        "storyline:upset": (size: Big, facts: [Upset]),
+        "storyline:champion": (
+            size: Historic,
+            facts: [Final],
+            before: ["storyline:knocked_out"],
+        ),
+        "storyline:upset_title": (
+            size: Historic,
+            facts: [Upset, Final],
+            before: ["storyline:champion", "storyline:upset"],
+        ),
+        "storyline:knocked_out": (size: Big, facts: [LoserOut]),
+        "storyline:lost_abroad": (
+            size: Huge,
+            facts: [Abroad, LoserOut, LoserWasBestAtHome],
+            before: ["storyline:knocked_out"],
+        ),
+        "storyline:weaker_region": (size: Huge, facts: [Abroad, WeakerRegionWon]),
+        "storyline:two_games_down": (size: Huge, facts: [LoserLed(2)]),
+        "storyline:bad_call": (size: Big, facts: [BadCall, LoserLed(1)]),
+        "storyline:tilt": (size: Big, facts: [Tilt]),
+        "storyline:star_bad_day": (size: Big, facts: [IsStar, BadDay]),
+        "storyline:star_again": (size: Small, facts: [IsStar, GreatDay]),
+        "storyline:pentakill": (size: Big, facts: [Pentakill]),
+        "storyline:rookie": (size: Big, facts: [IsRookie, GreatDay]),
+        "storyline:alone": (size: Small, facts: [WonAlone]),
+        "storyline:old_team": (size: Big, facts: [OldTeam, GreatDay]),
+        "storyline:veteran": (size: Huge, facts: [IsBack, GreatDay]),
+        "storyline:substitute": (size: Big, facts: [CameIn]),
+        "storyline:win_at_last": (size: Big, facts: [WinnerHadLost(5)]),
+        "storyline:free_fall": (size: Big, facts: [LoserLost(5)]),
+        "storyline:always_lose": (size: Small, facts: [WinnerWonLast(4)]),
+        "storyline:champion_out": (
+            size: Huge,
+            facts: [LoserWasChampion, LoserOut],
+            before: ["storyline:knocked_out"],
+        ),
+        "storyline:first_title": (
+            size: Historic,
+            facts: [FirstTitle],
+            before: ["storyline:champion"],
+        ),
+        "storyline:title_again": (
+            size: Historic,
+            facts: [TitleAgain],
+            before: ["storyline:champion"],
+        ),
+        "storyline:second_again": (size: Big, facts: [LostFinals(2)]),
+        "storyline:last_moment": (
+            size: Big,
+            facts: [WinnerIn, LoserOut, Rivals],
+            before: ["storyline:knocked_out"],
+        ),
+        "storyline:record_game": (size: Small, facts: [LeagueRecord]),
+        "storyline:gold_comeback": (size: Small, facts: [Comeback(5000)]),
+        "storyline:revenge": (size: Small, facts: [LoserWonLast]),
+        "storyline:new_leader": (size: Small, facts: [WinnerFirst]),
+    },
+)

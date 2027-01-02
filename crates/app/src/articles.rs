@@ -5,6 +5,7 @@
 //! What the news page shows.
 
 mod facts;
+mod pictures;
 
 use domain::{
     ExcerptId, Gap, Keyed, Locale, Name, Part, Person, Pick, PlayerId, PortalId, SceneId, Story,
@@ -15,6 +16,7 @@ use serde::Serialize;
 use specta::Type;
 
 use self::facts::{Facts, Filled};
+pub use self::pictures::article_pictures;
 use crate::{
     Article, ArticleContent, BrokenSave, KeptArticle, MatchArticle, Save, Svg, TeamSummary,
     TournamentSummary,
