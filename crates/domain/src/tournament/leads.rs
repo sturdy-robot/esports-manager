@@ -207,6 +207,7 @@ mod tests {
         assert_eq!(source("finals", 2), from("regular", 1));
         assert_eq!(source("finals", 3), from("regular", 2));
         assert_eq!(source("finals", 4), None);
+        assert_eq!(source("finals", 0), None);
         assert_eq!(source("last_place", 2), from("regular", 4));
         assert_eq!(source("regular", 1), None);
     }

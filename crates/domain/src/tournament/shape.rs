@@ -179,7 +179,7 @@ impl<'a> Shape<'a> {
             BracketPart::Upper
         };
         let round = match part {
-            BracketPart::Single => single(game, column),
+            BracketPart::Single => single(game),
             BracketPart::Lower => self.lower_round(key, column),
             BracketPart::Upper | BracketPart::Final => self.upper_round(key, game, column),
         };
@@ -239,10 +239,9 @@ fn by_date(bracket: &Bracket) -> Vec<(&Key, &BracketMatch)> {
     matches
 }
 
-fn single(game: &BracketMatch, column: usize) -> Round {
+fn single(game: &BracketMatch) -> Round {
     match &game.sides {
         (Side::Seed(first), Side::Seed(second)) => Round::Seeds(first.get(), second.get()),
-        _ if column == 1 => Round::Number(1),
         _ => Round::LastPlace,
     }
 }

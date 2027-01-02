@@ -258,7 +258,7 @@ pub(crate) fn results(bracket: &Bracket, own: &[&KeptMatch]) -> BTreeMap<Key, (T
         let one = own.iter().find(|one| one.number == number)?;
         let (first, second) = one.game.teams.clone();
         let (won, lost) = one.score?.games();
-        let in_order = if won > lost {
+        let in_order = if won.cmp(&lost).is_gt() {
             (first, second)
         } else {
             (second, first)
