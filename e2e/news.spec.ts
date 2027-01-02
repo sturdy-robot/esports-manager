@@ -68,6 +68,10 @@ test("an article opens from the list, and leads to others", async ({ page }) => 
   await expect(article).toContainText("Pavio finished 9/2/5.");
   // spec: NEWS-027
   await expect(article.locator("p", { hasText: "Pavio" }).locator("img")).toBeVisible();
+  // spec: PRES-017
+  const quote = article.getByRole("blockquote");
+  await expect(quote).toHaveText(/^“.*Pavio won it for Capivaras. The Cup is ours..*”$/);
+  await expect(quote.locator("img, a")).toHaveCount(0);
   // The picture has the sides of the match, where the winner was second.
   await expect(article).toContainText("1–2");
   await expect(article.getByRole("link", { name: "Cup" })).toHaveAttribute(

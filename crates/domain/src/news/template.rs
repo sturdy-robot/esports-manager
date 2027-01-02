@@ -31,6 +31,11 @@ impl Gap {
     /// The role of the player.
     pub const ROLE: Self = Self::plain("role");
 
+    /// Who someone that an article quotes is.
+    pub const SPEAKER: Self = Self::name("speaker");
+    /// The role of that person.
+    pub const SPEAKER_ROLE: Self = Self::plain("speaker_role");
+
     /// What a text about any match can name, because the article has it.
     pub const IN_ARTICLE: [Self; 4] = [Self::WINNER, Self::LOSER, Self::SCORE, Self::LEAGUE];
 

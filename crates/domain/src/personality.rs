@@ -58,6 +58,24 @@ pub enum Description {
     Reserved,
 }
 
+impl Description {
+    /// Every one of them.
+    pub const ALL: [Self; 12] = [
+        Self::Ambitious,
+        Self::EasyGoing,
+        Self::Loyal,
+        Self::Restless,
+        Self::HotHeaded,
+        Self::Calm,
+        Self::HardWorking,
+        Self::LaidBack,
+        Self::Proud,
+        Self::Modest,
+        Self::TeamPlayer,
+        Self::Reserved,
+    ];
+}
+
 impl Trait {
     /// The lowest value.
     pub const LEAST: u8 = Skill::LEAST;

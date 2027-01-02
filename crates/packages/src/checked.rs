@@ -16,8 +16,8 @@ use std::sync::LazyLock;
 use app::{NewsFact, PackageId, Reason, Rule, Version};
 use domain::{
     About, BackgroundId, BadFact, BestOf, Colour, Count, Country, Date, ExcerptId, Headline, Key,
-    Language, Locale, Name, Paragraph, PlayerId, PortalId, RegionId, SceneId, Skill, StartDates,
-    StoryId, StorylineId, Tag, TeamId, TournamentId, Trait,
+    Language, Locale, Name, Paragraph, PlayerId, PortalId, QuoteId, RegionId, SceneId, Skill,
+    StartDates, StoryId, StorylineId, Tag, TeamId, TournamentId, Trait,
 };
 use moba::RoleId;
 use serde::de::{
@@ -52,7 +52,7 @@ const COUNT: Rule = Rule::Count {
 
 const BEST_OF: Rule = Rule::BestOf { most: BestOf::MOST };
 
-const RULES: [Rule; 29] = [
+const RULES: [Rule; 30] = [
     NAME,
     ABOUT,
     HEADLINE,
@@ -64,6 +64,7 @@ const RULES: [Rule; 29] = [
     Rule::StoryId,
     Rule::StorylineId,
     Rule::ExcerptId,
+    Rule::QuoteId,
     Rule::Amount,
     Rule::Tag,
     SKILL,
@@ -194,6 +195,7 @@ check_text! {
     StoryId, Rule::StoryId, |text: &str| text.parse().ok();
     StorylineId, Rule::StorylineId, |text: &str| text.parse().ok();
     ExcerptId, Rule::ExcerptId, |text: &str| text.parse().ok();
+    QuoteId, Rule::QuoteId, |text: &str| text.parse().ok();
     Tag, Rule::Tag, Tag::new;
     Country, Rule::Country, Country::new;
     Language, Rule::Language, Language::new;

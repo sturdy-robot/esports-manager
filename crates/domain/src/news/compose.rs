@@ -4,6 +4,8 @@
 
 //! How a portal puts an article about a match together.
 
+mod quotes;
+
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -11,8 +13,10 @@ use rand::{Rng, RngExt};
 
 use crate::PlayerId;
 
+use super::draft::{Available, Draft, Passage, Words};
 use super::excerpt::{ExcerptId, Place, RegionSide, Rule, Subject};
 use super::listed::{Fact, Theme};
+use super::quote::{AvailableQuote, QuoteId, Speakers};
 use super::{Gap, PortalId, StorylineId, Tone};
 
 /// The most paragraphs after the one with the result.
@@ -33,31 +37,6 @@ pub trait Scoop<F> {
 
     /// The side that a portal takes.
     fn side(&self, portal: &PortalId) -> Option<RegionSide>;
-}
-
-/// An excerpt that a portal can use.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Available<F> {
-    /// When it fits.
-    pub rule: Rule<F>,
-    /// What the game has to fill in, in any of its languages.
-    pub gaps: BTreeSet<Gap>,
-    /// The number of the last article that had it. Nothing means never.
-    pub last_used: Option<u32>,
-}
-
-/// An article about a match, before the game fills it in.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Draft<F> {
-    /// Who writes it.
-    pub portal: PortalId,
-    /// The storyline that it is about, by its place in the list.
-    pub lead: Option<usize>,
-    /// What its title is about.
-    pub about: Vec<F>,
-    /// Its title, its summary and its paragraphs, and the player that each one is
-    /// about.
-    pub excerpts: Vec<(ExcerptId, Option<PlayerId>)>,
 }
 
 /// Finds who these facts are true for. Without one about a player, that is nobody.
@@ -82,12 +61,13 @@ pub fn who<F: Fact>(
 ///
 /// Portals take turns, and so do the excerpts that fit equally well.
 pub fn compose<F: Fact>(
-    excerpts: &BTreeMap<ExcerptId, Available<F>>,
+    words: Words<'_, F>,
     storylines: &[(StorylineId, Vec<F>)],
-    scoop: &impl Scoop<F>,
+    scoop: &(impl Scoop<F> + Speakers),
     tone: Tone,
     random: &mut impl Rng,
 ) -> Option<Draft<F>> {
+    let Words { excerpts, quotes } = words;
     let mut portals: BTreeMap<&PortalId, Option<u32>> = BTreeMap::new();
     for one in excerpts.values() {
         let last = portals.entry(&one.rule.portal).or_default();
@@ -104,6 +84,7 @@ pub fn compose<F: Fact>(
                 .iter()
                 .filter(|(_, one)| one.rule.portal == *portal)
                 .collect(),
+            quotes,
             storylines,
             scoop,
             side: scoop.side(portal),
@@ -116,6 +97,7 @@ pub fn compose<F: Fact>(
 /// One portal that writes about one match.
 struct Desk<'a, F, S> {
     own: Vec<(&'a ExcerptId, &'a Available<F>)>,
+    quotes: &'a BTreeMap<QuoteId, AvailableQuote<F>>,
     storylines: &'a [(StorylineId, Vec<F>)],
     scoop: &'a S,
     side: Option<RegionSide>,
@@ -158,7 +140,7 @@ impl<F: Fact> Told<F> {
     }
 }
 
-impl<'a, F: Fact, S: Scoop<F>> Desk<'a, F, S> {
+impl<'a, F: Fact, S: Scoop<F> + Speakers> Desk<'a, F, S> {
     fn write(&self, portal: &PortalId, random: &mut impl Rng) -> Option<Draft<F>> {
         let lead = self.lead();
         let mut headline = Told::nothing();
@@ -189,17 +171,18 @@ impl<'a, F: Fact, S: Scoop<F>> Desk<'a, F, S> {
         all.append(&mut details);
         let names_next =
             |one: &Fitting<'_, F>| Gap::NEXT.iter().any(|gap| one.one.gaps.contains(gap));
-        if !all.iter().any(names_next) {
-            all.extend(self.best(Place::Next, lead, &told, random));
-        }
+        let next = if all.iter().any(names_next) {
+            None
+        } else {
+            self.best(Place::Next, lead, &told, random)
+        };
+        let quote = self.quote(about, random);
+        let passages = all.into_iter().map(Passage::from).chain(quote);
         Some(Draft {
             portal: portal.clone(),
             lead,
             about: about.to_vec(),
-            excerpts: all
-                .into_iter()
-                .map(|one| (one.id.clone(), one.player))
-                .collect(),
+            passages: passages.chain(next.map(Passage::from)).collect(),
         })
     }
 
@@ -289,6 +272,18 @@ impl<'a, F: Fact, S: Scoop<F>> Desk<'a, F, S> {
 
     /// Every excerpt for this place that is true and tells nothing twice.
     fn fitting(&self, place: Place, told: &Told<F>) -> impl Iterator<Item = Fitting<'a, F>> {
+        self.fitting_with(place, told, |gap, facts, of| {
+            self.scoop.knows(gap, facts, of)
+        })
+    }
+
+    /// The same, when something else says what the game can fill in.
+    fn fitting_with(
+        &self,
+        place: Place,
+        told: &Told<F>,
+        can_fill: impl Fn(Gap, &[F], Option<&PlayerId>) -> bool,
+    ) -> impl Iterator<Item = Fitting<'a, F>> {
         self.own.iter().filter_map(move |&(id, one)| {
             let Rule {
                 subject,
@@ -319,7 +314,7 @@ impl<'a, F: Fact, S: Scoop<F>> Desk<'a, F, S> {
             let player = who(facts, self.scoop, &told.players)?;
             let of = player.as_ref();
             let fits = !unless.iter().any(|fact| self.scoop.holds(fact, of))
-                && one.gaps.iter().all(|gap| self.scoop.knows(*gap, facts, of));
+                && one.gaps.iter().all(|gap| can_fill(*gap, facts, of));
             fits.then_some(Fitting {
                 id,
                 one,
@@ -333,6 +328,16 @@ impl<'a, F: Fact, S: Scoop<F>> Desk<'a, F, S> {
     fn facts_of(&self, storyline: Option<usize>) -> &'a [F] {
         let storyline = storyline.and_then(|place| self.storylines.get(place));
         storyline.map_or(&[], |(_, facts)| facts)
+    }
+}
+
+impl<F> From<Fitting<'_, F>> for Passage {
+    fn from(one: Fitting<'_, F>) -> Self {
+        Self {
+            excerpt: one.id.clone(),
+            said: None,
+            player: one.player,
+        }
     }
 }
 

@@ -54,6 +54,10 @@ What people say in public: the press conference after the user's matches, quotes
 
 - A player who had a "bad" or "terrible" match isn't quoted, unless they provoked someone before it.
 - The user's side comes from the press conference, word for word. When the user's answer fits the article, it comes before any other quote of the team.
+- **Who speaks is someone of the team that the article is about.** That is the winner, unless the title is about the other team or one of its players.
+- A quote about the article's own subject comes first. Of the others, the game takes the one it used longest ago, so the same words take long to come back.
+- **Some quotes are only for people with that personality.** A modest player gives the credit to others, a proud one expected to win, and a hot-headed one complains about the mistakes even after a win.
+- A sentence before each quote names the person and their role. A quote that isn't in the article's language stays out, with that sentence.
 - **A quote says only what is true of the match.** It follows the same facts as any [excerpt](news.md#how-an-article-is-put-together). People can have opinions about themselves and their rivals.
 
 ### Trash talk
@@ -224,6 +228,12 @@ The [design language](../design/README.md#press-and-trash-talk) has the pictures
 - **Given** a package with a question that has only two answers
 - **When** the game reads it
 - **Then** the problem has the file, the line and how many answers a question needs
+
+### PRES-017: Who said it
+
+- **Given** an article with a quote
+- **When** the user opens it
+- **Then** the words before the quote have the person's name and role, and a screen reader announces a quote
 
 ## Open questions
 

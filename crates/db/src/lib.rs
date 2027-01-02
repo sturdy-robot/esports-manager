@@ -18,6 +18,7 @@ mod moba_rows;
 mod news;
 mod news_rows;
 mod picture_rows;
+mod quotes;
 mod read;
 mod rows;
 mod saves;

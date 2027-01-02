@@ -6,6 +6,7 @@
 
 pub(crate) mod entries;
 pub(crate) mod excerpt;
+mod quote;
 
 use app::{BadNews, BadPicture, NewsFact, Problem, Reason, Svg};
 use domain::{Gap, Keyed, Locale, NewsKind, NotKeyed, Scene, StoryText, Template};

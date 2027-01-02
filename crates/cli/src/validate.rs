@@ -152,6 +152,7 @@ fn bad_news(texts: &Texts, problem: &BadNews) -> Result<String, TextError> {
         BadNews::FactsWithoutMatch => texts.text("problem-facts-without-match", &[]),
         BadNews::TwoSubjects => texts.text("problem-two-subjects", &[]),
         BadNews::DetailForAny => texts.text("problem-detail-for-any", &[]),
+        BadNews::UnknownSpeaker => texts.text("problem-unknown-speaker", &[]),
         BadNews::SameFact(fact) => {
             texts.text("problem-same-fact", &[("fact", fact.as_str().into())])
         }
@@ -245,6 +246,7 @@ fn not_allowed(texts: &Texts, rule: Rule, found: &str) -> Result<String, TextErr
         Rule::StoryId => texts.text("problem-story-id", &[value]),
         Rule::StorylineId => texts.text("problem-storyline-id", &[value]),
         Rule::ExcerptId => texts.text("problem-excerpt-id", &[value]),
+        Rule::QuoteId => texts.text("problem-quote-id", &[value]),
         Rule::Amount => texts.text("problem-amount", &[value]),
         Rule::Tag => texts.text("problem-tag", &[value]),
         Rule::Skill { least, most } => texts.text(

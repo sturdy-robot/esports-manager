@@ -8,11 +8,11 @@ use std::collections::BTreeMap;
 
 use app::{BadNews, News, NewsFact, Problem, Reason, Svg};
 use domain::{
-    Excerpt, ExcerptKind, Gap, NewsKind, Place, Portal, PortalId, PortalKind, Scene, SceneKind,
-    Story, StoryKind, Storyline, StorylineKind, Subject, shared_language,
+    Excerpt, ExcerptKind, Gap, NewsKind, Place, Portal, PortalId, PortalKind, Quote, QuoteKind,
+    Scene, SceneKind, Story, StoryKind, Storyline, StorylineKind, Subject, shared_language,
 };
 
-use super::excerpt;
+use super::{excerpt, quote};
 use crate::picture::Pictures;
 use crate::piece::Piece;
 use crate::raw;
@@ -24,6 +24,7 @@ pub(crate) struct Lists<'a> {
     pub(crate) scenes: raw::Things<'a>,
     pub(crate) storylines: raw::Things<'a>,
     pub(crate) excerpts: raw::Things<'a>,
+    pub(crate) quotes: raw::Things<'a>,
     pub(crate) stories: raw::Things<'a>,
 }
 
@@ -34,6 +35,7 @@ pub(crate) struct NewsEntries<'a> {
     scenes: Entries<'a, SceneKind, (Scene<NewsFact>, Option<Svg>)>,
     storylines: Entries<'a, StorylineKind, Storyline<NewsFact>>,
     excerpts: Entries<'a, ExcerptKind, Excerpt<NewsFact>>,
+    quotes: Entries<'a, QuoteKind, Quote<NewsFact>>,
     stories: Entries<'a, StoryKind, Story>,
 }
 
@@ -55,6 +57,7 @@ impl<'a> NewsEntries<'a> {
         });
         reader.add(lists.storylines, &mut self.storylines, excerpt::storyline);
         reader.add_parts(lists.excerpts, &mut self.excerpts, excerpt::excerpt);
+        reader.add_parts(lists.quotes, &mut self.quotes, quote::quote);
         reader.add_parts(lists.stories, &mut self.stories, super::story);
     }
 
@@ -162,6 +165,7 @@ impl<'a> NewsEntries<'a> {
         let mut news = News {
             storylines: values(self.storylines),
             excerpts: values(self.excerpts),
+            quotes: values(self.quotes),
             stories: values(self.stories),
             ..News::default()
         };

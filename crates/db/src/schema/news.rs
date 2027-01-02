@@ -60,6 +60,25 @@ diesel::table! {
 }
 
 diesel::table! {
+    quotes (id) {
+        id -> Text,
+        voice -> Text,
+        nature -> Nullable<Text>,
+        facts -> Text,
+        unless -> Text,
+    }
+}
+
+diesel::table! {
+    quote_texts (quote, place) {
+        quote -> Text,
+        place -> Integer,
+        language -> Text,
+        words -> Text,
+    }
+}
+
+diesel::table! {
     stories (id) {
         id -> Text,
         portal -> Text,
@@ -116,6 +135,15 @@ diesel::table! {
         article -> Integer,
         place -> Integer,
         excerpt -> Text,
+        pick -> BigInt,
+    }
+}
+
+diesel::table! {
+    article_quotes (article, place) {
+        article -> Integer,
+        place -> Integer,
+        quote -> Text,
         pick -> BigInt,
     }
 }

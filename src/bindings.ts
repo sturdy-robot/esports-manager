@@ -210,10 +210,18 @@ export type ArticleList = {
 export type ArticlePage = {
 	/**  What the list shows of it. */
 	card: ArticleCard,
-	/**  Its paragraphs, each in pieces. */
-	body: Word[][],
+	/**  Its paragraphs. */
+	body: ArticleParagraph[],
 	/**  The newest articles of the same portal, without this one. */
 	more: ArticleCard[],
+};
+
+/**  A paragraph of an article, in pieces. */
+export type ArticleParagraph = {
+	/**  Its words. */
+	words: Word[],
+	/**  What someone says after them, in their own words. */
+	quote?: Word[] | null,
 };
 
 /**  What an article needs to mention a player. */

@@ -295,6 +295,25 @@ CREATE TABLE excerpt_texts (
     UNIQUE (excerpt, language)
 ) STRICT;
 
+-- What someone can say after an excerpt that introduces them.
+CREATE TABLE quotes (
+    id TEXT NOT NULL PRIMARY KEY,
+    voice TEXT NOT NULL,
+    nature TEXT,
+    facts TEXT NOT NULL,
+    unless TEXT NOT NULL
+) STRICT;
+
+-- The first language of a quote is at place 1.
+CREATE TABLE quote_texts (
+    quote TEXT NOT NULL REFERENCES quotes (id),
+    place INTEGER NOT NULL,
+    language TEXT NOT NULL,
+    words TEXT NOT NULL,
+    PRIMARY KEY (quote, place),
+    UNIQUE (quote, language)
+) STRICT;
+
 CREATE TABLE stories (
     id TEXT NOT NULL PRIMARY KEY,
     portal TEXT NOT NULL REFERENCES portals (id)
@@ -373,6 +392,17 @@ CREATE TABLE article_values (
     kind TEXT NOT NULL,
     value TEXT NOT NULL,
     PRIMARY KEY (article, place, gap),
+    FOREIGN KEY (article, place) REFERENCES article_excerpts (article, place)
+) STRICT;
+
+-- What someone said after an excerpt. Its values have who it was.
+CREATE TABLE article_quotes (
+    article INTEGER NOT NULL,
+    place INTEGER NOT NULL,
+    quote TEXT NOT NULL REFERENCES quotes (id),
+    -- Chooses between words that say the same.
+    pick INTEGER NOT NULL,
+    PRIMARY KEY (article, place),
     FOREIGN KEY (article, place) REFERENCES article_excerpts (article, place)
 ) STRICT;
 

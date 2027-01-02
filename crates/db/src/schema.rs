@@ -9,8 +9,9 @@ mod news;
 
 pub(crate) use games::{moba_game_players, moba_games};
 pub(crate) use news::{
-    article_excerpts, article_storylines, article_values, articles, excerpt_texts, excerpts,
-    portals, scenes, stories, story_paragraphs, story_texts, storylines, storylines_before,
+    article_excerpts, article_quotes, article_storylines, article_values, articles, excerpt_texts,
+    excerpts, portals, quote_texts, quotes, scenes, stories, story_paragraphs, story_texts,
+    storylines, storylines_before,
 };
 
 diesel::table! {

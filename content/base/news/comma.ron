@@ -5270,5 +5270,380 @@
                 "pt-BR": "A atuação de {$player} {pelo|pela $player_team} foi a pior da equipe na derrota. {$player: O|A} {$role} morreu {$deaths} vezes em uma partida e não conseguiu render.",
             },
         ),
+        "excerpt:comma_won_1": (
+            portal: "portal:comma",
+            part: WinnerSays,
+            text: {
+                "en": "After the win, {$winner} {$speaker_role} {$speaker} talked about the match:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker} falou {pelo|pela $winner} depois da partida:",
+            },
+        ),
+        "excerpt:comma_won_2": (
+            portal: "portal:comma",
+            part: WinnerSays,
+            text: {
+                "en": "Once the game finished, {$winner} {$speaker_role} {$speaker} had this to say:",
+                "pt-BR": "Com o fim do jogo, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $winner}, comentou o resultado:",
+            },
+        ),
+        "excerpt:comma_won_3": (
+            portal: "portal:comma",
+            part: WinnerSays,
+            text: {
+                "en": "Following the match, {$winner} {$speaker_role} {$speaker} commented on the result:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $winner}, falou logo depois da vitória:",
+            },
+        ),
+        "excerpt:comma_won_4": (
+            portal: "portal:comma",
+            part: WinnerSays,
+            text: {
+                "en": "After the match, {$speaker_role} {$speaker} spoke about the win:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker} falou sobre a vitória depois do jogo:",
+            },
+        ),
+        "excerpt:comma_won_5": (
+            portal: "portal:comma",
+            part: WinnerSays,
+            text: {
+                "en": "Once the game was over, {$speaker_role} {$speaker} commented on the win:",
+                "pt-BR": "Logo depois da vitória, {$speaker: o|a} {$speaker_role} {$speaker} falou:",
+            },
+        ),
+        "excerpt:comma_won_6": (
+            portal: "portal:comma",
+            part: WinnerSays,
+            text: {
+                "en": "When the match finished, {$speaker_role} {$speaker} spoke:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker} falou após a vitória:",
+            },
+        ),
+        "excerpt:comma_won_7": (
+            portal: "portal:comma",
+            part: WinnerSays,
+            text: {
+                "en": "Speaking after the win against {$loser}, {$speaker_role} {$speaker} shared thoughts on the match:",
+                "pt-BR": "Ao fim da partida, {$speaker: o|a} {$speaker_role} {$speaker} comentou o confronto contra {o|a $loser}:",
+            },
+        ),
+        "excerpt:comma_won_8": (
+            portal: "portal:comma",
+            part: WinnerSays,
+            text: {
+                "en": "Right after the match ended, {$winner} {$speaker_role} {$speaker} looked back on the win:",
+                "pt-BR": "Logo após o encerramento, {$speaker: o|a} {$speaker_role} {$speaker} resumiu a vitória:",
+            },
+        ),
+        "excerpt:comma_lost_1": (
+            portal: "portal:comma",
+            part: LoserSays,
+            text: {
+                "en": "After the defeat, {$loser} {$speaker_role} {$speaker} talked about the match:",
+                "pt-BR": "Do lado {do|da $loser}, {$speaker: o|a} {$speaker_role} {$speaker} falou depois da partida:",
+            },
+        ),
+        "excerpt:comma_lost_2": (
+            portal: "portal:comma",
+            part: LoserSays,
+            text: {
+                "en": "For {$loser}, {$speaker_role} {$speaker} spoke right after the game:",
+                "pt-BR": "Depois da derrota, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $loser}, falou sobre o jogo:",
+            },
+        ),
+        "excerpt:comma_lost_3": (
+            portal: "portal:comma",
+            part: LoserSays,
+            text: {
+                "en": "Following the defeat, {$loser} {$speaker_role} {$speaker} had this to say:",
+                "pt-BR": "Logo após a partida, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $loser}, falou:",
+            },
+        ),
+        "excerpt:comma_lost_4": (
+            portal: "portal:comma",
+            part: LoserSays,
+            text: {
+                "en": "After the game, {$speaker_role} {$speaker} spoke about the defeat:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker} falou sobre a derrota ao fim da partida:",
+            },
+        ),
+        "excerpt:comma_lost_5": (
+            portal: "portal:comma",
+            part: LoserSays,
+            text: {
+                "en": "Once the match ended, {$speaker_role} {$speaker} commented on the result:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker} falou logo depois da derrota:",
+            },
+        ),
+        "excerpt:comma_lost_6": (
+            portal: "portal:comma",
+            part: LoserSays,
+            text: {
+                "en": "When the game finished, {$speaker_role} {$speaker} spoke about the loss:",
+                "pt-BR": "Logo depois da partida, {$speaker: o|a} {$speaker_role} {$speaker} comentou a derrota:",
+            },
+        ),
+        "excerpt:comma_lost_7": (
+            portal: "portal:comma",
+            part: LoserSays,
+            text: {
+                "en": "Following the defeat to {$winner}, {$speaker_role} {$speaker} reacted to the result:",
+                "pt-BR": "Depois do jogo contra {o|a $winner}, {$speaker: o|a} {$speaker_role} {$speaker} falou sobre o resultado:",
+            },
+        ),
+        "excerpt:comma_about_mate_1": (
+            portal: "portal:comma",
+            part: WinnerSays,
+            when: [Best],
+            text: {
+                "en": "{$winner} {$speaker_role} {$speaker} talked about teammate {$player} after the win:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $winner}, comentou sobre {$player} depois da vitória:",
+            },
+        ),
+        "excerpt:comma_about_mate_2": (
+            portal: "portal:comma",
+            part: WinnerSays,
+            when: [Best],
+            text: {
+                "en": "Once the match ended, {$speaker_role} {$speaker} from {$winner} brought up {$player}:",
+                "pt-BR": "Depois da partida, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $winner}, falou de {$player}:",
+            },
+        ),
+        "excerpt:comma_about_mate_3": (
+            portal: "portal:comma",
+            part: WinnerSays,
+            when: [Best],
+            text: {
+                "en": "After the match, {$speaker_role} {$speaker} talked about {$player}:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker} falou de {$player} depois do jogo:",
+            },
+        ),
+        "excerpt:comma_about_mate_4": (
+            portal: "portal:comma",
+            part: WinnerSays,
+            when: [Best],
+            text: {
+                "en": "Following the match, {$speaker_role} {$speaker} mentioned teammate {$player}:",
+                "pt-BR": "Logo após o jogo, {$speaker: o|a} {$speaker_role} {$speaker} falou sobre {$player: o companheiro|a companheira} {$player}:",
+            },
+        ),
+        "excerpt:comma_winner_next_1": (
+            portal: "portal:comma",
+            part: Next,
+            text: {
+                "en": "In their next {$league} match, {$winner} play {$winner_next}.",
+                "pt-BR": "Na sequência {do|da $league}, {o|a $winner} enfrenta {o|a $winner_next}.",
+            },
+        ),
+        "excerpt:comma_winner_next_2": (
+            portal: "portal:comma",
+            part: Next,
+            text: {
+                "en": "{$winner} now turn to a match against {$winner_next}.",
+                "pt-BR": "{O|A $winner} tem {o|a $winner_next} pela frente no próximo jogo.",
+            },
+        ),
+        "excerpt:comma_winner_next_3": (
+            portal: "portal:comma",
+            part: Next,
+            text: {
+                "en": "{$winner} have {$winner_next} next in the {$league}.",
+                "pt-BR": "{O|A $winner} enfrenta {o|a $winner_next} na próxima partida {do|da $league}.",
+            },
+        ),
+        "excerpt:comma_loser_next_1": (
+            portal: "portal:comma",
+            part: Next,
+            text: {
+                "en": "After the loss, {$loser} play {$loser_next} next.",
+                "pt-BR": "Depois da derrota, {o|a $loser} enfrenta {o|a $loser_next}.",
+            },
+        ),
+        "excerpt:comma_loser_next_2": (
+            portal: "portal:comma",
+            part: Next,
+            text: {
+                "en": "{$loser} head into their next game off a loss. Their opponent is {$loser_next}.",
+                "pt-BR": "Depois de tropeçar, {o|a $loser} tenta se recuperar no próximo jogo. A equipe enfrenta {o|a $loser_next}.",
+            },
+        ),
+        "excerpt:comma_loser_next_3": (
+            portal: "portal:comma",
+            part: Next,
+            text: {
+                "en": "{$loser} get a chance to recover against {$loser_next}.",
+                "pt-BR": "A chance de resposta {do|da $loser} vem contra {o|a $loser_next}.",
+            },
+        ),
+        "excerpt:comma_stage_1": (
+            portal: "portal:comma",
+            part: Next,
+            when: [WinnerIn],
+            text: {
+                "en": "The result puts {$winner} through to the next stage.",
+                "pt-BR": "O resultado coloca {o|a $winner} na próxima fase.",
+            },
+        ),
+        "excerpt:comma_stage_2": (
+            portal: "portal:comma",
+            part: Next,
+            when: [WinnerIn],
+            text: {
+                "en": "{$winner} are through to the next stage of the {$league}.",
+                "pt-BR": "{O|A $winner} já está {$winner: classificado|classificada} para a próxima fase {do|da $league}.",
+            },
+        ),
+        "excerpt:comma_stage_3": (
+            portal: "portal:comma",
+            part: Next,
+            when: [WinnerIn],
+            text: {
+                "en": "The win is enough for {$winner} to reach the next stage. They do not need any help from other results.",
+                "pt-BR": "Com o resultado, {o|a $winner} confirmou lugar na próxima fase. A equipe não depende mais de outros resultados.",
+            },
+        ),
+        "excerpt:comma_stage_4": (
+            portal: "portal:comma",
+            part: Next,
+            when: [WinnerIn],
+            text: {
+                "en": "{$winner} have already made the next stage with this win.",
+                "pt-BR": "A vitória já deixa {o|a $winner} na próxima fase.",
+            },
+        ),
+        "excerpt:comma_plays_on_1": (
+            portal: "portal:comma",
+            part: Next,
+            when: [WinnerPlaysOn],
+            text: {
+                "en": "The win keeps {$winner} in the {$league}. They face {$winner_next} in their next match.",
+                "pt-BR": "Com a vitória, {o|a $winner} segue {no|na $league} e já tem adversário definido. O time encara {o|a $winner_next} na próxima partida.",
+            },
+        ),
+        "excerpt:comma_plays_on_2": (
+            portal: "portal:comma",
+            part: Next,
+            when: [WinnerPlaysOn],
+            text: {
+                "en": "{$winner} stay in the competition with the win. Their next match is against {$winner_next}.",
+                "pt-BR": "A vitória mantém {o|a $winner} na disputa. O próximo jogo da equipe é contra {o|a $winner_next}.",
+            },
+        ),
+        "excerpt:comma_plays_on_3": (
+            portal: "portal:comma",
+            part: Next,
+            when: [WinnerPlaysOn],
+            text: {
+                "en": "The result sends {$winner} through to play {$winner_next}.",
+                "pt-BR": "Com o resultado, {o|a $winner} avança para enfrentar {o|a $winner_next}.",
+            },
+        ),
+        "excerpt:comma_plays_on_4": (
+            portal: "portal:comma",
+            part: Next,
+            when: [WinnerPlaysOn],
+            text: {
+                "en": "With this win, {$winner} stay in the race and face {$winner_next} next.",
+                "pt-BR": "{O|A $winner_next} é o próximo adversário {do|da $winner}, que avança com a vitória.",
+            },
+        ),
+        "excerpt:comma_waits_1": (
+            portal: "portal:comma",
+            part: Next,
+            when: [WinnerWaits],
+            text: {
+                "en": "{$winner} are through, and their next opponent will come from another match.",
+                "pt-BR": "Com a vitória, {o|a $winner} segue na disputa, mas o próximo adversário ainda depende de outro jogo.",
+            },
+        ),
+        "excerpt:comma_waits_2": (
+            portal: "portal:comma",
+            part: Next,
+            when: [WinnerWaits],
+            text: {
+                "en": "{$winner} advance with the win. Who they play next depends on another match.",
+                "pt-BR": "A vitória mantém {o|a $winner} na competição. O adversário seguinte ainda não saiu e depende de outro jogo.",
+            },
+        ),
+        "excerpt:comma_waits_3": (
+            portal: "portal:comma",
+            part: Next,
+            when: [WinnerWaits],
+            text: {
+                "en": "The result sends {$winner} through, but they do not have a next opponent yet. Another match decides who they meet.",
+                "pt-BR": "Com o resultado, {o|a $winner} segue adiante. O time ainda não tem adversário, já que outra partida define o próximo jogo.",
+            },
+        ),
+        "excerpt:comma_waits_4": (
+            portal: "portal:comma",
+            part: Next,
+            when: [WinnerWaits],
+            text: {
+                "en": "With the win, {$winner} go on without a next opponent yet. That comes down to another match.",
+                "pt-BR": "O próximo adversário {do|da $winner} ainda está indefinido. O time avança e aguarda o resultado de outro jogo.",
+            },
+        ),
+        "excerpt:comma_last_chance_1": (
+            portal: "portal:comma",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "The defeat does not knock {$loser} out of the {$league}. Another loss will.",
+                "pt-BR": "{O|A $loser} perdeu, mas continua {no|na $league}. A próxima derrota encerra a campanha da equipe.",
+            },
+        ),
+        "excerpt:comma_last_chance_2": (
+            portal: "portal:comma",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "Despite the loss, {$loser} remain in the competition. If they lose again, they are out.",
+                "pt-BR": "{O|A $loser} ainda segue na disputa apesar da derrota. Se perder outra vez, está fora.",
+            },
+        ),
+        "excerpt:comma_last_chance_3": (
+            portal: "portal:comma",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "{$loser} are still in the {$league} after this defeat. One more loss and they are eliminated.",
+                "pt-BR": "O resultado não elimina {o|a $loser} {do|da $league}. O time segue na disputa, mas outra derrota encerra a campanha.",
+            },
+        ),
+        "excerpt:comma_last_chance_4": (
+            portal: "portal:comma",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "This defeat does not put {$loser} out. They stay in the race, but their next loss eliminates them.",
+                "pt-BR": "A campanha {do|da $loser} não acabou com a derrota. Se perder de novo, a equipe está eliminada.",
+            },
+        ),
+        "excerpt:comma_last_chance_5": (
+            portal: "portal:comma",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "The loss does not knock {$loser} out of the {$league}, but the next defeat will. Their next match is against {$loser_next}.",
+                "pt-BR": "{O|A $loser} continua {no|na $league} mesmo com a derrota, mas sai se perder outra vez. A equipe enfrenta {o|a $loser_next} na próxima partida.",
+            },
+        ),
+        "excerpt:comma_last_chance_6": (
+            portal: "portal:comma",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "{$loser} lost, but they are still in the competition. Another defeat eliminates them, and {$loser_next} are up next.",
+                "pt-BR": "O resultado não tira {o|a $loser} da competição. A próxima derrota encerra a campanha do time, e o próximo jogo é contra {o|a $loser_next}.",
+            },
+        ),
+        "excerpt:comma_last_chance_7": (
+            portal: "portal:comma",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "{$loser_next} are next for {$loser}, who are still in the competition after the defeat, though one more loss puts them out.",
+                "pt-BR": "{O|A $loser_next} é o próximo adversário {do|da $loser}, que segue na disputa após a derrota, mas sai se perder outra vez.",
+            },
+        ),
     },
 )

@@ -66,6 +66,7 @@ fn the_base_world_can_picture_every_kind_of_news() {
         scenes,
         storylines,
         excerpts,
+        quotes,
         stories,
     } = world.news;
     assert_eq!((portals.len(), portal_logos.len()), (5, 5));
@@ -98,6 +99,10 @@ fn the_base_world_can_picture_every_kind_of_news() {
     assert_eq!(storylines.len(), rows.count());
     for (id, excerpt) in &excerpts {
         let texts = excerpt.texts.iter().map(|(code, _)| code.to_string());
+        assert_eq!(texts.collect::<Vec<_>>(), ["en", "pt-BR"], "{id}");
+    }
+    for (id, quote) in &quotes {
+        let texts = quote.texts.iter().map(|(code, _)| code.to_string());
         assert_eq!(texts.collect::<Vec<_>>(), ["en", "pt-BR"], "{id}");
     }
 }

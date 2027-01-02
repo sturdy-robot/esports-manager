@@ -74,6 +74,8 @@ pub(crate) fn excerpt(piece: Piece<'_>, problems: &mut Vec<Problem>) -> Option<E
         raw::Part::Summary => Place::Summary,
         raw::Part::Result => Place::Result,
         raw::Part::Detail => Place::Detail,
+        raw::Part::WinnerSays => Place::WinnerSays,
+        raw::Part::LoserSays => Place::LoserSays,
         raw::Part::Next => Place::Next,
     };
     let subject = subject(storyline, when, place);
@@ -91,8 +93,8 @@ pub(crate) fn excerpt(piece: Piece<'_>, problems: &mut Vec<Problem>) -> Option<E
         subject,
     };
     let allowed = match &rule.subject {
-        Subject::Any => NewsFact::gaps_of(&[]),
-        Subject::Facts(facts) => NewsFact::gaps_of(facts),
+        Subject::Any => gaps(&[], place),
+        Subject::Facts(facts) => gaps(facts, place),
         Subject::Storyline(_) => NewsFact::every_gap(),
     };
     let texts = in_each_language(piece, text, problems, |locale, written, problems| {
@@ -117,6 +119,15 @@ pub(crate) fn excerpt(piece: Piece<'_>, problems: &mut Vec<Problem>) -> Option<E
         rule,
         texts: texts?,
     })
+}
+
+/// What the game can fill in for these facts in this part of an article.
+fn gaps(facts: &[NewsFact], place: Place) -> Vec<Gap> {
+    if place.introduces() {
+        NewsFact::gaps_before_quote(facts)
+    } else {
+        NewsFact::gaps_of(facts)
+    }
 }
 
 /// What an excerpt is about, or the field that is wrong and why.
@@ -148,7 +159,7 @@ pub(super) fn check_gaps(
     storyline: &Storyline<NewsFact>,
     piece: Piece<'_>,
 ) -> Vec<Problem> {
-    let allowed = NewsFact::gaps_of(storyline.facts());
+    let allowed = gaps(storyline.facts(), excerpt.rule.place);
     let mut problems = Vec::new();
     for (locale, text) in excerpt.texts.iter() {
         let unknown = text.gaps().find(|gap| !allowed.contains(gap));
@@ -167,17 +178,27 @@ pub(super) fn check_gaps(
 
 impl Words<'_> {
     fn excerpt(&self, text: &str, place: Place, problems: &mut Vec<Problem>) -> Option<Template> {
+        let most = place.most();
+        let rule = match place {
+            Place::Title => Rule::Headline { most },
+            Place::Summary | Place::WinnerSays | Place::LoserSays => Rule::About { most },
+            Place::Result | Place::Detail | Place::Next => Rule::Paragraph { most },
+        };
+        self.short(text, (rule, most), problems)
+    }
+
+    /// A text with at most this many characters, whatever the game picks.
+    pub(super) fn short(
+        &self,
+        text: &str,
+        (rule, most): (Rule, usize),
+        problems: &mut Vec<Problem>,
+    ) -> Option<Template> {
         let field = format!("text.{}", self.locale);
         let template = self.template(&field, text, problems)?;
-        let most = place.most();
         if Written::new(text).is_some() && template.longest() <= most {
             return Some(template);
         }
-        let rule = match place {
-            Place::Title => Rule::Headline { most },
-            Place::Summary => Rule::About { most },
-            Place::Result | Place::Detail | Place::Next => Rule::Paragraph { most },
-        };
         let found = text.to_owned();
         problems.push(
             self.piece

@@ -103,6 +103,8 @@ pub(crate) struct File<'a> {
     #[serde(borrow, default)]
     pub(crate) excerpts: Things<'a>,
     #[serde(borrow, default)]
+    pub(crate) quotes: Things<'a>,
+    #[serde(borrow, default)]
     pub(crate) stories: Things<'a>,
 }
 

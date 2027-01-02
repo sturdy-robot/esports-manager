@@ -18,10 +18,10 @@ use std::path::Path;
 use app::{
     AboutMatch, Article, ArticleContent, BrokenSave, Careers, GenreContent, KeptArticle,
     MatchArticle, NewsArchive, NewsChoices, NewsFact, NotMoved, Save, Step, Timeline, UsedExcerpt,
-    UsedStoryline, Value,
+    UsedQuote, UsedStoryline, Value,
 };
 use db::Saves;
-use domain::{Available, Colour, Excerpt, Told};
+use domain::{Available, AvailableQuote, Colour, Excerpt, Gap, Told};
 use small::{coach, drawn, now, world};
 use stamp::stamp;
 use tamper::tamper;
@@ -62,6 +62,11 @@ fn about(storylines: &[(&str, Option<u32>)]) -> Article {
         id: id.parse().unwrap(),
         pick,
         values,
+        said: None,
+    };
+    let said = UsedQuote {
+        id: "quote:any".parse().unwrap(),
+        pick: 9,
     };
     Article {
         day: now().today,
@@ -79,6 +84,10 @@ fn about(storylines: &[(&str, Option<u32>)]) -> Article {
                 used("excerpt:title", u32::MAX, BTreeMap::new()),
                 used("excerpt:result", 0, BTreeMap::new()),
                 used("excerpt:detail", 7, values.into()),
+                UsedExcerpt {
+                    said: Some(said),
+                    ..used("excerpt:lost", 2, BTreeMap::new())
+                },
             ],
             storylines: storylines
                 .iter()
@@ -118,6 +127,14 @@ fn a_save_has_its_own_copy_of_the_news() {
         last_used: None,
     };
     let excerpts = news.excerpts.iter();
+    let quotes = news.quotes.iter().map(|(id, quote)| {
+        let quote = AvailableQuote {
+            rule: quote.rule.clone(),
+            gaps: [Gap::SPEAKER].into(),
+            last_used: None,
+        };
+        (id.clone(), quote)
+    });
     let scenes = news.scenes.iter();
     let portals = news.portals.iter();
     let stories = news.stories.iter();
@@ -128,6 +145,7 @@ fn a_save_has_its_own_copy_of_the_news() {
         storylines: news.storylines.clone(),
         told: BTreeMap::new(),
         excerpts: excerpts.map(|(id, one)| (id.clone(), of(one))).collect(),
+        quotes: quotes.collect(),
         satire: stories
             .map(|(id, story)| (id.clone(), (story.portal.clone(), None)))
             .collect(),
@@ -137,6 +155,13 @@ fn a_save_has_its_own_copy_of_the_news() {
         last_article: 0,
     };
     assert_eq!(ask(&saves), choices);
+}
+
+#[test]
+fn a_save_has_its_own_copy_of_the_words_and_drawings() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = career(home.path());
+    let news = world().news;
     for (id, story) in &news.stories {
         let kept = saves.ask(|save| save.story(id)).unwrap().unwrap();
         assert_eq!(kept, *story, "{id}");
@@ -144,6 +169,10 @@ fn a_save_has_its_own_copy_of_the_news() {
     for (id, excerpt) in &news.excerpts {
         let kept = saves.ask(|save| save.excerpt(id)).unwrap().unwrap();
         assert_eq!(kept, excerpt.texts, "{id}");
+    }
+    for (id, quote) in &news.quotes {
+        let kept = saves.ask(|save| save.quote(id)).unwrap().unwrap();
+        assert_eq!(kept, quote.texts, "{id}");
     }
     for (id, (_, drawing)) in &news.scenes {
         let kept = saves.ask(|save| save.drawing(id)).unwrap().unwrap();
@@ -233,6 +262,8 @@ fn a_save_keeps_its_articles() {
     let excerpt = |id: &str| choices.excerpts[&id.parse().unwrap()].last_used;
     let used = ["excerpt:title", "excerpt:summary"].map(excerpt);
     assert_eq!(used, [Some(5), None]);
+    let quote = |id: &str| choices.quotes[&id.parse().unwrap()].last_used;
+    assert_eq!((quote("quote:any"), quote("quote:mate")), (Some(5), None));
     assert_eq!(choices.satire[&"story:joke".parse().unwrap()].1, Some(2));
     let scene = |id: &str| choices.scenes[&id.parse().unwrap()].1;
     assert_eq!(
@@ -301,6 +332,7 @@ fn damaged_articles_are_named() {
         ("UPDATE article_storylines SET run = -5", "-5", articles),
         ("UPDATE article_storylines SET run = -5", "-5", choices),
         ("UPDATE article_excerpts SET pick = -1", "-1", articles),
+        ("UPDATE article_quotes SET pick = -2", "-2", articles),
         (
             "UPDATE article_values SET kind = 'rain' WHERE gap = 'kda'",
             "rain",
@@ -338,6 +370,9 @@ fn damaged_rules_of_the_news_are_named() {
         ("UPDATE excerpts SET part = 'end'", "end", choices),
         ("UPDATE excerpts SET side = 'left'", "left", choices),
         ("UPDATE excerpts SET unless = 'Fog'", "Fog", choices),
+        ("UPDATE quotes SET voice = 'echo'", "echo", choices),
+        ("UPDATE quotes SET nature = 'odd'", "odd", choices),
+        ("UPDATE quotes SET facts = 'Hail'", "Hail", choices),
     ]);
 }
 
@@ -346,7 +381,14 @@ fn damaged_words_are_named() {
     let choices: Ask = |save| save.news_choices().map(drop);
     let story: Ask = |save| save.story(&"story:joke".parse().unwrap()).map(drop);
     let excerpt: Ask = |save| save.excerpt(&"excerpt:title".parse().unwrap()).map(drop);
+    let quote: Ask = |save| save.quote(&"quote:any".parse().unwrap()).map(drop);
     each_is_named(&[
+        ("UPDATE quote_texts SET words = '{$who}'", "{$who}", choices),
+        (
+            "UPDATE quote_texts SET language = 'X' WHERE place = 1",
+            "X",
+            quote,
+        ),
         (
             "UPDATE excerpt_texts SET words = '{$who}'",
             "{$who}",

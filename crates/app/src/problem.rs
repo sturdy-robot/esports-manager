@@ -133,13 +133,16 @@ pub enum BadNews {
     SameFact(String),
     /// These two facts are never true together.
     NeverTogether(String, String),
-    /// The result doesn't say who beat whom.
+    /// A text doesn't name what it has to, such as who beat whom.
     MissingNames {
         /// What it has to name.
         names: Vec<String>,
         /// The language in which it doesn't.
         language: String,
     },
+    /// A quote needs facts about a player exactly when its speaker is that player or
+    /// a teammate.
+    UnknownSpeaker,
     /// A portal can't write about every match, because nothing fits any match.
     NoPart {
         /// The portal.
@@ -284,6 +287,8 @@ pub enum Rule {
     StorylineId,
     /// [`domain::ExcerptId`].
     ExcerptId,
+    /// A quote's id, such as `quote:won_any_1`.
+    QuoteId,
     /// [`domain::RegionId`].
     RegionId,
     /// [`domain::BackgroundId`].

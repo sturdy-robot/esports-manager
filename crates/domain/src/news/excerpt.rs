@@ -30,17 +30,29 @@ pub enum Place {
     Result,
     /// One of the other paragraphs.
     Detail,
+    /// The words before someone of the winning team speaks.
+    WinnerSays,
+    /// The words before someone of the losing team speaks.
+    LoserSays,
     /// The last paragraph, which says what comes next.
     Next,
 }
 
 impl Place {
+    /// Whether someone speaks after it.
+    #[must_use]
+    pub const fn introduces(self) -> bool {
+        matches!(self, Self::WinnerSays | Self::LoserSays)
+    }
+
     /// Every one, in order.
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 7] = [
         Self::Title,
         Self::Summary,
         Self::Result,
         Self::Detail,
+        Self::WinnerSays,
+        Self::LoserSays,
         Self::Next,
     ];
 
@@ -52,7 +64,7 @@ impl Place {
     pub const fn most(self) -> usize {
         match self {
             Self::Title => 100,
-            Self::Summary => 160,
+            Self::Summary | Self::WinnerSays | Self::LoserSays => 160,
             Self::Result | Self::Detail | Self::Next => 500,
         }
     }
@@ -114,11 +126,13 @@ impl<F> Rule<F> {
             && !self.is_harsh
     }
 
-    /// What its text has to name. Only the result has to say who beat whom.
+    /// What its text has to name. The result says who beat whom, and words before a
+    /// quote say who speaks.
     #[must_use]
     pub const fn must_name(&self) -> &'static [Gap] {
         match self.place {
             Place::Result => &[Gap::WINNER, Gap::LOSER, Gap::SCORE],
+            Place::WinnerSays | Place::LoserSays => &[Gap::SPEAKER],
             Place::Title | Place::Summary | Place::Detail | Place::Next => &[],
         }
     }
@@ -157,6 +171,12 @@ mod tests {
     }
 
     #[test]
+    fn someone_speaks_after_two_of_the_places() {
+        let speaks = Place::ALL.map(Place::introduces);
+        assert_eq!(speaks, [false, false, false, false, true, true, false]);
+    }
+
+    #[test]
     fn a_rule_says_if_it_fits_any_match() {
         let any = rule(Place::Title);
         assert!(any.is_for_any());
@@ -183,13 +203,16 @@ mod tests {
 
     // spec: PKGE-035
     #[test]
-    fn only_the_result_has_to_name_the_teams() {
+    fn some_parts_have_to_name_someone() {
         let must = Place::ALL.map(|place| rule(place).must_name().len());
-        assert_eq!(must, [0, 0, 3, 0, 0]);
+        assert_eq!(must, [0, 0, 3, 0, 1, 1, 0]);
         let result = rule(Place::Result);
         assert_eq!(result.must_name(), [Gap::WINNER, Gap::LOSER, Gap::SCORE]);
         assert!(Place::ALL.is_sorted());
-        assert_eq!(Place::ALL.map(Place::most), [100, 160, 500, 500, 500]);
+        assert_eq!(
+            Place::ALL.map(Place::most),
+            [100, 160, 500, 500, 160, 160, 500]
+        );
     }
 
     // spec: NEWS-016

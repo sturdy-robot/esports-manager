@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 mod players;
+mod quotes;
 mod storylines;
 mod table;
 mod tone;
@@ -11,8 +12,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::slice::from_ref;
 
 use domain::{
-    Available, BestOf, Chance, Date, Effect, Gap, Mark, Match, NewsKind, Place, RegionSide, Rule,
-    Scene, Score, Size, Storyline, StorylineId, Subject, days_later,
+    Available, AvailableQuote, BestOf, Chance, Date, Description, Effect, Gap, Mark, Match,
+    NewsKind, Place, QuoteRule, RegionSide, Rule, Scene, Score, Size, Storyline, StorylineId,
+    Subject, Voice, days_later,
 };
 use moba::{GameRecord, PlayerRecord, TeamRecord};
 
@@ -20,10 +22,10 @@ use super::{
     AboutMatch, Article, ArticleContent, MatchArticle, NewsChoices, Value, about_matches, at_night,
 };
 use crate::results::{DayResult, GameRecords};
-use crate::save::fake::OneTeam;
+use crate::save::fake::{OneTeam, personality};
 use crate::test_world::career::{career, id};
 use crate::test_world::played_cup::{self, Game, TEAMS};
-use crate::test_world::{key, knockout, league, play_in, player, second_chance};
+use crate::test_world::{key, knockout, league, play_in, player, second_chance, third_chance};
 use crate::{DueMatch, NewsFact, go_on, play_match};
 
 const TODAY: &str = "2027-01-23";

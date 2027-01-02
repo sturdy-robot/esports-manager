@@ -12,9 +12,11 @@ use diesel::prelude::*;
 use domain::{PortalId, StorylineId, TeamId, Told};
 
 use crate::SaveError;
-use crate::article_rows::{ArticleRow, ToldRow, UsedRow, ValueRow, count};
+use crate::article_rows::{ArticleRow, SaidRow, ToldRow, UsedRow, ValueRow, count};
 use crate::rows::{bad, id};
-use crate::schema::{article_excerpts, article_storylines, article_values, articles};
+use crate::schema::{
+    article_excerpts, article_quotes, article_storylines, article_values, articles,
+};
 use crate::tournament_rows::date;
 
 pub(crate) fn add(connection: &mut SqliteConnection, article: &Article) -> Result<(), SaveError> {
@@ -39,6 +41,11 @@ pub(crate) fn add(connection: &mut SqliteConnection, article: &Article) -> Resul
         diesel::insert_into(article_excerpts::table)
             .values(UsedRow::new(number, place, used))
             .execute(connection)?;
+        if let Some(said) = &used.said {
+            diesel::insert_into(article_quotes::table)
+                .values(SaidRow::new(number, place, said))
+                .execute(connection)?;
+        }
         for (gap, value) in &used.values {
             diesel::insert_into(article_values::table)
                 .values(ValueRow::new(number, place, gap, value))
@@ -62,6 +69,17 @@ pub(crate) fn last_excerpts(
     let used: Vec<(String, Option<i32>)> = article_excerpts::table
         .group_by(article_excerpts::excerpt)
         .select((article_excerpts::excerpt, max(article_excerpts::article)))
+        .load(connection)?;
+    last_uses(used)
+}
+
+/// The last article that had each quote.
+pub(crate) fn last_quotes(
+    connection: &mut SqliteConnection,
+) -> Result<BTreeMap<String, u32>, SaveError> {
+    let used: Vec<(String, Option<i32>)> = article_quotes::table
+        .group_by(article_quotes::quote)
+        .select((article_quotes::quote, max(article_quotes::article)))
         .load(connection)?;
     last_uses(used)
 }
@@ -168,12 +186,16 @@ fn read(connection: &mut SqliteConnection, row: &ArticleRow) -> Result<KeptArtic
             .filter(article_values::article.eq(row.number))
             .select(ValueRow::as_select())
             .load(connection)?;
+        let said: Vec<SaidRow> = article_quotes::table
+            .filter(article_quotes::article.eq(row.number))
+            .select(SaidRow::as_select())
+            .load(connection)?;
         let told: Vec<ToldRow> = article_storylines::table
             .filter(article_storylines::article.eq(row.number))
             .order(article_storylines::place)
             .select(ToldRow::as_select())
             .load(connection)?;
-        let excerpts = used.iter().map(|used| used.read(&values, &of));
+        let excerpts = used.iter().map(|used| used.read((&values, &said), &of));
         ArticleContent::Match(MatchArticle {
             about,
             excerpts: excerpts.collect::<Result<_, _>>()?,
