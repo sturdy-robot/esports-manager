@@ -129,7 +129,7 @@ fn every_portal_with_results_can_write_about_every_storyline() {
     let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
     let news = Folders(vec![base]).load().unwrap().news;
     let rules = || news.excerpts.values().map(|excerpt| &excerpt.rule);
-    let results = rules().filter(|rule| !rule.place.is_before_match());
+    let results = rules().filter(|rule| !rule.place.is_trash_talk());
     let portals: BTreeSet<_> = results.map(|rule| &rule.portal).collect();
     assert_eq!(portals.len(), 2);
     for portal in portals {
@@ -154,7 +154,7 @@ fn every_portal_with_trash_talk_can_write_about_every_rivalry() {
     let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
     let news = Folders(vec![base]).load().unwrap().news;
     let excerpts = || news.excerpts.values();
-    let before = excerpts().filter(|one| one.rule.place.is_before_match());
+    let before = excerpts().filter(|one| one.rule.place.is_trash_talk());
     let portals: BTreeSet<_> = before.map(|one| &one.rule.portal).collect();
     assert_eq!(portals.len(), 2);
     let is_about = |subject: &Subject<NewsFact>, name: &str| match subject {

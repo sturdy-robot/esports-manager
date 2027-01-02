@@ -141,11 +141,11 @@ impl<'a> NewsEntries<'a> {
             };
             let needed = [
                 (false, &Place::NEEDED[..]),
-                (true, &Place::NEEDED_BEFORE_MATCH[..]),
+                (true, &Place::NEEDED_FOR_TRASH_TALK[..]),
             ];
             let writes = |is_before: bool| {
                 let mut own = own.iter();
-                own.any(|one| one.rule.place.is_before_match() == is_before)
+                own.any(|one| one.rule.place.is_trash_talk() == is_before)
             };
             let needed = needed
                 .into_iter()
@@ -196,8 +196,8 @@ impl<'a> NewsEntries<'a> {
 /// gaps for each of them.
 fn is_for_every_match(excerpt: &Excerpt<NewsFact>) -> bool {
     let mut gaps = excerpt.texts.iter().flat_map(|(_, text)| text.gaps());
-    let is_before = excerpt.rule.place.is_before_match();
-    excerpt.rule.is_for_any() && (is_before || gaps.all(|gap| Gap::IN_ARTICLE.contains(&gap)))
+    let is_trash_talk = excerpt.rule.place.is_trash_talk();
+    excerpt.rule.is_for_any() && (is_trash_talk || gaps.all(|gap| Gap::IN_ARTICLE.contains(&gap)))
 }
 
 /// Whether one of these fits this place in every article. Before a match, one about
@@ -218,7 +218,7 @@ fn always_fits(own: &[&Excerpt<NewsFact>], place: Place) -> bool {
 
 /// What kind of news an excerpt is for.
 const fn kind_of(excerpt: &Excerpt<NewsFact>) -> NewsKind {
-    if excerpt.rule.place.is_before_match() {
+    if excerpt.rule.place.is_trash_talk() {
         NewsKind::Interviews
     } else {
         NewsKind::Results

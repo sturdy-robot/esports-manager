@@ -36,7 +36,7 @@ pub enum Voice {
     Teammate,
     /// The player that the facts are about.
     Player,
-    /// Someone who provokes a rival before a match.
+    /// Someone who provokes a rival.
     Talker,
     /// The rival, who answers.
     Target,
@@ -53,9 +53,9 @@ impl Voice {
         Self::Target,
     ];
 
-    /// Whether they speak before a match, and not about its result.
+    /// Whether they are one of two rivals who provoke each other.
     #[must_use]
-    pub const fn is_before_match(self) -> bool {
+    pub const fn is_trash_talk(self) -> bool {
         matches!(self, Self::Talker | Self::Target)
     }
 }
@@ -171,9 +171,9 @@ mod tests {
     }
 
     #[test]
-    fn only_a_talker_and_their_target_speak_before_a_match() {
-        let before = Voice::ALL.into_iter().filter(|one| one.is_before_match());
-        let before: Vec<Voice> = before.collect();
-        assert_eq!(before, [Voice::Talker, Voice::Target]);
+    fn only_a_talker_and_their_target_provoke_each_other() {
+        let rivals = Voice::ALL.into_iter().filter(|one| one.is_trash_talk());
+        let rivals: Vec<Voice> = rivals.collect();
+        assert_eq!(rivals, [Voice::Talker, Voice::Target]);
     }
 }
