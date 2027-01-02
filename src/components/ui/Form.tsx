@@ -3,17 +3,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type ReactLocalization, useLocalization } from "@fluent/react";
+import type { PlayerForm } from "../../bindings";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { StatusTile } from "./StatusTile";
 
 /** From best to worst. */
-export const FORM_LEVELS = ["hot", "good", "steady", "poor", "cold"] as const;
-type FormLevel = (typeof FORM_LEVELS)[number];
+export const FORM_LEVELS = [
+  "hot",
+  "good",
+  "steady",
+  "poor",
+  "cold",
+] as const satisfies readonly PlayerForm[];
 
 /** Fire is good and ice is bad. A filled tile marks the two extremes. */
 const FILLED = "bg-meter text-base-surface";
-const LOOKS: Record<FormLevel, { readonly icon: IconName; readonly tile: string }> = {
+const LOOKS: Record<PlayerForm, { readonly icon: IconName; readonly tile: string }> = {
   hot: { icon: "flame", tile: FILLED },
   good: { icon: "flame", tile: "" },
   steady: { icon: "steady", tile: "" },
@@ -21,7 +27,7 @@ const LOOKS: Record<FormLevel, { readonly icon: IconName; readonly tile: string 
   cold: { icon: "snowflake", tile: FILLED },
 };
 
-function nameOf(l10n: ReactLocalization, level: FormLevel): string {
+function nameOf(l10n: ReactLocalization, level: PlayerForm): string {
   switch (level) {
     case "hot":
       return l10n.getString("form-hot");
@@ -37,7 +43,7 @@ function nameOf(l10n: ReactLocalization, level: FormLevel): string {
 }
 
 interface FormProps {
-  readonly level: FormLevel;
+  readonly level: PlayerForm;
   readonly showWord?: boolean;
 }
 

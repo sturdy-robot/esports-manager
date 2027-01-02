@@ -56,6 +56,10 @@ export const commands = {
 	goOn: (left: number[], options?: InvokeOptions) => __TAURI_INVOKE<null>("go_on", { left }, options),
 	/** Plays today's match of the user's team, and the others of the day. */
 	playMatch: (options?: InvokeOptions) => __TAURI_INVOKE<null>("play_match", undefined, options),
+	/** One player, or nothing if the career has none with this id. */
+	getPlayer: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<PlayerPage | null>("get_player", { id }, options),
+	/** The pictures of a player and their teammates, or nothing outside a career. */
+	getPlayerPictures: (id: string, options?: InvokeOptions) => __TAURI_INVOKE<{ [key in string]: string } | null>("get_player_pictures", { id }, options),
 	/** One article in this language, or nothing if the career doesn't have it. */
 	getArticle: (number: number, language: string, options?: InvokeOptions) => __TAURI_INVOKE<ArticlePage | null>("get_article", { number, language }, options),
 	/** The pictures of the players that an article can name. Nothing outside a career. */
@@ -573,6 +577,17 @@ export type ImportResult =
 /**  The game can't use the file. */
 ({ failed: NotImported }) & { done?: never };
 
+/**  How much a skill counts in the OVR of a role. */
+export type Importance = 
+/**  Nearly as much as the one that counts the most. */
+"high" | 
+/**  About half as much. */
+"medium" | 
+/**  Less than that. */
+"low" | 
+/**  Not at all. */
+"none";
+
 /**  A save that came from a file. */
 export type Imported = {
 	/**  The id of its career, as in [`crate::SavedCareer`]. */
@@ -591,6 +606,19 @@ export type Inbox = {
 	over: Message[],
 };
 
+/**  How well a player speaks a language, from a few words. */
+export type LanguageLevel = 
+/**  A few words. */
+"very-basic" | 
+/**  Enough for short calls. */
+"basic" | 
+/**  Enough for most conversations. */
+"good" | 
+/**  Everything, with little effort. */
+"fluent" | 
+/**  Their first language. */
+"native";
+
 /**  The stage that some places lead to. */
 export type LeadsTo = {
 	/**  What people call it. */
@@ -600,6 +628,24 @@ export type LeadsTo = {
 	/**  Where its best teams go, unless it is the last stage. */
 	more?: MorePlaces | null,
 };
+
+/**
+ *  How a player did in a match, compared with what their role expects. The
+ *  worst comes first.
+ */
+export type Mark = 
+/**  Everything went wrong. */
+"terrible" | 
+/**  Less than expected. */
+"bad" | 
+/**  As expected. */
+"good" | 
+/**  More than expected. */
+"awesome" | 
+/**  One of the best of the day. */
+"excellent" | 
+/**  It hardly ever happens. */
+"perfect";
 
 /**  The matches of one day. */
 export type MatchDayView = {
@@ -653,6 +699,16 @@ export type MatchToday = {
 	after?: AfterMatch | null,
 	/**  The other team's starters, in the order of the roles. */
 	rivals: Rival[],
+};
+
+/**  Several matches together. */
+export type MatchTotals = {
+	/**  How many matches they played. */
+	played: number,
+	/**  How many of them their team won. */
+	won: number,
+	/**  How many games their team won and lost in them. */
+	games: [number, number],
 };
 
 /**  One match. */
@@ -926,6 +982,16 @@ export type OwnMatch = {
 	score?: [number, number] | null,
 };
 
+/**  What the user knows about a player of their own team. */
+export type OwnPlayer = {
+	/**  How they feel. */
+	morale: MoraleStep,
+	/**  How much they trust the user. */
+	trust: TrustStep,
+	/**  Their talks with the user. */
+	talks: Inbox,
+};
+
 /**  A package of the world. */
 export type PackageOffer = {
 	/**  Its id, such as `package:base`. */
@@ -976,6 +1042,79 @@ export type Photo = {
 	is_small: boolean,
 };
 
+/**  How well a player has played lately, from the worst. */
+export type PlayerForm = 
+/**  Nearly everything goes wrong. */
+"cold" | 
+/**  Less than expected. */
+"poor" | 
+/**  As expected. */
+"steady" | 
+/**  More than expected. */
+"good" | 
+/**  Nearly everything goes right. */
+"hot";
+
+/**  A match in which a player took part. */
+export type PlayerMatch = {
+	/**  The day, such as `2027-01-31`. */
+	day: string,
+	/**  The other team. */
+	rival: TeamSummary,
+	/**  How many games each team won, the player's own first. */
+	score: [number, number],
+	/**  How many opponents they killed, in all games. */
+	kills: number,
+	/**  How many times they died. */
+	deaths: number,
+	/**  How many kills of the others they helped with. */
+	assists: number,
+	/**  How well they did. */
+	mark: Mark,
+};
+
+/**  One player, as the user knows them today. */
+export type PlayerPage = {
+	/**  Their id, such as `player:pavio`. */
+	id: string,
+	/**  The name everyone knows them by. */
+	nickname: string,
+	/**  Their given name and surname, if the package says. No other page has it. */
+	full_name?: string | null,
+	/**  The role they play. */
+	role: RoleSummary,
+	/**  Their team, if they have one. */
+	team?: TeamSummary | null,
+	/**  Their age today. */
+	age: number,
+	/**  The country they represent, such as `BR`. */
+	country: string,
+	/**  What they speak. The language they know best comes first. */
+	languages: SpokenLanguage[],
+	/**  How good they are at their role. */
+	ovr: Rating,
+	/**  The skills of a MOBA. */
+	moba_skills: SkillLine[],
+	/**  The skills that every genre has. */
+	general_skills: SkillLine[],
+	/**  The highest skills, as far as the user knows. */
+	best_skills: SkillLine[],
+	/**  How well they have played lately. Before the first match, they have none. */
+	form?: PlayerForm | null,
+	/**  Their matches. The newest comes first. */
+	matches: PlayerMatch[],
+	/**  All those matches together. */
+	totals: MatchTotals,
+	/**  What the user has learned about them. Each talk teaches one of these. */
+	known: Description[],
+	/**  What only their own coach knows. A player of another team has none. */
+	own?: OwnPlayer | null,
+	/**  The one before them in the order of their team. */
+	before?: Teammate | null,
+	/**  The one after them. */
+	after?: Teammate | null,
+};
+
 /**  What every mention of a portal needs. */
 export type PortalSummary = {
 	/**  Its name. */
@@ -992,6 +1131,13 @@ export type Pronouns =
 "he" | 
 /**  "They" in English. Other languages avoid words with a gender where they can. */
 "they";
+
+/**  A number from 1 to 99, as the user knows it. */
+export type Rating = 
+/**  It belongs to the user's own player. */
+({ exact: number }) & { range?: never } | 
+/**  It can be any of these. */
+({ range: OvrRange }) & { exact?: never };
 
 /**  How a player takes it when a rival provokes them. */
 export type Reaction = 
@@ -1147,6 +1293,47 @@ export type SettingsAtStart = {
 	broken?: BrokenSettings | null,
 };
 
+/**  A skill of a player, and how much it matters in their role. */
+export type SkillLine = {
+	/**  Which one it is. */
+	skill: SkillName,
+	/**  How good they are at it. */
+	rating: Rating,
+	/**  How much it counts in the OVR of their role. */
+	counts: Importance,
+};
+
+/**  Every skill of a MOBA player. */
+export type SkillName = 
+/**  Playing well under pressure. */
+"mentality" | 
+/**  Keeping attention through a long match. */
+"focus" | 
+/**  Recovering after mistakes. */
+"tilt-resistance" | 
+/**  Telling the team what matters. */
+"communication" | 
+/**  Winning the first minutes. */
+"laning" | 
+/**  Collecting gold. */
+"farming" | 
+/**  Reacting in time. */
+"reflexes" | 
+/**  Hitting abilities that can miss. */
+"accuracy" | 
+/**  Attacking while moving away. */
+"kiting" | 
+/**  Standing in the right place in a fight. */
+"positioning" | 
+/**  Finding a way when the plan fails. */
+"improvisation" | 
+/**  Helping others do their part. */
+"support" | 
+/**  Taking dragons, towers and other objectives. */
+"objective-control" | 
+/**  Knowing what will happen next. */
+"game-sense";
+
 /**  A part of a tournament's year. */
 export type SplitSummary = {
 	/**  Its key, such as `cup`. */
@@ -1157,6 +1344,14 @@ export type SplitSummary = {
 	starts: string,
 	/**  Its last day. */
 	ends: string,
+};
+
+/**  A language that someone speaks. */
+export type SpokenLanguage = {
+	/**  Its ISO 639 code, such as `pt`. */
+	code: string,
+	/**  How well they speak it. */
+	level: LanguageLevel,
 };
 
 /**  The user's own team, as the Squad screen shows it. */
@@ -1320,6 +1515,14 @@ export type TeamSummary = {
 	name: string,
 	/**  Its logo, as the text of an SVG picture. Not every team has one. */
 	logo?: string | null,
+};
+
+/**  Another player of the same team. */
+export type Teammate = {
+	/**  Their id. */
+	id: string,
+	/**  The name everyone knows them by. */
+	nickname: string,
 };
 
 /**  The colours of the whole game. */

@@ -56,6 +56,22 @@ pub trait Save {
     /// See [`Save::now`].
     fn players_of(&mut self, team: &TeamId) -> Result<GenreContent, BrokenSave>;
 
+    /// One player and every role, or nothing if the save has no such player.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn find_player(&mut self, id: &PlayerId) -> Result<Option<GenreContent>, BrokenSave>;
+
+    /// Every match that is over and in which this player took part. The newest
+    /// comes first.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn matches_of(&mut self, player: &PlayerId)
+    -> Result<Vec<(MatchId, Match, Score)>, BrokenSave>;
+
     /// The pictures of the players of one team. Not every player has one.
     ///
     /// # Errors

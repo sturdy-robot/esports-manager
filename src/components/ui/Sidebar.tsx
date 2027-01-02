@@ -4,9 +4,8 @@
 
 import { useLocalization } from "@fluent/react";
 import trophy from "../../assets/trophy.svg";
-import { isIn } from "../../lib/address";
 import { IconButton } from "./IconButton";
-import { type Place, PlaceLink } from "./PlaceLink";
+import { holds, type Place, PlaceLink } from "./PlaceLink";
 
 /** Places that belong together. The first ones have no title. */
 export interface PlaceGroup {
@@ -32,7 +31,7 @@ export function Sidebar({ groups, fixed, current, showWords, onToggle }: Sidebar
         <li key={place.href}>
           <PlaceLink
             place={place}
-            isCurrent={isIn(place.href, current)}
+            isCurrent={holds(place, current)}
             look={showWords ? "row" : "icon"}
             showWord={showWords}
           />

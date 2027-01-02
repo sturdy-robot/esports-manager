@@ -3,16 +3,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useLocalization } from "@fluent/react";
-import type { MessagePlayer } from "../../bindings";
+import type { MessagePlayer, TrustStep } from "../../bindings";
 import { listOf, sentence } from "../../lib/list";
 
 interface KnownProps {
-  readonly player: MessagePlayer;
-  readonly hasTrust?: boolean;
+  readonly player: Pick<MessagePlayer, "nickname" | "known">;
+  /** Only the user's own players have it. */
+  readonly trust?: TrustStep | undefined;
 }
 
 /** What the user knows about a player, which grows with every talk. */
-export function Known({ player, hasTrust = true }: KnownProps) {
+export function Known({ player, trust }: KnownProps) {
   const { l10n } = useLocalization();
   const language = document.documentElement.lang;
   const known = player.known.map((description) =>
@@ -24,7 +25,7 @@ export function Known({ player, hasTrust = true }: KnownProps) {
       {words
         ? l10n.getString("message-known", { words })
         : l10n.getString("message-unknown", { player: player.nickname })}{" "}
-      {hasTrust && l10n.getString("message-trust", { trust: player.trust })}
+      {trust && l10n.getString("message-trust", { trust })}
     </p>
   );
 }

@@ -8,6 +8,7 @@ import type { MoraleStep } from "../../bindings";
 import type { IconName } from "./icons";
 import { Morale } from "./Morale";
 import { Ovr } from "./Ovr";
+import { PlayerInText } from "./PlayerLink";
 import { type Pictured, PlayerPicture } from "./PlayerPicture";
 import { RoleIcon } from "./RoleIcon";
 
@@ -51,7 +52,11 @@ export function PlayerCard({ id, picture, nickname, role, ovr, morale }: PlayerC
         </dl>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h3 className="min-w-0 break-words font-semibold text-card">{nickname}</h3>
+        <h3 className="min-w-0 break-words font-semibold text-card">
+          <PlayerInText id={id} isAlone>
+            {nickname}
+          </PlayerInText>
+        </h3>
         <RoleIcon {...role} />
       </div>
       <dl className="border-divider border-t pt-2">

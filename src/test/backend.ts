@@ -27,6 +27,7 @@ import { InboxStandIn } from "./inbox";
 import { answerArticle, answerArticles } from "./news";
 import { OFFER } from "./offer";
 import { largePicture, PICTURE, photo } from "./picture";
+import { answerPlayer } from "./player";
 import { SavesStandIn } from "./saves";
 import { TimeStandIn } from "./time";
 import { answerTournament, answerTournaments } from "./tournaments";
@@ -39,7 +40,12 @@ function player(
   numbers: { readonly age: number; readonly ovr: number },
   morale: MoraleStep,
 ): SquadPlayer {
-  return { id: `player:${nickname.toLowerCase()}`, nickname, role, ...numbers, morale };
+  // An id has no accents.
+  const name = nickname
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{Mark}/gu, "");
+  return { id: `player:${name}`, nickname, role, ...numbers, morale };
 }
 
 const MID = { id: "role:mid", name: "Mid" };
@@ -251,6 +257,12 @@ function answerMatchesToday() {
   return time.today();
 }
 
+function answerPages(command: string, args: unknown): unknown {
+  return command === "get_player"
+    ? answerPlayer(wanted("player"), (args as { id: string }).id, { squad, inbox: inbox.list() })
+    : answerNews(command, args);
+}
+
 /** Stands in for the Rust side in browser tests. */
 export function answerCommands(): void {
   mockWindows("main");
@@ -294,6 +306,7 @@ export function answerCommands(): void {
         return time.play();
       case "get_rival_pictures":
         return { "player:zeca": PICTURE };
+      case "get_player_pictures":
       case "get_squad_pictures":
       case "get_article_pictures":
       case "get_offered_pictures":
@@ -309,7 +322,7 @@ export function answerCommands(): void {
           args as { id: string; split: string | null },
         );
       default:
-        return answerNews(command, args);
+        return answerPages(command, args);
     }
   });
 }

@@ -120,7 +120,7 @@ function TeamPanel({ offer: { team, starters }, region, ovrText }: TeamPanelProp
           rows={withPictures(starters)}
           keyOf={(player) => player.id}
           columns={[
-            ...playerColumns(l10n),
+            ...playerColumns(l10n, false),
             {
               name: l10n.getString("player-ovr"),
               isNumber: true,
@@ -128,7 +128,12 @@ function TeamPanel({ offer: { team, starters }, region, ovrText }: TeamPanelProp
             },
           ]}
           compact={(player) => (
-            <PlayerRow {...player} role={mobaRole(l10n, player.role)} ovr={ovrText(player.ovr)} />
+            <PlayerRow
+              {...player}
+              role={mobaRole(l10n, player.role)}
+              ovr={ovrText(player.ovr)}
+              isLink={false}
+            />
           )}
         />
       </div>

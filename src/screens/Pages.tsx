@@ -21,6 +21,7 @@ import {
   messageIn,
   NEWS,
   open,
+  playerIn,
   SQUAD,
   TOURNAMENTS,
   tournamentIn,
@@ -35,6 +36,7 @@ import { Match } from "./match/Match";
 import { NewGame } from "./new-game/NewGame";
 import { Article } from "./news/Article";
 import { News } from "./news/News";
+import { Player } from "./player/Player";
 import { Settings, type SettingsInUse } from "./Settings";
 import { Squad } from "./Squad";
 import { Tournament } from "./tournaments/Tournament";
@@ -54,6 +56,10 @@ function careerPageAt(address: string, career: Career): ReactNode {
   const tournament = tournamentIn(address);
   if (tournament !== undefined) {
     return <Tournament id={tournament} />;
+  }
+  const player = playerIn(address);
+  if (player !== undefined) {
+    return <Player id={player} />;
   }
   const article = articleIn(address);
   if (article !== undefined) {

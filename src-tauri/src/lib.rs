@@ -14,6 +14,7 @@ mod new_game;
 mod news;
 #[cfg(desktop)]
 mod options;
+mod players;
 mod saves;
 mod window;
 
@@ -45,6 +46,8 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
             matches::answer_message,
             matches::go_on,
             matches::play_match,
+            players::get_player,
+            players::get_player_pictures,
             news::get_article,
             news::get_article_pictures,
             news::talk_about_article,

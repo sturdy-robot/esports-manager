@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { type ReactLocalization, useLocalization } from "@fluent/react";
+import type { Mark } from "../../bindings";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { StatusTile } from "./StatusTile";
@@ -15,10 +16,9 @@ export const PERFORMANCE_MARKS = [
   "awesome",
   "excellent",
   "perfect",
-] as const;
-type PerformanceMark = (typeof PERFORMANCE_MARKS)[number];
+] as const satisfies readonly Mark[];
 
-const LOOKS: Record<PerformanceMark, { readonly icon: IconName; readonly tile: string }> = {
+const LOOKS: Record<Mark, { readonly icon: IconName; readonly tile: string }> = {
   terrible: { icon: "skull", tile: "" },
   bad: { icon: "star-crossed", tile: "" },
   good: { icon: "star", tile: "" },
@@ -27,7 +27,7 @@ const LOOKS: Record<PerformanceMark, { readonly icon: IconName; readonly tile: s
   perfect: { icon: "crown", tile: "bg-meter text-base-surface" },
 };
 
-function nameOf(l10n: ReactLocalization, mark: PerformanceMark): string {
+function nameOf(l10n: ReactLocalization, mark: Mark): string {
   switch (mark) {
     case "terrible":
       return l10n.getString("performance-terrible");
@@ -45,7 +45,7 @@ function nameOf(l10n: ReactLocalization, mark: PerformanceMark): string {
 }
 
 interface PerformanceProps {
-  readonly mark: PerformanceMark;
+  readonly mark: Mark;
   readonly showWord?: boolean;
 }
 

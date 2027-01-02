@@ -22,6 +22,7 @@ mod offer;
 mod own_match;
 mod photo;
 mod picture;
+mod player_page;
 mod problem;
 mod random;
 mod results;
@@ -76,6 +77,10 @@ pub use own_match::{
 };
 pub use photo::{BadPhoto, Measured, Part, Photo, cut_photo, measure, open_photo};
 pub use picture::{ChosenPicture, CoachPicture};
+pub use player_page::{
+    Importance, MatchTotals, OwnPlayer, PlayerMatch, PlayerPage, Rating, SkillLine, SkillName,
+    SpokenLanguage, Teammate, player_page, player_pictures,
+};
 pub use problem::{BadNews, BadPicture, Grammar, Place, Problem, Reason, Rule, ValueType};
 pub use results::{DueMatch, GameRecords, MatchId, PlayedMatch};
 pub use round_robin::{
@@ -99,7 +104,10 @@ pub use timeline::{NotMoved, Plan, Step, Timeline};
 pub use tournament_page::{StageView, TournamentPage, tournament_page};
 pub use tournaments::{Moment, SplitSummary, TournamentLine, TournamentSummary, tournaments};
 pub use version::{NotAVersion, Version};
-pub use words::{Approach, Description, Outcome, Reaction, Stand, Topic, TrustStep};
+pub use words::{
+    Approach, Description, LanguageLevel, Mark, Outcome, PlayerForm, Reaction, Stand, Topic,
+    TrustStep,
+};
 pub use world::{
     GenreContent, News, PackageId, PackageInfo, PackageKind, Svg, World, WorldSource, WorldSummary,
     validate,

@@ -6,10 +6,11 @@
 
 use std::collections::BTreeMap;
 
-use domain::{PlayerId, TeamId, Trust};
+use domain::{PlayerId, Trust};
 use serde::Serialize;
 use specta::Type;
 
+use crate::career::KnownTeams;
 use crate::feelings::morale_of;
 use crate::squad::MoraleStep;
 use crate::{
@@ -89,7 +90,7 @@ pub fn inbox(save: &mut impl Save) -> Result<Inbox, BrokenSave> {
     let talks = save.talks()?;
     let mut reader = Reader {
         players: players(save, &talks)?,
-        teams: BTreeMap::new(),
+        teams: KnownTeams::default(),
         today: save.now()?.today,
     };
     let mut messages = Vec::new();
@@ -105,7 +106,7 @@ pub fn inbox(save: &mut impl Save) -> Result<Inbox, BrokenSave> {
 
 struct Reader {
     players: BTreeMap<PlayerId, MessagePlayer>,
-    teams: BTreeMap<TeamId, TeamSummary>,
+    teams: KnownTeams,
     today: domain::Date,
 }
 
@@ -124,14 +125,7 @@ impl Reader {
         let Some(player) = self.players.get(&talk.player).cloned() else {
             return Ok(None);
         };
-        let rival = if let Some(known) = self.teams.get(&talk.rival) {
-            known.clone()
-        } else {
-            let (team, logo) = save.team(&talk.rival)?;
-            let rival = TeamSummary::new(&talk.rival, &team, logo.as_ref());
-            self.teams.insert(talk.rival.clone(), rival.clone());
-            rival
-        };
+        let rival = self.teams.summary(save, &talk.rival)?;
         let last_day = talk.last_day();
         Ok(Some(Message {
             number: *number,
@@ -161,27 +155,37 @@ fn players(
     let (morale, trust) = (save.morale()?, save.trust()?);
     let mut players = BTreeMap::new();
     for member in content.best_line_up(&team).members() {
-        let of_player = talks.iter().filter(|kept| kept.talk.player == *member.id);
-        let lessons = of_player.clone().filter(|kept| {
-            let ending = kept.ending.as_ref();
-            ending.is_some_and(|ending| ending.approach.is_some())
-        });
-        if of_player.count() == 0 {
+        if !talks.iter().any(|kept| kept.talk.player == *member.id) {
             continue;
         }
         let trust = trust.get(member.id).copied().unwrap_or(Trust::START);
-        let known = save.personality(member.id)?.descriptions().into_iter();
         let player = MessagePlayer {
             id: member.id.to_string(),
             nickname: member.player.person.nickname.to_string(),
             role: RoleSummary::new(member),
             morale: morale_of(&morale, member.id).into(),
             trust: trust.step().into(),
-            known: known.take(lessons.count()).map(Description::from).collect(),
+            known: known_about(save, talks, member.id)?,
         };
         players.insert(member.id.clone(), player);
     }
     Ok(players)
+}
+
+/// What the user learned about a player. Each talk that they answered teaches
+/// one thing, and what stands out most comes first.
+pub(crate) fn known_about(
+    save: &mut impl Save,
+    talks: &[KeptTalk],
+    player: &PlayerId,
+) -> Result<Vec<Description>, BrokenSave> {
+    let is_lesson = |kept: &&KeptTalk| {
+        let ending = kept.ending.as_ref();
+        kept.talk.player == *player && ending.is_some_and(|ending| ending.approach.is_some())
+    };
+    let lessons = talks.iter().filter(is_lesson).count();
+    let all = save.personality(player)?.descriptions().into_iter();
+    Ok(all.take(lessons).map(Description::from).collect())
 }
 
 #[cfg(test)]

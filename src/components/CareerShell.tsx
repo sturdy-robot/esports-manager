@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
 import type { Career, OwnLeague } from "../bindings";
 import { useContinue } from "../hooks/useContinue";
 import { useInbox } from "../hooks/useInbox";
-import { HOME, MATCH, open, tournamentAddress } from "../lib/address";
+import { useSquad } from "../hooks/useSquad";
+import { HOME, MATCH, open, playerAddress, tournamentAddress } from "../lib/address";
 import { gameDay } from "../lib/dates";
 import { ordinal } from "../lib/ordinal";
 import type { Theme } from "../lib/theme";
@@ -32,7 +33,9 @@ export function CareerShell({ career, address, theme, onThemeSwitch, children }:
   const messages = useInbox().data?.open ?? [];
   const next = useContinue(career.today, address, messages);
   const { goOn } = next;
-  const { groups, fixed, compact } = placesOf(l10n, messages.length);
+  const { starters = [], substitutes = [] } = useSquad().data ?? {};
+  const players = [...starters, ...substitutes].map(({ id }) => playerAddress(id));
+  const { groups, fixed, compact } = placesOf(l10n, messages.length, players);
   return (
     <Shell
       groups={groups}

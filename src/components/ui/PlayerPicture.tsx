@@ -13,6 +13,8 @@ const SIZES = {
   list: "size-9",
   message: "size-14",
   card: "size-22",
+  /** Beside the title of the player's own page. */
+  title: "size-16 md:size-36",
   /** Over the picture of an article, where two of them have to fit. */
   story: "size-[min(3.5rem,36cqw)]",
   lead: "size-[min(5.5rem,36cqw)]",

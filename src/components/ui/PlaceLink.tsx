@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useLocalization } from "@fluent/react";
+import { isIn } from "../../lib/address";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { NameTip } from "./NameTip";
@@ -17,6 +18,11 @@ export interface Place {
   readonly holds?: readonly string[];
   /** How many things there need the user. */
   readonly waiting?: number;
+}
+
+/** Whether the page in view is the place, or opens from it. */
+export function holds(place: Place, current: string): boolean {
+  return [place.href, ...(place.holds ?? [])].some((href) => isIn(href, current));
 }
 
 const LOOKS = {
