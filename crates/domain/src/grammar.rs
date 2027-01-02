@@ -107,9 +107,18 @@ impl std::fmt::Display for Forms {
     }
 }
 
+/// Whether an English text says "an" before this number, such as "an 8" and "an
+/// 11,000". Its groups can have commas, and more can follow.
+#[must_use]
+pub fn takes_an(number: &str) -> bool {
+    let is_digit = |letter: char| letter.is_ascii_digit();
+    let first = number.split(|letter| !is_digit(letter)).next();
+    first.is_some_and(|first| first.starts_with('8') || ["11", "18"].contains(&first))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{Forms, WordGender, WordGenders};
+    use super::{Forms, WordGender, WordGenders, takes_an};
     use crate::Locale;
 
     #[test]
@@ -125,6 +134,25 @@ mod tests {
         assert_eq!(genders.in_language(&locale("de")), WordGender::Neuter);
         assert_eq!(genders.in_language(&locale("es")), WordGender::Masculine);
         assert_eq!(genders.iter().count(), 2);
+    }
+
+    #[test]
+    fn a_number_is_read_aloud() {
+        for an in [
+            "8",
+            "8th",
+            "8,000",
+            "80",
+            "800,000",
+            "11",
+            "11,000",
+            "18\u{2013}2",
+        ] {
+            assert!(takes_an(an), "{an}");
+        }
+        for a in ["", "1", "7", "10", "17", "110", "118", "1,800", "x8"] {
+            assert!(!takes_an(a), "{a}");
+        }
     }
 
     #[test]
