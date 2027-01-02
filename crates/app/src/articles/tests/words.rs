@@ -98,6 +98,27 @@ fn an_excerpt_can_name_another_team_and_a_place() {
     assert_eq!(headline(&mut save, "en"), "team:weak waits, Us is 3rd");
 }
 
+#[test]
+fn an_article_says_an_eight() {
+    let with = |words: &str, number, language| {
+        let mut save = save(1);
+        write(&mut save, "title", &[("en", words), ("pt-BR", words)]);
+        let ArticleContent::Match(about) = &mut save.archive.1[0].article.content else {
+            panic!("it isn't about a match");
+        };
+        about.excerpts[0] = used("title", &[("streak", Value::Number(number))]);
+        headline(&mut save, language)
+    };
+    let run = |number| with("Us end a {$streak} match run", number, "en");
+    assert_eq!(run(8), "Us end an 8 match run");
+    assert_eq!(run(11_000), "Us end an 11,000 match run");
+    assert_eq!(run(7), "Us end a 7 match run");
+    assert_eq!(with("A {$streak} run", 18, "en"), "An 18 run");
+    // Only a whole word is the article.
+    assert_eq!(with("Plasma {$streak}", 8, "en"), "Plasma 8");
+    assert_eq!(with("leva a {$streak}", 8, "pt-BR"), "leva a 8");
+}
+
 // spec: NEWS-015
 #[test]
 fn an_article_follows_the_language() {

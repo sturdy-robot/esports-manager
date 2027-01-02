@@ -4,7 +4,7 @@
 
 //! Puts the words of an article together in one language.
 
-use domain::{Gap, Keyed, Locale, Part, Pick, Story, Template, shared_language};
+use domain::{Gap, Keyed, Locale, Part, Pick, Story, Template, shared_language, takes_an};
 
 use super::facts::{self, Facts, Filled};
 use super::{ArticleCard, ArticleParagraph, NewsArchive, PortalSummary, Word};
@@ -158,7 +158,23 @@ fn words<'a>(
             }),
             Part::OneOf(same) => pick.take(same).map(|words| Word::Text(words.to_owned())),
         };
-        words.extend(word.filter(|word| !word.text().is_empty()));
+        let Some(word) = word.filter(|word| !word.text().is_empty()) else {
+            continue;
+        };
+        if let (Word::Text(number), Some(Word::Text(before))) = (&word, words.last_mut())
+            && language.language() == "en"
+            && takes_an(number)
+            && ends_with_a(before)
+        {
+            before.insert(before.len() - 1, 'n');
+        }
+        words.push(word);
     }
     words
+}
+
+/// Whether the last word is the article "a".
+fn ends_with_a(text: &str) -> bool {
+    let start = text.strip_suffix("a ").or_else(|| text.strip_suffix("A "));
+    start.is_some_and(|start| !start.ends_with(char::is_alphanumeric))
 }

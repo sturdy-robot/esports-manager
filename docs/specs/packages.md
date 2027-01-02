@@ -252,6 +252,7 @@ teams: {
 - This works for `winner`, `loser` and `league`.
 - A name without a gender in that language gets the first form. So does a neuter name in a text with only two forms.
 - The gender of the language that the text is in counts, even if the user chose another one.
+- **English texts always write "a" before a number.** The game turns it into "an" where people say it, so `a {$streak}-match run` becomes "an 8-match run".
 
 ## Screens
 

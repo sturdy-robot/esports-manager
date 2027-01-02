@@ -39,7 +39,7 @@ pub use count::{BestOf, Count};
 pub use country::Country;
 pub use days::days_later;
 pub use estimate::Estimate;
-pub use grammar::{Forms, WordGender, WordGenders};
+pub use grammar::{Forms, WordGender, WordGenders, takes_an};
 pub use hash::hash;
 pub use id::{Id, Kind, NotAnId};
 /// A day, with no time or time zone (ADR 0012).
