@@ -235,7 +235,7 @@ impl Fact for NewsFact {
 mod tests {
     use std::collections::BTreeSet;
 
-    use domain::{BadFact, Fact, Gap};
+    use domain::{BadFact, Fact, Gap, Place, Voice};
 
     use super::NewsFact;
 
@@ -333,5 +333,38 @@ mod tests {
         }
         assert_eq!("Upset(3)".parse::<NewsFact>(), Err(BadFact::NoNumber));
         assert_eq!("WinnerWon".parse::<NewsFact>(), Err(BadFact::Count));
+    }
+
+    #[test]
+    fn a_text_knows_whether_a_match_is_over() {
+        let before = NewsFact::names().filter(|name| fact(name).is_before_match());
+        let expected = [
+            "AboutPlayer",
+            "AboutTeam",
+            "TalkerWonLast",
+            "TalkerLostLast",
+            "TalkerWon",
+            "TalkerWonFinals",
+            "BeforeFinal",
+        ];
+        assert_eq!(before.collect::<Vec<_>>(), expected);
+    }
+
+    #[test]
+    fn only_someone_who_talks_about_a_player_can_name_them() {
+        let (player, team) = ([fact("AboutPlayer")], [fact("AboutTeam")]);
+        let targets = |gaps: Vec<Gap>| {
+            let of = |gap: &&Gap| [Gap::TARGET, Gap::TARGET_ROLE].contains(*gap);
+            gaps.iter().filter(of).count()
+        };
+        assert_eq!(targets(NewsFact::gaps_in(Place::TalkerSays, &team)), 0);
+        assert_eq!(targets(NewsFact::gaps_in(Place::TalkerSays, &player)), 2);
+        assert_eq!(targets(NewsFact::gaps_said(Voice::Talker, &team)), 0);
+        assert_eq!(targets(NewsFact::gaps_said(Voice::Talker, &player)), 2);
+        // The rival always answers the one who provoked them.
+        assert_eq!(targets(NewsFact::gaps_in(Place::TargetSays, &team)), 2);
+        assert_eq!(targets(NewsFact::gaps_in(Place::TargetSays, &player)), 2);
+        assert_eq!(targets(NewsFact::gaps_said(Voice::Target, &team)), 2);
+        assert!(NewsFact::gaps_said(Voice::Target, &team).contains(&Gap::SPEAKER));
     }
 }

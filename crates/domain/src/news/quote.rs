@@ -169,4 +169,11 @@ mod tests {
                 .any(|voice| knows_who(*voice, vec![TeamFact::Upset]))
         );
     }
+
+    #[test]
+    fn only_a_talker_and_their_target_speak_before_a_match() {
+        let before = Voice::ALL.into_iter().filter(|one| one.is_before_match());
+        let before: Vec<Voice> = before.collect();
+        assert_eq!(before, [Voice::Talker, Voice::Target]);
+    }
 }

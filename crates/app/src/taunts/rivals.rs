@@ -8,10 +8,11 @@ use domain::{
     Chance, Date, History, Meeting, Personality, PlayerId, Reaction, Rivalry, TARGET_REST,
     TAUNT_REST, Taunt, TeamId, answers_taunt, days_before, taunt_weight,
 };
-use rand::{Rng, RngExt};
+use rand::Rng;
 
 use super::AboutTaunt;
 use super::league::{Next, history};
+use crate::random::weighted;
 use crate::{BrokenSave, DueMatch, GenreContent, Save};
 
 /// Most taunts are about one player.
@@ -101,8 +102,8 @@ pub(super) fn duels(save: &mut dyn Save, next: &Next) -> Result<Vec<Duel>, Broke
     Ok(all)
 }
 
-/// Chooses who does it. Nobody does it again too soon, and no team is the target
-/// again too soon.
+/// Chooses who does it. Nobody does it again too soon, no team is the target again
+/// too soon, and two players do it only once before the same match.
 pub(super) fn choose(
     save: &mut dyn Save,
     mut all: Vec<Duel>,
@@ -113,20 +114,16 @@ pub(super) fn choose(
     all.retain(|duel| {
         !recent.iter().any(|(day, one)| {
             let is_target = one.rival.1 == duel.rival.team;
-            one.talker.0 == duel.talker.player
+            let is_answer = one.next == duel.next.id
+                && one.talker.0 == duel.rival.player
+                && one.rival.0 == duel.talker.player;
+            is_answer
+                || one.talker.0 == duel.talker.player
                 || (is_target && *day > days_before(today, TARGET_REST))
         })
     });
-    let total: u64 = all.iter().map(|duel| duel.weight).sum();
-    if total == 0 {
-        return Ok(None);
-    }
-    let mut left = random.random_range(0..total);
-    Ok(all.into_iter().find(|duel| {
-        let is_it = left < duel.weight;
-        left = left.saturating_sub(duel.weight);
-        is_it
-    }))
+    let weights: Vec<u64> = all.iter().map(|duel| duel.weight).collect();
+    Ok(weighted(&weights, random).map(|place| all.swap_remove(place)))
 }
 
 impl Duel {

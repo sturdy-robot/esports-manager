@@ -83,6 +83,8 @@ fn someone_proud_and_hot_headed_does_it_far_more_often() {
     assert!(weight(50, 50) > 10 * weight(30, 50));
     assert!(weight(50, 50) > 10 * weight(50, 30));
     assert!(weight(31, 50) > 5 * weight(30, 50));
+    // Almost never is not never.
+    assert!(weight(30, 50) > 0);
 }
 
 #[test]

@@ -64,7 +64,7 @@ What people say in public: the press conference after the user's matches, quotes
 
 - **It is only about the game.** Never about looks, body, family, country, gender, money, health or private life. Nobody threatens anyone.
 - It happens in the last three days before a match, usually about the opponent in the same role, or after a win. Nobody talks about a team on the day that the two met.
-- **It is rare.** A league has about one a week, and about two during playoffs. A player does it at most once in 14 days, and nobody is the target twice in seven. Nobody else of their team is either.
+- **It is rare.** A league has about one a week, and about two during playoffs. A player does it at most once in 14 days, and nobody is the target twice in seven. Nobody else of their team is either. Two players provoke each other only once before the same match. An answer doesn't count as provoking someone.
 - The user reads it from the leagues that their team plays in.
 - One in four is about the whole other team. It always is when the player's team [always wins](#when-one-team-always-wins).
 - **Personality decides who does it.** The higher someone's ego and temper, the more often. Someone modest or calm almost never does.
@@ -84,7 +84,7 @@ What people say in public: the press conference after the user's matches, quotes
 
 - **A run counts from three wins in a row against the same team.** A win in a final counts as two, so two finals are enough.
 - The winning side brings up the record, such as "We beat them in the last 3 finals". The number is always the real one.
-- Either the player or the portal mentions the record, and never both in one article.
+- Either the player or the portal mentions the record, and never both in one article. With a run, nobody talks about the last match as well.
 - The other side can answer. They admit the record if the player mentioned it, or provoke back.
 - Two finals count even when other matches between the two came after them.
 - **When the run ends, the other side gets the article.** Players of the winning side who had provoked them can admit it.
@@ -131,7 +131,10 @@ The [design language](../design/README.md#press-and-trash-talk) has the pictures
 ## What comes when
 
 1. Quotes in articles, from what a game's record knows, and what a result leads to.
-2. Trash talk, motivation and what the game remembers.
+2. Trash talk, in three parts:
+   1. Who provokes whom before a match, with the article. Someone can already lose morale. Motivation does nothing yet.
+   2. Motivation, and what the user can do about it. The article then shows how the user's own player reacted.
+   3. What the game remembers, and trash talk after a win.
 3. The press conference, with its effects on morale and motivation.
 4. Its effects on fans and the board, with [finance](finance.md) and the [board](board.md). Until then, no answer shows them.
 5. Perfect games, with the match engine, because nothing knows about towers and objectives before it.

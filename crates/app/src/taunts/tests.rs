@@ -3,12 +3,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 mod record;
+mod rest;
+mod words;
 
 use std::collections::BTreeSet;
 
 use domain::{
-    Available, AvailableQuote, Date, Gap, NewsKind, Place, PlayerId, QuoteRule, Reaction, Rule,
-    Scene, Subject, TauntFact, TeamFact, Voice,
+    Available, AvailableQuote, Date, Description, Gap, NewsKind, Place, PlayerId, QuoteRule,
+    Reaction, Rule, Scene, Subject, TauntFact, TeamFact, Voice,
 };
 
 use super::{AboutTaunt, at_night};
@@ -257,79 +259,6 @@ fn a_quiet_player_rarely_talks() {
     assert!(quiet.count() * 20 < all.len());
 }
 
-/// Ana provoked Bia this many days ago.
-fn earlier(days: u8, talker: &str, rival: &str) -> (Date, AboutTaunt) {
-    let team = |player: &str| {
-        let team = if player == "ana" {
-            "team:us"
-        } else {
-            "team:strong"
-        };
-        (name(player), team.parse().unwrap())
-    };
-    let about = AboutTaunt {
-        next: id("cup", 9),
-        talker: team(talker),
-        rival: team(rival),
-        is_about_team: false,
-        is_talker_second: false,
-        reaction: Reaction::Unmoved,
-    };
-    (domain::days_before(today(), days), about)
-}
-
-// spec: PRES-009
-#[test]
-fn nobody_does_it_again_too_soon() {
-    let talk = |days, talker, rival| {
-        let mut save = save(&[NEXT]);
-        save.taunts = vec![earlier(days, talker, rival)];
-        talkers(&nights(&mut save, &[]))
-    };
-    assert_eq!(talk(13, "ana", "bia"), set(&["bia"]));
-    assert_eq!(talk(14, "ana", "bia"), set(&["ana", "bia"]));
-    // Bia did it, and a teammate of hers was the target.
-    assert_eq!(talk(6, "bia", "ana"), set(&["ana"]));
-    let both = |days| {
-        let mut save = save(&[NEXT]);
-        save.taunts = vec![earlier(13, "bia", "ana"), earlier(days, "caio", "bia")];
-        talkers(&nights(&mut save, &[]))
-    };
-    assert_eq!(both(6), set(&[]));
-    assert_eq!(both(7), set(&["ana"]));
-}
-
-#[test]
-fn each_gap_has_its_side() {
-    let mut save = save(&[("2027-01-16", "team:us", "team:strong", Some((1, 0))), NEXT]);
-    let all = nights(&mut save, &[]);
-    let answered = all.iter().find(|one| excerpt(one, "answers").is_some());
-    let article = answered.unwrap();
-    let value = |name, gap: Gap| excerpt(article, name).unwrap().values[gap.as_str()].clone();
-    let AboutTaunt { talker, rival, .. } = &article.about;
-    let player = |(player, _): &(PlayerId, _)| Value::Player(player.clone());
-    let team = |(_, team): &(_, domain::TeamId)| Value::Team(team.clone());
-    assert_eq!(value("title", Gap::SPEAKER), player(talker));
-    let quote = "quote:taunt".parse().unwrap();
-    assert_eq!(value("title", Gap::SAID), Value::Said(quote));
-    let monday = domain::Weekday::Monday;
-    assert_eq!(value("summary", Gap::WEEKDAY), Value::Weekday(monday));
-    // The article itself knows its league.
-    let summary = &excerpt(article, "summary").unwrap().values;
-    assert!(!summary.contains_key(Gap::LEAGUE.as_str()));
-    assert_eq!(value("opening", Gap::SPEAKER_TEAM), team(talker));
-    assert_eq!(value("talks", Gap::SPEAKER), player(talker));
-    assert_eq!(value("talks", Gap::TARGET_TEAM), team(rival));
-    assert!(matches!(value("talks", Gap::SPEAKER_ROLE), Value::Role(_)));
-    // In an answer, the two are the other way round.
-    assert_eq!(value("answers", Gap::SPEAKER), player(rival));
-    assert_eq!(value("answers", Gap::TARGET), player(talker));
-    assert_eq!(value("answers", Gap::TARGET_TEAM), team(talker));
-    let has_record = |one: &&TauntArticle| excerpt(one, "record").is_some();
-    let with_record: Vec<TauntArticle> = all.iter().filter(has_record).cloned().collect();
-    assert_eq!(talkers(&with_record), set(&["bia"]));
-}
-
 /// Everyone whose morale isn't what it was.
 fn changed(feelings: Feelings) -> Vec<PlayerId> {
     feelings.step(today()).morale.into_keys().collect()
@@ -371,17 +300,6 @@ fn nobody_talks_without_a_portal_that_has_words() {
         assert_eq!(at_night(&mut save, today(), &[], &mut feelings), Ok(vec![]));
         assert_eq!(changed(feelings), []);
     }
-}
-
-#[test]
-fn trash_talk_is_not_about_a_result() {
-    let mut save = save(&[NEXT]);
-    let title = save
-        .news
-        .excerpts
-        .get_mut(&"excerpt:title".parse().unwrap());
-    title.unwrap().rule.subject = Subject::Facts(vec![NewsFact::Team(TeamFact::Sweep)]);
-    assert_eq!(nights(&mut save, &[]), []);
 }
 
 #[test]

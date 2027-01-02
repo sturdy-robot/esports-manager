@@ -5,7 +5,7 @@
 use super::*;
 
 /// The strong team won the last three matches against ours.
-const RUN: [Game<'_>; 4] = [
+pub(super) const RUN: [Game<'_>; 4] = [
     ("2027-01-10", "team:us", "team:strong", Some((0, 1))),
     ("2027-01-12", "team:strong", "team:us", Some((1, 0))),
     ("2027-01-16", "team:us", "team:strong", Some((0, 1))),
@@ -34,7 +34,6 @@ fn someone_who_always_wins_talks_about_the_whole_team() {
 #[test]
 fn a_text_can_name_the_record() {
     let mut save = save(&RUN);
-    let facts = |fact| Subject::Facts(vec![NewsFact::Taunt(fact)]);
     let count = NewsFact::named("TalkerWon", Some(3)).unwrap();
     let title = save
         .news
@@ -43,19 +42,35 @@ fn a_text_can_name_the_record() {
     let title = title.unwrap();
     title.rule.subject = Subject::Facts(vec![count]);
     title.gaps = [Gap::STREAK].into();
-    let summary = "excerpt:summary".parse().unwrap();
-    let summary = save.news.excerpts.get_mut(&summary).unwrap();
-    summary.rule.subject = facts(TauntFact::TalkerWonLast);
-    summary.gaps = [Gap::LAST_SCORE].into();
     let all = nights(&mut save, &[]);
     // Our team lost them all, so only the other player has a title here.
     assert_eq!(talkers(&all), set(&["bia"]));
     for article in &all {
         let value = |name, gap: Gap| excerpt(article, name).unwrap().values[gap.as_str()].clone();
         assert_eq!(value("title", Gap::STREAK), Value::Number(3));
-        let score = Value::Text("1\u{2013}0".to_owned());
-        assert_eq!(value("summary", Gap::LAST_SCORE), score);
     }
+}
+
+// spec: PRES-010
+#[test]
+fn a_text_can_name_the_last_score() {
+    let mut save = save(&[RUN[2], NEXT]);
+    let score = |save: &mut OneTeam, fact| {
+        let summary = "excerpt:summary".parse().unwrap();
+        let summary = save.news.excerpts.get_mut(&summary).unwrap();
+        summary.rule.subject = Subject::Facts(vec![NewsFact::Taunt(fact)]);
+        summary.gaps = [Gap::LAST_SCORE].into();
+        let all = nights(save, &[]);
+        for article in &all {
+            let values = &excerpt(article, "summary").unwrap().values;
+            let score = Value::Text("1\u{2013}0".to_owned());
+            assert_eq!(values[Gap::LAST_SCORE.as_str()], score);
+        }
+        talkers(&all)
+    };
+    // The winner comes first, whoever talks.
+    assert_eq!(score(&mut save, TauntFact::TalkerWonLast), set(&["bia"]));
+    assert_eq!(score(&mut save, TauntFact::TalkerLostLast), set(&["ana"]));
 }
 
 // spec: PRES-010

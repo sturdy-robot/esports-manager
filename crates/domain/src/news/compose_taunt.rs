@@ -138,7 +138,10 @@ impl<F: Fact, E: Exchange<F>> Desk<'_, F, E> {
     /// What the talker says, which counts the wins of their team or doesn't.
     fn taunt(&self, counts: bool, random: &mut impl Rng) -> Option<Chosen> {
         let talker = (self.exchange.talker(), Voice::Talker);
-        let suits = |rule: &QuoteRule<F>| is_run(&rule.when) == counts;
+        let suits = |rule: &QuoteRule<F>| {
+            let does_count = is_run(&rule.when);
+            if counts { does_count } else { !does_count }
+        };
         self.says(talker, suits, |facts| self.rank(facts), random)
     }
 
