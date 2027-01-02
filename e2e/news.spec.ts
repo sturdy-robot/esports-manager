@@ -117,10 +117,20 @@ test("the user talks to a player whom a rival provoked", async ({ page }) => {
   await expectNothingClipped(page);
   await card.getByRole("button", { name: "Encourage" }).click();
   await expect(card.getByText("You encouraged")).toBeFocused();
-  await expect(card).toContainText("Hearing you say you believe in my level");
+  await expect(card).toContainText("Always nice to hear that");
   await expect(card).toContainText(/Pavio.* feels heard/);
   await expect(card.getByRole("button")).toHaveCount(0);
   await expectAccessible(page);
+});
+
+test("someone who was hurt answers differently", async ({ page }) => {
+  await page.goto("/?aside=hurt#/news/11");
+  const card = aside(page, /Pavio.* has read this/);
+  await expect(card).toContainText("really bothered me");
+  await expect(card).toContainText("Lost some morale");
+  await card.getByRole("button", { name: /Talk to .*Pavio/ }).click();
+  await card.getByRole("button", { name: "Encourage" }).click();
+  await expect(card.getByRole("blockquote").last()).toContainText("you believe in my level");
 });
 
 test("a third talk has to wait until tomorrow", async ({ page }) => {

@@ -774,7 +774,7 @@ inbox-answered = Answered
 inbox-none = Nobody needs you today
 inbox-none-help = Continue moves on until someone does.
 inbox-none-answered = No answers yet
-inbox-none-answered-help = What came of each message will be here.
+inbox-none-answered-help = The result of each message will be here.
 inbox-failed = The inbox couldn't open
 inbox-failed-help = Your last save is safe, and no message is lost.
 message-wants-to-talk = { $player } wants to talk
@@ -903,7 +903,7 @@ message-from = From
 message-about = About
 message-answer = Your answer
 message-when = When
-message-outcome-title = Result
+message-outcome-title = What changed
 message-day = { DATETIME($day, weekday: "short", day: "numeric", month: "short") }
 message-answered =
     { $approach ->
@@ -985,6 +985,38 @@ provoked-talk = Talk to { $player }
 provoked-how = How do you talk to { $player }?
 provoked-none-left = You can't start more talks today. You can talk again tomorrow.
 provoked-reply =
+    { $approach ->
+        [listen]
+            { $outcome ->
+                [great] “I really liked that you asked me directly, coach. You actually let me say everything I wanted.”
+                [good] “I appreciate you asking my thoughts on the article. Good talk.”
+                [cold] “I don't really have anything to add on that article. Nothing to talk about.”
+               *[bad] “Why are we even talking about that article? I'd rather just not discuss it.”
+            }
+        [encourage]
+            { $outcome ->
+                [great] “That really means a lot to me. Coming from you, it actually matters.”
+                [good] “Always nice to hear that. Appreciate you saying it.”
+                [cold] “Sure, I already know my own level. Saying it out loud doesn't do much.”
+               *[bad] “Don't start complimenting me now, coach. It's annoying when you assume I need to hear that.”
+            }
+        [be-direct]
+            { $outcome ->
+                [great] “That's what I actually want to hear before a match. Clear things to fix, nothing else.”
+                [good] “Yeah, those are fair points, coach. I'll do better on that in the match.”
+                [cold] “I already knew all of that. Nothing you said was new to me.”
+               *[bad] “Bad timing to talk about my mistakes. I don't want a list of what I do wrong right now.”
+            }
+       *[demand-more]
+            { $outcome ->
+                [great] “I want to win this match too, coach. I really like that you expect it from me.”
+                [good] “Yeah, I agree. Winning this match is the plan.”
+                [cold] “I want to win every match anyway. Saying that doesn't change how I play.”
+               *[bad] “I didn't start any of this. Don't put extra pressure on me over an interview I had nothing to do with.”
+            }
+    }
+# The same, from someone whom the provocation hurt
+hurt-reply =
     { $approach ->
         [listen]
             { $outcome ->

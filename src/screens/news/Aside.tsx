@@ -13,6 +13,7 @@ import type {
   TargetAside,
 } from "../../bindings";
 import { Approaches } from "../../components/inbox/Approaches";
+import { ProvokedReply } from "../../components/inbox/ProvokedReply";
 import { MoveNotice } from "../../components/MoveNotice";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
@@ -50,12 +51,12 @@ function Target({ number, target }: OfArticle & { readonly target: TargetAside }
   return (
     <Card title={l10n.getString("provoked-read", { player: player.nickname })}>
       <Says number={number} player={player}>
-        <p>{l10n.getString("provoked-line", { reaction, wording, rival })}</p>
+        <blockquote>{l10n.getString("provoked-line", { reaction, wording, rival })}</blockquote>
         <p className="text-label text-muted">
           {l10n.getString("provoked-reaction", { reaction, day })}
         </p>
       </Says>
-      <Talk number={number} player={player} talk={talk} />
+      <Talk number={number} player={player} talk={talk} isHurt={reaction === "hurt"} />
     </Card>
   );
 }
@@ -79,9 +80,10 @@ function Says({ number, player, children }: SaysProps) {
 interface TalkProps extends OfArticle {
   readonly player: ArticlePlayer;
   readonly talk: TalkAbout;
+  readonly isHurt: boolean;
 }
 
-function Talk({ number, player: { nickname }, talk }: TalkProps) {
+function Talk({ number, player: { nickname }, talk, isHurt }: TalkProps) {
   const { l10n } = useLocalization();
   const talking = useTalkAbout(number);
   const [isOpen, setOpen] = useState(false);
@@ -93,7 +95,9 @@ function Talk({ number, player: { nickname }, talk }: TalkProps) {
           <Icon name={approach} />
           {l10n.getString("message-you", { approach })}
         </Told>
-        <p className="break-words">{l10n.getString("provoked-reply", { approach, outcome })}</p>
+        <blockquote className="break-words">
+          <ProvokedReply isHurt={isHurt} approach={approach} outcome={outcome} />
+        </blockquote>
         <p className="text-label text-muted">
           {l10n.getString("message-outcome", { outcome, player: nickname })}
         </p>
@@ -187,7 +191,7 @@ function Talker({ number, talker }: OfArticle & { readonly talker: TalkerAside }
           <Told isNew={!standing.isIdle}>
             {l10n.getString("provoker-told", { stand, player: nickname })}
           </Told>
-          <p>{l10n.getString("provoker-reply", { stand, wording })}</p>
+          <blockquote>{l10n.getString("provoker-reply", { stand, wording })}</blockquote>
         </Says>
       ) : (
         <>

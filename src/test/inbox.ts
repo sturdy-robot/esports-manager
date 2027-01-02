@@ -58,6 +58,14 @@ const OVER: readonly Message[] = [
   },
 ];
 
+/** The user talked to Pavio below an article. */
+const TALKED: Message = {
+  ...PAVIO,
+  number: 4,
+  topic: "hurt-by-rival",
+  ending: { day: "2027-02-01", approach: "encourage", outcome: "good" },
+};
+
 /** The inboxes that a page asks for in its address, such as `/?inbox=due`. */
 const INBOXES: Readonly<Record<string, readonly Message[]>> = {
   one: [PIPA],
@@ -86,7 +94,7 @@ export class InboxStandIn {
 
   constructor(private readonly wanted: string | null) {
     this.open = INBOXES[wanted ?? ""] ?? [];
-    this.over = wanted === "many" ? OVER : [];
+    this.over = wanted === "many" ? OVER : wanted === "talked" ? [TALKED] : [];
     this.problem = wanted === "unsaved" ? "full" : undefined;
     this.isSoon = wanted === "soon";
   }
