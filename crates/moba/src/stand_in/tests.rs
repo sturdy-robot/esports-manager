@@ -8,7 +8,7 @@ use domain::{BestOf, Chance, Mark, Morale, Name, PlayerId, Skill};
 use rand_chacha::ChaCha8Rng;
 use rand_chacha::rand_core::SeedableRng;
 
-use super::{Series, bad_call, calling, usual_minutes};
+use super::{Series, bad_call, calling, decides_all, minutes, usual_minutes};
 use crate::record::{Attempt, BadCall, GameRecord, Lead};
 use crate::test_player::player;
 use crate::{LineUp, Member, Player, Role, Skills, Weights};
@@ -308,4 +308,46 @@ fn someone_who_tilts_gets_worse_after_a_defeat() {
         players.filter(|one| one.mark <= Mark::Bad).count()
     };
     assert!(bad(5) > bad(95) * 11 / 10);
+}
+
+#[test]
+fn only_the_last_game_of_a_long_match_decides_it() {
+    let decides = |number, best_of| decides_all(number, BestOf::new(best_of).unwrap());
+    assert_eq!(
+        [1, 2, 3].map(|number| decides(number, 3)),
+        [false, false, true]
+    );
+    assert!(!decides(1, 1));
+}
+
+#[test]
+fn a_comeback_takes_longer() {
+    for seed in 0..50 {
+        let time = |has_come_back| {
+            let mut random = ChaCha8Rng::seed_from_u64(seed);
+            minutes(Chance::out_of_1000(500), has_come_back, &mut random)
+        };
+        assert_eq!(time(true), time(false) + 4);
+    }
+}
+
+#[test]
+fn a_lead_can_be_at_any_time_that_fits() {
+    let games = teams(70, 70).play(2000, 1, 500, &[true]);
+    let games = || games.iter().flatten();
+    assert!(games().any(|game| game.teams.0.lead.unwrap().minute * 10 < game.minutes * 8));
+    let others = || games().filter_map(|game| Some((game.teams.1.lead?.minute, game.minutes)));
+    assert!(others().all(|(minute, minutes)| minute >= minutes / 4));
+    assert!(others().any(|(minute, minutes)| minute * 10 < minutes * 3));
+}
+
+#[test]
+fn a_favourite_gets_more_of_the_kills() {
+    let share = |chance| {
+        let games = teams(70, 70).play(2000, 1, chance, &[true]);
+        let games = || games.iter().flatten();
+        let won: u32 = games().map(|game| game.teams.0.kills()).sum();
+        won * 1000 / games().map(GameRecord::kills).sum::<u32>()
+    };
+    assert!(share(950) > share(500) + 20);
 }

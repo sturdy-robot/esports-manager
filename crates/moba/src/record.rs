@@ -206,6 +206,12 @@ mod tests {
         assert_eq!(name(PlayerRecord::best(&players)), "player:c");
         assert_eq!(name(PlayerRecord::worst(&players)), "player:e");
         assert_eq!(PlayerRecord::best(&[]), None);
+        // An assist is worth as much as a kill.
+        let players = [
+            line("player:a", (1, 0, 5), Mark::Good),
+            line("player:b", (2, 0, 3), Mark::Good),
+        ];
+        assert_eq!(name(PlayerRecord::best(&players)), "player:a");
         assert_eq!(PlayerRecord::worst(&[]), None);
     }
 

@@ -25,6 +25,9 @@ const LEAST_MINUTES: u32 = 18;
 /// How often the winner comes back from far behind, out of a thousand.
 const COMES_BACK: u32 = 120;
 
+/// No game has more kills than this.
+const MOST_KILLS: u32 = 99;
+
 /// A lead that is big enough to throw away.
 const WINNING: u32 = 2000;
 
@@ -54,7 +57,7 @@ impl Series<'_> {
         for (number, has_first_won) in (1..).zip(self.first_wins.iter().copied()) {
             let moment = |has_won| Moment {
                 has_won,
-                decides_all: number > 1 && number == usize::from(self.best_of.games()),
+                decides_all: decides_all(number, self.best_of),
             };
             let players = (
                 perform(first, &tilted.0, moment(has_first_won), &morale, random),
@@ -106,7 +109,8 @@ fn play(
 ) -> Story {
     let has_come_back = Chance::out_of_1000(COMES_BACK).happens(random);
     let minutes = minutes(chance, has_come_back, random);
-    let kills = minutes * (random.random_range(10..=60) + random.random_range(10..=55)) / 100;
+    let rate = random.random_range(10..=60) + random.random_range(10..=55);
+    let kills = (minutes * rate / 100).min(MOST_KILLS);
     let share = if has_come_back {
         random.random_range(48..=60)
     } else {
@@ -176,6 +180,11 @@ fn perform<'a>(
             Performer::new(member, points, *is_tilted, moment, random)
         })
         .collect()
+}
+
+/// Whether a game decides the match. A single game isn't more than any other.
+fn decides_all(number: u8, best_of: BestOf) -> bool {
+    number > 1 && number == best_of.games()
 }
 
 /// How long a game takes.
