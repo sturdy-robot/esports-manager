@@ -2,9 +2,10 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import { type ReactLocalization, useLocalization } from "@fluent/react";
+import { useLocalization } from "@fluent/react";
 import { useState } from "react";
 import type { RoundRobinView, StageView, TournamentPage } from "../../bindings";
+import { Bracket } from "../../components/league/Bracket";
 import { daysToShow } from "../../components/league/days";
 import { MatchDay } from "../../components/league/MatchDay";
 import { Standings } from "../../components/league/Standings";
@@ -18,31 +19,28 @@ interface StageProps {
   readonly stage: StageView;
 }
 
-/** One stage: its table and its next matches, or all its match days. */
+/** One stage: its table and its next matches, all its match days, or its bracket. */
 export function Stage({ page, stage }: StageProps) {
   const { l10n } = useLocalization();
-  const { round_robin } = stage;
+  const { round_robin, bracket } = stage;
+  if (bracket) {
+    return <Bracket key={stage.key} stage={stage} bracket={bracket} page={page} />;
+  }
   if (!round_robin || round_robin.days.length === 0) {
     return (
       <Card title={stage.name}>
         <EmptyState
           title={l10n.getString("stage-dates", dayRange(stage))}
-          help={waitText(l10n, stage)}
+          help={
+            round_robin && !stage.every_team
+              ? l10n.getString("stage-waits-for-teams")
+              : l10n.getString("stage-waits-for-split")
+          }
         />
       </Card>
     );
   }
   return <RoundRobin key={stage.key} page={page} stage={stage} roundRobin={round_robin} />;
-}
-
-/** Why a stage shows no matches yet. */
-function waitText(l10n: ReactLocalization, stage: StageView): string {
-  if (!stage.every_team) {
-    return l10n.getString("stage-waits-for-teams");
-  }
-  return stage.round_robin
-    ? l10n.getString("stage-waits-for-split")
-    : l10n.getString("stage-every-team");
 }
 
 interface RoundRobinProps extends StageProps {

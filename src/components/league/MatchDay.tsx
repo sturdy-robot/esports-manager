@@ -30,12 +30,36 @@ export function MatchDay({ day, page, bestOf }: MatchDayProps) {
       }
       detail={isToday && length ? length : date}
     >
-      <ul>
-        {day.matches.map((match) => (
-          <MatchRow key={`${match.first} ${match.second}`} match={match} page={page} />
-        ))}
-      </ul>
+      <Matches matches={day.matches} page={page} />
     </Card>
+  );
+}
+
+interface BracketDayProps {
+  readonly stage: string;
+  readonly day: string;
+  readonly matches: readonly MatchView[];
+  readonly page: TournamentPage;
+}
+
+/** The matches of one day of a play-in or of the playoffs. */
+export function BracketDay({ stage, day, matches, page }: BracketDayProps) {
+  const { l10n } = useLocalization();
+  return (
+    <Card title={stage} detail={l10n.getString("match-day-date", { day: gameDay(day) })}>
+      <Matches matches={matches} page={page} />
+    </Card>
+  );
+}
+
+function Matches({ matches, page }: Pick<BracketDayProps, "matches" | "page">) {
+  return (
+    <ul>
+      {matches.map((match) => (
+        // Two teams can meet again on the same day, but never at the same time.
+        <MatchRow key={`${match.hour} ${match.first}`} match={match} page={page} />
+      ))}
+    </ul>
   );
 }
 
@@ -46,7 +70,7 @@ interface MatchRowProps {
 
 function MatchRow({ match, page }: MatchRowProps) {
   const { l10n } = useLocalization();
-  const { first, second, score } = match;
+  const { first, second, score, is_deciding } = match;
   const isYours = first === page.yours || second === page.yours;
   return (
     <li
@@ -63,6 +87,11 @@ function MatchRow({ match, page }: MatchRowProps) {
         </span>
       )}
       <Team team={page.teams[second]} isWinner={Boolean(score && score[1] > score[0])} />
+      {is_deciding && (
+        <span className="col-span-3 text-center text-label text-muted">
+          {l10n.getString("match-deciding")}
+        </span>
+      )}
     </li>
   );
 }

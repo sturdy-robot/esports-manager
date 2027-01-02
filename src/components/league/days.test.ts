@@ -9,7 +9,13 @@ import { daysToShow, lastTable } from "./days";
 const day = (number: number, ...scores: readonly ([number, number] | null)[]): MatchDayView => ({
   number,
   day: "2027-01-16",
-  matches: scores.map((score) => ({ first: "team:a", second: "team:b", hour: 13, score })),
+  matches: scores.map((score) => ({
+    first: "team:a",
+    second: "team:b",
+    hour: 13,
+    is_deciding: false,
+    score,
+  })),
 });
 const numbers = (days: readonly MatchDayView[]) => {
   const { next, last } = daysToShow(days);

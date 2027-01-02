@@ -34,10 +34,15 @@ const WORLD = [
   "Trovoada",
   "Playoffs",
   "Play-in",
+  // Only names, in the top bar.
+  "\u2068Playoffs\u2069,",
   // Only a date, which the pseudo-language leaves alone.
   "Wednesday 10 February",
   "Saturday 6 February",
-  "Monday 15 February",
+  "Monday 1 March",
+  "Saturday 20 February",
+  "Sunday 21 February",
+  "Sunday 28 February",
   "Monday 8 February",
   "Saturday 13 February",
 ];
@@ -53,9 +58,11 @@ const PAGES = [
   ["Home on an ordinary day", "/?day=free#/home", /8 February/],
   ["Home after today's match", "/?day=played#/home", /10 February/],
   ["Home on the first day", "/?day=first#/home", /11 January/],
-  ["Home without a match ahead", "/?day=over#/home", /15 February/],
+  ["Home without a match ahead", "/?day=over#/home", /1 March/],
   ["the page before a match", "/#/match", /Today/],
   ["the page after a match", "/?day=played#/match", /You won/],
+  ["Home in the playoffs", "/?day=playoffs#/home", /21 February/],
+  ["the page after a final", "/?day=title#/match", /You won/],
 ] as const;
 
 for (const colorScheme of ["dark", "light"] as const) {
@@ -93,6 +100,24 @@ test("a career goes from a match to its result, and on to the next one", async (
   await expect(button(page, "Play match")).toBeVisible();
 });
 
+// spec: COMP-018
+test("a playoff match has its name, and its result says what comes next", async ({ page }) => {
+  await page.goto("/?day=semifinal#/home");
+  await expect(card(page, "Next match")).toContainText(/Semifinal.*Playoffs/);
+  await expect(page.getByRole("banner")).toContainText(/Playoffs.*Lagoon League/);
+  await button(page, "Play match").click();
+  await button(page, "Play").click();
+  await expect(title(page, /You lost/)).toBeVisible();
+  await expect(card(page, "What changed")).toContainText(/Lower round .2.* is next.*21 February/);
+  await expect(card(page, /^Playoffs/).getByRole("listitem")).toHaveCount(3);
+});
+
+// spec: COMP-018
+test("the winner of the final is the champion", async ({ page }) => {
+  await page.goto("/?day=title#/match");
+  await expect(card(page, "What changed")).toContainText("You are the champions!");
+});
+
 test("the keyboard stays on the button when time moves", async ({ page }) => {
   await page.goto("/?day=free#/squad");
   await button(page, "Continue").press("Enter");
@@ -107,7 +132,7 @@ test("without a match ahead, time stops on Monday", async ({ page }) => {
   await page.goto("/?day=over#/home");
   await expect(card(page, "Next match")).toContainText("No match ahead");
   await button(page, "Continue").click();
-  await expect(title(page, /22 February/)).toBeVisible();
+  await expect(title(page, /8 March/)).toBeVisible();
 });
 
 test("before the first match, no team has a place", async ({ page }) => {
@@ -208,7 +233,15 @@ test("a team without a league or players still has a Home", async ({ page }) => 
   await expect(card(page, "Standings")).toHaveCount(0);
 });
 
-const ADDRESSES = ["#/home", "?day=free#/home", "?day=over#/home", "#/match", "?day=played#/match"];
+const ADDRESSES = [
+  "#/home",
+  "?day=free#/home",
+  "?day=playoffs#/home",
+  "?day=over#/home",
+  "#/match",
+  "?day=played#/match",
+  "?day=title#/match",
+];
 
 test("translates everything and fits longer text", async ({ page }) => {
   for (const address of ADDRESSES) {

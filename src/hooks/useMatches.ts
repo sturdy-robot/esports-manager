@@ -11,7 +11,7 @@ export function useNextMatch() {
   return useQuery({ queryKey: [MATCHES, "next"], queryFn: () => commands.getNextMatch() });
 }
 
-/** Today's match of the user's team, before or after it, or `null` without one. */
-export function useMatchToday() {
-  return useQuery({ queryKey: [MATCHES, "today"], queryFn: () => commands.getMatchToday() });
+/** Today's matches of the user's team, in order. There is a second one after a tie. */
+export function useMatchesToday() {
+  return useQuery({ queryKey: [MATCHES, "today"], queryFn: () => commands.getMatchesToday() });
 }

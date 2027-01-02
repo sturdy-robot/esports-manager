@@ -4,6 +4,7 @@
 
 import { type ReactLocalization, useLocalization } from "@fluent/react";
 import type { Career, MatchSide, OwnMatch } from "../../bindings";
+import { matchRoundText } from "../../components/league/roundText";
 import { TeamForm } from "../../components/TeamForm";
 import { Card } from "../../components/ui/Card";
 import { Crest } from "../../components/ui/Crest";
@@ -18,7 +19,7 @@ export function NextMatch({ career }: { readonly career: Career }) {
   const title = l10n.getString("next-match");
   if (next.data) {
     return (
-      <Card title={title} detail={l10n.getString("match-day", { number: next.data.match_day })}>
+      <Card title={title} detail={matchRoundText(l10n, next.data.round)}>
         <Teams match={next.data} today={career.today} />
       </Card>
     );

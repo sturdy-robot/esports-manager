@@ -3,22 +3,30 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import type {
+  AfterMatch,
+  BracketMatchView,
   Career,
+  MatchRound,
   MatchSide,
   MatchToday,
   NotMoved,
   OwnMatch,
   TournamentPage,
 } from "../bindings";
+import type { Moment } from "./bracket";
 import { TEAM } from "./team";
-import { LAGOON, MATCH_DAYS, type Moment, tournamentPage } from "./tournaments";
+import { LAGOON, tournamentPage } from "./tournaments";
 
 /** The days that a page asks for in its address, such as `/?day=free`. */
 const MOMENTS: Readonly<Record<string, Moment>> = {
   first: { today: "2027-01-11", isPlayed: false },
   free: { today: "2027-02-08", isPlayed: false },
   played: { today: "2027-02-10", isPlayed: true },
-  over: { today: "2027-02-15", isPlayed: false },
+  over: { today: "2027-03-01", isPlayed: false },
+  semifinal: { today: "2027-02-20", isPlayed: false },
+  playoffs: { today: "2027-02-21", isPlayed: false },
+  final: { today: "2027-02-28", isPlayed: false },
+  title: { today: "2027-02-28", isPlayed: true },
 };
 const MATCH_DAY: Moment = { today: "2027-02-10", isPlayed: false };
 
@@ -60,7 +68,11 @@ export class TimeStandIn {
       team: TEAM,
       today: this.moment.today,
       has_match_today: this.hasMatch(),
-      league: { tournament: LAGOON, place: hasBegun(page) ? (place ?? null) : null },
+      league: {
+        tournament: LAGOON,
+        place: hasBegun(page) ? (place ?? null) : null,
+        bracket: bracketWith(page) ?? null,
+      },
     };
   }
 
@@ -69,22 +81,31 @@ export class TimeStandIn {
   }
 
   next(): OwnMatch | null {
-    return ownMatch(this.page(), (_, isOver) => !isOver);
+    const page = this.page();
+    const next = ownGames(page).find(({ score }) => !score);
+    return next ? ownMatch(page, next) : null;
   }
 
-  today(): MatchToday | null {
-    const isToday = (day: string) => day === this.moment.today;
-    const game = ownMatch(this.page(), isToday);
-    const morning = ownMatch(tournamentPage({ ...this.moment, isPlayed: false }), isToday);
-    return game && { game, place_before: morning?.us.place ?? null, rivals: RIVALS };
+  today(): MatchToday[] {
+    const page = this.page();
+    const morning = side(tournamentPage({ ...this.moment, isPlayed: false }), TEAM.id);
+    return ownGames(page)
+      .filter(({ day }) => day === this.moment.today)
+      .map((game) => ({
+        game: ownMatch(page, game),
+        place_before: morning.place ?? null,
+        after: game.after,
+        rivals: RIVALS,
+      }));
   }
 
   goOn(): null {
     this.failOnce();
     const { today } = this.moment;
     if (!this.hasMatch()) {
-      const next = MATCH_DAYS.find((day) => day > today) ?? nextMonday(today);
-      this.moment = { today: next, isPlayed: false };
+      const evening = tournamentPage({ today, isPlayed: true });
+      const next = ownGames(evening).find(({ day }) => day > today);
+      this.moment = { today: next?.day ?? nextMonday(today), isPlayed: false };
     }
     return null;
   }
@@ -96,7 +117,8 @@ export class TimeStandIn {
   }
 
   private hasMatch(): boolean {
-    return MATCH_DAYS.includes(this.moment.today) && !this.moment.isPlayed;
+    const { today } = this.moment;
+    return ownGames(this.page()).some(({ day, score }) => day === today && !score);
   }
 
   private failOnce(): void {
@@ -130,28 +152,88 @@ function side(page: TournamentPage, id: string): MatchSide {
   return { team, place: hasBegun(page) ? line.place : null, won, lost, last };
 }
 
-/** The first match of the user's team that is wanted. */
-function ownMatch(
-  page: TournamentPage,
-  isWanted: (day: string, isOver: boolean) => boolean,
-): OwnMatch | null {
-  const own = (roundOf(page)?.days ?? [])
-    .flatMap(({ number, day, matches }) => matches.map((match) => ({ number, day, ...match })))
-    .filter(({ first, second }) => [first, second].includes(TEAM.id))
-    .find(({ day, score }) => isWanted(day, Boolean(score)));
-  if (!own) {
+interface OwnGame {
+  readonly round: MatchRound;
+  readonly day: string;
+  readonly hour: number;
+  readonly best_of: number;
+  readonly first: string;
+  readonly second: string;
+  readonly score: [number, number] | null;
+  readonly after: AfterMatch | null;
+}
+
+/** Every match of the user's team whose teams are known. */
+function ownGames(page: TournamentPage): OwnGame[] {
+  const inTable = (roundOf(page)?.days ?? []).flatMap(({ number, day, matches }) =>
+    matches.map(({ first, second, hour, score }) => ({
+      round: { kind: "match_day", number } as const,
+      day,
+      hour,
+      best_of: 1,
+      first,
+      second,
+      score: score ?? null,
+      after: null,
+    })),
+  );
+  const inBrackets = page.stages.flatMap(({ name: stage, bracket }) =>
+    (bracket?.matches ?? []).flatMap((match) => {
+      const { round, day, hour, best_of, score } = match;
+      const [first, second] = [match.first.team, match.second.team];
+      const after = afterMatch(bracket?.matches ?? [], match);
+      return first && second
+        ? [
+            {
+              round: { kind: "bracket", stage, round } as const,
+              day,
+              hour,
+              best_of,
+              first,
+              second,
+              score: score ?? null,
+              after,
+            },
+          ]
+        : [];
+    }),
+  );
+  return [...inTable, ...inBrackets].filter(({ first, second }) =>
+    [first, second].includes(TEAM.id),
+  );
+}
+
+function afterMatch(
+  matches: readonly BracketMatchView[],
+  { first, score, winner, loser }: BracketMatchView,
+): AfterMatch | null {
+  if (!score) {
     return null;
   }
-  const isFirst = own.first === TEAM.id;
-  const score = own.score ?? null;
+  const outcome = score[0] > score[1] === (first.team === TEAM.id) ? winner : loser;
+  if (outcome.kind !== "plays_on") {
+    return outcome;
+  }
+  const next = matches[outcome.of];
+  return next ? { kind: "plays_on", round: next.round, day: next.day } : null;
+}
+
+/** The bracket in which the user's team still plays. */
+const bracketWith = (page: TournamentPage) =>
+  page.stages.find(({ bracket }) =>
+    bracket?.matches.some(
+      ({ first, second, score }) => !score && [first.team, second.team].includes(TEAM.id),
+    ),
+  )?.name;
+
+function ownMatch(page: TournamentPage, { after: _, ...own }: OwnGame): OwnMatch {
+  const { first, second, score, ...rest } = own;
+  const isFirst = first === TEAM.id;
   return {
+    ...rest,
     tournament: page.tournament,
-    match_day: own.number,
-    day: own.day,
-    hour: own.hour,
-    best_of: 1,
     us: side(page, TEAM.id),
-    them: side(page, isFirst ? own.second : own.first),
+    them: side(page, isFirst ? second : first),
     score: score && !isFirst ? [score[1], score[0]] : score,
   };
 }

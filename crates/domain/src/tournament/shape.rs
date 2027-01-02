@@ -13,7 +13,7 @@ use crate::Key;
 /// What people call a match of a bracket.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Round {
-    /// The last match, which decides the champion.
+    /// The last match, for first place.
     Final,
     /// The last match of a bracket in which teams can lose once.
     GrandFinal,
@@ -102,7 +102,7 @@ impl Bracket {
         })
     }
 
-    /// The match whose winner is the champion. A play-in has none, because
+    /// The match for first place. A play-in has none, because
     /// several of its teams go on.
     fn last(&self) -> Option<&Key> {
         match &self.ranking[..] {

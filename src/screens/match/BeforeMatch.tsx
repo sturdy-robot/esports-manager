@@ -15,10 +15,12 @@ import { MatchFrame, type MatchTheme } from "./MatchFrame";
 
 interface BeforeMatchProps extends MatchTheme {
   readonly today: MatchToday;
+  /** From now on, the user waits for the result of this match. */
+  readonly onPlay: () => void;
 }
 
 /** Who plays today, and what the user knows about the other team. */
-export function BeforeMatch({ today: { game, rivals }, ...theme }: BeforeMatchProps) {
+export function BeforeMatch({ today: { game, rivals }, onPlay, ...theme }: BeforeMatchProps) {
   const { l10n } = useLocalization();
   const play = usePlayMatch();
   const withPictures = useRivalPictures();
@@ -42,7 +44,10 @@ export function BeforeMatch({ today: { game, rivals }, ...theme }: BeforeMatchPr
                 ? { status: "busy", label: l10n.getString("match-playing") }
                 : { status: "ready" }
             }
-            onPress={() => play.mutate()}
+            onPress={() => {
+              onPlay();
+              play.mutate();
+            }}
           />
         </>
       }
