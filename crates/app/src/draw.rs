@@ -8,7 +8,7 @@ use std::collections::BTreeMap;
 
 use domain::{
     BestOf, Bracket, BracketState, Date, Decision, Key, Match, Play, Played, RoundRobin, Split,
-    Standing, TeamId, Tournament, TournamentId, decide, decided_standings,
+    Stages, Standing, TeamId, Tournament, TournamentId, decide, decided_standings,
 };
 use rand::seq::SliceRandom;
 
@@ -144,106 +144,128 @@ impl Year<'_> {
     /// The new matches of a split, and whether it is over.
     fn split(&self, key: &Key, split: &Split, kept: &[KeptMatch]) -> (Vec<DueMatch>, bool) {
         let everyone = self.tournament.teams.as_slice();
-        let mut places = BTreeMap::new();
+        let places = final_places(&split.stages, everyone, kept);
         let mut all = Vec::new();
         for (stage_key, stage) in split.stages.all().iter() {
+            if places.contains_key(stage_key) {
+                continue;
+            }
             let Some(teams) = split.stages.entrants(stage_key, everyone, &places) else {
                 continue;
             };
-            let own: Vec<&KeptMatch> = kept.iter().filter(|one| one.stage == *stage_key).collect();
+            let own = of_stage(kept, stage_key);
             let name = format!("{}/{key}/{stage_key}/{FIRST_SEASON}", self.id);
             let next = match &stage.play {
                 Play::RoundRobin(round_robin) => self.round_robin(round_robin, teams, &own, &name),
-                Play::Bracket(one) => bracket(one, &teams, &own),
+                Play::Bracket(bracket) => next_in_bracket(bracket, &teams, &own),
             };
-            match next {
-                Next::Matches(matches) => all.extend(matches.into_iter().map(|(number, game)| {
-                    let id = MatchId {
-                        tournament: self.id.clone(),
-                        split: key.clone(),
-                        stage: stage_key.clone(),
-                        season: FIRST_SEASON,
-                        number,
-                    };
-                    DueMatch { id, game }
-                })),
-                Next::Over(teams) => {
-                    places.insert(stage_key.clone(), teams);
-                }
-            }
+            all.extend(next.into_iter().map(|(number, game)| {
+                let id = MatchId {
+                    tournament: self.id.clone(),
+                    split: key.clone(),
+                    stage: stage_key.clone(),
+                    season: FIRST_SEASON,
+                    number,
+                };
+                DueMatch { id, game }
+            }));
         }
         (all, places.len() == split.stages.all().iter().count())
     }
 
+    /// The draw of a round robin, or its next deciding game.
     fn round_robin(
         &self,
         round_robin: &RoundRobin,
         mut teams: Vec<TeamId>,
         own: &[&KeptMatch],
         name: &str,
-    ) -> Next {
-        if own.is_empty() {
+    ) -> Vec<(u16, Match)> {
+        let Some(last) = own.last() else {
             let mut random = stream(self.seed, &format!("draw:{name}"));
-            return Next::Matches((1..).zip(round_robin.draw(&teams, &mut random)).collect());
-        }
-        let (regular, deciding) = parts(round_robin, &teams, own);
-        let (Some(played), Some(decided)) = (played(regular), played(deciding)) else {
-            return Next::Matches(Vec::new());
+            return (1..).zip(round_robin.draw(&teams, &mut random)).collect();
         };
         // Otherwise the first team of the list would have it easier in every tie.
         teams.shuffle(&mut stream(self.seed, &format!("deciding:{name}")));
-        match decide(&teams, &played, &decided) {
-            Decision::Places(places) => Next::Over(places),
-            Decision::Game(first, second) => {
-                let last = own.iter().max_by_key(|one| one.number);
-                let game = last.map(|last| {
-                    let game = Match {
-                        date: last.game.date,
-                        best_of: BestOf::ONE,
-                        teams: (first, second),
-                    };
-                    (last.number + 1, game)
-                });
-                Next::Matches(game.into_iter().collect())
+        let Some(Decision::Game(first, second)) = decision(round_robin, &teams, own) else {
+            return Vec::new();
+        };
+        let game = Match {
+            date: last.game.date,
+            best_of: BestOf::ONE,
+            teams: (first, second),
+        };
+        vec![(last.number + 1, game)]
+    }
+}
+
+/// The matches of a stage, in order.
+pub(crate) fn of_stage<'a>(kept: &'a [KeptMatch], stage: &Key) -> Vec<&'a KeptMatch> {
+    kept.iter().filter(|one| one.stage == *stage).collect()
+}
+
+/// The final places of each stage that is over.
+pub(crate) fn final_places(
+    stages: &Stages,
+    everyone: &[TeamId],
+    kept: &[KeptMatch],
+) -> BTreeMap<Key, Vec<TeamId>> {
+    let mut places = BTreeMap::new();
+    for (key, stage) in stages.all().iter() {
+        let Some(teams) = stages.entrants(key, everyone, &places) else {
+            continue;
+        };
+        let own = of_stage(kept, key);
+        let over = match &stage.play {
+            Play::RoundRobin(round_robin) => match decision(round_robin, &teams, &own) {
+                Some(Decision::Places(places)) => Some(places),
+                Some(Decision::Game(..)) | None => None,
+            },
+            Play::Bracket(bracket) => {
+                BracketState::new(bracket, &teams, &results(bracket, &own)).places()
             }
+        };
+        if let Some(over) = over {
+            places.insert(key.clone(), over);
         }
     }
+    places
 }
 
-/// What a stage needs now.
-enum Next {
-    /// Matches that are new, by their numbers. There can be none.
-    Matches(Vec<(u16, Match)>),
-    /// Nothing. These are its final places.
-    Over(Vec<TeamId>),
+/// What a round robin needs, or nothing while a match of it isn't over.
+fn decision(round_robin: &RoundRobin, teams: &[TeamId], own: &[&KeptMatch]) -> Option<Decision> {
+    let (regular, deciding) = parts(round_robin, teams, own);
+    let is_whole = regular.len() == round_robin.match_count(teams.len());
+    let (regular, deciding) = (played(regular)?, played(deciding)?);
+    is_whole.then(|| decide(teams, &regular, &deciding))
 }
 
-fn bracket(bracket: &Bracket, teams: &[TeamId], own: &[&KeptMatch]) -> Next {
-    let kept = |number: u16| own.iter().find(|one| one.number == number);
-    let results = (1..).zip(bracket.matches.iter());
-    let results: BTreeMap<Key, (TeamId, TeamId)> = results
-        .filter_map(|(number, (key, _))| {
-            let one = kept(number)?;
-            let (first, second) = one.game.teams.clone();
-            let (won, lost) = one.score?.games();
-            let in_order = if won > lost {
-                (first, second)
-            } else {
-                (second, first)
-            };
-            Some((key.clone(), in_order))
-        })
-        .collect();
+/// The matches whose teams are known and that the save doesn't have, by their
+/// numbers.
+fn next_in_bracket(bracket: &Bracket, teams: &[TeamId], own: &[&KeptMatch]) -> Vec<(u16, Match)> {
+    let results = results(bracket, own);
     let state = BracketState::new(bracket, teams, &results);
-    if let Some(places) = state.places() {
-        return Next::Over(places);
-    }
     let known = (1..).zip(state.matches());
-    let new = known.filter(|(number, _)| kept(*number).is_none());
-    Next::Matches(
-        new.filter_map(|(number, game)| Some((number, game?)))
-            .collect(),
-    )
+    let new = known.filter(|(number, _)| !own.iter().any(|one| one.number == *number));
+    new.filter_map(|(number, game)| Some((number, game?)))
+        .collect()
+}
+
+/// The winner and the loser of each match of a bracket that is over.
+pub(crate) fn results(bracket: &Bracket, own: &[&KeptMatch]) -> BTreeMap<Key, (TeamId, TeamId)> {
+    let numbered = (1..).zip(bracket.matches.iter());
+    let result = |(number, (key, _)): (u16, (&Key, _))| {
+        let one = own.iter().find(|one| one.number == number)?;
+        let (first, second) = one.game.teams.clone();
+        let (won, lost) = one.score?.games();
+        let in_order = if won > lost {
+            (first, second)
+        } else {
+            (second, first)
+        };
+        Some((key.clone(), in_order))
+    };
+    numbered.filter_map(result).collect()
 }
 
 /// The table of a round robin. `own` are its matches, in order.

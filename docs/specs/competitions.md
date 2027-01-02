@@ -136,6 +136,10 @@ Packages define tournaments, splits, stages, dates, places and points, with a na
 - A stage without matches yet says when it is played, and why it has none: its teams come from another stage, or its calendar isn't out.
 - A place nobody has won yet has an empty box, and says what decides it.
 - A bracket is drawn with lines only where it fits at the user's text size. Otherwise, and always on compact, it is a list of matches by round, upper and lower apart.
+- A bracket is there as soon as the calendar of its split is out. Its matches get their names from its shape. With a second chance, they are the rounds of an upper and a lower bracket. In a play-in, they are the places that meet, such as "5th against 6th". So a mod's bracket has names too.
+- Under a bracket, a few short facts say how it works, such as how many places it gives and who can lose once.
+- The matches of a bracket on one day start three hours apart, from 13:00.
+- While the user's team is in a play-in or in the playoffs, the top bar names that stage in place of a table place.
 - A screen reader gets the bracket as that list, and the year as a list of names and dates.
 - It never shows a chance to win.
 
@@ -241,6 +245,20 @@ Packages define tournaments, splits, stages, dates, places and points, with a na
 - **Given** a league whose playoffs take the best four of the regular season and two of the play-in
 - **When** the play-in ends
 - **Then** the matches of the playoffs whose teams are known have them, and each other match gets its teams when the one before it ends
+
+### COMP-017: A bracket before its teams are known
+
+- **Given** a play-in for places 5 to 8 that gives two places in the playoffs
+- **When** the user opens it during the regular season
+- **Then** each match has its name and its day, and each empty box says which place, or which match, decides it
+- **And** it says that places 5 and 6 can lose once, and that places 7 and 8 must win twice
+
+### COMP-018: The user's match in the playoffs
+
+- **Given** the user's team in a semifinal
+- **When** the user opens Home, or plays the match
+- **Then** it is called a semifinal of the playoffs, and each team has its place from the regular season
+- **And** the result says what comes next: another match with its name and day, a place in a later stage, the title, or the end of the split
 
 ## Open questions
 

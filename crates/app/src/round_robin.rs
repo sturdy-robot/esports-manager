@@ -89,10 +89,12 @@ pub struct MatchView {
     pub hour: u8,
     /// How many games each won, if it is over.
     pub score: Option<(u8, u8)>,
+    /// Whether it is a single game that only decides a tie.
+    pub is_deciding: bool,
 }
 
 /// How many matches the form of a team has.
-const LAST: usize = 5;
+pub(crate) const LAST: usize = 5;
 
 /// The first match of a day starts at 13:00, and the others an hour apart.
 const FIRST_HOUR: u8 = 13;
@@ -109,7 +111,7 @@ impl RoundRobinView {
         Self {
             best_of: round_robin.best_of.games(),
             table: table(round_robin, stages, stage, everyone, matches),
-            days: match_days(matches),
+            days: match_days(round_robin, everyone, matches),
         }
     }
 
@@ -137,15 +139,7 @@ fn table(
     everyone: &[TeamId],
     matches: &[&KeptMatch],
 ) -> Vec<TableGroup> {
-    let plays = |team: &TeamId| {
-        let mut teams = matches.iter().map(|one| &one.game.teams);
-        teams.any(|(first, second)| first == team || second == team)
-    };
-    let teams: Vec<TeamId> = everyone
-        .iter()
-        .filter(|team| plays(team))
-        .cloned()
-        .collect();
+    let teams = playing(everyone, matches);
     let table = draw::table(round_robin, &teams, matches);
     let places: Vec<(usize, Option<Lead<'_>>, &Standing)> = (1..)
         .zip(&table)
@@ -163,6 +157,15 @@ fn table(
                 .collect(),
         })
         .collect()
+}
+
+/// The teams that play in a stage.
+fn playing(everyone: &[TeamId], matches: &[&KeptMatch]) -> Vec<TeamId> {
+    let plays = |team: &&TeamId| {
+        let mut teams = matches.iter().map(|one| &one.game.teams);
+        teams.any(|(first, second)| first == *team || second == *team)
+    };
+    everyone.iter().filter(plays).cloned().collect()
 }
 
 /// Every place of the group leads to the same stage, or to none.
@@ -193,7 +196,12 @@ fn line(place: usize, standing: &Standing) -> TableLine {
 }
 
 /// The matches of a stage are in the order of their days.
-fn match_days(matches: &[&KeptMatch]) -> Vec<MatchDayView> {
+fn match_days(
+    round_robin: &RoundRobin,
+    everyone: &[TeamId],
+    matches: &[&KeptMatch],
+) -> Vec<MatchDayView> {
+    let count = round_robin.match_count(playing(everyone, matches).len());
     let days = matches.chunk_by(|one, other| one.game.date == other.game.date);
     (1..)
         .zip(days)
@@ -204,20 +212,21 @@ fn match_days(matches: &[&KeptMatch]) -> Vec<MatchDayView> {
                 day: date.to_string(),
                 matches: (FIRST_HOUR..)
                     .zip(matches)
-                    .map(|(hour, one)| match_view(hour, one))
+                    .map(|(hour, one)| match_view(hour, one, usize::from(one.number) > count))
                     .collect(),
             })
         })
         .collect()
 }
 
-fn match_view(hour: u8, one: &KeptMatch) -> MatchView {
+fn match_view(hour: u8, one: &KeptMatch, is_deciding: bool) -> MatchView {
     let (first, second) = &one.game.teams;
     MatchView {
         first: first.to_string(),
         second: second.to_string(),
         hour,
         score: one.score.map(Score::games),
+        is_deciding,
     }
 }
 
@@ -309,6 +318,7 @@ mod tests {
             second: second.to_owned(),
             hour,
             score,
+            is_deciding: false,
         };
         let expected = [
             MatchDayView {

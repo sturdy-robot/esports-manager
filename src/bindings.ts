@@ -38,8 +38,8 @@ export const commands = {
 	getTournament: (id: string, split: string | null, options?: InvokeOptions) => __TAURI_INVOKE<TournamentPage | null>("get_tournament", { id, split }, options),
 	/** The next match of the user's team, if its calendar has one. */
 	getNextMatch: (options?: InvokeOptions) => __TAURI_INVOKE<OwnMatch | null>("get_next_match", undefined, options),
-	/** Today's match of the user's team, if there is one. */
-	getMatchToday: (options?: InvokeOptions) => __TAURI_INVOKE<MatchToday | null>("get_match_today", undefined, options),
+	/** Today's matches of the user's team, in order. */
+	getMatchesToday: (options?: InvokeOptions) => __TAURI_INVOKE<MatchToday[]>("get_matches_today", undefined, options),
 	/**
 	 * The pictures of the players that the user's team meets today, or nothing
 	 * outside a career.
@@ -141,6 +141,23 @@ export type About = {
 	/**  The version of this build, such as `0.1.0`. */
 	version: string,
 };
+
+/**  What comes next for the user's team after a match of a bracket. */
+export type AfterMatch = 
+/**  It plays another match of the bracket. */
+{ kind: "plays_on"; 
+/**  What people call that match. */
+round: RoundName; 
+/**  The day, such as `2027-02-14`. */
+day: string } | 
+/**  It has a place in a later stage. */
+{ kind: "goes_on"; 
+/**  What people call that stage. */
+stage: string } | 
+/**  It has won the split. */
+{ kind: "champion" } | 
+/**  It doesn't play again in this split. */
+{ kind: "out" };
 
 /**  How the user talks to a player. */
 export type Approach = 
@@ -251,6 +268,117 @@ export type BadPhoto =
  *  for one.
  */
 "no_such_part";
+
+/**  Something worth knowing about how a bracket works. */
+export type BracketFact = 
+/**  It gives places in a later stage. */
+{ kind: "gives_places"; 
+/**  How many. */
+count: number; 
+/**  What people call that stage. */
+stage: string } | 
+/**  These places can lose a match and go on. */
+{ kind: "second_chance"; 
+/**  The best of them, from 1. */
+first: number; 
+/**  The worst of them. */
+last: number } | 
+/**  These places go out with their first defeat, and need several wins. */
+{ kind: "must_win"; 
+/**  The best of them, from 1. */
+first: number; 
+/**  The worst of them. */
+last: number; 
+/**  How many wins they need. */
+times: number } | 
+/**  Everyone can lose once. */
+{ kind: "two_losses" } | 
+/**  Nobody can lose. */
+{ kind: "one_loss" } | 
+/**  The best teams don't play the first round. */
+{ kind: "skips"; 
+/**  How many of them. */
+count: number; 
+/**  The stage in which they were the best. */
+stage: string };
+
+/**  A match of a bracket. */
+export type BracketMatchView = {
+	/**  What people call it. */
+	round: RoundName,
+	/**  Where it belongs. */
+	part: PartName,
+	/**  Where it stands from the start, from 1. */
+	column: number,
+	/**  The day. */
+	day: string,
+	/**  The hour it starts, such as 13. */
+	hour: number,
+	/**  How long it is. */
+	best_of: number,
+	/**  The team that comes first. */
+	first: BracketSide,
+	/**  The other team. */
+	second: BracketSide,
+	/**  How many games each won, if it is over. */
+	score?: [number, number] | null,
+	/**  What comes next for the team that wins it. */
+	winner: BracketOutcome,
+	/**  What comes next for the team that loses it. */
+	loser: BracketOutcome,
+};
+
+/**  What comes next for a team after a match. */
+export type BracketOutcome = 
+/**  It plays another match of the bracket. */
+{ kind: "plays_on"; 
+/**  The place of that match in the list, from 0. */
+of: number } | 
+/**  It has a place in a later stage. */
+{ kind: "goes_on"; 
+/**  What people call that stage. */
+stage: string } | 
+/**  It has won the split. */
+{ kind: "champion" } | 
+/**  It doesn't play again in this split. */
+{ kind: "out" };
+
+/**  A team of a bracket. */
+export type BracketSide = {
+	/**  Its id, or nothing while nobody knows who it is. */
+	team?: string | null,
+	/**  Where it comes from. */
+	from: BracketSource,
+};
+
+/**  Where a team of a bracket comes from. */
+export type BracketSource = 
+/**  A place in an earlier stage. */
+{ kind: "place"; 
+/**  What people call the stage. */
+stage: string; 
+/**  The place, from 1. */
+place: number } | 
+/**  A place in the list of the tournament's teams. */
+{ kind: "seed"; 
+/**  The place, from 1. */
+number: number } | 
+/**  Who wins a match. */
+{ kind: "winner"; 
+/**  The place of that match in the list, from 0. */
+of: number } | 
+/**  Who loses a match. */
+{ kind: "loser"; 
+/**  The place of that match in the list, from 0. */
+of: number };
+
+/**  A bracket. */
+export type BracketView = {
+	/**  Its matches, in order. */
+	matches: BracketMatchView[],
+	/**  What is worth knowing about how it works. */
+	facts: BracketFact[],
+};
 
 /**  The save can't be read. Trying again won't help. */
 export type BrokenSave = {
@@ -428,11 +556,26 @@ export type MatchDayView = {
 	matches: MatchView[],
 };
 
+/**  What people call a match. */
+export type MatchRound = 
+/**  A match of a round robin. */
+{ kind: "match_day"; 
+/**  Which day it is, from 1. */
+number: number } | 
+/**  A single game that decides a tie. */
+{ kind: "deciding" } | 
+/**  A match of a bracket. */
+{ kind: "bracket"; 
+/**  What people call the stage. */
+stage: string; 
+/**  What people call the match. */
+round: RoundName };
+
 /**  A team in a match, and how it is doing in the tournament. */
 export type MatchSide = {
 	/**  The team. */
 	team: TeamSummary,
-	/**  Its place in the table. Before the first match, it has none. */
+	/**  Its place in the last table. Before the first match, it has none. */
 	place?: number | null,
 	/**  How many matches it won. */
 	won: number,
@@ -448,6 +591,8 @@ export type MatchToday = {
 	game: OwnMatch,
 	/**  The place of the user's team when the day started. */
 	place_before?: number | null,
+	/**  What comes next after a match of a bracket, if it is over. */
+	after?: AfterMatch | null,
 	/**  The other team's starters, in the order of the roles. */
 	rivals: Rival[],
 };
@@ -462,6 +607,8 @@ export type MatchView = {
 	hour: number,
 	/**  How many games each won, if it is over. */
 	score?: [number, number] | null,
+	/**  Whether it is a single game that only decides a tie. */
+	is_deciding: boolean,
 };
 
 /**  A player who wants to talk. */
@@ -688,14 +835,16 @@ export type OwnLeague = {
 	 *  and in a stage without a table, it has none.
 	 */
 	place?: number | null,
+	/**  The play-in or the playoffs in which the team still plays. */
+	bracket?: string | null,
 };
 
 /**  A match of the user's team. */
 export type OwnMatch = {
 	/**  Where it counts. */
 	tournament: TournamentSummary,
-	/**  Which match day it is, from 1. */
-	match_day: number,
+	/**  Which match of the tournament it is. */
+	round: MatchRound,
 	/**  The day, such as `2027-01-31`. */
 	day: string,
 	/**  The hour it starts, such as 13. */
@@ -734,6 +883,17 @@ export type Part = {
 	/**  Its width and its height. */
 	side: number,
 };
+
+/**  Where in a bracket a match belongs. */
+export type PartName = 
+/**  The matches stand beside each other. */
+"single" | 
+/**  Nobody in it has lost. */
+"upper" | 
+/**  Everyone in it has lost once. */
+"lower" | 
+/**  Where both parts meet. */
+"final";
 
 /**  A picture that the user chose, before they cut it. */
 export type Photo = {
@@ -795,6 +955,39 @@ export type RoleSummary = {
 	/**  The name its package gives it. */
 	name: string,
 };
+
+/**  What people call a match of a bracket. */
+export type RoundName = 
+/**  It decides the champion. */
+{ kind: "final" } | 
+/**  It decides the champion, after an upper and a lower bracket. */
+{ kind: "grand_final" } | 
+/**  The last one of the upper bracket. */
+{ kind: "upper_final" } | 
+/**  The last one of the lower bracket. */
+{ kind: "lower_final" } | 
+/**  One of the last two before a final. */
+{ kind: "semifinal" } | 
+/**  One of the last four before the semifinals. */
+{ kind: "quarterfinal" } | 
+/**  The losers of the semifinals play it. */
+{ kind: "third_place" } | 
+/**  A round before those with names. */
+{ kind: "number"; 
+/**  Which one, from 1. */
+number: number } | 
+/**  A round of the lower bracket. */
+{ kind: "lower"; 
+/**  Which one, from 1. */
+number: number } | 
+/**  Two places of the stage before. */
+{ kind: "places"; 
+/**  The place of the first team, from 1. */
+first: number; 
+/**  The place of the other team. */
+second: number } | 
+/**  The last place that a play-in gives away. */
+{ kind: "last_place" };
 
 /**  A round robin. */
 export type RoundRobinView = {
@@ -933,6 +1126,8 @@ export type StageView = {
 	every_team: boolean,
 	/**  The table and the matches of a round robin. A bracket has none. */
 	round_robin?: RoundRobinView | null,
+	/**  The matches of a bracket, once the calendar of the split is out. */
+	bracket?: BracketView | null,
 };
 
 /**  When a career begins. */

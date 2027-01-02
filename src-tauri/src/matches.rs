@@ -18,14 +18,14 @@ pub(crate) fn get_next_match(saves: State<'_, Saves>) -> Result<Option<OwnMatch>
     Ok(saves.ask(app::next_match)?.flatten())
 }
 
-/// Today's match of the user's team, if there is one.
+/// Today's matches of the user's team, in order.
 #[tauri::command]
 #[expect(
     clippy::needless_pass_by_value,
     reason = "Tauri passes its state by value"
 )]
-pub(crate) fn get_match_today(saves: State<'_, Saves>) -> Result<Option<MatchToday>, BrokenSave> {
-    Ok(saves.ask(app::match_today)?.flatten())
+pub(crate) fn get_matches_today(saves: State<'_, Saves>) -> Result<Vec<MatchToday>, BrokenSave> {
+    Ok(saves.ask(app::matches_today)?.unwrap_or_default())
 }
 
 /// The pictures of the players that the user's team meets today, or nothing
@@ -101,7 +101,7 @@ mod tests {
         let app = app_in(home.path(), "../content/base");
         assert_eq!(super::go_on(app.state(), Vec::new()), Ok(()));
         assert_eq!(super::get_next_match(app.state()), Ok(None));
-        assert_eq!(super::get_match_today(app.state()), Ok(None));
+        assert_eq!(super::get_matches_today(app.state()), Ok(Vec::new()));
         assert_eq!(super::get_rival_pictures(app.state()), Ok(None));
         assert_eq!(super::get_inbox(app.state()), Ok(None));
         let start = Choices {
@@ -110,7 +110,7 @@ mod tests {
         };
         commands::start_career(app.state(), app.state(), start).unwrap();
         let next = super::get_next_match(app.state()).unwrap().unwrap();
-        assert_eq!(super::get_match_today(app.state()), Ok(None));
+        assert_eq!(super::get_matches_today(app.state()), Ok(Vec::new()));
         let inbox = super::get_inbox(app.state()).unwrap().unwrap();
         assert!(inbox.open.is_empty() && inbox.over.is_empty());
         let nothing = super::answer_message(app.state(), 1, app::Approach::Listen);
@@ -122,7 +122,7 @@ mod tests {
             (career.today, career.has_match_today),
             (next.day.clone(), true)
         );
-        let today = super::get_match_today(app.state()).unwrap().unwrap();
+        let today = super::get_matches_today(app.state()).unwrap().remove(0);
         assert_eq!((&today.game, today.rivals.len()), (&next, 5));
         let pictures = super::get_rival_pictures(app.state()).unwrap().unwrap();
         assert!(
@@ -135,7 +135,7 @@ mod tests {
         super::play_match(app.state()).unwrap();
         let career = commands::get_career(app.state()).unwrap().unwrap();
         assert!(!career.has_match_today && career.league.unwrap().place.is_some());
-        let over = super::get_match_today(app.state()).unwrap().unwrap();
+        let over = super::get_matches_today(app.state()).unwrap().remove(0);
         assert!(over.game.score.is_some());
         let next = super::get_next_match(app.state()).unwrap().unwrap();
         assert_ne!(next.day, over.game.day);

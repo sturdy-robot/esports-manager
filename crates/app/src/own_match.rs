@@ -11,11 +11,13 @@ use moba::Member;
 use serde::Serialize;
 use specta::Type;
 
+use crate::bracket::{BracketMatchView, BracketOutcome, BracketView, RoundName};
 use crate::image::addresses;
+use crate::round_robin::LAST;
 use crate::tournament_page::page_before;
 use crate::{
-    BrokenSave, GenreContent, HiddenOvr, MatchDayView, MatchView, Now, OvrRange, Pictures,
-    RoleSummary, RoundRobinView, Save, TeamSummary, TournamentPage, TournamentSummary,
+    BrokenSave, GenreContent, HiddenOvr, Now, OvrRange, Pictures, RoleSummary, RoundRobinView,
+    Save, TableLine, TeamSummary, TournamentPage, TournamentSummary,
 };
 
 /// A match of the user's team.
@@ -23,8 +25,8 @@ use crate::{
 pub struct OwnMatch {
     /// Where it counts.
     pub tournament: TournamentSummary,
-    /// Which match day it is, from 1.
-    pub match_day: u32,
+    /// Which match of the tournament it is.
+    pub round: MatchRound,
     /// The day, such as `2027-01-31`.
     pub day: String,
     /// The hour it starts, such as 13.
@@ -39,12 +41,54 @@ pub struct OwnMatch {
     pub score: Option<(u8, u8)>,
 }
 
+/// What people call a match.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum MatchRound {
+    /// A match of a round robin.
+    MatchDay {
+        /// Which day it is, from 1.
+        number: u32,
+    },
+    /// A single game that decides a tie.
+    Deciding,
+    /// A match of a bracket.
+    Bracket {
+        /// What people call the stage.
+        stage: String,
+        /// What people call the match.
+        round: RoundName,
+    },
+}
+
+/// What comes next for the user's team after a match of a bracket.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum AfterMatch {
+    /// It plays another match of the bracket.
+    PlaysOn {
+        /// What people call that match.
+        round: RoundName,
+        /// The day, such as `2027-02-14`.
+        day: String,
+    },
+    /// It has a place in a later stage.
+    GoesOn {
+        /// What people call that stage.
+        stage: String,
+    },
+    /// It has won the split.
+    Champion,
+    /// It doesn't play again in this split.
+    Out,
+}
+
 /// A team in a match, and how it is doing in the tournament.
 #[derive(Debug, PartialEq, Eq, Serialize, Type)]
 pub struct MatchSide {
     /// The team.
     pub team: TeamSummary,
-    /// Its place in the table. Before the first match, it has none.
+    /// Its place in the last table. Before the first match, it has none.
     pub place: Option<u32>,
     /// How many matches it won.
     pub won: u32,
@@ -61,6 +105,8 @@ pub struct MatchToday {
     pub game: OwnMatch,
     /// The place of the user's team when the day started.
     pub place_before: Option<u32>,
+    /// What comes next after a match of a bracket, if it is over.
+    pub after: Option<AfterMatch>,
     /// The other team's starters, in the order of the roles.
     pub rivals: Vec<Rival>,
 }
@@ -85,26 +131,37 @@ pub struct Rival {
 ///
 /// Returns an error if the save is damaged.
 pub fn next_match(save: &mut impl Save) -> Result<Option<OwnMatch>, BrokenSave> {
-    let page = own_page(save, None)?;
-    Ok(page.and_then(|page| OwnMatch::find(&page, |_, game| game.score.is_none())))
+    let Some(page) = own_page(save, None)? else {
+        return Ok(None);
+    };
+    let next = own_games(&page).into_iter().find(|one| one.score.is_none());
+    Ok(next.and_then(|one| OwnMatch::new(&page, &one)))
 }
 
-/// Shows today's match of the user's team, if there is one.
+/// Shows today's matches of the user's team, in order. There is a second one if
+/// a tie has to be decided.
 ///
 /// # Errors
 ///
 /// Returns an error if the save is damaged.
-pub fn match_today(save: &mut impl Save) -> Result<Option<MatchToday>, BrokenSave> {
+pub fn matches_today(save: &mut impl Save) -> Result<Vec<MatchToday>, BrokenSave> {
     let Now { today, .. } = save.now()?;
-    let Some((game, them)) = game_today(save, None)? else {
-        return Ok(None);
-    };
-    let morning = game_today(save, Some(today))?;
-    Ok(Some(MatchToday {
-        game,
-        place_before: morning.and_then(|(game, _)| game.us.place),
-        rivals: rivals(save, &them)?,
-    }))
+    let games = games_today(save)?;
+    if games.is_empty() {
+        return Ok(Vec::new());
+    }
+    let morning = own_page(save, Some(today))?;
+    let place_before = morning.and_then(|page| page.own_place());
+    let mut all = Vec::new();
+    for (game, after, them) in games {
+        all.push(MatchToday {
+            game,
+            place_before,
+            after,
+            rivals: rivals(save, &them)?,
+        });
+    }
+    Ok(all)
 }
 
 /// The pictures of the players that the user's team meets today.
@@ -113,10 +170,11 @@ pub fn match_today(save: &mut impl Save) -> Result<Option<MatchToday>, BrokenSav
 ///
 /// Returns an error if the save is damaged.
 pub fn rival_pictures(save: &mut impl Save) -> Result<Pictures, BrokenSave> {
-    match game_today(save, None)? {
-        Some((_, them)) => Ok(addresses(&save.pictures_of(&them)?)),
-        None => Ok(Pictures::new()),
+    let mut all = Pictures::new();
+    for (_, _, them) in games_today(save)? {
+        all.extend(addresses(&save.pictures_of(&them)?));
     }
+    Ok(all)
 }
 
 /// The page of the league that the user's team plays in. Results from a day on
@@ -135,18 +193,21 @@ pub(crate) fn own_page(
     }
 }
 
-/// Today's match of the user's team, and the id of the other one.
-fn game_today(
-    save: &mut impl Save,
-    hidden_from: Option<Date>,
-) -> Result<Option<(OwnMatch, TeamId)>, BrokenSave> {
+/// A match of today, what comes after it, and the id of the other team.
+type Today = (OwnMatch, Option<AfterMatch>, TeamId);
+
+fn games_today(save: &mut impl Save) -> Result<Vec<Today>, BrokenSave> {
     let today = save.now()?.today.to_string();
-    let page = own_page(save, hidden_from)?;
-    let game = page.and_then(|page| OwnMatch::find(&page, |day, _| day.day == today));
-    Ok(game.and_then(|game| {
+    let Some(page) = own_page(save, None)? else {
+        return Ok(Vec::new());
+    };
+    let games = own_games(&page).into_iter().filter(|one| one.day == today);
+    let game = |one: OwnGame<'_>| {
+        let game = OwnMatch::new(&page, &one)?;
         let them = game.them.team.id.parse().ok()?;
-        Some((game, them))
-    }))
+        Some((game, one.after(&page.yours), them))
+    };
+    Ok(games.filter_map(game).collect())
 }
 
 fn rivals(save: &mut impl Save, team: &TeamId) -> Result<Vec<Rival>, BrokenSave> {
@@ -170,211 +231,154 @@ fn rival(member: &Member<'_>, effects: &BTreeSet<Effect>) -> Rival {
     }
 }
 
-impl OwnMatch {
-    /// The first match of the user's team that is wanted.
-    fn find(
-        page: &TournamentPage,
-        is_wanted: impl Fn(&MatchDayView, &MatchView) -> bool,
-    ) -> Option<Self> {
-        let is_ours = |game: &MatchView| [&game.first, &game.second].contains(&&page.yours);
-        page.stages
-            .iter()
-            .filter_map(|stage| stage.round_robin.as_ref())
-            .flat_map(|round| round.days.iter().map(move |day| (round, day)))
-            .flat_map(|(round, day)| day.matches.iter().map(move |game| (round, day, game)))
-            .find(|(_, day, game)| is_ours(game) && is_wanted(day, game))
-            .and_then(|(round, day, game)| Self::new(page, round, day, game))
+/// A match of the user's team, in whichever stage it is.
+struct OwnGame<'a> {
+    round: MatchRound,
+    day: &'a str,
+    hour: u8,
+    best_of: u8,
+    teams: (&'a str, &'a str),
+    score: Option<(u8, u8)>,
+    /// The bracket that it is part of, and its place there.
+    bracket: Option<(&'a BracketView, &'a BracketMatchView)>,
+}
+
+/// Every match of the user's team whose teams are known, in order.
+fn own_games(page: &TournamentPage) -> Vec<OwnGame<'_>> {
+    let games = page.stages.iter().flat_map(|stage| {
+        let table = stage.round_robin.iter().flat_map(of_table);
+        let bracket = stage.bracket.iter();
+        table.chain(bracket.flat_map(|bracket| of_bracket(&stage.name, bracket)))
+    });
+    let is_ours = |one: &OwnGame<'_>| one.teams.0 == page.yours || one.teams.1 == page.yours;
+    games.filter(is_ours).collect()
+}
+
+fn of_table(round: &RoundRobinView) -> impl Iterator<Item = OwnGame<'_>> {
+    let days = round.days.iter();
+    let games = days.flat_map(|day| day.matches.iter().map(move |game| (day, game)));
+    games.map(|(day, game)| {
+        let (name, best_of) = if game.is_deciding {
+            (MatchRound::Deciding, 1)
+        } else {
+            (MatchRound::MatchDay { number: day.number }, round.best_of)
+        };
+        OwnGame {
+            round: name,
+            day: &day.day,
+            hour: game.hour,
+            best_of,
+            teams: (&game.first, &game.second),
+            score: game.score,
+            bracket: None,
+        }
+    })
+}
+
+fn of_bracket<'a>(stage: &'a str, bracket: &'a BracketView) -> impl Iterator<Item = OwnGame<'a>> {
+    bracket.matches.iter().filter_map(move |one| {
+        Some(OwnGame {
+            round: MatchRound::Bracket {
+                stage: stage.to_owned(),
+                round: one.round,
+            },
+            day: &one.day,
+            hour: one.hour,
+            best_of: one.best_of,
+            teams: (one.first.team.as_deref()?, one.second.team.as_deref()?),
+            score: one.score,
+            bracket: Some((bracket, one)),
+        })
+    })
+}
+
+impl OwnGame<'_> {
+    /// Whether this team won, if it is over.
+    fn has_won(&self, team: &str) -> Option<bool> {
+        let (first, second) = self.score?;
+        Some((first > second) == (self.teams.0 == team))
     }
 
-    fn new(
-        page: &TournamentPage,
-        round: &RoundRobinView,
-        day: &MatchDayView,
-        game: &MatchView,
-    ) -> Option<Self> {
-        let is_first = game.first == page.yours;
-        let (us, them, score) = if is_first {
-            (&game.first, &game.second, game.score)
+    /// What comes next for this team.
+    fn after(&self, team: &str) -> Option<AfterMatch> {
+        let (bracket, one) = self.bracket?;
+        let outcome = if self.has_won(team)? {
+            &one.winner
         } else {
-            let swapped = game.score.map(|(first, second)| (second, first));
-            (&game.second, &game.first, swapped)
+            &one.loser
+        };
+        Some(match outcome {
+            BracketOutcome::PlaysOn { of } => {
+                let next = bracket.matches.get(usize::try_from(*of).ok()?)?;
+                AfterMatch::PlaysOn {
+                    round: next.round,
+                    day: next.day.clone(),
+                }
+            }
+            BracketOutcome::GoesOn { stage } => AfterMatch::GoesOn {
+                stage: stage.clone(),
+            },
+            BracketOutcome::Champion => AfterMatch::Champion,
+            BracketOutcome::Out => AfterMatch::Out,
+        })
+    }
+}
+
+impl OwnMatch {
+    fn new(page: &TournamentPage, one: &OwnGame<'_>) -> Option<Self> {
+        let (first, second) = one.teams;
+        let is_first = first == page.yours;
+        let (us, them, score) = if is_first {
+            (first, second, one.score)
+        } else {
+            let swapped = one.score.map(|(first, second)| (second, first));
+            (second, first, swapped)
         };
         Some(Self {
             tournament: page.tournament.clone(),
-            match_day: day.number,
-            day: day.day.clone(),
-            hour: game.hour,
-            best_of: round.best_of,
-            us: MatchSide::new(page, round, us)?,
-            them: MatchSide::new(page, round, them)?,
+            round: one.round.clone(),
+            day: one.day.to_owned(),
+            hour: one.hour,
+            best_of: one.best_of,
+            us: MatchSide::new(page, us)?,
+            them: MatchSide::new(page, them)?,
             score,
         })
     }
 }
 
 impl MatchSide {
-    fn new(page: &TournamentPage, round: &RoundRobinView, team: &str) -> Option<Self> {
-        let line = round.line(team)?;
+    /// The place and the record come from the last table with a result. The last
+    /// matches can also be from the brackets after it.
+    fn new(page: &TournamentPage, team: &str) -> Option<Self> {
+        let tables = page
+            .stages
+            .iter()
+            .filter_map(|stage| stage.round_robin.as_ref());
+        let with_it: Vec<(&RoundRobinView, &TableLine)> = tables
+            .filter_map(|table| Some((table, table.line(team)?)))
+            .collect();
+        let has_begun = with_it.iter().rev().find(|(_, line)| !line.last.is_empty());
+        let (table, line) = has_begun.or(with_it.first())?;
+        let brackets = page.stages.iter().filter_map(|stage| {
+            let bracket = stage.bracket.as_ref()?;
+            Some(of_bracket(&stage.name, bracket))
+        });
+        let games = brackets
+            .flatten()
+            .filter(|one| one.teams.0 == team || one.teams.1 == team);
+        let results = games.filter_map(|one| one.has_won(team));
+        let last: Vec<bool> = line.last.iter().copied().chain(results).collect();
+        let recent = last.len().saturating_sub(LAST);
         Some(Self {
             team: page.teams.get(team)?.clone(),
-            place: round.place(team),
+            place: table.place(team),
             won: line.won,
             lost: line.lost,
-            last: line.last.clone(),
+            last: last.into_iter().skip(recent).collect(),
         })
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use std::collections::BTreeSet;
-
-    use domain::{Effect, Line};
-
-    use super::{MatchToday, OwnMatch, match_today, next_match, rival_pictures};
-    use crate::save::fake::{Broken, OneTeam, broken};
-    use crate::test_world::played_cup::{Game, TEAMS, save};
-    use crate::test_world::{content, cup, player};
-    use crate::{Image, ImageFormat, OvrRange};
-
-    /// On the day of the second match, before or after it.
-    const fn games(score: Option<(u8, u8)>) -> [Game<'static>; 4] {
-        [
-            ("2027-01-16", "team:strong", "team:weak", Some((1, 0))),
-            ("2027-01-16", "team:strong", "team:us", Some((1, 0))),
-            ("2027-01-23", "team:weak", "team:us", score),
-            ("2027-01-30", "team:us", "team:strong", None),
-        ]
-    }
-
-    fn on_match_day(score: Option<(u8, u8)>) -> OneTeam {
-        save(cup(TEAMS), &games(score))
-    }
-
-    fn today(score: Option<(u8, u8)>) -> MatchToday {
-        match_today(&mut on_match_day(score)).unwrap().unwrap()
-    }
-
-    fn sides(game: &OwnMatch) -> [(&str, Option<u32>, u32, u32); 2] {
-        [&game.us, &game.them].map(|side| (&*side.team.id, side.place, side.won, side.lost))
-    }
-
-    // spec: MTCH-007
-    #[test]
-    fn the_match_today_is_the_next_one_until_it_is_played() {
-        let next = |score| next_match(&mut on_match_day(score)).unwrap().unwrap();
-        let today = next(None);
-        assert_eq!((&*today.day, today.match_day), ("2027-01-23", 2));
-        assert_eq!((today.hour, today.best_of), (13, 3));
-        assert_eq!(today.tournament.name, "Cup");
-        assert_eq!(today.score, None);
-        assert_eq!(next(Some((0, 1))).day, "2027-01-30");
-    }
-
-    #[test]
-    fn the_users_team_comes_first() {
-        let game = today(Some((0, 1))).game;
-        assert_eq!(game.score, Some((1, 0)));
-        let expected = [("team:us", Some(2), 1, 1), ("team:weak", Some(3), 0, 2)];
-        assert_eq!(sides(&game), expected);
-        assert_eq!(game.us.last, [false, true]);
-
-        let mut home = on_match_day(Some((0, 1))).on("2027-01-30");
-        let game = match_today(&mut home).unwrap().unwrap().game;
-        assert_eq!((&*game.us.team.id, game.score), ("team:us", None));
-    }
-
-    #[test]
-    fn a_result_shows_the_place_before_it() {
-        let lost = today(Some((1, 0)));
-        assert_eq!((lost.place_before, lost.game.us.place), (Some(2), Some(3)));
-        let won = today(Some((0, 1)));
-        assert_eq!((won.place_before, won.game.us.place), (Some(2), Some(2)));
-    }
-
-    #[test]
-    fn nobody_has_a_place_before_the_first_match() {
-        let mut first = save(cup(TEAMS), &[("2027-01-23", "team:us", "team:weak", None)]);
-        let today = match_today(&mut first).unwrap().unwrap();
-        assert_eq!(today.place_before, None);
-        assert_eq!((today.game.us.place, today.game.them.place), (None, None));
-    }
-
-    // spec: PLYR-003
-    // spec: GAME-017
-    #[test]
-    fn rivals_are_ranges_that_an_analyst_sees_closer() {
-        let players = || {
-            content([
-                ("player:ana", player("Ana", "2006-03-14", "team:us", 80)),
-                ("player:bia", player("Bia", "2006-03-14", "team:weak", 70)),
-            ])
-        };
-        let ovr = |effects: BTreeSet<Effect>| -> OvrRange {
-            let mut save = on_match_day(None).with(players());
-            save.effects = effects;
-            let rivals = match_today(&mut save).unwrap().unwrap().rivals;
-            let names: Vec<_> = rivals.iter().map(|rival| &*rival.nickname).collect();
-            assert_eq!(names, ["Bia"]);
-            assert_eq!(rivals[0].role.name, "Mid");
-            rivals[0].ovr
-        };
-        let usual = ovr([Effect::LessTrust].into());
-        let close = ovr([Effect::CloseRivalRanges].into());
-        assert_eq!((usual.most - usual.least, close.most - close.least), (4, 2));
-        assert!((usual.least..=usual.most).contains(&70));
-        assert!((close.least..=close.most).contains(&70));
-    }
-
-    #[test]
-    fn rivals_have_their_pictures_on_match_day() {
-        let pictures = |day: &str| {
-            let mut save = on_match_day(None).on(day);
-            let image = Image {
-                format: ImageFormat::Png,
-                bytes: b"hi".to_vec(),
-            };
-            save.rival_pictures = [("player:bia".parse().unwrap(), image)].into();
-            rival_pictures(&mut save).unwrap()
-        };
-        let bia = pictures("2027-01-23");
-        assert_eq!(bia["player:bia"], "data:image/png;base64,aGk=");
-        assert!(pictures("2027-01-24").is_empty());
-    }
-
-    #[test]
-    fn a_team_can_be_without_a_match() {
-        let mut free = on_match_day(None).on("2027-01-24");
-        assert_eq!(match_today(&mut free), Ok(None));
-        let mut over = save(cup(TEAMS), &games(Some((1, 0)))[..3]);
-        assert_eq!(next_match(&mut over), Ok(None));
-        let mut alone = OneTeam::us(None, content([]));
-        assert_eq!(next_match(&mut alone), Ok(None));
-        assert_eq!(match_today(&mut alone), Ok(None));
-    }
-
-    #[test]
-    fn a_league_has_a_region_and_the_users_team() {
-        let mut save = on_match_day(None);
-        let league = save.tournaments.values().next().unwrap().clone();
-        let mut event = league.clone();
-        event.region = None;
-        event.tournament.name = Line::new("Event").unwrap();
-        let mut other = league;
-        other.tournament = cup(["team:strong", "team:weak", "team:new"]);
-        other.tournament.name = Line::new("Other").unwrap();
-        // Both come before the cup.
-        for (id, kept) in [("tournament:a", event), ("tournament:b", other)] {
-            save.tournaments.insert(id.parse().unwrap(), kept);
-        }
-        let game = next_match(&mut save).unwrap().unwrap();
-        assert_eq!(game.tournament.name, "Cup");
-    }
-
-    #[test]
-    fn a_damaged_save_has_no_matches() {
-        assert_eq!(next_match(&mut Broken), Err(broken()));
-        assert_eq!(match_today(&mut Broken), Err(broken()));
-        assert_eq!(rival_pictures(&mut Broken), Err(broken()));
-    }
-}
+mod tests;

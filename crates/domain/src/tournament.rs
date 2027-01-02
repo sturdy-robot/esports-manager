@@ -8,6 +8,7 @@ mod bracket;
 mod deciding;
 mod leads;
 mod round_robin;
+mod shape;
 mod stages;
 mod standings;
 
@@ -15,6 +16,7 @@ pub use bracket::{Bracket, BracketMatch, BracketState, Side};
 pub use deciding::{Decision, decide, decided_standings};
 pub use leads::Lead;
 pub use round_robin::{MatchDay, RoundRobin, Weekdays};
+pub use shape::{BracketPart, Placed, Round, Way};
 pub use stages::{BadStage, Entrants, Places, Play, Span, Stage, Stages};
 pub use standings::{Played, Score, Standing, standings};
 

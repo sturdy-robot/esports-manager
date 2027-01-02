@@ -165,15 +165,15 @@ pub(super) mod tests {
         Key::new(text).unwrap()
     }
 
-    fn seed(place: i64) -> Side {
+    pub(in crate::tournament) fn seed(place: i64) -> Side {
         Side::Seed(Count::new(place).unwrap())
     }
 
-    fn winner(game: &str) -> Side {
+    pub(in crate::tournament) fn winner(game: &str) -> Side {
         Side::Winner(key(game))
     }
 
-    fn loser(game: &str) -> Side {
+    pub(in crate::tournament) fn loser(game: &str) -> Side {
         Side::Loser(key(game))
     }
 
