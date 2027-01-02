@@ -56,14 +56,14 @@ pub(super) struct Performer<'a> {
 impl<'a> Performer<'a> {
     pub(super) fn new(
         member: &Member<'a>,
-        morale: i32,
+        mood: i32,
         is_tilted: bool,
         moment: Moment,
         random: &mut impl Rng,
     ) -> Self {
         let luck: i32 = (0..3).map(|_| random.random_range(-9..=9)).sum();
         let mentality = member.player.skills.general.mentality.into();
-        let change = morale + luck + moment.change(mentality, is_tilted);
+        let change = mood + luck + moment.change(mentality, is_tilted);
         let weights = member.role.weights.skills();
         let sum = |weights: &[u8]| weights.iter().copied().map(u32::from).sum::<u32>();
         let mechanics = [

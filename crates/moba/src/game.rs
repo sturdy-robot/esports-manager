@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use domain::{Chance, Morale, PlayerId};
+use domain::{Chance, Mood, PlayerId};
 
 use crate::LineUp;
 
@@ -10,19 +10,19 @@ use crate::LineUp;
 /// spec has the table. Out of a thousand.
 const CHANCES: [(u32, u32); 4] = [(0, 500), (5, 650), (10, 800), (20, 950)];
 
-/// How good a team is today: the average of its starters, with their morale. It
-/// counts hundredths of an OVR point, so one player's morale matters too.
+/// How good a team is today: the average of its starters, with their mood. It
+/// counts hundredths of an OVR point, so one player's mood matters too.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Strength(u32);
 
 impl Strength {
     const POINT: u32 = 100;
 
-    /// Adds each starter's morale. A team without players counts as 0.
+    /// Adds each starter's mood. A team without players counts as 0.
     #[must_use]
-    pub fn new(line_up: &LineUp<'_>, morale: impl Fn(&PlayerId) -> Morale) -> Self {
+    pub fn new(line_up: &LineUp<'_>, mood: impl Fn(&PlayerId) -> Mood) -> Self {
         let today = line_up.starters.iter().map(|member| {
-            let points = morale(member.id).step().ovr();
+            let points = mood(member.id).ovr();
             member.ovr.saturating_add_signed(points)
         });
         let sum = today.sum::<u32>() * Self::POINT;
@@ -92,7 +92,9 @@ mod tests {
         };
         Strength::new(&line_up, |id| {
             let is_first = ids.first() == Some(id);
-            Morale::new(if is_first { first } else { 50 }).unwrap()
+            Morale::new(if is_first { first } else { 50 })
+                .unwrap()
+                .into()
         })
     }
 

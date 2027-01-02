@@ -5,6 +5,7 @@
 //! Players who provoke a rival before a match.
 
 mod league;
+mod motivation;
 mod rivals;
 
 use domain::{Date, PlayerId, Reaction, TeamId};
@@ -15,6 +16,7 @@ use crate::random::stream;
 use crate::results::DayResult;
 use crate::{Article, BrokenSave, MatchId, Save, newsroom};
 
+pub(crate) use self::motivation::Provoked;
 pub(crate) use self::rivals::Provocation;
 
 /// A player who provoked a rival before a match.

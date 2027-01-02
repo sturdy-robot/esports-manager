@@ -83,7 +83,12 @@ impl Teams {
             first_wins: wins,
         };
         (0..count)
-            .map(|seed| series.records(|_| Morale::OKAY, &mut ChaCha8Rng::seed_from_u64(seed)))
+            .map(|seed| {
+                series.records(
+                    |_| Morale::OKAY.into(),
+                    &mut ChaCha8Rng::seed_from_u64(seed),
+                )
+            })
             .collect()
     }
 }
