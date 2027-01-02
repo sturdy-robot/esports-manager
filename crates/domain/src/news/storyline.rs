@@ -144,31 +144,33 @@ pub struct Fit<S> {
 /// Every storyline worth telling about a match, the one that leads first.
 ///
 /// The biggest comes first, and then the one that was told longest ago. `fits`
-/// says whether facts are true together.
+/// says whether facts are true together, and `told` when the news told a storyline
+/// about the same team.
 pub fn worth_telling<'a, F: Fact + 'a, S>(
-    all: impl IntoIterator<Item = (&'a StorylineId, &'a Storyline<F>, Option<Told>)>,
+    all: impl IntoIterator<Item = (&'a StorylineId, &'a Storyline<F>)>,
     fits: impl Fn(&[F]) -> Option<Fit<S>>,
+    told: impl Fn(&StorylineId, &Storyline<F>, &S) -> Option<Told>,
     random: &mut impl Rng,
 ) -> Vec<(&'a StorylineId, Fit<S>)> {
     let fitting: Vec<_> = all
         .into_iter()
-        .filter_map(|(id, storyline, told)| Some((id, storyline, told, fits(&storyline.facts)?)))
+        .filter_map(|(id, storyline)| Some((id, storyline, fits(&storyline.facts)?)))
         .collect();
     let replaced: BTreeSet<&StorylineId> = fitting
         .iter()
-        .flat_map(|(_, storyline, ..)| &storyline.before)
+        .flat_map(|(_, storyline, _)| &storyline.before)
         .collect();
     let mut fresh: Vec<_> = fitting
         .into_iter()
-        .filter(|(id, _, told, fit)| {
-            !replaced.contains(id) && !told.is_some_and(|told| told.is_about(fit.run))
-        })
-        .map(|(id, storyline, told, fit)| {
+        .filter(|(id, ..)| !replaced.contains(id))
+        .filter_map(|(id, storyline, fit)| {
+            let told = told(id, storyline, &fit.subject);
+            if told.is_some_and(|told| told.is_about(fit.run)) {
+                return None;
+            }
             let last = told.map(|told| told.article);
-            (
-                (Reverse(storyline.size), last, random.random::<u64>()),
-                (id, fit),
-            )
+            let rank = (Reverse(storyline.size), last, random.random::<u64>());
+            Some((rank, (id, fit)))
         })
         .collect();
     fresh.sort_by_key(|(rank, _)| *rank);

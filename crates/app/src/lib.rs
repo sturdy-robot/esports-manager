@@ -16,6 +16,7 @@ mod feelings;
 mod go_on;
 mod image;
 mod inbox;
+mod news_fact;
 mod newsroom;
 mod offer;
 mod own_match;
@@ -43,8 +44,8 @@ mod world;
 
 pub use about::{About, about};
 pub use articles::{
-    ArticleCard, ArticleList, ArticlePage, ArticleResult, ArticleSide, NewsArchive, PortalSummary,
-    Word, article, articles,
+    ArticleCard, ArticleList, ArticlePage, ArticlePlayer, ArticleResult, ArticleSide, NewsArchive,
+    PortalSummary, Word, article, articles,
 };
 pub use bracket::{
     BracketFact, BracketMatchView, BracketOutcome, BracketSide, BracketSource, BracketView,
@@ -58,7 +59,11 @@ pub use draw::{FIRST_SEASON, first_draws};
 pub use go_on::{go_on, play_match};
 pub use image::{Image, ImageFormat, Pictures, offered_pictures, squad_pictures};
 pub use inbox::{Inbox, Message, MessageEnding, MessagePlayer, inbox};
-pub use newsroom::{AboutMatch, Article, KeptArticle, NewsChoices};
+pub use news_fact::NewsFact;
+pub use newsroom::{
+    AboutMatch, Article, ArticleContent, KeptArticle, MatchArticle, NewsChoices, UsedExcerpt,
+    UsedStoryline, Value,
+};
 pub use offer::{
     BackgroundOffer, Effect, EffectOffer, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer,
     RegionOffer, StarterOffer, TeamOffer, offer,

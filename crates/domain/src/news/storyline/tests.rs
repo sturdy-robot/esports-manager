@@ -34,8 +34,12 @@ fn chosen(all: &[Known], is_true: &[TeamFact], run: Option<usize>, seed: u64) ->
         let fits = facts.iter().all(|fact| is_true.contains(fact));
         fits.then_some(Fit { subject: (), run })
     };
-    let all = all.iter().map(|(id, one, told)| (id, one, *told));
-    let found = worth_telling(all, fits, &mut ChaCha8Rng::seed_from_u64(seed));
+    let told = |of: &StorylineId, _: &Storyline<TeamFact>, (): &()| {
+        let mut known = all.iter();
+        known.find(|(id, ..)| id == of).and_then(|(.., told)| *told)
+    };
+    let each = all.iter().map(|(id, one, _)| (id, one));
+    let found = worth_telling(each, fits, told, &mut ChaCha8Rng::seed_from_u64(seed));
     let names = found
         .iter()
         .map(|(id, _)| id.to_string().replace("storyline:", ""));

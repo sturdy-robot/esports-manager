@@ -83,13 +83,7 @@ impl Career {
             });
         }
         for article in &step.articles {
-            let choices = &mut save.news;
-            choices.last_article += 1;
-            let used = Some(choices.last_article);
-            choices.stories.get_mut(&article.story).unwrap().1 = used;
-            if let Some(scene) = &article.scene {
-                choices.scenes.get_mut(scene).unwrap().1 = used;
-            }
+            save.news.note(article);
         }
         self.steps.borrow_mut().push(step);
         Ok(())

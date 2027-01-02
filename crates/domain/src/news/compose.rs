@@ -27,8 +27,9 @@ pub trait Scoop<F> {
     /// Whether this is true, about this player if the fact is about one.
     fn holds(&self, fact: &F, player: Option<&PlayerId>) -> bool;
 
-    /// Whether the game can fill in this gap.
-    fn knows(&self, gap: Gap, player: Option<&PlayerId>) -> bool;
+    /// Whether the game can fill in this gap, in a text about these facts and this
+    /// player.
+    fn knows(&self, gap: Gap, facts: &[F], player: Option<&PlayerId>) -> bool;
 
     /// The side that a portal takes.
     fn side(&self, portal: &PortalId) -> Option<RegionSide>;
@@ -286,7 +287,7 @@ impl<'a, F: Fact, S: Scoop<F>> Desk<'a, F, S> {
             let player = who(facts, self.scoop, &told.players)?;
             let of = player.as_ref();
             let fits = !unless.iter().any(|fact| self.scoop.holds(fact, of))
-                && one.gaps.iter().all(|gap| self.scoop.knows(*gap, of));
+                && one.gaps.iter().all(|gap| self.scoop.knows(*gap, facts, of));
             fits.then_some(Fitting {
                 id,
                 one,

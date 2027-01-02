@@ -8,6 +8,7 @@
 
 mod content;
 mod game;
+mod game_fact;
 mod player;
 mod record;
 mod role;
@@ -18,6 +19,7 @@ mod test_player;
 
 pub use content::{Content, LineUp, Member};
 pub use game::Strength;
+pub use game_fact::{Figure, GameFact, Games};
 pub use player::Player;
 pub use record::{Attempt, BadCall, GameRecord, Lead, PlayerRecord, TeamRecord};
 pub use role::{Role, RoleId, RoleKind, Weights};

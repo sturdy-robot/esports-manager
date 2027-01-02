@@ -1,0 +1,265 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Everything that the news knows about one match.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use domain::{
+    Gap, Match, Party, PlayerDay, PlayerId, PortalId, RegionId, RegionSide, Scoop, Score,
+    Situation, TeamForm, TeamId,
+};
+use moba::{Figure, GameFact, GameRecord, Games, PlayerRecord};
+
+use super::stage::StageToday;
+use super::{Value, Won, stars};
+use crate::news_fact::NewsFact;
+use crate::results::{DayResult, GameRecords};
+use crate::{BrokenSave, Save};
+
+/// A longer run is never counted, because nobody has one.
+const LONGEST_RUN: u8 = u8::MAX;
+
+/// A match, from the side of those who write about it.
+pub(super) struct MatchScoop<'a> {
+    situation: Situation,
+    games: Games<'a>,
+    /// Everyone who played. The best winner and the worst loser come first.
+    players: Vec<PlayerId>,
+    days: BTreeMap<PlayerId, PlayerDay>,
+    /// What the table and the calendar say about both teams, by the gap's name.
+    values: BTreeMap<&'static str, Value>,
+    winner: (&'a TeamId, RegionId),
+    loser: (&'a TeamId, RegionId),
+    portals: BTreeMap<PortalId, Option<RegionId>>,
+}
+
+impl<'a> MatchScoop<'a> {
+    pub(super) fn gather(
+        save: &mut dyn Save,
+        won: &Won<'a>,
+        today: &[DayResult],
+        portals: &BTreeMap<PortalId, Option<RegionId>>,
+    ) -> Result<Self, BrokenSave> {
+        let GameRecords::Moba(records) = &won.result.games;
+        let games = Games {
+            records,
+            has_first_won: !won.is_winner_second(),
+        };
+        let stars = stars::of(save, &won.due.id)?;
+        let (players, days) = days(&games, &stars);
+        let stage = StageToday::read(save, won, today)?;
+        let mut values = BTreeMap::new();
+        if let Some(stage) = &stage {
+            stage.tell("winner", won.winner, &mut values);
+            stage.tell("loser", won.loser, &mut values);
+        }
+        let mut form = |team: &TeamId| {
+            let places = stage.as_ref().map(|stage| stage.places(team));
+            let (before, now) = places.unwrap_or_default();
+            let results = save.last_results(team, LONGEST_RUN)?;
+            Ok::<_, BrokenSave>((
+                TeamForm {
+                    won: run(&results, team, true),
+                    lost: run(&results, team, false),
+                    before,
+                    now,
+                },
+                results,
+            ))
+        };
+        let (winner, mut between) = form(won.winner)?;
+        let (loser, _) = form(won.loser)?;
+        between.retain(|(game, _)| {
+            let (first, second) = &game.teams;
+            [first, second].contains(&won.loser)
+        });
+        let situation = Situation {
+            chance: won.chance,
+            best_of: won.due.game.best_of,
+            lost_games: won.games.1,
+            loser_led: loser_led(&games),
+            winner,
+            loser,
+            winner_won_last: run(&between, won.winner, true),
+            loser_won_last: run(&between, won.winner, false) > 0,
+            stakes: stage.as_ref().map_or_default(StageToday::stakes),
+        };
+        let mut region = |team: &TeamId| Ok::<_, BrokenSave>(save.team(team)?.0.region);
+        Ok(Self {
+            situation,
+            games,
+            players,
+            days,
+            values,
+            winner: (won.winner, region(won.winner)?),
+            loser: (won.loser, region(won.loser)?),
+            portals: portals.clone(),
+        })
+    }
+
+    pub(super) fn is_between_regions(&self) -> bool {
+        self.winner.1 != self.loser.1
+    }
+
+    /// Which team a player was in.
+    pub(super) fn party_of(&self, player: &PlayerId) -> Option<Party> {
+        let day = self.days.get(player)?;
+        Some(if day.has_won {
+            Party::Winner
+        } else {
+            Party::Loser
+        })
+    }
+
+    /// How long the run of a fact is, if it is about one that can go on.
+    pub(super) const fn run(&self, fact: NewsFact) -> Option<usize> {
+        match fact {
+            NewsFact::Team(fact) => self.situation.run(fact),
+            NewsFact::Player(_) | NewsFact::Moba(_) => None,
+        }
+    }
+
+    /// What a gap stands for in a text about these facts and this player. The
+    /// article itself has the teams, the score and the tournament.
+    pub(super) fn value(
+        &self,
+        gap: Gap,
+        facts: &[NewsFact],
+        player: Option<&PlayerId>,
+    ) -> Option<Value> {
+        if gap == Gap::STREAK {
+            let streak = facts.iter().find_map(|fact| match fact {
+                NewsFact::Team(fact) => self.situation.streak(*fact),
+                NewsFact::Player(_) | NewsFact::Moba(_) => None,
+            });
+            return streak.map(|streak| Value::Number(number(streak)));
+        }
+        if gap == Gap::PLAYER {
+            return player.cloned().map(Value::Player);
+        }
+        if gap == Gap::PLAYER_TEAM {
+            let team = match self.party_of(player?)? {
+                Party::Winner => self.winner.0,
+                Party::Loser => self.loser.0,
+            };
+            return Some(Value::Team(team.clone()));
+        }
+        if let Some(value) = self.values.get(gap.as_str()) {
+            return Some(value.clone());
+        }
+        let facts: Vec<GameFact> = facts
+            .iter()
+            .filter_map(|fact| match fact {
+                NewsFact::Moba(fact) => Some(*fact),
+                NewsFact::Team(_) | NewsFact::Player(_) => None,
+            })
+            .collect();
+        Some(match self.games.tell(gap, &facts, player)? {
+            Figure::Kda(kills, deaths, assists) => {
+                Value::Text(format!("{kills}/{deaths}/{assists}"))
+            }
+            Figure::Number(number) => Value::Number(number),
+        })
+    }
+}
+
+impl Scoop<NewsFact> for MatchScoop<'_> {
+    fn players(&self) -> &[PlayerId] {
+        &self.players
+    }
+
+    fn holds(&self, fact: &NewsFact, player: Option<&PlayerId>) -> bool {
+        match fact {
+            NewsFact::Team(fact) => self.situation.has(*fact),
+            NewsFact::Player(fact) => player
+                .and_then(|player| self.days.get(player))
+                .is_some_and(|day| day.has(*fact)),
+            NewsFact::Moba(fact) => self.games.has(*fact, player),
+        }
+    }
+
+    fn knows(&self, gap: Gap, facts: &[NewsFact], player: Option<&PlayerId>) -> bool {
+        is_in_article(gap) || self.value(gap, facts, player).is_some()
+    }
+
+    fn side(&self, portal: &PortalId) -> Option<RegionSide> {
+        let region = self.portals.get(portal)?.as_ref()?;
+        if !self.is_between_regions() {
+            return None;
+        }
+        if *region == self.winner.1 {
+            Some(RegionSide::Won)
+        } else {
+            (*region == self.loser.1).then_some(RegionSide::Lost)
+        }
+    }
+}
+
+/// How many matches in a row a team has won, or lost. The newest comes first.
+fn run(results: &[(Match, Score)], team: &TeamId, has_won: bool) -> usize {
+    let in_a_row = results.iter().take_while(|(game, score)| {
+        let (first, second) = score.games();
+        let is_first = game.teams.0 == *team;
+        (first.cmp(&second).is_gt() == is_first) == has_won
+    });
+    in_a_row.count()
+}
+
+/// By how many games the loser was ahead at most.
+fn loser_led(games: &Games<'_>) -> u8 {
+    let mut ahead = 0_i8;
+    let after_each = games.records.iter().map(|game: &GameRecord| {
+        ahead += if game.has_first_won == games.has_first_won {
+            -1
+        } else {
+            1
+        };
+        ahead
+    });
+    let most = after_each.max().unwrap_or(0);
+    u8::try_from(most).unwrap_or(0)
+}
+
+/// How the match went for everyone who played, and the order in which an article
+/// would rather talk about them.
+fn days(
+    games: &Games<'_>,
+    stars: &BTreeSet<PlayerId>,
+) -> (Vec<PlayerId>, BTreeMap<PlayerId, PlayerDay>) {
+    let all = games.players();
+    let of = |has_won| {
+        let own = all.iter().filter(move |(_, won)| *won == has_won);
+        own.map(|(sum, _)| sum.clone()).collect::<Vec<_>>()
+    };
+    let (winners, losers) = (of(true), of(false));
+    let best = PlayerRecord::best(&winners);
+    let worst = PlayerRecord::worst(&losers);
+    let first = [best, worst].into_iter().flatten().map(|one| &one.player);
+    let mut order: Vec<PlayerId> = first.cloned().collect();
+    let others = all.iter().map(|(sum, _)| &sum.player);
+    let others: Vec<PlayerId> = others.filter(|one| !order.contains(one)).cloned().collect();
+    let extremes = order.clone();
+    order.extend(others);
+    let day = |(sum, has_won): &(PlayerRecord, bool)| {
+        let day = PlayerDay {
+            mark: sum.mark,
+            has_won: *has_won,
+            is_extreme: extremes.contains(&sum.player),
+            is_star: stars.contains(&sum.player),
+        };
+        (sum.player.clone(), day)
+    };
+    let days = all.iter().map(day).collect();
+    (order, days)
+}
+
+/// Whether the article itself has what this gap stands for.
+pub(super) fn is_in_article(gap: Gap) -> bool {
+    [Gap::WINNER, Gap::LOSER, Gap::SCORE, Gap::LEAGUE].contains(&gap)
+}
+
+pub(super) fn number(of: usize) -> u32 {
+    u32::try_from(of).unwrap_or(u32::MAX)
+}

@@ -7,14 +7,18 @@
 mod facts;
 
 use domain::{
-    Locale, Name, Occasion, Part, PortalId, SceneId, Story, StoryId, StoryText, Template,
+    ExcerptId, Gap, Keyed, Locale, Name, Part, Person, Pick, PlayerId, PortalId, SceneId, Story,
+    StoryId, Template, shared_language,
 };
 
 use serde::Serialize;
 use specta::Type;
 
-use self::facts::Facts;
-use crate::{Article, BrokenSave, KeptArticle, Save, Svg, TeamSummary, TournamentSummary};
+use self::facts::{Facts, Filled};
+use crate::{
+    Article, ArticleContent, BrokenSave, KeptArticle, MatchArticle, Save, Svg, TeamSummary,
+    TournamentSummary,
+};
 
 /// How many articles of the same portal come beside one.
 const MOST_MORE: u32 = 3;
@@ -46,7 +50,21 @@ pub trait NewsArchive: Save {
     /// See [`NewsArchive::articles`].
     fn article(&mut self, number: u32) -> Result<Option<KeptArticle>, BrokenSave>;
 
-    /// A story in every language that it has.
+    /// The words of an excerpt in every language that it has.
+    ///
+    /// # Errors
+    ///
+    /// Also returns an error if the save has no such excerpt.
+    fn excerpt(&mut self, id: &ExcerptId) -> Result<Keyed<Template, Locale>, BrokenSave>;
+
+    /// Who a player is.
+    ///
+    /// # Errors
+    ///
+    /// Also returns an error if the save has no such player.
+    fn player(&mut self, id: &PlayerId) -> Result<Person, BrokenSave>;
+
+    /// A satirical story in every language that it has.
     ///
     /// # Errors
     ///
@@ -148,6 +166,17 @@ pub enum Word {
     Team(TeamSummary),
     /// A tournament, which leads to its page.
     Tournament(TournamentSummary),
+    /// A player.
+    Player(ArticlePlayer),
+}
+
+/// What an article needs to mention a player.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct ArticlePlayer {
+    /// Their id, such as `player:pavio`.
+    pub id: String,
+    /// The name everyone knows them by.
+    pub nickname: String,
 }
 
 /// Shows the newest articles in this language, such as `pt-BR`.
@@ -185,14 +214,13 @@ pub fn article(
     };
     let telling = Telling::read(save, &kept.article, language)?;
     // One more, because this one can be among them.
-    let mut others = save.articles(Some(&telling.story.portal), MOST_MORE + 1)?;
+    let mut others = save.articles(Some(&kept.article.portal), MOST_MORE + 1)?;
     others.retain(|other| other.number != number);
     others.truncate(usize::try_from(MOST_MORE).unwrap_or(usize::MAX));
-    let body = telling.text().map_or(&[][..], |text| &text.body);
     Ok(Some(ArticlePage {
-        body: body.iter().map(|text| telling.words(text)).collect(),
         more: cards(save, others, language)?,
         card: telling.card(save, &kept)?,
+        body: telling.body,
     }))
 }
 
@@ -205,11 +233,12 @@ fn cards(
     kept.into_iter().map(card).collect()
 }
 
-/// A story with what it is about.
+/// The words of an article in the language that it is shown in.
 struct Telling {
-    story: Story,
-    /// The language that the story is told in. It may not have the user's.
-    language: Locale,
+    title: Vec<Word>,
+    summary: Vec<Word>,
+    body: Vec<Vec<Word>>,
+    /// The match that it is about. Satire has none.
     about: Option<Facts>,
 }
 
@@ -219,18 +248,56 @@ impl Telling {
         article: &Article,
         language: &str,
     ) -> Result<Self, BrokenSave> {
-        let about = article.about.as_ref();
-        let story = save.story(&article.story)?;
         let wanted = Locale::new(language).unwrap_or_else(Locale::english);
-        Ok(Self {
-            language: story.language_for(&wanted).clone(),
-            story,
-            about: about.map(|about| Facts::read(save, about)).transpose()?,
-        })
+        match &article.content {
+            ArticleContent::Satire(story) => Ok(Self::satire(&save.story(story)?, &wanted)),
+            ArticleContent::Match(article) => Self::of_match(save, article, &wanted),
+        }
     }
 
-    fn text(&self) -> Option<&StoryText> {
-        self.story.texts.get(&self.language)
+    /// Satire has no gaps, so its words are the same in every career.
+    fn satire(story: &Story, wanted: &Locale) -> Self {
+        let text = story.texts.get(story.language_for(wanted));
+        let words = |template: &Template| words(template, Pick(0), |_| None, wanted);
+        Self {
+            title: text.map_or_else(Vec::new, |text| words(&text.headline)),
+            summary: text.map_or_else(Vec::new, |text| words(&text.summary)),
+            body: text.map_or_else(Vec::new, |text| text.body.iter().map(words).collect()),
+            about: None,
+        }
+    }
+
+    fn of_match(
+        save: &mut impl NewsArchive,
+        article: &MatchArticle,
+        wanted: &Locale,
+    ) -> Result<Self, BrokenSave> {
+        let facts = Facts::read(save, &article.about)?;
+        let mut excerpts = Vec::new();
+        for used in &article.excerpts {
+            let values = facts::values(save, &used.values)?;
+            excerpts.push((used.pick, save.excerpt(&used.id)?, values));
+        }
+        let languages: Vec<Vec<&Locale>> = excerpts
+            .iter()
+            .map(|(_, texts, _)| texts.iter().map(|(language, _)| language).collect())
+            .collect();
+        let language = shared_language(&languages, wanted).unwrap_or(wanted);
+        // The title and the summary come before the paragraphs.
+        let mut parts = excerpts.iter().map(|(pick, texts, values)| {
+            let fill = |gap: Gap| values.get(gap.as_str()).or_else(|| facts.get(gap));
+            let text = texts.get(language);
+            text.map_or_else(Vec::new, |text| words(text, Pick(*pick), fill, language))
+        });
+        let title = parts.next().unwrap_or_default();
+        let summary = parts.next().unwrap_or_default();
+        let body = parts.collect();
+        Ok(Self {
+            title,
+            summary,
+            body,
+            about: Some(facts),
+        })
     }
 
     fn card(
@@ -238,12 +305,11 @@ impl Telling {
         save: &mut impl NewsArchive,
         KeptArticle { number, article }: &KeptArticle,
     ) -> Result<ArticleCard, BrokenSave> {
-        let (name, logo) = save.portal(&self.story.portal)?;
-        let text = self.text();
-        let plain =
-            |part: Option<&Template>| part.map_or_else(String::new, |part| self.plain(part));
+        let (name, logo) = save.portal(&article.portal)?;
+        let plain = |words: &[Word]| words.iter().map(Word::text).collect();
         let scene = article.scene.as_ref();
         let drawing = scene.map(|scene| save.drawing(scene)).transpose()?;
+        let about = self.about.as_ref();
         Ok(ArticleCard {
             number: *number,
             day: article.day.to_string(),
@@ -251,55 +317,50 @@ impl Telling {
                 name: name.to_string(),
                 logo: logo.map(|Svg(text)| text),
             },
-            headline: plain(text.map(|text| &text.headline)),
-            summary: plain(text.map(|text| &text.summary)),
+            headline: plain(&self.title),
+            summary: plain(&self.summary),
             drawing: drawing.map(|drawing| self.paint(&drawing)),
-            is_mirrored: self
-                .about
-                .as_ref()
-                .is_some_and(|facts| facts.is_winner_second),
-            result: self.about.as_ref().map(Facts::result),
+            is_mirrored: about.is_some_and(|facts| facts.is_winner_second),
+            result: about.map(Facts::result),
         })
     }
 
     /// Gives a drawing its two colours.
     fn paint(&self, Svg(drawing): &Svg) -> String {
         let satire = SATIRE.map(str::to_owned);
-        let plain = [NO_COLOUR; 2].map(str::to_owned);
-        let [first, second] = match (&self.about, self.story.when) {
-            (Some(facts), _) => &facts.colours,
-            (None, Occasion::Anytime) => &satire,
-            (None, Occasion::Match { .. }) => &plain,
-        };
+        let about = self.about.as_ref();
+        let [first, second] = about.map_or(&satire, |facts| &facts.colours);
         drawing
             .replace("var(--a)", first)
             .replace("var(--b)", second)
     }
+}
 
-    fn plain(&self, template: &Template) -> String {
-        self.words(template).iter().map(Word::text).collect()
+/// The words of a text, with every gap filled in.
+fn words<'a>(
+    template: &Template,
+    mut pick: Pick,
+    fill: impl Fn(Gap) -> Option<&'a Filled>,
+    language: &Locale,
+) -> Vec<Word> {
+    let mut words: Vec<Word> = Vec::new();
+    for part in template.parts() {
+        let word = match part {
+            Part::Text(text) => {
+                let ends = words.last().is_some_and(Word::ends_a_sentence);
+                let text = text.strip_prefix('.').filter(|_| ends).unwrap_or(text);
+                Some(Word::Text(text.to_owned()))
+            }
+            Part::Gap(gap) => fill(*gap).map(|filled| filled.word(language)),
+            Part::Form(forms, of) => fill(*of).map(|filled| {
+                let form = forms.of(filled.gender(language));
+                Word::Text(form.to_owned())
+            }),
+            Part::OneOf(same) => pick.take(same).map(|words| Word::Text(words.to_owned())),
+        };
+        words.extend(word.filter(|word| !word.text().is_empty()));
     }
-
-    fn words(&self, template: &Template) -> Vec<Word> {
-        let about = self.about.as_ref();
-        let mut words: Vec<Word> = Vec::new();
-        for part in template.parts() {
-            let word = match part {
-                Part::Text(text) => {
-                    let ends = words.last().is_some_and(Word::ends_a_sentence);
-                    let text = text.strip_prefix('.').filter(|_| ends).unwrap_or(text);
-                    Some(Word::Text(text.to_owned()))
-                }
-                // Only a story about a match has gaps.
-                Part::Fill(fill) => about.and_then(|about| about.word(*fill)),
-                Part::Form(forms, of) => {
-                    about.and_then(|about| about.form(forms, *of, &self.language))
-                }
-            };
-            words.extend(word.filter(|word| !word.text().is_empty()));
-        }
-        words
-    }
+    words
 }
 
 impl Word {
@@ -308,6 +369,7 @@ impl Word {
             Self::Text(text) => text,
             Self::Team(team) => &team.name,
             Self::Tournament(tournament) => &tournament.name,
+            Self::Player(player) => &player.nickname,
         }
     }
 
