@@ -52,13 +52,13 @@ pub use locale::Locale;
 pub use mark::Mark;
 pub use morale::{Morale, MoraleStep};
 pub use news::{
-    Available, BadFact, BadStoryline, Candidate, Draft, Excerpt, ExcerptId, ExcerptKind, Fact, Fit,
-    Form, Gap, Headline, Listed, NewsKind, Paragraph, Part, Party, Pick, Place, PlayerDay,
-    PlayerFact, Portal, PortalId, PortalKind, RegionSide, Rule, Scene, SceneId, SceneKind, Scoop,
-    Situation, Size, Stakes, Story, StoryId, StoryKind, StoryText, Storyline, StorylineId,
-    StorylineKind, Subject, TablePlace, TeamFact, TeamForm, Template, Theme, Told, Tone,
-    check_together, compose, has_satire, is_same_kind, satire, scene_for, shared_language, who,
-    worth_telling,
+    AfterLoss, AfterWin, Available, BadFact, BadStoryline, Candidate, Draft, Excerpt, ExcerptId,
+    ExcerptKind, Fact, Fit, Form, Gap, Headline, Listed, NewsKind, Paragraph, Part, Party, Pick,
+    Place, PlayerDay, PlayerFact, Portal, PortalId, PortalKind, RegionSide, Rule, Scene, SceneId,
+    SceneKind, Scoop, Situation, Size, Stakes, Story, StoryId, StoryKind, StoryText, Storyline,
+    StorylineId, StorylineKind, Subject, TablePlace, TeamFact, TeamForm, Template, Theme, Told,
+    Tone, check_together, compose, has_satire, is_same_kind, satire, scene_for, shared_language,
+    who, worth_telling,
 };
 pub use person::{Language, LanguageLevel, Person, Pronouns};
 pub use personality::{Description, Personality, Trait};

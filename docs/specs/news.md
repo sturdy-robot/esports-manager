@@ -64,10 +64,11 @@ How the world tells the user what happened. Things that need an answer never mix
 
 ### How an article is put together
 
-- **An article has a title, a summary and up to four paragraphs, and each is an excerpt of the same portal.** So each portal keeps its own voice.
-- The first paragraph says who beat whom, and the score. Up to three more follow, each about something that happened or what it means for a team.
+- **An article has a title, a summary and up to five paragraphs, and each is an excerpt of the same portal.** So each portal keeps its own voice.
+- The first paragraph says who beat whom, and the score. Up to three more follow, each about something that happened or what it means for a team. The last one says what comes next.
 - **The title, the scene and the first paragraph that can tell it are about the match's storyline.** Without one, the article is about an ordinary match, and it may say that it was ordinary or boring.
-- Next come other storylines and how players did. The table and the next match come last.
+- Next come other storylines and how players did. The table comes last.
+- **The article ends with what comes next,** if anyone knows. That is the next match of a team, a winner who waits for an opponent, or a loser who is out with another defeat. It doesn't come after a paragraph that already named the next match.
 - **Most paragraphs put two or three facts together,** such as a comeback and the player who led it. A row of single facts reads like a list.
 - **Each fact is told once.** After a paragraph or a summary about a streak, no other paragraph is about that streak. The summary tells something that the title didn't. If there is nothing else to tell, it says more about the same storyline.
 - **An excerpt fits only when everything it names exists.** One with a next opponent stays out of a team's last match, and one with a place in the table stays out of a bracket.
@@ -254,3 +255,9 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 - **Given** an article that names a player who has a picture
 - **When** the user reads it
 - **Then** the picture is before the name, as everywhere else in the game
+
+### NEWS-028: An article ends with what comes next
+
+- **Given** an article with three paragraphs after the result, and a winner whose next opponent is known
+- **When** the user reads it
+- **Then** its last paragraph names that opponent, unless an earlier one already did

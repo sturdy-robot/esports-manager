@@ -101,6 +101,7 @@ pub(crate) enum Part {
     Summary,
     Result,
     Detail,
+    Next,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]

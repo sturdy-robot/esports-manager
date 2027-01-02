@@ -143,11 +143,13 @@ pub struct NewsChoices {
 }
 
 /// Writes about today's matches: the user's, and the most surprising of the
-/// others in the user's leagues. The user's comes last, so it leads the news.
+/// others in the user's leagues. The user's comes last, so it leads the news. `new`
+/// has the matches that today's results made known.
 pub(crate) fn about_matches(
     save: &mut dyn Save,
     today: Date,
     results: &[DayResult],
+    new: &[DueMatch],
 ) -> Result<Vec<Article>, BrokenSave> {
     let team = save.now()?.team;
     let mut others = Vec::new();
@@ -167,7 +169,7 @@ pub(crate) fn about_matches(
     let random = stream(save.seed()?, &format!("news:{today}"));
     let mut desk = Desk::open(save, today, random)?;
     for result in matches {
-        let scoop = MatchScoop::gather(save, &result, results, &desk.choices.portals)?;
+        let scoop = MatchScoop::gather(save, &result, (results, new), &desk.choices.portals)?;
         let tone = tone(save, &team, &result, &scoop)?;
         desk.write(&result, &scoop, tone);
     }
@@ -179,8 +181,9 @@ pub(crate) fn at_night(
     save: &mut dyn Save,
     today: Date,
     results: &[DayResult],
+    new: &[DueMatch],
 ) -> Result<Vec<Article>, BrokenSave> {
-    let mut articles = about_matches(save, today, results)?;
+    let mut articles = about_matches(save, today, results, new)?;
     // Most days have none, and then there is nothing to read.
     let mut random = stream(save.seed()?, &format!("satire:{today}"));
     if has_satire(&mut random) {

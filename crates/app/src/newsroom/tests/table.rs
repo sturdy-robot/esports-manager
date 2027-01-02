@@ -219,3 +219,65 @@ fn a_bracket_sends_teams_on_and_out() {
     assert!(on(1, "LoserOut") && !on(2, "LoserOut"));
     assert!(!on(2, "Final"));
 }
+
+// spec: STRY-009
+#[test]
+fn a_bracket_tells_what_a_result_leads_to() {
+    let on = |number, new: &[DueMatch], name: &str| {
+        let mut save = played_cup::save(second_chance(TEAMS), &[]);
+        save.news = choices();
+        let fact = NewsFact::named(name, None).unwrap();
+        save.news.storylines.clear();
+        let title = rule(Place::Title, Subject::Facts(vec![fact]));
+        add(&mut save.news, "special", title, &[]);
+        let mut played = result("us", "strong", (1, 0), 600);
+        played.due.id.stage = key("final");
+        played.due.id.number = number;
+        let articles = about_matches(&mut save, today(), &[played], new).unwrap();
+        names(&articles[0])[0] == "special"
+    };
+    let next = |number, teams: (&str, &str)| {
+        let mut due = result(teams.0, teams.1, (1, 0), 500).due;
+        due.id.stage = key("final");
+        due.id.number = number;
+        due
+    };
+    let of_loser = next(2, ("strong", "weak"));
+    // The winner waits for the one that wins the second match.
+    let first = |name| on(1, from_ref(&of_loser), name);
+    assert!(first("WinnerPlaysOn") && first("WinnerWaits") && first("LoserLastChance"));
+    assert!(!first("WinnerIn") && !first("LoserOut") && !first("Final"));
+    // After the second one, both teams of the third are known.
+    let second = |name| on(2, &[next(3, ("weak", "us"))], name);
+    assert!(second("WinnerPlaysOn") && second("LoserOut"));
+    assert!(!second("WinnerWaits") && !second("LoserLastChance"));
+    let third = |name| on(3, &[], name);
+    assert!(third("Final") && third("LoserOut"));
+    assert!(!third("WinnerPlaysOn") && !third("WinnerWaits") && !third("LoserLastChance"));
+}
+
+#[test]
+fn a_match_that_became_known_today_can_be_the_next_one() {
+    let won = result("us", "weak", (1, 0), 600);
+    let mut save = save(&[("2027-03-13", "team:us", "team:strong", None)]);
+    let after = |day: &str, split| {
+        let mut due = result("weak", "strong", (1, 0), 500).due;
+        due.game.date = day.parse().unwrap();
+        due.id.split = key(split);
+        due.id.number = 30;
+        due
+    };
+    let mut next_of_loser = |new: &[DueMatch]| {
+        let text = rule(Place::Next, Subject::Any);
+        add(&mut save.news, "next", text, &[Gap::NEXT[1]]);
+        let articles = about_matches(&mut save, today(), from_ref(&won), new).unwrap();
+        save.news.excerpts.remove(&"excerpt:next".parse().unwrap());
+        let used = of_match(&articles[0]).excerpts.last().unwrap();
+        used.values.get("loser_next").cloned()
+    };
+    let strong = Value::Team("team:strong".parse().unwrap());
+    assert_eq!(next_of_loser(&[after("2027-02-06", "one")]), Some(strong));
+    assert_eq!(next_of_loser(&[]), None);
+    // The next split isn't what comes next.
+    assert_eq!(next_of_loser(&[after("2027-02-06", "two")]), None);
+}

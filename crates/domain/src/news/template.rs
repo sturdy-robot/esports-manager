@@ -45,9 +45,12 @@ impl Gap {
         Self::plain("loser_place"),
         Self::plain("winner_record"),
         Self::plain("loser_record"),
-        Self::name("winner_next"),
-        Self::name("loser_next"),
+        Self::NEXT[0],
+        Self::NEXT[1],
     ];
+
+    /// Who each team plays next.
+    pub const NEXT: [Self; 2] = [Self::name("winner_next"), Self::name("loser_next")];
 
     /// A name, such as a team's. The words around it follow its gender.
     #[must_use]

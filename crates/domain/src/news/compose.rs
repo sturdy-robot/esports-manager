@@ -185,12 +185,21 @@ impl<'a, F: Fact, S: Scoop<F>> Desk<'a, F, S> {
             title.facts
         };
         details.sort_by_key(|detail| order(detail, lead));
-        let all = [title, summary, result].into_iter().chain(details);
+        let mut all = vec![title, summary, result];
+        all.append(&mut details);
+        let names_next =
+            |one: &Fitting<'_, F>| Gap::NEXT.iter().any(|gap| one.one.gaps.contains(gap));
+        if !all.iter().any(names_next) {
+            all.extend(self.best(Place::Next, lead, &told, random));
+        }
         Some(Draft {
             portal: portal.clone(),
             lead,
             about: about.to_vec(),
-            excerpts: all.map(|one| (one.id.clone(), one.player)).collect(),
+            excerpts: all
+                .into_iter()
+                .map(|one| (one.id.clone(), one.player))
+                .collect(),
         })
     }
 

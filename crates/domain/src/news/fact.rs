@@ -53,6 +53,13 @@ pub enum TeamFact {
     LoserOut,
     /// The winner has a place in a later stage.
     WinnerIn,
+    /// The winner plays another match of the bracket.
+    WinnerPlaysOn,
+    /// The winner plays another match of the bracket, and nobody knows yet against
+    /// whom.
+    WinnerWaits,
+    /// The loser plays another match of the bracket, and can't lose that one too.
+    LoserLastChance,
     /// The loser won the last edition.
     LoserWasChampion,
     /// The winner won its first title here.
@@ -129,12 +136,39 @@ pub struct TablePlace {
 /// What a match decided.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct Stakes {
+    /// For the one that won.
+    pub winner: AfterWin,
+    /// For the one that lost.
+    pub loser: AfterLoss,
+}
+
+/// What a win led to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum AfterWin {
+    /// Nothing special.
+    #[default]
+    Nothing,
     /// The title.
-    pub is_final: bool,
-    /// The loser can't go on.
-    pub is_loser_out: bool,
-    /// The winner has a place in a later stage.
-    pub is_winner_in: bool,
+    Title,
+    /// A place in a later stage.
+    LaterStage,
+    /// Another match of the bracket.
+    NextMatch {
+        /// Whether everyone knows against whom.
+        is_known: bool,
+    },
+}
+
+/// What a defeat led to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum AfterLoss {
+    /// Nothing special.
+    #[default]
+    Nothing,
+    /// Another match of the bracket. The team is out if it loses that one too.
+    LastChance,
+    /// The team can't go on.
+    Out,
 }
 
 impl TablePlace {
@@ -177,9 +211,12 @@ impl Situation {
             TeamFact::Rivals => winner.before.zip(loser.before).is_some_and(|(one, other)| {
                 !one.is_early() && !other.is_early() && one.place.abs_diff(other.place) == 1
             }),
-            TeamFact::Final => self.stakes.is_final,
-            TeamFact::LoserOut => self.stakes.is_loser_out,
-            TeamFact::WinnerIn => self.stakes.is_winner_in,
+            TeamFact::Final => self.stakes.winner == AfterWin::Title,
+            TeamFact::LoserOut => self.stakes.loser == AfterLoss::Out,
+            TeamFact::WinnerIn => self.stakes.winner == AfterWin::LaterStage,
+            TeamFact::WinnerPlaysOn => matches!(self.stakes.winner, AfterWin::NextMatch { .. }),
+            TeamFact::WinnerWaits => self.stakes.winner == AfterWin::NextMatch { is_known: false },
+            TeamFact::LoserLastChance => self.stakes.loser == AfterLoss::LastChance,
             // The game has no past seasons and no international events yet.
             TeamFact::LoserWasChampion
             | TeamFact::FirstTitle
@@ -240,6 +277,11 @@ impl Fact for TeamFact {
                 | (Self::LoserLost(_), Self::LoserHadWon(_))
                 | (Self::LoserWonLast, Self::WinnerWonLast(_))
                 | (Self::FirstTitle, Self::TitleAgain)
+                | (
+                    Self::WinnerPlaysOn | Self::WinnerWaits,
+                    Self::Final | Self::WinnerIn
+                )
+                | (Self::LoserLastChance, Self::Final | Self::LoserOut)
         )
     }
 
@@ -266,6 +308,7 @@ impl Fact for TeamFact {
                 | Self::LoserInLast(_)
                 | Self::LoserLast
                 | Self::LoserOut
+                | Self::LoserLastChance
                 | Self::LoserWasChampion
                 | Self::LostFinals(_)
                 | Self::LoserWasBestAtHome
@@ -310,6 +353,9 @@ impl Listed for TeamFact {
         ("Final", Form::Plain(Self::Final)),
         ("LoserOut", Form::Plain(Self::LoserOut)),
         ("WinnerIn", Form::Plain(Self::WinnerIn)),
+        ("WinnerPlaysOn", Form::Plain(Self::WinnerPlaysOn)),
+        ("WinnerWaits", Form::Plain(Self::WinnerWaits)),
+        ("LoserLastChance", Form::Plain(Self::LoserLastChance)),
         ("LoserWasChampion", Form::Plain(Self::LoserWasChampion)),
         ("FirstTitle", Form::Plain(Self::FirstTitle)),
         ("TitleAgain", Form::Plain(Self::TitleAgain)),

@@ -75,7 +75,7 @@ fn after_matches(
     feelings: Feelings,
 ) -> Result<Step, BrokenSave> {
     Ok(Step {
-        articles: newsroom::about_matches(save, today, &results)?,
+        articles: newsroom::about_matches(save, today, &results, &new)?,
         new_matches: new,
         results: results.into_iter().map(Into::into).collect(),
         ..feelings.step(today)
@@ -102,7 +102,7 @@ fn next_day(save: &mut dyn Save) -> Result<Option<Step>, BrokenSave> {
     let endings = leave_unanswered(save, today, &mut feelings)?;
     feelings.sleep(tomorrow);
     Ok(Some(Step {
-        articles: newsroom::at_night(save, today, &results)?,
+        articles: newsroom::at_night(save, today, &results, &new)?,
         new_matches: new,
         results: results.into_iter().map(Into::into).collect(),
         asked: who_asks(save, today, tomorrow)?,

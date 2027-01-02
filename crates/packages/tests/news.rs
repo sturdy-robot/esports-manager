@@ -52,6 +52,7 @@ const NEWS: &str = r#"(
       harsh: true,
       text: {"en": "{$player} finished {$kda}."},
     ),
+    "excerpt:next": (portal: "portal:menos", part: Next, text: {"en": "{$winner_next} next."}),
   },
   stories: {"story:duck": (
     portal: "portal:menos",
@@ -115,7 +116,7 @@ fn a_package_says_what_the_news_is_made_of() {
 fn a_package_has_excerpts() {
     let news = with(NEWS).load(&["base"]).unwrap().news;
     let excerpt = |id: &str| &news.excerpts[&format!("excerpt:{id}").parse().unwrap()];
-    let places = ["title", "summary", "result", "again"].map(|id| excerpt(id).rule.place);
+    let places = ["title", "summary", "result", "again", "next"].map(|id| excerpt(id).rule.place);
     assert_eq!(places, Part::ALL);
 
     let result = excerpt("result");
@@ -317,7 +318,7 @@ fn a_portal_can_write_about_every_match() {
     let only_next = NEWS.replace("part: Title,", "part: Title, when: [Upset],");
     let next = r#"(portal: "portal:menos", part: Title, text: {"en": "{$winner} now face {$winner_next}"})"#;
     let problem = with(&only_next)
-        .write("base/next.ron", one("excerpt:next", next))
+        .write("base/next.ron", one("excerpt:after", next))
         .problem();
     let reason = BadNews::NoPart {
         portal: "portal:menos".to_owned(),
@@ -469,12 +470,12 @@ fn a_portal_only_writes_its_kinds_of_news() {
         })
     };
     let story = wrong("[Results, Satire]", "[Results]");
-    assert_eq!(story.place, Some(at(39, 13)));
+    assert_eq!(story.place, Some(at(40, 13)));
     assert_eq!(story.field.as_deref(), Some("portal"));
     assert_eq!(story.reason, other("Satire", "Results"));
 
     let problems = with(&NEWS.replace("[Results, Satire]", "[Satire]")).problems(&["base"]);
-    assert_eq!(problems.len(), 5);
+    assert_eq!(problems.len(), 6);
     let reason = other("Results", "Satire");
     assert!(problems.iter().all(|problem| problem.reason == reason));
 }

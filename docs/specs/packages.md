@@ -161,7 +161,7 @@ excerpts: {
 },
 ```
 
-- `part` is `Title`, `Summary`, `Result` or `Detail`.
+- `part` is `Title`, `Summary`, `Result`, `Detail` or `Next`, which closes the article with what comes next.
 - `storyline` names the [storyline](storylines.md) it tells. Otherwise `when` lists the facts it needs, and without either it fits any match. A `Detail` always has one of them.
 - `unless` lists the facts that it doesn't go with.
 - `side` is `Won` or `Lost`, for a match in which a team of the portal's region played one from another region and won, or lost. Without it, the excerpt takes no side.
