@@ -85,11 +85,17 @@ impl<'a> Piece<'a> {
         }
     }
 
-    /// A problem with one of its fields, at the first place that has this text.
-    pub(crate) fn first_with(self, field: &str, text: &str, reason: Reason) -> Problem {
+    /// A problem with `part` of the text in one of its fields.
+    pub(crate) fn problem_at(
+        self,
+        field: &str,
+        (text, part): (&str, &str),
+        reason: Reason,
+    ) -> Problem {
+        let inside = text.split_once(part).map_or(0, |(before, _)| before.len());
         let found = self.text.lines().zip(1..).find_map(|(written, line)| {
-            let (before, _) = written.split_once(text)?;
-            let column = before.chars().count() + 1;
+            let start = written.find(text)? + inside;
+            let column = written.get(..start)?.chars().count() + 1;
             Some(Place { line, column })
         });
         Problem {

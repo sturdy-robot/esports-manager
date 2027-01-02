@@ -15,17 +15,15 @@ use rand_chacha::ChaCha8Rng;
 
 use super::scoop::{MatchScoop, is_in_article};
 use super::{
-    AboutMatch, Article, ArticleContent, MatchArticle, NewsChoices, UsedExcerpt, UsedStoryline,
-    Value, Won,
+    Article, ArticleContent, MatchArticle, NewsChoices, UsedExcerpt, UsedStoryline, Value, Won,
 };
 use crate::news_fact::NewsFact;
-use crate::random::stream;
 use crate::{BrokenSave, Save};
 
 /// Writes the articles of a day. Those of the same day also take turns.
 pub(super) struct Desk {
     today: Date,
-    pub(super) random: ChaCha8Rng,
+    random: ChaCha8Rng,
     pub(super) choices: NewsChoices,
     pub(super) articles: Vec<Article>,
 }
@@ -33,7 +31,11 @@ pub(super) struct Desk {
 impl Desk {
     /// Brings the portals that the user reads: the ones of the region where they
     /// work, and those for the whole world.
-    pub(super) fn open(save: &mut dyn Save, today: Date, label: &str) -> Result<Self, BrokenSave> {
+    pub(super) fn open(
+        save: &mut dyn Save,
+        today: Date,
+        random: ChaCha8Rng,
+    ) -> Result<Self, BrokenSave> {
         let now = save.now()?;
         let (team, _) = save.team(&now.team)?;
         let mut choices = save.news_choices()?;
@@ -48,7 +50,7 @@ impl Desk {
             .retain(|_, (portal, _)| portals.contains(portal));
         Ok(Self {
             today,
-            random: stream(save.seed()?, &format!("{label}:{today}")),
+            random,
             choices,
             articles: Vec::new(),
         })
@@ -85,8 +87,15 @@ impl Desk {
         let Some(draft) = compose(&choices.excerpts, &lines, scoop, tone, &mut self.random) else {
             return;
         };
-        let storyline = draft.lead.and_then(|lead| {
-            let (id, fit) = worth.get(lead)?;
+        let is_told = |of: &StorylineId| {
+            let used = draft.excerpts.iter();
+            let mut rules = used.filter_map(|(id, _)| Some(&choices.excerpts.get(id)?.rule));
+            rules.any(|rule| matches!(&rule.subject, Subject::Storyline(id) if id == of))
+        };
+        // The lead is the first one that the portal can tell.
+        let told = (0..).zip(&worth);
+        let told = told.filter(|(place, (id, _))| draft.lead == Some(*place) || is_told(id));
+        let storylines = told.filter_map(|(_, (id, fit))| {
             let storyline = choices.storylines.get(id)?;
             Some(UsedStoryline {
                 id: (*id).clone(),
@@ -94,6 +103,7 @@ impl Desk {
                 run: fit.run.and_then(|run| u32::try_from(run).ok()),
             })
         });
+        let storylines = storylines.collect();
         let Draft {
             portal,
             about,
@@ -102,15 +112,9 @@ impl Desk {
         } = draft;
         let excerpts = self.fill(excerpts, &lines, scoop);
         let content = ArticleContent::Match(MatchArticle {
-            about: AboutMatch {
-                tournament: result.due.id.tournament.clone(),
-                winner: result.winner.clone(),
-                loser: result.loser.clone(),
-                games: result.games,
-                is_winner_second: result.is_winner_second(),
-            },
+            about: result.about(),
             excerpts,
-            storyline,
+            storylines,
         });
         self.print(portal, content, NewsKind::Results, &about);
     }

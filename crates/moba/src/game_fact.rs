@@ -175,13 +175,18 @@ impl<'a> Games<'a> {
             .find_map(|game| game.bad_call)
     }
 
-    /// Whether most players of the losing team did worse in each game after the
-    /// last one that it won.
+    /// Whether the losing team started with a win and led, and then most of its
+    /// players did worse in each game.
     fn has_tilt(&self) -> bool {
         let is_won = |game: &GameRecord| game.has_first_won != self.has_first_won;
         let Some(from) = self.records.iter().rposition(is_won) else {
             return false;
         };
+        let until = self.records.iter().take(from + 1);
+        let has_led = until.filter(|game| is_won(game)).count() * 2 > from + 1;
+        if !has_led || !self.records.first().is_some_and(is_won) {
+            return false;
+        }
         let games: Vec<&TeamRecord> = self.team(false).skip(from).collect();
         let Some((first, _)) = games.split_first().filter(|_| games.len() >= TILT) else {
             return false;
@@ -204,23 +209,19 @@ impl<'a> Games<'a> {
     /// shows it best.
     fn game(&self, fact: GameFact) -> Option<&'a GameRecord> {
         let all = self.records.iter();
-        let (game, is_true) = match fact {
-            GameFact::Quick(before) => {
-                let game = all.min_by_key(|game| game.minutes)?;
-                (game, game.minutes < number(before))
-            }
-            GameFact::Long(after) => {
-                let game = all.max_by_key(|game| game.minutes)?;
-                (game, game.minutes > number(after))
-            }
-            GameFact::Bloody => {
-                let game = all.max_by_key(|game| game.kills())?;
-                (game, game.kills() > game.minutes)
-            }
-            GameFact::Quiet => {
-                let game = all.min_by_key(|game| game.kills())?;
-                (game, game.kills() * 3 < game.minutes)
-            }
+        match fact {
+            GameFact::Quick(before) => all
+                .filter(|game| game.minutes < number(before))
+                .min_by_key(|game| game.minutes),
+            GameFact::Long(after) => all
+                .filter(|game| game.minutes > number(after))
+                .max_by_key(|game| game.minutes),
+            GameFact::Bloody => all
+                .filter(|game| game.kills() > game.minutes)
+                .max_by_key(|game| game.kills()),
+            GameFact::Quiet => all
+                .filter(|game| game.kills() * 3 < game.minutes)
+                .min_by_key(|game| game.kills()),
             GameFact::Pentakill
             | GameFact::QuadraKill
             | GameFact::NeverDied
@@ -228,9 +229,8 @@ impl<'a> Games<'a> {
             | GameFact::Comeback(_)
             | GameFact::BadCall
             | GameFact::Tilt
-            | GameFact::LeagueRecord => return None,
-        };
-        is_true.then_some(game)
+            | GameFact::LeagueRecord => None,
+        }
     }
 }
 

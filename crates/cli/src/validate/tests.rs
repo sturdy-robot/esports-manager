@@ -7,7 +7,7 @@ use app::{BadNews, BadPicture, BadStage, Grammar, Key, Problem, Reason, Rule, Si
 use super::{bad, reason};
 use crate::{Language, Texts};
 
-const RULES: [Rule; 26] = [
+const RULES: [Rule; 29] = [
     Rule::Name { most: 40 },
     Rule::About { most: 160 },
     Rule::Headline { most: 100 },
@@ -17,6 +17,9 @@ const RULES: [Rule; 26] = [
     Rule::PortalId,
     Rule::SceneId,
     Rule::StoryId,
+    Rule::StorylineId,
+    Rule::ExcerptId,
+    Rule::Amount,
     Rule::Tag,
     Rule::Skill { least: 1, most: 99 },
     Rule::Count { least: 1, most: 64 },
@@ -81,7 +84,7 @@ fn bad_stages() -> [BadStage; 10] {
     ]
 }
 
-fn bad_news() -> [BadNews; 4] {
+fn bad_news() -> [BadNews; 10] {
     let text = || "x".to_owned();
     [
         BadNews::OtherPortal {
@@ -89,8 +92,20 @@ fn bad_news() -> [BadNews; 4] {
             kind: text(),
             writes: vec![text()],
         },
-        BadNews::EventWithoutMatch,
-        BadNews::HarshSatire,
+        BadNews::FactsWithoutMatch,
+        BadNews::TwoSubjects,
+        BadNews::DetailForAny,
+        BadNews::SameFact(text()),
+        BadNews::NeverTogether(text(), text()),
+        BadNews::MissingNames {
+            names: vec![text()],
+            language: text(),
+        },
+        BadNews::NoPart {
+            portal: text(),
+            part: text(),
+        },
+        BadNews::NoSharedLanguage(text()),
         BadNews::Paragraphs { most: 5 },
     ]
 }

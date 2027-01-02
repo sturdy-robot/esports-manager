@@ -21,6 +21,7 @@ use moba::RoleId;
 use self::desk::Desk;
 use self::scoop::MatchScoop;
 use crate::news_fact::NewsFact;
+use crate::random::stream;
 use crate::results::DayResult;
 use crate::{BrokenSave, DueMatch, FIRST_SEASON, Save};
 
@@ -53,8 +54,8 @@ pub struct MatchArticle {
     pub about: AboutMatch,
     /// Its title, its summary and its paragraphs, in this order.
     pub excerpts: Vec<UsedExcerpt>,
-    /// The storyline that it is about, if the match had one.
-    pub storyline: Option<UsedStoryline>,
+    /// The storylines that it tells. The one that leads comes first.
+    pub storylines: Vec<UsedStoryline>,
 }
 
 /// What every article about a match knows.
@@ -163,7 +164,8 @@ pub(crate) fn about_matches(
     if matches.is_empty() {
         return Ok(Vec::new());
     }
-    let mut desk = Desk::open(save, today, "news")?;
+    let random = stream(save.seed()?, &format!("news:{today}"));
+    let mut desk = Desk::open(save, today, random)?;
     for result in matches {
         let scoop = MatchScoop::gather(save, &result, results, &desk.choices.portals)?;
         let tone = tone(save, &team, &result, &scoop)?;
@@ -179,8 +181,10 @@ pub(crate) fn at_night(
     results: &[DayResult],
 ) -> Result<Vec<Article>, BrokenSave> {
     let mut articles = about_matches(save, today, results)?;
-    let mut desk = Desk::open(save, today, "satire")?;
-    if has_satire(&mut desk.random) {
+    // Most days have none, and then there is nothing to read.
+    let mut random = stream(save.seed()?, &format!("satire:{today}"));
+    if has_satire(&mut random) {
+        let mut desk = Desk::open(save, today, random)?;
         desk.joke();
         articles.append(&mut desk.articles);
     }
@@ -222,6 +226,24 @@ impl<'a> Won<'a> {
 
     fn is_winner_second(&self) -> bool {
         self.winner == &self.due.game.teams.1
+    }
+
+    /// The results of today that came before this one. A deciding game comes after
+    /// another match of the same day.
+    fn earlier<'b>(&self, today: &'b [DayResult]) -> &'b [DayResult] {
+        let place = today.iter().position(|one| one.due.id == self.due.id);
+        let earlier = place.and_then(|place| today.get(..place));
+        earlier.unwrap_or_default()
+    }
+
+    fn about(&self) -> AboutMatch {
+        AboutMatch {
+            tournament: self.due.id.tournament.clone(),
+            winner: self.winner.clone(),
+            loser: self.loser.clone(),
+            games: self.games,
+            is_winner_second: self.is_winner_second(),
+        }
     }
 }
 
@@ -275,7 +297,7 @@ impl NewsChoices {
                 for (_, one) in excerpts.filter(|(id, _)| used(id)) {
                     one.last_used = Some(number);
                 }
-                if let Some(UsedStoryline { id, team, run }) = &article.storyline {
+                for UsedStoryline { id, team, run } in &article.storylines {
                     let told = Told {
                         article: number,
                         run: run.and_then(|run| usize::try_from(run).ok()),

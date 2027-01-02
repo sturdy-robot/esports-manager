@@ -2,6 +2,11 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+mod players;
+mod storylines;
+mod table;
+mod tone;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::slice::from_ref;
 
@@ -18,7 +23,7 @@ use crate::results::{DayResult, GameRecords};
 use crate::save::fake::OneTeam;
 use crate::test_world::career::{career, id};
 use crate::test_world::played_cup::{self, Game, TEAMS};
-use crate::test_world::{key, knockout, league, player};
+use crate::test_world::{key, knockout, league, play_in, player};
 use crate::{DueMatch, NewsFact, go_on, play_match};
 
 const TODAY: &str = "2027-01-23";
@@ -230,264 +235,17 @@ fn other_leagues_are_not_in_the_news() {
     assert_eq!(written(&mut save(&[]), &[elsewhere]), []);
 }
 
-const WON: [Game<'_>; 3] = [
-    ("2027-01-16", "team:weak", "team:us", Some((0, 1))),
-    ("2027-01-17", "team:us", "team:strong", Some((1, 0))),
-    ("2027-01-18", "team:weak", "team:strong", Some((0, 1))),
-];
-
-/// The storyline that led, its team and its run, and what the title calls a streak.
-fn led(games: &[Game<'_>], result: DayResult) -> Option<(String, String, Option<Value>)> {
-    let articles = written(&mut save(games), &[result]);
-    let article = of_match(&articles[0]);
-    let used = article.storyline.as_ref()?;
-    let streak = article.excerpts[0].values.get("streak").cloned();
-    assert_eq!(
-        used.run.map(Value::Number),
-        streak,
-        "a streak is as long as its run"
-    );
-    Some((used.id.to_string(), used.team.to_string(), streak))
-}
-
-#[test]
-fn a_streak_counts_todays_match() {
-    let of = |storyline: &str, team: &str, streak| {
-        Some((storyline.to_owned(), team.to_owned(), Some(streak)))
-    };
-    let third = result("us", "strong", (1, 0), 600);
-    let winning = of("storyline:winning", "team:us", Value::Number(3));
-    assert_eq!(led(&WON, third.clone()), winning);
-    assert_eq!(led(&WON[1..], third), None);
-
-    // Our team lost in between, so weak has the only streak.
-    let broken = [
-        WON[0],
-        ("2027-01-17", "team:us", "team:weak", Some((1, 0))),
-        ("2027-01-18", "team:strong", "team:us", Some((1, 0))),
-    ];
-    let ended = result("us", "weak", (1, 0), 600);
-    let losing = of("storyline:losing", "team:weak", Value::Number(3));
-    assert_eq!(led(&broken, ended), losing);
-}
-
-// spec: STRY-002
-#[test]
-fn a_run_is_news_again_only_when_it_is_much_longer() {
-    let mut save = save(&WON);
-    let won = result("us", "strong", (1, 0), 600);
-    let winning: StorylineId = "storyline:winning".parse().unwrap();
-    let mut title = |run, team: &str| {
-        let told = domain::Told { article: 1, run };
-        save.news.told = [((winning.clone(), team.parse().unwrap()), told)].into();
-        told_title(&mut save, &won)
-    };
-    // Another one leads.
-    assert_eq!(title(Some(2), "team:us"), "leader");
-    assert_eq!(title(Some(0), "team:us"), "winning");
-    // The news told it about someone else.
-    assert_eq!(title(Some(2), "team:weak"), "winning");
-}
-
 fn told_title(save: &mut OneTeam, result: &DayResult) -> String {
     told(save, from_ref(result)).remove(0)
 }
 
-#[test]
-fn a_leader_has_played_three_matches() {
-    let before = [
-        ("2027-01-16", "team:us", "team:weak", Some((1, 0))),
-        ("2027-01-17", "team:us", "team:strong", Some((0, 1))),
-        ("2027-01-18", "team:strong", "team:weak", Some((0, 1))),
-    ];
-    let won = result("us", "weak", (1, 0), 600);
-    assert_eq!(told(&mut save(&before), from_ref(&won)), ["leader"]);
-    assert_eq!(told(&mut save(&before[1..]), from_ref(&won)), ["any"]);
-
-    // Today's other match counts too. With it, strong has the same record, and
-    // it won against us.
-    let mut passed = [won.clone(), result("strong", "weak", (1, 0), 600)];
-    passed[1].due.id.number = 10;
-    assert_eq!(told(&mut save(&before), &passed)[1], "any");
-
-    let mut elsewhere = save(&before);
-    elsewhere.tournaments.clear();
-    assert_eq!(told(&mut elsewhere, from_ref(&won)), ["any"]);
-    let mut of_another_stage = won;
-    of_another_stage.due.id.stage = key("final");
-    let told = told(&mut save(&before), &[of_another_stage]);
-    assert_eq!(told, ["any"]);
-}
-
-/// What the gaps of a paragraph with everything about the table stand for.
-fn table_values(save: &mut OneTeam, result: &DayResult) -> BTreeMap<String, Value> {
-    let gaps = Gap::OF_MATCH;
-    for excerpt in save.news.excerpts.values_mut() {
-        excerpt.gaps = BTreeSet::new();
-    }
-    for gap in gaps {
-        // One for each gap, so a missing one doesn't hide the others.
-        let only = rule(Place::Detail, Subject::Any);
-        add(
-            &mut save.news,
-            &format!("about_{}", gap.as_str()),
-            only,
-            &[gap],
-        );
-    }
-    let mut values = BTreeMap::new();
-    // An article has up to three details, and the others come next time.
-    for _ in 0..10 {
-        for article in written(save, from_ref(result)) {
-            for used in &of_match(&article).excerpts {
-                values.extend(used.values.clone());
-            }
-            save.news.note(&article);
-        }
-    }
-    values
-}
-
-#[test]
-fn a_text_can_name_places_records_and_the_next_match() {
-    let games = [
-        ("2027-01-16", "team:us", "team:weak", Some((1, 0))),
-        ("2027-01-17", "team:strong", "team:us", Some((1, 0))),
-        ("2027-01-30", "team:weak", "team:strong", None),
-        ("2027-02-06", "team:strong", "team:us", None),
-        ("2027-02-13", "team:us", "team:weak", None),
-    ];
-    let won = result("us", "weak", (1, 0), 600);
-    let values = table_values(&mut save(&games), &won);
-    let team = |name: &str| Value::Team(name.parse().unwrap());
-    let text = |text: &str| Value::Text(text.to_owned());
-    let expected = [
-        ("loser_next", team("team:strong")),
-        ("loser_place", Value::Place(3)),
-        ("loser_record", text("0\u{2013}2")),
-        ("winner_next", team("team:strong")),
-        ("winner_place", Value::Place(1)),
-        ("winner_record", text("2\u{2013}1")),
-    ];
-    let expected = expected.map(|(gap, value)| (gap.to_owned(), value));
-    assert_eq!(values, BTreeMap::from(expected));
-
-    // After the last match, nobody has a next one.
-    let last = table_values(&mut save(&games[..2]), &won);
-    assert!(!last.contains_key("winner_next") && !last.contains_key("loser_next"));
-}
-
-#[test]
-fn a_final_decides_the_title() {
-    let on = |number, stage: &str| {
-        let mut save = played_cup::save(knockout(TEAMS), &[]);
-        save.news = choices();
-        let mut played = result("us", "strong", (1, 0), 600);
-        played.due.id.stage = key(stage);
-        played.due.id.number = number;
-        told_title(&mut save, &played)
-    };
-    assert_eq!(on(2, "final"), "title");
-    assert_eq!(on(1, "final"), "any");
-    assert_eq!(on(2, "all"), "any");
-    assert_eq!(on(9, "final"), "any");
-}
-
-/// A save with a harsh title, which the news used before the others.
-fn with_harsh_title() -> OneTeam {
-    let mut save = save(&[]);
-    let harsh = Rule {
-        is_harsh: true,
-        ..rule(Place::Title, Subject::Any)
-    };
-    add(&mut save.news, "harsh", harsh, &[]);
-    save
-}
-
-// spec: NEWS-014
-#[test]
-fn only_harsher_news_is_harsh_on_the_users_team() {
-    let with_harsh = |effects: &[Effect], result: DayResult| {
-        let mut save = with_harsh_title();
-        save.effects = effects.iter().copied().collect();
-        // Only a user who gets it on purpose sees it before the others.
-        let harsh = &"excerpt:harsh".parse().unwrap();
-        save.news.excerpts.get_mut(harsh).unwrap().last_used = Some(1);
-        told_title(&mut save, &result)
-    };
-    let lost = || result("strong", "us", (1, 0), 600);
-    let won = || result("us", "strong", (1, 0), 600);
-    let background = [Effect::HarsherNews];
-    assert_eq!(with_harsh(&background, lost()), "harsh");
-    assert_eq!(with_harsh(&[], lost()), "any");
-    assert_eq!(with_harsh(&background, won()), "any");
-    let mut next_season = lost();
-    next_season.due.id.season = 2;
-    assert_eq!(with_harsh(&background, next_season), "any");
-}
-
-#[test]
-fn nobody_is_harsh_by_accident() {
-    let mut save = with_harsh_title();
-    save.news
-        .excerpts
-        .retain(|id, one| id.to_string() == "excerpt:harsh" || one.rule.place != Place::Title);
-    let ours = result("strong", "us", (1, 0), 600);
-    let other = result("strong", "weak", (1, 0), 600);
-    let articles = written(&mut save, &[ours, other]);
-    assert_eq!(articles.len(), 1);
-    assert_eq!(of_match(&articles[0]).about.loser.to_string(), "team:weak");
-}
-
-// spec: NEWS-023
-#[test]
-fn a_favourite_that_loses_abroad_can_get_harsh_news() {
-    let titles = |region: &str, chance| {
-        let titles = (0..20).map(|days| {
-            let mut save = with_harsh_title();
-            let strong = &"team:strong".parse().unwrap();
-            save.rivals.get_mut(strong).unwrap().region = region.parse().unwrap();
-            let lost = result("strong", "us", (1, 0), chance);
-            let day = days_later(today(), days);
-            let articles = about_matches(&mut save, day, &[lost]).unwrap();
-            names(&articles[0]).remove(0)
-        });
-        titles.collect::<BTreeSet<_>>()
-    };
-    assert!(titles("region:korea", 400).contains("harsh"));
-    assert!(!titles("region:korea", 500).contains("harsh"));
-    assert!(!titles("region:brazil", 400).contains("harsh"));
-}
-
-#[test]
-fn a_portal_takes_the_side_of_its_region() {
-    let titles = |of_portal: Option<&str>, winner: &str, loser: &str| {
-        let mut save = save(&[]);
-        let strong = &"team:strong".parse().unwrap();
-        save.rivals.get_mut(strong).unwrap().region = "region:korea".parse().unwrap();
-        for (name, side) in [("pride", RegionSide::Won), ("grief", RegionSide::Lost)] {
-            let one = Rule {
-                side: Some(side),
-                ..rule(Place::Title, Subject::Any)
-            };
-            add(&mut save.news, name, one, &[]);
-        }
-        // Only these two, so a portal without a side has nothing to say.
-        let any = "excerpt:any".parse().unwrap();
-        save.news.excerpts.remove(&any);
-        let site = "portal:site".parse().unwrap();
-        let region = of_portal.map(|region| region.parse().unwrap());
-        save.news.portals.insert(site, region);
-        told(&mut save, &[result(winner, loser, (1, 0), 600)])
-    };
-    let brazil = Some("region:brazil");
-    assert_eq!(titles(brazil, "us", "strong"), ["pride"]);
-    assert_eq!(titles(brazil, "strong", "us"), ["grief"]);
-    let nothing: [&str; 0] = [];
-    assert_eq!(titles(brazil, "us", "weak"), nothing);
-    assert_eq!(titles(None, "us", "strong"), nothing);
-    // The user works in Brazil, so they don't read this one.
-    assert_eq!(titles(Some("region:korea"), "strong", "us"), nothing);
+/// Whether a title that needs this fact fits.
+fn is_told(save: &mut OneTeam, result: &DayResult, (name, number): (&str, Option<i64>)) -> bool {
+    let fact = NewsFact::named(name, number).unwrap();
+    let rule = rule(Place::Title, Subject::Facts(vec![fact]));
+    save.news.storylines.clear();
+    add(&mut save.news, "special", rule, &[]);
+    told_title(save, result) == "special"
 }
 
 fn line(name: &str, kills: u32, mark: Mark) -> PlayerRecord {
@@ -501,13 +259,13 @@ fn line(name: &str, kills: u32, mark: Mark) -> PlayerRecord {
     }
 }
 
-/// A win of our team, with two players in each.
-fn with_players() -> DayResult {
+/// A game that the first team won, with two players in each.
+fn game() -> GameRecord {
     let team = |players| TeamRecord {
         lead: None,
         players,
     };
-    let game = GameRecord {
+    GameRecord {
         minutes: 30,
         has_first_won: true,
         teams: (
@@ -521,117 +279,7 @@ fn with_players() -> DayResult {
             ]),
         ),
         bad_call: None,
-    };
-    let mut won = result("us", "weak", (1, 0), 600);
-    won.games = GameRecords::Moba(vec![game]);
-    won
-}
-
-#[test]
-fn a_paragraph_about_a_player_has_their_numbers() {
-    let about = |name: &str| {
-        let mut save = save(&[]);
-        let of_player = [
-            Gap::PLAYER,
-            Gap::PLAYER_TEAM,
-            Gap::plain("kda"),
-            Gap::plain("kills"),
-        ];
-        let subject = Subject::Facts(vec![fact(name)]);
-        add(
-            &mut save.news,
-            "player",
-            rule(Place::Detail, subject),
-            &of_player,
-        );
-        let articles = written(&mut save, &[with_players()]);
-        let article = of_match(&articles[0]);
-        article.excerpts.get(3).map(|one| one.values.clone())
-    };
-    let of = |player: &str, team: &str, kda: &str, kills| {
-        let values = [
-            ("kda", Value::Text(kda.to_owned())),
-            ("kills", Value::Number(kills)),
-            ("player", Value::Player(player.parse().unwrap())),
-            ("player_team", Value::Team(team.parse().unwrap())),
-        ];
-        Some(values.map(|(gap, value)| (gap.to_owned(), value)).into())
-    };
-    assert_eq!(about("Best"), of("player:bia", "team:us", "9/2/5", 9));
-    assert_eq!(about("Pentakill"), of("player:bia", "team:us", "9/2/5", 9));
-    assert_eq!(about("Worst"), of("player:caio", "team:weak", "1/2/5", 1));
-    assert_eq!(about("IsStar"), None);
-}
-
-#[test]
-fn a_paragraph_can_name_the_role() {
-    let role = |role: &str| {
-        let mut save = save(&[]);
-        let mut bia = player("Bia", "2006-03-14", "team:us", 75);
-        bia.role = role.parse().unwrap();
-        save.content.players = [("player:bia".parse().unwrap(), bia)].into();
-        let named = save.content.roles.values().next().unwrap().clone();
-        save.content
-            .roles
-            .insert("role:coach".parse().unwrap(), named);
-        let subject = Subject::Facts(vec![fact("Best")]);
-        add(
-            &mut save.news,
-            "player",
-            rule(Place::Detail, subject),
-            &[Gap::ROLE],
-        );
-        let articles = written(&mut save, &[with_players()]);
-        let mut values = of_match(&articles[0]).excerpts[3].values.clone();
-        // The role follows how people refer to the player.
-        assert!(values.contains_key("player"));
-        values.remove("role").unwrap()
-    };
-    assert_eq!(role("role:bot"), Value::Role("role:bot".parse().unwrap()));
-    assert!(matches!(role("role:coach"), Value::Text(_)));
-}
-
-#[test]
-fn a_storyline_about_a_player_is_about_their_team() {
-    let mut save = save(&[]);
-    let id: StorylineId = "storyline:bad_day".parse().unwrap();
-    let bad_day = Storyline::new(Size::Huge, vec![fact("Worst")], BTreeSet::new());
-    save.news.storylines.insert(id.clone(), bad_day.unwrap());
-    let title = rule(Place::Title, Subject::Storyline(id));
-    add(&mut save.news, "bad_day", title, &[Gap::PLAYER]);
-    let articles = written(&mut save, &[with_players()]);
-    let article = of_match(&articles[0]);
-    assert_eq!(names(&articles[0])[0], "bad_day");
-    let used = article.storyline.as_ref().unwrap();
-    assert_eq!(
-        (used.team.to_string(), used.run),
-        ("team:weak".into(), None)
-    );
-}
-
-/// Our team beat weak three times, and Bia was always much better than the others.
-#[test]
-fn a_star_has_the_best_marks_of_the_season() {
-    let games = [
-        ("2027-01-16", "team:us", "team:weak", Some((1, 0))),
-        ("2027-01-17", "team:us", "team:weak", Some((1, 0))),
-        ("2027-01-18", "team:us", "team:weak", Some((1, 0))),
-        ("2027-01-30", "team:us", "team:weak", None),
-    ];
-    let stars = |played: usize| {
-        let mut save = save(&games[..]);
-        for number in 1..=u16::try_from(played).unwrap() {
-            let mut of = id("cup", number);
-            of.split = key("one");
-            save.games.push((of, with_players().games));
-        }
-        let of = id("cup", 9);
-        let stars = super::stars::of(&mut save, &of).unwrap();
-        stars.iter().map(ToString::to_string).collect::<Vec<_>>()
-    };
-    let all = ["player:ana", "player:bia", "player:caio", "player:davi"];
-    assert_eq!(stars(3), all);
-    assert_eq!(stars(2), [""; 0]);
+    }
 }
 
 #[test]

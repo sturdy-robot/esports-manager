@@ -5,8 +5,13 @@
 //! The tables after the last migration.
 
 mod games;
+mod news;
 
 pub(crate) use games::{moba_game_players, moba_games};
+pub(crate) use news::{
+    article_excerpts, article_storylines, article_values, articles, excerpt_texts, excerpts,
+    portals, scenes, stories, story_paragraphs, story_texts, storylines, storylines_before,
+};
 
 diesel::table! {
     packages (place) {
@@ -292,67 +297,6 @@ skill_table! {
     }
 }
 
-diesel::table! {
-    portals (id) {
-        id -> Text,
-        name -> Text,
-        logo -> Nullable<Text>,
-    }
-}
-
-diesel::table! {
-    scenes (id) {
-        id -> Text,
-        kind -> Nullable<Text>,
-        event -> Nullable<Text>,
-        drawing -> Text,
-    }
-}
-
-diesel::table! {
-    stories (id) {
-        id -> Text,
-        portal -> Text,
-        event -> Nullable<Text>,
-        harsh -> Bool,
-    }
-}
-
-diesel::table! {
-    story_texts (story, place) {
-        story -> Text,
-        place -> Integer,
-        language -> Text,
-        headline -> Text,
-        summary -> Text,
-    }
-}
-
-diesel::table! {
-    story_paragraphs (story, text, place) {
-        story -> Text,
-        text -> Integer,
-        place -> Integer,
-        words -> Text,
-    }
-}
-
-diesel::table! {
-    articles (number) {
-        number -> Integer,
-        day -> Text,
-        story -> Text,
-        scene -> Nullable<Text>,
-        tournament -> Nullable<Text>,
-        winner -> Nullable<Text>,
-        loser -> Nullable<Text>,
-        won -> Nullable<Integer>,
-        lost -> Nullable<Integer>,
-        winner_second -> Nullable<Integer>,
-        streak -> Nullable<Integer>,
-    }
-}
-
 diesel::joinable!(tournaments -> regions (region));
 diesel::allow_tables_to_appear_in_same_query!(tournaments, regions);
 diesel::joinable!(stages -> splits (split));
@@ -369,5 +313,3 @@ diesel::allow_tables_to_appear_in_same_query!(
     player_pictures,
     moba_players
 );
-diesel::joinable!(articles -> stories (story));
-diesel::allow_tables_to_appear_in_same_query!(articles, stories);

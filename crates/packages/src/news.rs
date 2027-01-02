@@ -2,12 +2,13 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Turns portals, scenes and stories into what the game uses.
+//! Turns the parts of the news into what the game uses.
 
-use app::{BadNews, BadPicture, Problem, Reason, Svg};
-use domain::{
-    Fill, Keyed, Line, Locale, MatchEvent, NewsKind, NotKeyed, Occasion, Scene, StoryText, Template,
-};
+pub(crate) mod entries;
+pub(crate) mod excerpt;
+
+use app::{BadNews, BadPicture, NewsFact, Problem, Reason, Svg};
+use domain::{Gap, Keyed, Locale, NewsKind, NotKeyed, Scene, StoryText, Template};
 use roxmltree::Document;
 
 use crate::checked::{Checked, Pairs};
@@ -25,13 +26,19 @@ pub(crate) fn portal(
         name: Checked(name),
         logo,
         writes,
+        region,
     } = portal;
     if writes.is_empty() {
         return Err(Reason::Empty);
     }
     let writes = writes.into_iter().map(kind).collect();
     let logo = convert::logo(logo, pictures)?;
-    Ok((domain::Portal { name, writes }, logo))
+    let portal = domain::Portal {
+        name,
+        writes,
+        region: region.map(|Checked(region)| region),
+    };
+    Ok((portal, logo))
 }
 
 /// What a scene is for, and its drawing. A drawing with a problem of its own
@@ -39,24 +46,23 @@ pub(crate) fn portal(
 pub(crate) fn scene(
     scene: raw::Scene,
     pictures: &Pictures,
-) -> Result<(Scene, Option<Svg>), Reason> {
+) -> Result<(Scene<NewsFact>, Option<Svg>), Reason> {
     let raw::Scene {
         picture,
         kind: written_kind,
-        event: written_event,
+        when,
     } = scene;
     let kind = kind(written_kind);
-    let scene = match written_event.map(event) {
-        None => Scene::Of(kind),
-        Some(event) if kind == NewsKind::Results => Scene::When(event),
-        Some(_) => return Err(Reason::News(BadNews::EventWithoutMatch)),
-    };
+    let when = excerpt::facts(when)?;
+    if !when.is_empty() && kind != NewsKind::Results {
+        return Err(Reason::News(BadNews::FactsWithoutMatch));
+    }
     let not_a_scene = || Reason::Picture(BadPicture::NotAScene(picture.clone()));
     let drawing = convert::shapes(&picture, pictures, not_a_scene)?;
     if drawing.as_ref().is_some_and(|Svg(text)| !is_wide(text)) {
         return Err(not_a_scene());
     }
-    Ok((scene, drawing))
+    Ok((Scene { kind, when }, drawing))
 }
 
 /// Whether a drawing says that it is twice as wide as it is high.
@@ -76,28 +82,34 @@ fn is_wide(text: &str) -> bool {
 pub(crate) fn story(piece: Piece<'_>, problems: &mut Vec<Problem>) -> Option<domain::Story> {
     let raw::Story {
         portal: Checked(portal),
-        when,
-        harsh,
-        text: Pairs(written),
+        text,
     } = piece.read(problems)?;
-    let is_harsh = harsh.unwrap_or_default();
-    let when = match event_of(when) {
-        Some(event) => Occasion::Match { event, is_harsh },
-        None if is_harsh => {
-            problems.push(piece.problem_in("harsh", Reason::News(BadNews::HarshSatire)));
-            return None;
-        }
-        None => Occasion::Anytime,
-    };
-    let texts: Vec<(Locale, StoryText)> = written
+    let texts = in_each_language(piece, text, problems, |locale, written, problems| {
+        let words = Words {
+            piece,
+            locale,
+            // Nothing from the game is in it.
+            allowed: &[],
+        };
+        words.story(written, problems)
+    });
+    Some(domain::Story {
+        portal,
+        texts: texts?,
+    })
+}
+
+/// Reads a text in each of its languages.
+fn in_each_language<Raw, T>(
+    piece: Piece<'_>,
+    Pairs(written): Pairs<Checked<Locale>, Raw>,
+    problems: &mut Vec<Problem>,
+    read: impl Fn(&Locale, Raw, &mut Vec<Problem>) -> Option<T>,
+) -> Option<Keyed<T, Locale>> {
+    let texts: Vec<(Locale, T)> = written
         .into_iter()
         .map(|(Checked(locale), written)| {
-            let reader = Words {
-                piece,
-                locale: &locale,
-                allowed: when.fills(),
-            };
-            let text = reader.read(written, problems)?;
+            let text = read(&locale, written, problems)?;
             Some((locale, text))
         })
         .collect::<Option<_>>()?;
@@ -108,22 +120,18 @@ pub(crate) fn story(piece: Piece<'_>, problems: &mut Vec<Problem>) -> Option<dom
         };
         problems.push(piece.problem_in("text", reason));
     });
-    Some(domain::Story {
-        portal,
-        when,
-        texts: texts.ok()?,
-    })
+    texts.ok()
 }
 
-/// Reads the words of a story in one language.
+/// What a text in one language can have.
 struct Words<'a> {
     piece: Piece<'a>,
     locale: &'a Locale,
-    allowed: &'static [Fill],
+    allowed: &'a [Gap],
 }
 
 impl Words<'_> {
-    fn read(&self, written: raw::StoryText, problems: &mut Vec<Problem>) -> Option<StoryText> {
+    fn story(&self, written: raw::StoryText, problems: &mut Vec<Problem>) -> Option<StoryText> {
         let raw::StoryText {
             headline: Checked(headline),
             summary: Checked(summary),
@@ -135,11 +143,13 @@ impl Words<'_> {
             problems.push(self.piece.problem_in(&self.field("body"), reason));
             return None;
         }
-        let headline = self.template("headline", &headline, problems);
-        let summary = self.template("summary", &summary, problems);
+        let headline = self.template(&self.field("headline"), &headline.to_string(), problems);
+        let summary = self.template(&self.field("summary"), &summary.to_string(), problems);
         let body: Vec<Option<Template>> = body
             .into_iter()
-            .map(|Checked(paragraph)| self.template("body", &paragraph, problems))
+            .map(|Checked(paragraph)| {
+                self.template(&self.field("body"), &paragraph.to_string(), problems)
+            })
             .collect();
         Some(StoryText {
             headline: headline?,
@@ -152,23 +162,21 @@ impl Words<'_> {
         format!("text.{}.{name}", self.locale)
     }
 
-    fn template<const MOST: usize>(
-        &self,
-        field: &str,
-        line: &Line<MOST>,
-        problems: &mut Vec<Problem>,
-    ) -> Option<Template> {
-        Template::new(&line.to_string(), self.allowed)
+    fn template(&self, field: &str, text: &str, problems: &mut Vec<Problem>) -> Option<Template> {
+        Template::new(text, self.allowed)
             .map_err(|found| {
-                let known = self.allowed.iter().map(ToString::to_string).collect();
-                let reason = Reason::UnknownOption {
-                    found: found.clone(),
-                    known,
-                };
-                let field = self.field(field);
-                problems.push(self.piece.first_with(&field, &found, reason));
+                let reason = unknown_gap(found.clone(), self.allowed);
+                problems.push(self.piece.problem_at(field, (text, &found), reason));
             })
             .ok()
+    }
+}
+
+/// Says that a text has something that the game can't fill in, and what it can.
+fn unknown_gap(found: String, allowed: &[Gap]) -> Reason {
+    Reason::UnknownOption {
+        found,
+        known: allowed.iter().map(ToString::to_string).collect(),
     }
 }
 
@@ -183,29 +191,4 @@ const fn kind(kind: raw::NewsKind) -> NewsKind {
         raw::NewsKind::Satire => NewsKind::Satire,
         raw::NewsKind::Community => NewsKind::Community,
     }
-}
-
-const fn event(event: raw::MatchEvent) -> MatchEvent {
-    match event {
-        raw::MatchEvent::Upset => MatchEvent::Upset,
-        raw::MatchEvent::WinningStreak => MatchEvent::WinningStreak,
-        raw::MatchEvent::LosingStreak => MatchEvent::LosingStreak,
-        raw::MatchEvent::Leader => MatchEvent::Leader,
-        raw::MatchEvent::Close => MatchEvent::Close,
-        raw::MatchEvent::Sweep => MatchEvent::Sweep,
-        raw::MatchEvent::Win => MatchEvent::Win,
-    }
-}
-
-const fn event_of(when: raw::Occasion) -> Option<MatchEvent> {
-    Some(match when {
-        raw::Occasion::Upset => MatchEvent::Upset,
-        raw::Occasion::WinningStreak => MatchEvent::WinningStreak,
-        raw::Occasion::LosingStreak => MatchEvent::LosingStreak,
-        raw::Occasion::Leader => MatchEvent::Leader,
-        raw::Occasion::Close => MatchEvent::Close,
-        raw::Occasion::Sweep => MatchEvent::Sweep,
-        raw::Occasion::Win => MatchEvent::Win,
-        raw::Occasion::Anytime => return None,
-    })
 }

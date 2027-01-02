@@ -4,6 +4,8 @@
 
 //! Stores each save in one `SQLite` file (ADR 0004).
 
+mod article_rows;
+mod articles;
 mod bracket_rows;
 mod career_rows;
 mod error;

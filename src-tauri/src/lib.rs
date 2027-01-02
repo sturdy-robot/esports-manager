@@ -46,6 +46,7 @@ fn commands() -> tauri_specta::Builder<tauri::Wry> {
             matches::go_on,
             matches::play_match,
             news::get_article,
+            news::get_article_pictures,
             news::get_articles,
             commands::get_squad_pictures,
             commands::open_photo,

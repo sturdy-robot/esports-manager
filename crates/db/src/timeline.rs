@@ -17,7 +17,9 @@ use crate::career_rows::AUTOMATIC;
 use crate::exchange::copy;
 use crate::saves::{Open, career_of, file_name, files};
 use crate::schema::{career, stamp};
-use crate::{SaveError, SaveFile, Saves, Stamp, feelings, games, news, talks, tournament_write};
+use crate::{
+    SaveError, SaveFile, Saves, Stamp, articles, feelings, games, talks, tournament_write,
+};
 
 /// How many automatic saves of a career remain.
 const AUTOMATIC_SAVES: usize = 3;
@@ -129,7 +131,7 @@ impl SaveFile {
                 talks::add(connection, talk)?;
             }
             for article in articles {
-                news::add(connection, article)?;
+                articles::add(connection, article)?;
             }
             diesel::update(career::table)
                 .set(career::today.eq(today.to_string()))

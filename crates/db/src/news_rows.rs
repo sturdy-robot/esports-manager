@@ -2,50 +2,179 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! The rows of the news, and how they become game types.
+//! What the news is made of, as rows.
 
-use app::{AboutMatch, Article, KeptArticle};
+use std::sync::LazyLock;
+
+use app::NewsFact;
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
-use domain::{MatchEvent, NewsKind, Occasion, Scene, Story, StoryId, StoryText, Template};
+use domain::{
+    Excerpt, ExcerptId, Gap, NewsKind, Place, RegionSide, Rule, Scene, SceneId, Size, StoryId,
+    StoryText, Storyline, StorylineId, Subject, Template,
+};
 
 use crate::SaveError;
 use crate::rows::{bad, id};
-use crate::schema::{articles, stories, story_texts};
-use crate::tournament_rows::date;
+use crate::schema::{excerpts, scenes, story_texts, storylines};
 
-#[derive(Queryable, Selectable, Insertable)]
-#[diesel(table_name = stories, check_for_backend(Sqlite))]
-pub(crate) struct StoryRow {
-    pub(crate) id: String,
-    pub(crate) portal: String,
-    event: Option<String>,
-    harsh: bool,
+/// Writes facts as a package does, with a space between two of them.
+fn facts_text(facts: &[NewsFact]) -> String {
+    let facts: Vec<String> = facts.iter().map(ToString::to_string).collect();
+    facts.join(" ")
 }
 
-impl StoryRow {
-    pub(crate) fn new(id: &StoryId, story: &Story) -> Self {
-        let (event, harsh) = match story.when {
-            Occasion::Match { event, is_harsh } => (Some(event_text(event)), is_harsh),
-            Occasion::Anytime => (None, false),
-        };
+fn facts(text: &str, of: &str) -> Result<Vec<NewsFact>, SaveError> {
+    let facts = text.split_whitespace();
+    facts
+        .map(|fact| fact.parse().map_err(|_| bad(fact, "fact", of)))
+        .collect()
+}
+
+/// Finds which of these has this name.
+fn named<T: Copy>(
+    all: impl IntoIterator<Item = T>,
+    name: impl Fn(T) -> &'static str,
+    (text, what, of): (&str, &'static str, &str),
+) -> Result<T, SaveError> {
+    let mut all = all.into_iter();
+    all.find(|one| name(*one) == text)
+        .ok_or_else(|| bad(text, what, of))
+}
+
+#[derive(Queryable, Selectable, Insertable)]
+#[diesel(table_name = scenes, check_for_backend(Sqlite))]
+pub(crate) struct SceneRow {
+    pub(crate) id: String,
+    kind: String,
+    facts: String,
+}
+
+impl SceneRow {
+    pub(crate) fn new(id: &SceneId, scene: &Scene<NewsFact>) -> Self {
+        let Scene { kind, when } = scene;
         Self {
             id: id.to_string(),
-            portal: story.portal.to_string(),
-            event: event.map(str::to_owned),
-            harsh,
+            kind: kind_text(*kind).to_owned(),
+            facts: facts_text(when),
         }
     }
 
-    pub(crate) fn when(&self) -> Result<Occasion, SaveError> {
-        let Some(text) = &self.event else {
-            return Ok(Occasion::Anytime);
-        };
-        Ok(Occasion::Match {
-            event: event(text, &self.id)?,
-            is_harsh: self.harsh,
-        })
+    pub(crate) fn read(&self) -> Result<(SceneId, Scene<NewsFact>), SaveError> {
+        let of = &self.id;
+        let kind = named(NewsKind::ALL, kind_text, (&self.kind, "kind of news", of))?;
+        let when = facts(&self.facts, of)?;
+        Ok((id(of, "id", of)?, Scene { kind, when }))
     }
+}
+
+#[derive(Queryable, Selectable, Insertable)]
+#[diesel(table_name = storylines, check_for_backend(Sqlite))]
+pub(crate) struct StorylineRow {
+    id: String,
+    size: String,
+    facts: String,
+}
+
+impl StorylineRow {
+    pub(crate) fn new(id: &StorylineId, storyline: &Storyline<NewsFact>) -> Self {
+        Self {
+            id: id.to_string(),
+            size: size_text(storyline.size()).to_owned(),
+            facts: facts_text(storyline.facts()),
+        }
+    }
+
+    /// `before` has every storyline with one that it takes the place of.
+    pub(crate) fn read(
+        &self,
+        before: &[(String, String)],
+    ) -> Result<(StorylineId, Storyline<NewsFact>), SaveError> {
+        let of = &self.id;
+        let sizes = [Size::Small, Size::Big, Size::Huge, Size::Historic];
+        let size = named(sizes, size_text, (&self.size, "size", of))?;
+        let own = before.iter().filter(|(storyline, _)| storyline == of);
+        let before = own.map(|(_, other)| id(other, "storyline", of));
+        let storyline = Storyline::new(
+            size,
+            facts(&self.facts, of)?,
+            before.collect::<Result<_, _>>()?,
+        );
+        let storyline = storyline.map_err(|_| bad(&self.facts, "facts", of))?;
+        Ok((id(of, "id", of)?, storyline))
+    }
+}
+
+#[derive(Queryable, Selectable, Insertable)]
+#[diesel(table_name = excerpts, check_for_backend(Sqlite))]
+pub(crate) struct ExcerptRow {
+    pub(crate) id: String,
+    portal: String,
+    part: String,
+    storyline: Option<String>,
+    facts: String,
+    unless: String,
+    side: Option<String>,
+    harsh: bool,
+}
+
+impl ExcerptRow {
+    pub(crate) fn new(id: &ExcerptId, excerpt: &Excerpt<NewsFact>) -> Self {
+        let Rule {
+            portal,
+            place,
+            subject,
+            unless,
+            side,
+            is_harsh,
+        } = &excerpt.rule;
+        let (storyline, facts) = match subject {
+            Subject::Any => (None, String::new()),
+            Subject::Storyline(storyline) => (Some(storyline.to_string()), String::new()),
+            Subject::Facts(facts) => (None, facts_text(facts)),
+        };
+        Self {
+            id: id.to_string(),
+            portal: portal.to_string(),
+            part: part_text(*place).to_owned(),
+            storyline,
+            facts,
+            unless: facts_text(unless),
+            side: side.map(|side| side_text(side).to_owned()),
+            harsh: *is_harsh,
+        }
+    }
+
+    pub(crate) fn read(&self) -> Result<(ExcerptId, Rule<NewsFact>), SaveError> {
+        let of = &self.id;
+        let facts_of_it = facts(&self.facts, of)?;
+        let subject = match &self.storyline {
+            Some(storyline) => Subject::Storyline(id(storyline, "storyline", of)?),
+            None if facts_of_it.is_empty() => Subject::Any,
+            None => Subject::Facts(facts_of_it),
+        };
+        let sides = [RegionSide::Won, RegionSide::Lost];
+        let side = self.side.as_ref();
+        let side = side.map(|side| named(sides, side_text, (side, "side", of)));
+        let rule = Rule {
+            portal: id(&self.portal, "portal", of)?,
+            place: named(Place::ALL, part_text, (&self.part, "part", of))?,
+            subject,
+            unless: facts(&self.unless, of)?,
+            side: side.transpose()?,
+            is_harsh: self.harsh,
+        };
+        Ok((id(of, "id", of)?, rule))
+    }
+}
+
+/// Reads a text that the game fills in. Anything that the game doesn't know is a
+/// damaged save.
+pub(crate) fn template(text: &str, of: &str) -> Result<Template, SaveError> {
+    /// A save has thousands of texts, and they all know the same gaps.
+    static GAPS: LazyLock<Vec<Gap>> = LazyLock::new(NewsFact::every_gap);
+    let read = Template::new(text, &GAPS);
+    read.map_err(|found| bad(&found, "text", of))
 }
 
 #[derive(Queryable, Selectable, Insertable)]
@@ -69,9 +198,10 @@ impl TextRow {
         }
     }
 
-    pub(crate) fn read(&self, body: &[String], when: Occasion) -> Result<StoryText, SaveError> {
+    pub(crate) fn read(&self, body: &[String]) -> Result<StoryText, SaveError> {
+        // Nothing from the game is in satire.
         let template = |text: &String| {
-            let read = Template::new(text, when.fills());
+            let read = Template::new(text, &[]);
             read.map_err(|found| bad(&found, "text", &self.story))
         };
         Ok(StoryText {
@@ -82,129 +212,28 @@ impl TextRow {
     }
 }
 
-/// The kind and the event of a scene. It has one of them.
-pub(crate) const fn scene_texts(scene: Scene) -> (Option<&'static str>, Option<&'static str>) {
-    match scene {
-        Scene::Of(kind) => (Some(kind_text(kind)), None),
-        Scene::When(event) => (None, Some(event_text(event))),
+const fn size_text(size: Size) -> &'static str {
+    match size {
+        Size::Small => "small",
+        Size::Big => "big",
+        Size::Huge => "huge",
+        Size::Historic => "historic",
     }
 }
 
-pub(crate) fn scene(kind: Option<&str>, only: Option<&str>, of: &str) -> Result<Scene, SaveError> {
-    if let Some(only) = only {
-        return Ok(Scene::When(event(only, of)?));
-    }
-    let text = kind.unwrap_or_default();
-    let known = NewsKind::ALL.into_iter();
-    known
-        .map(|kind| (kind_text(kind), kind))
-        .find(|(known, _)| *known == text)
-        .map(|(_, kind)| Scene::Of(kind))
-        .ok_or_else(|| bad(text, "kind of news", of))
-}
-
-#[derive(Queryable, Selectable, Insertable)]
-#[diesel(table_name = articles, check_for_backend(Sqlite))]
-pub(crate) struct ArticleRow {
-    number: i32,
-    day: String,
-    story: String,
-    scene: Option<String>,
-    tournament: Option<String>,
-    winner: Option<String>,
-    loser: Option<String>,
-    won: Option<i32>,
-    lost: Option<i32>,
-    winner_second: Option<i32>,
-    streak: Option<i32>,
-}
-
-impl ArticleRow {
-    pub(crate) fn new(number: i32, article: &Article) -> Self {
-        let Article {
-            day,
-            story,
-            scene,
-            about,
-        } = article;
-        let about = about.as_ref();
-        let streak = about.and_then(|about| about.streak);
-        Self {
-            number,
-            day: day.to_string(),
-            story: story.to_string(),
-            scene: scene.as_ref().map(ToString::to_string),
-            tournament: about.map(|about| about.tournament.to_string()),
-            winner: about.map(|about| about.winner.to_string()),
-            loser: about.map(|about| about.loser.to_string()),
-            won: about.map(|about| about.games.0.into()),
-            lost: about.map(|about| about.games.1.into()),
-            winner_second: about.map(|about| about.is_winner_second.into()),
-            streak: streak.map(|streak| i32::try_from(streak).unwrap_or(i32::MAX)),
-        }
-    }
-
-    pub(crate) fn read(&self) -> Result<KeptArticle, SaveError> {
-        let of = format!("article {}", self.number);
-        let scene = self.scene.as_ref();
-        Ok(KeptArticle {
-            number: count(self.number, "number", &of)?,
-            article: Article {
-                day: date(&self.day, &of)?,
-                story: id(&self.story, "story", &of)?,
-                scene: scene.map(|scene| id(scene, "scene", &of)).transpose()?,
-                about: self.about(&of)?,
-            },
-        })
-    }
-
-    fn about(&self, of: &str) -> Result<Option<AboutMatch>, SaveError> {
-        // The table has all of these or none.
-        let (Some(tournament), Some(winner), Some(loser), Some(won), Some(lost), Some(second)) = (
-            &self.tournament,
-            &self.winner,
-            &self.loser,
-            self.won,
-            self.lost,
-            self.winner_second,
-        ) else {
-            return Ok(None);
-        };
-        let games = |games: i32| u8::try_from(games).map_err(|_| bad(&games, "games", of));
-        let streak = self.streak.map(|streak| count(streak, "streak", of));
-        Ok(Some(AboutMatch {
-            tournament: id(tournament, "tournament", of)?,
-            winner: id(winner, "winner", of)?,
-            loser: id(loser, "loser", of)?,
-            games: (games(won)?, games(lost)?),
-            is_winner_second: second != 0,
-            streak: streak.transpose()?,
-        }))
+const fn part_text(place: Place) -> &'static str {
+    match place {
+        Place::Title => "title",
+        Place::Summary => "summary",
+        Place::Result => "result",
+        Place::Detail => "detail",
     }
 }
 
-pub(crate) fn count(number: i32, what: &'static str, of: &str) -> Result<u32, SaveError> {
-    u32::try_from(number).map_err(|_| bad(&number, what, of))
-}
-
-fn event(text: &str, of: &str) -> Result<MatchEvent, SaveError> {
-    let known = MatchEvent::ALL.into_iter();
-    known
-        .map(|event| (event_text(event), event))
-        .find(|(known, _)| *known == text)
-        .map(|(_, event)| event)
-        .ok_or_else(|| bad(text, "event", of))
-}
-
-const fn event_text(event: MatchEvent) -> &'static str {
-    match event {
-        MatchEvent::Upset => "upset",
-        MatchEvent::WinningStreak => "winning_streak",
-        MatchEvent::LosingStreak => "losing_streak",
-        MatchEvent::Leader => "leader",
-        MatchEvent::Close => "close",
-        MatchEvent::Sweep => "sweep",
-        MatchEvent::Win => "win",
+const fn side_text(side: RegionSide) -> &'static str {
+    match side {
+        RegionSide::Won => "won",
+        RegionSide::Lost => "lost",
     }
 }
 

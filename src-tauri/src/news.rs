@@ -4,7 +4,7 @@
 
 //! The commands of the news page.
 
-use app::{ArticleList, ArticlePage, BrokenSave};
+use app::{ArticleList, ArticlePage, BrokenSave, Pictures};
 use db::Saves;
 use tauri::State;
 
@@ -39,6 +39,19 @@ pub(crate) fn get_article(
         .flatten())
 }
 
+/// The pictures of the players that an article can name. Nothing outside a career.
+#[tauri::command]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn get_article_pictures(
+    saves: State<'_, Saves>,
+    number: u32,
+) -> Result<Option<Pictures>, BrokenSave> {
+    saves.ask(|save| app::article_pictures(save, number))
+}
+
 #[cfg(test)]
 mod tests {
     use app::ArticleList;
@@ -56,6 +69,8 @@ mod tests {
         assert_eq!(newest(), Ok(None));
         let one = |number| super::get_article(app.state(), number, "en".to_owned());
         assert_eq!(one(1), Ok(None));
+        let pictures = |number| super::get_article_pictures(app.state(), number);
+        assert_eq!(pictures(1), Ok(None));
         let choices = app::Choices {
             start: app::Start::Season,
             ..choices("team:maen")
@@ -85,5 +100,8 @@ mod tests {
         assert_eq!(page.card.headline, card.headline);
         assert!(card.drawing.is_some() && card.portal.logo.is_some());
         assert_eq!(one(9999), Ok(None));
+        // Both teams' starters can be in it, and each of them has a picture.
+        let pictures = pictures(card.number).unwrap().unwrap();
+        assert!(pictures.len() >= 10, "{:?}", pictures.keys());
     }
 }

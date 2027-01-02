@@ -177,6 +177,16 @@ impl Save for OneTeam {
         Ok(of.map_or(GameRecords::Moba(Vec::new()), |(_, games)| games.clone()))
     }
 
+    fn season_games(
+        &mut self,
+        tournament: &TournamentId,
+        season: u16,
+    ) -> Result<Vec<GameRecords>, BrokenSave> {
+        let all = self.games.iter();
+        let own = all.filter(|(of, _)| (&of.tournament, of.season) == (tournament, season));
+        Ok(own.map(|(_, games)| games.clone()).collect())
+    }
+
     fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {
         Ok(self.tournaments.clone())
     }
@@ -259,6 +269,10 @@ impl Save for Broken {
     }
 
     fn games(&mut self, _: &MatchId) -> Result<GameRecords, BrokenSave> {
+        Err(broken())
+    }
+
+    fn season_games(&mut self, _: &TournamentId, _: u16) -> Result<Vec<GameRecords>, BrokenSave> {
         Err(broken())
     }
 

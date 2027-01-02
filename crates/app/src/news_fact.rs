@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::str::FromStr;
+
 use domain::{BadFact, Fact, Gap, Listed, Party, PlayerFact, TeamFact, Theme};
 use moba::GameFact;
 
@@ -84,6 +86,23 @@ impl NewsFact {
 }
 
 /// As a file has it, such as `WinnerWon(3)`.
+impl FromStr for NewsFact {
+    type Err = BadFact;
+
+    /// Reads what [`Display`](std::fmt::Display) writes, such as `WinnerWon(3)`.
+    fn from_str(text: &str) -> Result<Self, BadFact> {
+        let Some((name, rest)) = text.split_once('(') else {
+            return Self::named(text, None);
+        };
+        let number = rest
+            .strip_suffix(')')
+            .and_then(|number| number.parse().ok());
+        number.map_or(Err(BadFact::Unknown), |number| {
+            Self::named(name, Some(number))
+        })
+    }
+}
+
 impl std::fmt::Display for NewsFact {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         formatter.write_str(self.name())?;
@@ -212,5 +231,19 @@ mod tests {
         for name in ["streak", "kda", "gold", "minutes", "player_team"] {
             assert!(every.contains(name), "{name}");
         }
+    }
+
+    #[test]
+    fn a_fact_is_read_as_it_is_written() {
+        for name in NewsFact::names() {
+            let fact = NewsFact::named(name, None).or_else(|_| NewsFact::named(name, Some(7)));
+            let fact = fact.unwrap();
+            assert_eq!(fact.to_string().parse(), Ok(fact), "{name}");
+        }
+        for text in ["", "upset", "WinnerWon(3", "WinnerWon(x)", "WinnerWon()"] {
+            assert_eq!(text.parse::<NewsFact>(), Err(BadFact::Unknown), "{text}");
+        }
+        assert_eq!("Upset(3)".parse::<NewsFact>(), Err(BadFact::NoNumber));
+        assert_eq!("WinnerWon".parse::<NewsFact>(), Err(BadFact::Count));
     }
 }

@@ -107,6 +107,18 @@ pub trait Save {
     /// See [`Save::now`].
     fn games(&mut self, id: &MatchId) -> Result<GameRecords, BrokenSave>;
 
+    /// What happened in every match of a tournament that was played in this
+    /// season.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn season_games(
+        &mut self,
+        tournament: &TournamentId,
+        season: u16,
+    ) -> Result<Vec<GameRecords>, BrokenSave>;
+
     /// Every tournament.
     ///
     /// # Errors

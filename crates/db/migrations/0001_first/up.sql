@@ -242,28 +242,62 @@ CREATE TABLE player_pictures (
 ) STRICT;
 
 -- What the news is made of. Each career has its own copy.
+-- A portal without a region is for everyone.
 CREATE TABLE portals (
     id TEXT NOT NULL PRIMARY KEY,
     name TEXT NOT NULL,
-    logo TEXT
+    logo TEXT,
+    region TEXT REFERENCES regions (id)
 ) STRICT;
 
--- A scene for one event is for results, so it has no kind.
+-- Facts are in one text as a package writes them, such as `Upset WinnerWon(3)`.
+-- No query looks inside.
 CREATE TABLE scenes (
     id TEXT NOT NULL PRIMARY KEY,
-    kind TEXT,
-    event TEXT,
-    drawing TEXT NOT NULL,
-    CHECK ((kind IS NULL) = (event IS NOT NULL))
+    kind TEXT NOT NULL,
+    facts TEXT NOT NULL,
+    drawing TEXT NOT NULL
 ) STRICT;
 
--- Satire has no event.
-CREATE TABLE stories (
+CREATE TABLE storylines (
+    id TEXT NOT NULL PRIMARY KEY,
+    size TEXT NOT NULL,
+    facts TEXT NOT NULL
+) STRICT;
+
+-- A storyline takes the place of the other one when both fit.
+CREATE TABLE storylines_before (
+    storyline TEXT NOT NULL REFERENCES storylines (id),
+    other TEXT NOT NULL REFERENCES storylines (id),
+    PRIMARY KEY (storyline, other)
+) STRICT;
+
+-- One without a storyline and without facts is for any match.
+CREATE TABLE excerpts (
     id TEXT NOT NULL PRIMARY KEY,
     portal TEXT NOT NULL REFERENCES portals (id),
-    event TEXT,
+    part TEXT NOT NULL,
+    storyline TEXT REFERENCES storylines (id),
+    facts TEXT NOT NULL,
+    unless TEXT NOT NULL,
+    side TEXT,
     harsh INTEGER NOT NULL CHECK (harsh IN (0, 1)),
-    CHECK (event IS NOT NULL OR harsh = 0)
+    CHECK (storyline IS NULL OR facts = '')
+) STRICT;
+
+-- The first language of an excerpt is at place 1.
+CREATE TABLE excerpt_texts (
+    excerpt TEXT NOT NULL REFERENCES excerpts (id),
+    place INTEGER NOT NULL,
+    language TEXT NOT NULL,
+    words TEXT NOT NULL,
+    PRIMARY KEY (excerpt, place),
+    UNIQUE (excerpt, language)
+) STRICT;
+
+CREATE TABLE stories (
+    id TEXT NOT NULL PRIMARY KEY,
+    portal TEXT NOT NULL REFERENCES portals (id)
 ) STRICT;
 
 -- The first language of a story is at place 1.
@@ -286,12 +320,13 @@ CREATE TABLE story_paragraphs (
     FOREIGN KEY (story, text) REFERENCES story_texts (story, place)
 ) STRICT;
 
--- What the portals wrote, in order. Satire isn't about a match.
+-- What the portals wrote, in order. It is a satirical story or about a match.
 CREATE TABLE articles (
     number INTEGER NOT NULL PRIMARY KEY,
     day TEXT NOT NULL,
-    story TEXT NOT NULL REFERENCES stories (id),
+    portal TEXT NOT NULL REFERENCES portals (id),
     scene TEXT REFERENCES scenes (id),
+    story TEXT REFERENCES stories (id),
     tournament TEXT REFERENCES tournaments (id),
     winner TEXT REFERENCES teams (id),
     loser TEXT REFERENCES teams (id),
@@ -299,14 +334,46 @@ CREATE TABLE articles (
     lost INTEGER,
     -- 1 when the match lists the winner second.
     winner_second INTEGER,
-    streak INTEGER,
+    CHECK ((winner IS NULL) = (story IS NOT NULL)),
     CHECK ((winner IS NULL) = (tournament IS NULL)),
     CHECK ((winner IS NULL) = (loser IS NULL)),
     CHECK ((winner IS NULL) = (won IS NULL)),
     CHECK ((winner IS NULL) = (lost IS NULL)),
     CHECK ((winner IS NULL) = (winner_second IS NULL)),
-    CHECK (winner_second IN (0, 1)),
-    CHECK (streak IS NULL OR winner IS NOT NULL)
+    CHECK (winner_second IN (0, 1))
+) STRICT;
+
+-- The storylines that an article tells. The one that leads comes first.
+CREATE TABLE article_storylines (
+    article INTEGER NOT NULL REFERENCES articles (number),
+    place INTEGER NOT NULL,
+    storyline TEXT NOT NULL REFERENCES storylines (id),
+    -- The team that the storyline is about, and how long its run was.
+    team TEXT NOT NULL REFERENCES teams (id),
+    run INTEGER,
+    PRIMARY KEY (article, place),
+    UNIQUE (article, storyline)
+) STRICT;
+
+-- The pieces of an article, in order.
+CREATE TABLE article_excerpts (
+    article INTEGER NOT NULL REFERENCES articles (number),
+    place INTEGER NOT NULL,
+    excerpt TEXT NOT NULL REFERENCES excerpts (id),
+    -- Chooses between words that say the same.
+    pick INTEGER NOT NULL,
+    PRIMARY KEY (article, place)
+) STRICT;
+
+-- What the game filled in that day.
+CREATE TABLE article_values (
+    article INTEGER NOT NULL,
+    place INTEGER NOT NULL,
+    gap TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    value TEXT NOT NULL,
+    PRIMARY KEY (article, place, gap),
+    FOREIGN KEY (article, place) REFERENCES article_excerpts (article, place)
 ) STRICT;
 
 CREATE INDEX players_by_team ON players (team);

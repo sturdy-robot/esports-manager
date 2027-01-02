@@ -11,15 +11,18 @@
 use std::collections::BTreeMap;
 use std::fmt;
 use std::marker::PhantomData;
+use std::sync::LazyLock;
 
-use app::{PackageId, Reason, Rule, Version};
+use app::{NewsFact, PackageId, Reason, Rule, Version};
 use domain::{
-    About, BackgroundId, BestOf, Colour, Count, Country, Date, Headline, Key, Language, Locale,
-    Name, Paragraph, PlayerId, PortalId, RegionId, SceneId, Skill, StartDates, StoryId, Tag,
-    TeamId, TournamentId, Trait,
+    About, BackgroundId, BadFact, BestOf, Colour, Count, Country, Date, ExcerptId, Headline, Key,
+    Language, Locale, Name, Paragraph, PlayerId, PortalId, RegionId, SceneId, Skill, StartDates,
+    StoryId, StorylineId, Tag, TeamId, TournamentId, Trait,
 };
 use moba::RoleId;
-use serde::de::{Deserialize, Deserializer, Error, MapAccess, Unexpected, Visitor};
+use serde::de::{
+    Deserialize, Deserializer, EnumAccess, Error, MapAccess, Unexpected, VariantAccess, Visitor,
+};
 
 use crate::raw;
 
@@ -49,7 +52,7 @@ const COUNT: Rule = Rule::Count {
 
 const BEST_OF: Rule = Rule::BestOf { most: BestOf::MOST };
 
-const RULES: [Rule; 26] = [
+const RULES: [Rule; 29] = [
     NAME,
     ABOUT,
     HEADLINE,
@@ -59,6 +62,9 @@ const RULES: [Rule; 26] = [
     Rule::PortalId,
     Rule::SceneId,
     Rule::StoryId,
+    Rule::StorylineId,
+    Rule::ExcerptId,
+    Rule::Amount,
     Rule::Tag,
     SKILL,
     Rule::Date,
@@ -186,6 +192,8 @@ check_text! {
     PortalId, Rule::PortalId, |text: &str| text.parse().ok();
     SceneId, Rule::SceneId, |text: &str| text.parse().ok();
     StoryId, Rule::StoryId, |text: &str| text.parse().ok();
+    StorylineId, Rule::StorylineId, |text: &str| text.parse().ok();
+    ExcerptId, Rule::ExcerptId, |text: &str| text.parse().ok();
     Tag, Rule::Tag, Tag::new;
     Country, Rule::Country, Country::new;
     Language, Rule::Language, Language::new;
@@ -248,6 +256,74 @@ where
     }
 }
 
+/// The names that a fact can have in a file.
+static FACTS: LazyLock<Vec<&'static str>> = LazyLock::new(|| NewsFact::names().collect());
+
+/// Something that can be true about a match, such as `Upset` or `WinnerWon(3)`.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct WrittenFact(pub(crate) NewsFact);
+
+impl<'de> Deserialize<'de> for WrittenFact {
+    fn deserialize<D: Deserializer<'de>>(reader: D) -> Result<Self, D::Error> {
+        reader.deserialize_enum("Fact", &FACTS, FactVisitor)
+    }
+}
+
+/// A name without quotes. RON only reads one for someone who asks for it.
+struct FactName(String);
+
+impl<'de> Deserialize<'de> for FactName {
+    fn deserialize<D: Deserializer<'de>>(reader: D) -> Result<Self, D::Error> {
+        reader.deserialize_identifier(FactNameVisitor)
+    }
+}
+
+struct FactNameVisitor;
+
+impl Visitor<'_> for FactNameVisitor {
+    type Value = FactName;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("the name of a fact")
+    }
+
+    fn visit_str<E: Error>(self, name: &str) -> Result<FactName, E> {
+        Ok(FactName(name.to_owned()))
+    }
+}
+
+struct FactVisitor;
+
+impl<'de> Visitor<'de> for FactVisitor {
+    type Value = WrittenFact;
+
+    fn expecting(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("a fact")
+    }
+
+    fn visit_enum<A: EnumAccess<'de>>(self, fact: A) -> Result<WrittenFact, A::Error> {
+        let (FactName(name), rest) = fact.variant()?;
+        let number = match NewsFact::named(&name, None) {
+            Ok(fact) => {
+                rest.unit_variant()?;
+                return Ok(WrittenFact(fact));
+            }
+            Err(BadFact::Unknown) => return Err(A::Error::unknown_variant(&name, &FACTS)),
+            Err(BadFact::NoNumber | BadFact::Count | BadFact::Amount) => {
+                rest.newtype_variant::<i64>()?
+            }
+        };
+        let fact = NewsFact::named(&name, Some(number));
+        fact.map(WrittenFact).map_err(|wrong| {
+            let rule = match wrong {
+                BadFact::Count => COUNT,
+                BadFact::Unknown | BadFact::NoNumber | BadFact::Amount => Rule::Amount,
+            };
+            refuse(&number.to_string(), &word(rule))
+        })
+    }
+}
+
 /// A map whose order matters. Whoever uses it checks for repeated keys.
 #[derive(Debug)]
 pub(crate) struct Pairs<K, V>(pub(crate) Vec<(K, V)>);
@@ -288,12 +364,22 @@ mod tests {
     use serde::Deserialize;
     use serde::de::value::{Error, U8Deserializer};
 
-    use super::{Checked, UniqueMap};
+    use super::{Checked, FactName, UniqueMap, WrittenFact};
 
     #[test]
     fn a_map_says_what_it_is_to_any_format() {
         let number = U8Deserializer::<Error>::new(1);
         let read = UniqueMap::<Checked<Language>, Checked<Skill>>::deserialize(number);
         assert!(read.unwrap_err().to_string().contains("a map"));
+    }
+
+    #[test]
+    fn a_fact_says_what_it_is_to_any_format() {
+        let number = || U8Deserializer::<Error>::new(1);
+        let fact = WrittenFact::deserialize(number()).unwrap_err();
+        assert!(fact.to_string().ends_with("expected a fact"));
+        let name = FactName::deserialize(number()).map(|FactName(name)| name);
+        let wrong = name.unwrap_err().to_string();
+        assert!(wrong.ends_with("expected the name of a fact"));
     }
 }

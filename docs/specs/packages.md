@@ -81,7 +81,7 @@ This version reads regions, teams, players, roles, backgrounds, tournaments, por
 - **Region:** its name. New Game groups the teams by region.
 - **Team:** name, a tag of two to four capital letters or digits, its region, a main colour such as `"#e5203a"`, and a logo if it has one. News scenes use the colour, and a team without one gets grey. `gender` says how texts refer to the name in each language that needs it. See [below](#words-that-follow-a-name). A square logo looks best. It must read well at 24 pixels, on dark and on light.
 - **Portal:** its name, logo, the kinds of news it writes, and its region. Without a region it is worldwide.
-- **Scene:** its picture, the kind of news it is for, and the event if it is only for one. The kinds are in the [news spec](news.md#articles).
+- **Scene:** its picture, the kind of news it is for, and in `when` the [facts](storylines.md#facts) that it needs if it is only for some matches, such as `when: [Upset]`. The kinds are in the [news spec](news.md#articles).
 - **Excerpt:** its portal, its part of an article, when it fits, and its text in each language. See [below](#excerpts).
 - **Story:** its portal and its text in each language. See [below](#stories).
 - **Player:** nickname, a full name if they have one (`full_name: "Rafael Moraes"`), birth date (`"2006-03-14"`), a picture if they have one (`"players/pavio.webp"`), how people refer to them (`She`, `He` or `They`), country (`"BR"`, or `"GB-ENG"` for England), languages with a level (`"pt": Native`), team, role and skills. The levels are VeryBasic, Basic, Good, Fluent and Native. A player with no team is a free agent. A player whose file has no `pronouns` gets They. The personality is optional: `personality: (ambition: 80, loyalty: 50, temper: 30, work_ethic: 65, ego: 50, sociability: 40)`, where each value goes from 1 to 99. Without it, each career draws its own. The base package never sets it, because it would say something about a real person.
@@ -173,7 +173,7 @@ excerpts: {
 - Team names in a paragraph become links with the team's logo.
 - After a name that ends with `!`, `?` or `.`, the game leaves out a full stop.
 - A portal only has excerpts if it writes `Results`.
-- **A portal with excerpts has at least one title, one summary and one result that fit any match,** so it can always write about one. They have no `storyline`, `when`, `unless` or `harsh`.
+- **A portal with excerpts has at least one title, one summary and one result that fit any match,** so it can always write about one. They have no `storyline`, `when`, `unless` or `harsh`, and name only `winner`, `loser`, `score` and `league`.
 - **All excerpts of a portal have at least one language in common,** so an article never mixes two.
 
 ### Stories
@@ -446,6 +446,12 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a portal with an excerpt only in Korean, and others only in English
 - **When** the game reads the world
 - **Then** the problem names the portal
+
+### PKGE-038: A fact that doesn't exist
+
+- **Given** a scene with `when: [Upsett]`
+- **When** the game reads the package
+- **Then** the problem has the file, the line and every fact that there is
 
 ## Open questions
 

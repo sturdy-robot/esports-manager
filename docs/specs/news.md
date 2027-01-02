@@ -69,12 +69,12 @@ How the world tells the user what happened. Things that need an answer never mix
 - **The title, the scene and the first paragraph that can tell it are about the match's storyline.** Without one, the article is about an ordinary match, and it may say that it was ordinary or boring.
 - Next come other storylines and how players did. The table and the next match come last.
 - **Most paragraphs put two or three facts together,** such as a comeback and the player who led it. A row of single facts reads like a list.
-- **Each fact is told once.** After a paragraph about a streak, no other one is about that streak. The summary never repeats the title.
+- **Each fact is told once.** After a paragraph or a summary about a streak, no other paragraph is about that streak. The summary tells something that the title didn't. If there is nothing else to tell, it says more about the same storyline.
 - **An excerpt fits only when everything it names exists.** One with a next opponent stays out of a team's last match, and one with a place in the table stays out of a bracket.
 - An excerpt can say which facts it doesn't go with.
 - Of the excerpts that fit, the game takes the one it used longest ago. Portals that can write about the match take turns in the same way.
 - An article can praise or criticise how someone played. It never goes beyond the match.
-- An excerpt can be **harsh** on the loser. A user whose background has **harsher news** gets the harsh ones first when their team loses, during their first season. Everyone else gets one about their own team only when it was the favourite and lost to a team from another region.
+- An excerpt can be **harsh** on the loser. A user whose background has **harsher news** gets the harsh ones first when their team loses, during their first season. Only the storyline of the match comes before them, so a lost final is still about the title. Everyone else gets one about their own team only when it was the favourite and lost to a team from another region.
 - An article is in one language. If one of its excerpts isn't in the user's language, all of it is in English, or else in the first language that all of them have.
 - Every text follows the [writing rules](../writing/news.md).
 
@@ -146,11 +146,11 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 - **When** their articles appear
 - **Then** each one has a different scene
 
-### NEWS-010: An article keeps its scene
+### NEWS-010: An article keeps its scene and words
 
 - **Given** an article the user has read
 - **When** the user saves, loads and opens it again
-- **Then** it shows the same scene
+- **Then** it shows the same scene and the same words
 
 ### NEWS-011: The user's match gets an article
 
@@ -229,3 +229,27 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 - **Given** a user without the **Harsher news** background, whose team was the favourite
 - **When** it loses to a team from another region
 - **Then** a portal of the team's region can use a harsh excerpt about it
+
+### NEWS-024: Numbers look right in the language
+
+- **Given** an article with 6200 gold and a team in third place
+- **When** the user reads it in English and then in Portuguese
+- **Then** it says "6,200" and "3rd", and then "6.200" and "3º"
+
+### NEWS-025: The storyline comes before harsh words
+
+- **Given** a user with the **Harsher news** background, whose team lost the final
+- **When** the article appears
+- **Then** its title is about the team that won the title, and a later paragraph can be harsh
+
+### NEWS-026: A summary that says something
+
+- **Given** a match whose title tells its storyline, and nothing else worth telling
+- **When** the article appears
+- **Then** the summary says more about that storyline, instead of only who won
+
+### NEWS-027: A player in an article has a picture
+
+- **Given** an article that names a player who has a picture
+- **When** the user reads it
+- **Then** the picture is before the name, as everywhere else in the game

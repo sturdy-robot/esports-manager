@@ -4,10 +4,10 @@
 
 //! Checks the world that comes with the game.
 
-use std::path::PathBuf;
+use std::{collections::BTreeSet, path::PathBuf};
 
 use app::{GenreContent, Key, News, Svg, WorldSource};
-use domain::{MatchEvent, NewsKind, Occasion, Play, Scene};
+use domain::{NewsKind, Place, Play, Subject};
 use packages::Folders;
 
 const ROLES: [&str; 5] = ["top", "jungle", "mid", "bot", "support"];
@@ -64,13 +64,16 @@ fn the_base_world_can_picture_every_kind_of_news() {
         portals,
         portal_logos,
         scenes,
+        storylines,
+        excerpts,
         stories,
     } = world.news;
     assert_eq!((portals.len(), portal_logos.len()), (5, 5));
     for kind in NewsKind::ALL {
-        let any = |(scene, _): &&(Scene, Svg)| *scene == Scene::Of(kind);
+        let scenes = scenes.values().map(|(scene, _)| scene);
+        let any = scenes.filter(|scene| scene.kind == kind && scene.when.is_empty());
         // One alone would look the same every time.
-        assert!(scenes.values().filter(any).count() > 1, "{kind:?}");
+        assert!(any.count() > 1, "{kind:?}");
     }
     for (id, (_, Svg(drawing))) in &scenes {
         for colour in ["var(--a)", "var(--b)"] {
@@ -85,13 +88,56 @@ fn the_base_world_can_picture_every_kind_of_news() {
             .collect();
         assert_eq!(languages, ["en", "pt-BR"]);
     }
-    let fitting = |when| stories.values().filter(|story| story.when == when).count();
-    for event in MatchEvent::ALL {
-        let is_harsh = false;
-        assert!(
-            fitting(Occasion::Match { event, is_harsh }) > 1,
-            "{event:?}"
-        );
+    assert!(stories.len() > 1);
+    let spec = include_str!("../../../docs/specs/storylines.md");
+    let (_, table) = spec
+        .split_once("### The storylines of the base world")
+        .unwrap();
+    let (table, _) = table.split_once("###").unwrap();
+    let rows = table.lines().filter(|line| line.contains('`'));
+    assert_eq!(storylines.len(), rows.count());
+    for (id, excerpt) in &excerpts {
+        let texts = excerpt.texts.iter().map(|(code, _)| code.to_string());
+        assert_eq!(texts.collect::<Vec<_>>(), ["en", "pt-BR"], "{id}");
     }
-    assert!(fitting(Occasion::Anytime) > 1);
+}
+
+/// What can't happen before there are other leagues, other seasons and substitutes.
+const NOT_YET: [&str; 12] = [
+    // It has words, and waits for a table that knows which places are safe.
+    "last_moment",
+    "lost_abroad",
+    "weaker_region",
+    "rookie",
+    "old_team",
+    "veteran",
+    "substitute",
+    "champion_out",
+    "first_title",
+    "title_again",
+    "second_again",
+    "record_game",
+];
+
+#[test]
+fn every_portal_with_results_can_write_about_every_storyline() {
+    let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../content/base");
+    let news = Folders(vec![base]).load().unwrap().news;
+    let rules = || news.excerpts.values().map(|excerpt| &excerpt.rule);
+    let portals: BTreeSet<_> = rules().map(|rule| &rule.portal).collect();
+    assert_eq!(portals.len(), 2);
+    for portal in portals {
+        let own = || rules().filter(|rule| &rule.portal == portal);
+        for place in Place::NEEDED {
+            let plain = own().filter(|rule| rule.place == place && rule.is_for_any());
+            // The same words would come back every few days.
+            assert!(plain.count() > 2, "{portal} {place:?}");
+        }
+        for id in news.storylines.keys() {
+            let told = own().filter(|rule| rule.subject == Subject::Storyline(id.clone()));
+            let name = id.to_string().replace("storyline:", "");
+            let is_possible = !NOT_YET.contains(&name.as_str());
+            assert!(!is_possible || told.count() > 2, "{portal} {id}");
+        }
+    }
 }

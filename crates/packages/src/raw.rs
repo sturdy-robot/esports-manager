@@ -99,6 +99,10 @@ pub(crate) struct File<'a> {
     #[serde(borrow, default)]
     pub(crate) scenes: Things<'a>,
     #[serde(borrow, default)]
+    pub(crate) storylines: Things<'a>,
+    #[serde(borrow, default)]
+    pub(crate) excerpts: Things<'a>,
+    #[serde(borrow, default)]
     pub(crate) stories: Things<'a>,
 }
 

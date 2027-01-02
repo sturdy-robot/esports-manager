@@ -125,6 +125,24 @@ fn a_storyline_can_replace_another() {
     );
 }
 
+// spec: STRY-008
+#[test]
+fn a_title_leads_before_everything_else() {
+    let fell = TeamFact::LoserHadWon(count(6));
+    let all = [
+        (id("falls"), storyline(Size::Huge, &[fell], &[]), None),
+        (
+            id("title"),
+            storyline(Size::Historic, &[TeamFact::Final], &[]),
+            Some(told(9, None)),
+        ),
+    ];
+    assert_eq!(
+        chosen(&all, &[fell, TeamFact::Final], None, 1),
+        "title falls"
+    );
+}
+
 // spec: STRY-002
 #[test]
 fn a_run_comes_back_when_it_is_three_longer() {

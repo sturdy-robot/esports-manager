@@ -4,10 +4,12 @@
 
 //! What happened in the games of each match.
 
+use std::collections::BTreeMap;
+
 use app::{GameRecords, MatchId};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
-use domain::Mark;
+use domain::{Mark, TournamentId};
 use moba::{Attempt, BadCall, GameRecord, Lead, PlayerRecord, TeamRecord};
 
 use crate::SaveError;
@@ -18,6 +20,7 @@ use crate::schema::{matches, moba_game_players, moba_games, splits, stages};
 #[diesel(table_name = moba_games, check_for_backend(Sqlite))]
 struct GameRow {
     id: i32,
+    of_match: i32,
     minutes: i32,
     first_won: i32,
     first_lead: Option<i32>,
@@ -167,15 +170,58 @@ pub(crate) fn read(
         .order(moba_games::number)
         .select(GameRow::as_select())
         .load(connection)?;
-    let ids = games.iter().map(|game| game.id);
-    let players: Vec<PlayerRow> = moba_game_players::table
-        .filter(moba_game_players::game.eq_any(ids))
-        .order(moba_game_players::place)
-        .select(PlayerRow::as_select())
-        .load(connection)?;
+    let players = players_of(connection, &games)?;
     let name = of.to_string();
     let games = games.iter().map(|game| game.read(&players, &name));
     Ok(GameRecords::Moba(games.collect::<Result<_, _>>()?))
+}
+
+/// The games of every match of a tournament that was played in a season.
+pub(crate) fn of_season(
+    connection: &mut SqliteConnection,
+    tournament: &TournamentId,
+    season: u16,
+) -> Result<Vec<GameRecords>, SaveError> {
+    let of = tournament.to_string();
+    let played: Vec<i32> = matches::table
+        .inner_join(stages::table.inner_join(splits::table))
+        .filter(splits::tournament.eq(&of))
+        .filter(matches::season.eq(i32::from(season)))
+        .select(matches::id)
+        .load(connection)?;
+    let games: Vec<GameRow> = moba_games::table
+        .filter(moba_games::of_match.eq_any(played))
+        .order((moba_games::of_match, moba_games::number))
+        .select(GameRow::as_select())
+        .load(connection)?;
+    let players = players_of(connection, &games)?;
+    let of_game: BTreeMap<i32, &[PlayerRow]> = players
+        .chunk_by(|one, next| one.game == next.game)
+        .filter_map(|own| Some((own.first()?.game, own)))
+        .collect();
+    games
+        .chunk_by(|one, next| one.of_match == next.of_match)
+        .map(|games| {
+            let games = games.iter().map(|game| {
+                let players = of_game.get(&game.id).copied().unwrap_or_default();
+                game.read(players, &of)
+            });
+            Ok(GameRecords::Moba(games.collect::<Result<_, _>>()?))
+        })
+        .collect()
+}
+
+/// Everyone who played in these games, game by game.
+fn players_of(
+    connection: &mut SqliteConnection,
+    games: &[GameRow],
+) -> Result<Vec<PlayerRow>, SaveError> {
+    let ids = games.iter().map(|game| game.id);
+    Ok(moba_game_players::table
+        .filter(moba_game_players::game.eq_any(ids))
+        .order((moba_game_players::game, moba_game_players::place))
+        .select(PlayerRow::as_select())
+        .load(connection)?)
 }
 
 fn row_of(connection: &mut SqliteConnection, of: &MatchId) -> Result<Option<i32>, SaveError> {

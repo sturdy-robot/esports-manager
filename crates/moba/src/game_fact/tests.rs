@@ -119,6 +119,25 @@ fn a_game_can_be_quick_long_bloody_or_quiet() {
     assert_eq!(with(30, 9), ["Quiet"]);
 }
 
+#[test]
+fn one_bloody_or_quiet_game_of_several_is_enough() {
+    let of = |minutes, kills| {
+        let mut one = game();
+        one.minutes = minutes;
+        one.teams.0.players[0].kills = kills;
+        one.teams.1.players[0].kills = 0;
+        one
+    };
+    // The longer game has more kills, and only the other one is bloody.
+    let bloody = [of(45, 40), of(25, 30)];
+    assert!(games(&bloody).has(GameFact::Bloody, None));
+    let minutes = Gap::plain("minutes");
+    let told = games(&bloody).tell(minutes, &[GameFact::Bloody], None);
+    assert_eq!(told, Some(Figure::Number(25)));
+    let quiet = [of(20, 8), of(40, 10)];
+    assert!(games(&quiet).has(GameFact::Quiet, None));
+}
+
 const BAD_CALL: BadCall = BadCall {
     minute: 27,
     attempt: Attempt::Objective,
@@ -151,10 +170,10 @@ fn a_bad_call_is_the_losers() {
 }
 
 /// A game with these marks for the three players of the losing team.
-fn marks(has_first_won: bool, marks: [Mark; 3]) -> GameRecord {
+fn marks<const N: usize>(has_first_won: bool, marks: [Mark; N]) -> GameRecord {
     let mut one = game();
     one.has_first_won = has_first_won;
-    let players = ["x", "y", "z"].into_iter().zip(marks);
+    let players = ["x", "y", "z", "w"].into_iter().zip(marks);
     one.teams.1.players = players
         .map(|(name, mark)| line(name, (4, 1, 1), mark))
         .collect();
@@ -172,8 +191,26 @@ fn a_team_tilts_when_most_of_it_gets_worse() {
     // One of three isn't most of them.
     let half = marks(true, [Bad, Good, Good]);
     assert!(!tilts(&[won.clone(), lost.clone(), half]));
-    // The team recovered from a bad game before its last win.
-    assert!(!tilts(&[lost.clone(), won.clone(), lost_again.clone()]));
+    // Neither is two of four.
+    let four = [
+        marks(false, [Awesome, Awesome, Good, Good]),
+        marks(true, [Good; 4]),
+        marks(true, [Bad, Bad, Good, Good]),
+    ];
+    assert!(!tilts(&four));
+    // It won the first game and led again, and then it fell.
+    let led_again = [&won, &lost_again, &won, &lost, &lost_again].map(Clone::clone);
+    assert!(tilts(&led_again));
+    // It was never ahead, or it didn't start well.
+    let level = [&lost, &won, &lost, &lost_again].map(Clone::clone);
+    assert!(!tilts(&level));
+    let late = [&lost, &won, &won, &lost, &lost_again].map(Clone::clone);
+    assert!(!tilts(&late));
+    // In a best of seven, it can be level again after its last win.
+    let level_again = [&won, &lost, &lost, &won, &lost, &lost_again].map(Clone::clone);
+    assert!(!tilts(&level_again));
+    let three_won = [&won, &lost, &won, &lost, &won, &lost, &lost_again].map(Clone::clone);
+    assert!(tilts(&three_won));
     // It never won, or the match was too short.
     assert!(!tilts(&[lost, lost_again.clone()]));
     assert!(!tilts(&[won, lost_again]));

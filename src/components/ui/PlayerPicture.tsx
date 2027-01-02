@@ -7,7 +7,13 @@ import { pickFor } from "../../lib/pick";
 import { Portrait } from "./Portrait";
 import { HAIR, Silhouette } from "./Silhouette";
 
-const SIZES = { row: "size-7", list: "size-9", message: "size-14", card: "size-22" } as const;
+const SIZES = {
+  text: "size-5",
+  row: "size-7",
+  list: "size-9",
+  message: "size-14",
+  card: "size-22",
+} as const;
 
 /** What shows a player's picture, apart from its size. */
 export interface Pictured {

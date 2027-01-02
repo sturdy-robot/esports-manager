@@ -92,7 +92,7 @@ export function answerArticle(
         { tournament: CUP },
         { text: "." },
       ],
-      [{ text: "They meet again next month." }],
+      [{ player: { id: "player:pavio", nickname: "Pavio" } }, { text: " finished 9/2/5." }],
     ],
     more: more.slice(0, 3),
   };

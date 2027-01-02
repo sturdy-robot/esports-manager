@@ -45,7 +45,7 @@ mod world;
 pub use about::{About, about};
 pub use articles::{
     ArticleCard, ArticleList, ArticlePage, ArticlePlayer, ArticleResult, ArticleSide, NewsArchive,
-    PortalSummary, Word, article, articles,
+    PortalSummary, Word, article, article_pictures, articles,
 };
 pub use bracket::{
     BracketFact, BracketMatchView, BracketOutcome, BracketSide, BracketSource, BracketView,

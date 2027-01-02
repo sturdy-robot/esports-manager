@@ -7,6 +7,7 @@
         "portal:bode": (
             name: "Bode Esports",
             logo: "news/portals/bode.svg",
+            region: "region:brazil",
             writes: [Transfers, Rumours],
         ),
         "portal:comma": (
@@ -22,11 +23,13 @@
         "portal:menos": (
             name: "Menos Esports",
             logo: "news/portals/menos.svg",
+            region: "region:brazil",
             writes: [Results],
         ),
         "portal:moita": (
             name: "Diário da Moita",
             logo: "news/portals/moita.svg",
+            region: "region:brazil",
             writes: [Satire],
         ),
     },
