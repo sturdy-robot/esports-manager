@@ -135,7 +135,7 @@ fn a_save_keeps_talks_and_how_they_end() {
         (Some(Approach::DemandMore), Outcome::Bad),
         (None, Outcome::Ignored),
     ];
-    let topics = [Topic::LosingStreak, Topic::SurpriseWin];
+    let topics = Topic::ALL;
     for ((number, (approach, outcome)), topic) in (1..).zip(endings).zip(topics.iter().cycle()) {
         let asked = Step {
             asked: Some(talk(*topic)),

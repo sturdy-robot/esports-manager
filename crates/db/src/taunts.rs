@@ -4,15 +4,15 @@
 
 //! Who provoked a rival before which match.
 
-use app::AboutTaunt;
+use app::{AboutTaunt, Action, KeptTaunt, Response};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
-use domain::{Date, Reaction};
+use domain::{Date, Reaction, Stand};
 
 use crate::SaveError;
 use crate::games::row_of;
 use crate::news_rows::named;
-use crate::rows::id;
+use crate::rows::{bad, id};
 use crate::schema::{articles, taunts};
 use crate::tournament_read::match_at;
 use crate::tournament_rows::date;
@@ -47,6 +47,74 @@ impl TauntRow {
             is_talker_second: self.talker_second,
             reaction: named(Reaction::ALL, reaction_text, reaction)?,
         })
+    }
+}
+
+/// What a coach did about it.
+#[derive(Queryable, Selectable, AsChangeset)]
+#[diesel(table_name = taunts, check_for_backend(Sqlite))]
+struct ResponseRow {
+    response: Option<String>,
+    responded: Option<String>,
+    talk: Option<i32>,
+}
+
+impl ResponseRow {
+    fn new(Response { day, action }: Response) -> Result<Self, SaveError> {
+        let (text, talk) = match action {
+            Action::Talk(number) => {
+                let number =
+                    i32::try_from(number).map_err(|_| bad(&number, "talk", "a provocation"))?;
+                (TALK, Some(number))
+            }
+            Action::Stand(stand) => (stand_text(stand), None),
+        };
+        Ok(Self {
+            response: Some(text.to_owned()),
+            responded: Some(day.to_string()),
+            talk,
+        })
+    }
+
+    fn read(&self, of: &str) -> Result<Option<Response>, SaveError> {
+        let (Some(response), Some(responded)) = (&self.response, &self.responded) else {
+            return Ok(None);
+        };
+        let action = if let Some(talk) = self.talk {
+            Action::Talk(u32::try_from(talk).map_err(|_| bad(&talk, "talk", of))?)
+        } else {
+            let stand = (response.as_str(), "response", of);
+            Action::Stand(named(Stand::ALL, stand_text, stand)?)
+        };
+        Ok(Some(Response {
+            day: date(responded, of)?,
+            action,
+        }))
+    }
+}
+
+/// Keeps what the coach did about the provocation in an article. They can't do two
+/// things about it.
+pub(crate) fn respond(
+    connection: &mut SqliteConnection,
+    article: u32,
+    response: Response,
+) -> Result<(), SaveError> {
+    let of = format!("article {article}");
+    let article = i32::try_from(article).map_err(|_| bad(&article, "number", &of))?;
+    let taunt = articles::table
+        .find(article)
+        .select(articles::taunt.assume_not_null());
+    let open = taunts::table
+        .filter(taunts::id.eq_any(taunt))
+        .filter(taunts::response.is_null());
+    let kept = diesel::update(open)
+        .set(ResponseRow::new(response)?)
+        .execute(connection)?;
+    if kept == 1 {
+        Ok(())
+    } else {
+        Err(diesel::result::Error::NotFound.into())
     }
 }
 
@@ -90,23 +158,42 @@ pub(crate) fn one(
     row.read(connection, of)
 }
 
-/// Everyone who did it since this day, and when.
+/// Every one since this day, and what the coach did about it.
 pub(crate) fn since(
     connection: &mut SqliteConnection,
     day: Date,
-) -> Result<Vec<(Date, AboutTaunt)>, SaveError> {
-    let rows: Vec<(i32, String, TauntRow)> = articles::table
+) -> Result<Vec<KeptTaunt>, SaveError> {
+    let rows: Vec<(i32, String, TauntRow, ResponseRow)> = articles::table
         .inner_join(taunts::table)
         .filter(articles::day.ge(day.to_string()))
         .order(articles::number)
-        .select((articles::number, articles::day, TauntRow::as_select()))
+        .select((
+            articles::number,
+            articles::day,
+            TauntRow::as_select(),
+            ResponseRow::as_select(),
+        ))
         .load(connection)?;
     rows.iter()
-        .map(|(number, day, row)| {
+        .map(|(number, day, row, response)| {
             let of = format!("article {number}");
-            Ok((date(day, &of)?, row.read(connection, &of)?))
+            Ok(KeptTaunt {
+                article: u32::try_from(*number).map_err(|_| bad(number, "number", &of))?,
+                day: date(day, &of)?,
+                about: row.read(connection, &of)?,
+                response: response.read(&of)?,
+            })
         })
         .collect()
+}
+
+const TALK: &str = "talk";
+
+const fn stand_text(stand: Stand) -> &'static str {
+    match stand {
+        Stand::Back => "back",
+        Stand::ToneDown => "tone_down",
+    }
 }
 
 const fn reaction_text(reaction: Reaction) -> &'static str {

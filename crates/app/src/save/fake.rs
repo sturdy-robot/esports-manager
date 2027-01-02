@@ -13,7 +13,7 @@ use domain::{
 
 use super::{BrokenSave, KeptMatch, KeptTournament, Now, Save};
 use crate::{
-    AboutTaunt, DueMatch, GameRecords, GenreContent, Image, KeptArticle, KeptTalk, MatchId, News,
+    DueMatch, GameRecords, GenreContent, Image, KeptArticle, KeptTalk, KeptTaunt, MatchId, News,
     NewsChoices, Svg,
 };
 
@@ -61,7 +61,7 @@ pub(crate) struct OneTeam {
     /// What nobody has played yet. None, until a test adds some.
     pub(crate) due: Vec<DueMatch>,
     /// Who provoked whom. The oldest comes first.
-    pub(crate) taunts: Vec<(Date, AboutTaunt)>,
+    pub(crate) taunts: Vec<KeptTaunt>,
     /// Nothing, until a test adds some.
     pub(crate) news: NewsChoices,
     /// What the news is made of, and what it wrote. The oldest comes first.
@@ -213,8 +213,8 @@ impl Save for OneTeam {
         Ok(own.map(|game| game.date).min())
     }
 
-    fn taunts(&mut self, since: Date) -> Result<Vec<(Date, AboutTaunt)>, BrokenSave> {
-        let recent = self.taunts.iter().filter(|(day, _)| *day >= since);
+    fn taunts(&mut self, since: Date) -> Result<Vec<KeptTaunt>, BrokenSave> {
+        let recent = self.taunts.iter().filter(|one| one.day >= since);
         Ok(recent.cloned().collect())
     }
 
@@ -304,7 +304,7 @@ impl Save for Broken {
     fn next_match_day(&mut self, _: &TeamId) -> Result<Option<Date>, BrokenSave> {
         Err(broken())
     }
-    fn taunts(&mut self, _: Date) -> Result<Vec<(Date, AboutTaunt)>, BrokenSave> {
+    fn taunts(&mut self, _: Date) -> Result<Vec<KeptTaunt>, BrokenSave> {
         Err(broken())
     }
 

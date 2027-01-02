@@ -4,7 +4,7 @@
 
 //! The commands of the news page.
 
-use app::{ArticleList, ArticlePage, BrokenSave, Pictures};
+use app::{Approach, ArticleList, ArticlePage, BrokenSave, NotMoved, Pictures, Stand};
 use db::Saves;
 use tauri::State;
 
@@ -50,6 +50,35 @@ pub(crate) fn get_article_pictures(
     number: u32,
 ) -> Result<Option<Pictures>, BrokenSave> {
     saves.ask(|save| app::article_pictures(save, number))
+}
+
+/// Talks to the user's player whom a rival provoked in this article. It counts once.
+#[tauri::command(async)]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn talk_about_article(
+    saves: State<'_, Saves>,
+    number: u32,
+    approach: Approach,
+) -> Result<(), NotMoved> {
+    app::talk_about(saves.inner(), number, approach.into())
+}
+
+/// Tells the user's player who provoked a rival in this article what the user thinks
+/// of it. It counts once.
+#[tauri::command(async)]
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "Tauri passes its state by value"
+)]
+pub(crate) fn stand_by_player(
+    saves: State<'_, Saves>,
+    number: u32,
+    stand: Stand,
+) -> Result<(), NotMoved> {
+    app::stand_by(saves.inner(), number, stand.into())
 }
 
 #[cfg(test)]

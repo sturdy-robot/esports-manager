@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Chance, Date, Morale, Outcome, PlayerId, Reaction, Trust};
+use domain::{Chance, Date, Morale, Outcome, PlayerId, Reaction, Stand, Trust};
 use moba::LineUp;
 use rand::Rng;
 
@@ -104,6 +104,12 @@ impl Feelings {
         random: &mut impl Rng,
     ) {
         let after = |morale| reaction.morale(morale, random);
+        self.morale.change(player, after);
+    }
+
+    /// What it changes when the coach says what they think of a provocation.
+    pub(crate) fn after_stand(&mut self, player: &PlayerId, stand: Stand, random: &mut impl Rng) {
+        let after = |morale| stand.morale(morale, random);
         self.morale.change(player, after);
     }
 

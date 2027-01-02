@@ -24,12 +24,16 @@ macro_rules! word {
 }
 
 word! {
-    /// What a player wants to talk about.
+    /// What a talk is about.
     Topic {
         /// The team keeps losing.
         LosingStreak,
         /// The team beat a much better one.
         SurpriseWin,
+        /// A rival provoked the player.
+        Provoked,
+        /// The same, and it hurt them.
+        HurtByRival,
     }
 }
 
@@ -60,6 +64,28 @@ word! {
         Bad,
         /// The user never answered.
         Ignored,
+    }
+}
+
+word! {
+    /// How a player takes it when a rival provokes them.
+    Reaction {
+        /// They want to win even more.
+        Motivated,
+        /// They don't care.
+        Unmoved,
+        /// It hurts them.
+        Hurt,
+    }
+}
+
+word! {
+    /// What the user thinks of a player who provoked a rival.
+    Stand {
+        /// That they are right.
+        Back,
+        /// That they have to stop for a while.
+        ToneDown,
     }
 }
 
@@ -106,6 +132,15 @@ word! {
         TeamPlayer,
         /// Likes being alone.
         Reserved,
+    }
+}
+
+impl From<Stand> for domain::Stand {
+    fn from(stand: Stand) -> Self {
+        match stand {
+            Stand::Back => Self::Back,
+            Stand::ToneDown => Self::ToneDown,
+        }
     }
 }
 

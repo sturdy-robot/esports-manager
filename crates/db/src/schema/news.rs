@@ -133,6 +133,9 @@ diesel::table! {
         about_team -> Bool,
         talker_second -> Bool,
         reaction -> Text,
+        response -> Nullable<Text>,
+        responded -> Nullable<Text>,
+        talk -> Nullable<Integer>,
     }
 }
 

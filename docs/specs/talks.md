@@ -46,6 +46,13 @@ How the user talks to players and what comes of it. Two Openfoot Manager bugs sh
 
 - The user can delegate a 1on1 to the assistant. The player then trusts the assistant more, not the user.
 
+### Talks that the user starts
+
+- **The first one is about a provocation.** When a rival [provokes](press.md#how-the-target-reacts) a player of the user's team, the user can start a 1on1 below the article, once, until the match.
+- Encouraging works better than usual in it. Demanding more works worse if the provocation hurt the player.
+- It is over at once. The inbox keeps it with the other talks.
+- The other topics that the user can pick come later.
+
 ### Team talks
 
 - The user can talk to the whole team once after every game of a match.

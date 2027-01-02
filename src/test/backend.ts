@@ -20,7 +20,9 @@ import type {
   SettingsAtStart,
   Squad,
   SquadPlayer,
+  Stand,
 } from "../bindings";
+import { AsideStandIn } from "./asides";
 import { InboxStandIn } from "./inbox";
 import { answerArticle, answerArticles } from "./news";
 import { OFFER } from "./offer";
@@ -57,6 +59,7 @@ const wanted = (what: string) => new URLSearchParams(window.location.search).get
 
 const time = new TimeStandIn(wanted("day"), wanted("move"));
 const inbox = new InboxStandIn(wanted("inbox"));
+const asides = new AsideStandIn(wanted("aside"));
 
 function answerCareer(): Career | null {
   switch (wanted("career")) {
@@ -209,6 +212,27 @@ function answerSaves(command: string, args: unknown): unknown {
   }
 }
 
+function answerNews(command: string, args: unknown): unknown {
+  switch (command) {
+    case "get_articles":
+      return answerArticles(wanted("news"), args as { language: string; most: number });
+    case "get_article": {
+      const article = args as { language: string; number: number };
+      return answerArticle(wanted("news"), article, asides.of(article.number));
+    }
+    case "talk_about_article": {
+      const { number, approach } = args as { number: number; approach: Approach };
+      return asides.talk(number, approach);
+    }
+    case "stand_by_player": {
+      const { number, stand } = args as { number: number; stand: Stand };
+      return asides.stand(number, stand);
+    }
+    default:
+      return answerSaves(command, args);
+  }
+}
+
 function answerNextMatch() {
   switch (wanted("matches")) {
     case "broken":
@@ -260,10 +284,6 @@ export function answerCommands(): void {
         return answerMatchesToday();
       case "get_inbox":
         return inbox.list();
-      case "get_articles":
-        return answerArticles(wanted("news"), args as { language: string; most: number });
-      case "get_article":
-        return answerArticle(wanted("news"), args as { language: string; number: number });
       case "answer_message": {
         const { number, approach } = args as { number: number; approach: Approach };
         return inbox.answer(number, approach);
@@ -289,7 +309,7 @@ export function answerCommands(): void {
           args as { id: string; split: string | null },
         );
       default:
-        return answerSaves(command, args);
+        return answerNews(command, args);
     }
   });
 }

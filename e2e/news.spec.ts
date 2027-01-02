@@ -20,6 +20,8 @@ const PAGES = [
   ["the news", "/#/news", "News"],
   ["an article about a match", "/#/news/19", "Capivaras win match 19"],
   ["trash talk", "/#/news/11", /^Brasa calls out Pavio/],
+  ["trash talk by our own player", "/#/news/13", "Capivaras win match 13"],
+  ["a talk that has to wait", "/?aside=tired#/news/11", /^Brasa calls out Pavio/],
   ["a satirical article", "/#/news/20", /^Bush number 20/],
   ["news before the first match", "/?news=none#/news", "News"],
   ["news that can't open", "/?news=broken#/news", "News"],
@@ -100,6 +102,65 @@ test("trash talk shows both players", async ({ page }) => {
   await expect(small.locator("img").first()).toBeVisible();
 });
 
+const aside = (page: Page, name: RegExp) => main(page).getByRole("region", { name });
+
+// spec: PRES-018
+test("the user talks to a player whom a rival provoked", async ({ page }) => {
+  await page.goto("/#/news/11");
+  const card = aside(page, /Pavio.* has read this/);
+  await expect(card).toContainText("only gave me more reason to win");
+  await expect(card).toContainText(/More motivated for .*Saturday/);
+  await expect(card.locator("img")).toBeVisible();
+  await card.getByRole("button", { name: /Talk to .*Pavio/ }).click();
+  await expect(card.getByText(/How do you talk to .*Pavio/)).toBeFocused();
+  await expectAccessible(page);
+  await expectNothingClipped(page);
+  await card.getByRole("button", { name: "Encourage" }).click();
+  await expect(card.getByText("You encouraged")).toBeFocused();
+  await expect(card).toContainText("Hearing you say you believe in my level");
+  await expect(card).toContainText(/Pavio.* feels heard/);
+  await expect(card.getByRole("button")).toHaveCount(0);
+  await expectAccessible(page);
+});
+
+test("a third talk has to wait until tomorrow", async ({ page }) => {
+  await page.goto("/?aside=tired#/news/11");
+  const talk = main(page).getByRole("button", { name: /Talk to .*Pavio/ });
+  await expect(talk).toHaveAccessibleDescription(/You can talk again tomorrow/);
+  await talk.click({ force: true });
+  await expect(main(page).getByRole("button", { name: "Encourage" })).toHaveCount(0);
+});
+
+test("a talk that isn't kept can be tried again", async ({ page }) => {
+  await page.goto("/?aside=unsaved#/news/11");
+  const card = aside(page, /Pavio.* has read this/);
+  await card.getByRole("button", { name: /Talk to .*Pavio/ }).click();
+  await card.getByRole("button", { name: "Listen" }).click();
+  await expect(card.getByRole("alert")).toContainText("couldn't save your answer");
+  await card.getByRole("button", { name: "Try again" }).click();
+  await expect(card).toContainText("You listened");
+});
+
+test("a whole team reads what a rival said", async ({ page }) => {
+  await page.goto("/#/news/15");
+  const card = aside(page, /Your team has read this/);
+  await expect(card).toContainText(/Everyone is more motivated for .*Saturday/);
+  await expect(card.getByRole("button")).toHaveCount(0);
+});
+
+// spec: PRES-013
+test("the user asks their own player to tone it down", async ({ page }) => {
+  await page.goto("/#/news/13");
+  const card = aside(page, /Pavio.* provoked .*Boitatá/);
+  await expect(card).toContainText(/Boitatá.* will want revenge on .*Saturday/);
+  await expect(card).toContainText(/won't provoke anyone for .*28.* days/);
+  await expect(card.getByRole("button", { name: /Back .*Pavio/ })).toBeVisible();
+  await card.getByRole("button", { name: "Ask to tone it down" }).click();
+  await expect(card.getByText(/You asked .*Pavio.* to tone it down/)).toBeFocused();
+  await expect(card).toContainText("I still think it wasn't that bad");
+  await expect(card.getByRole("button")).toHaveCount(0);
+});
+
 // spec: NEWS-015
 test("an article follows the language", async ({ page }) => {
   await page.goto("/#/news/19");
@@ -141,6 +202,9 @@ const ADDRESSES = [
   "#/news",
   "#/news/19",
   "#/news/11",
+  "#/news/13",
+  "#/news/15",
+  "?aside=tired#/news/11",
   "?news=none#/news",
   "?news=broken#/news",
   "#/more",
@@ -151,7 +215,8 @@ test("translates everything and fits longer text", async ({ page }) => {
     await openIn(page, "Pseudo", address);
     await expectNothingClipped(page);
   }
-  for (const address of ADDRESSES.slice(3)) {
+  // An article has words of the world in every sentence.
+  for (const address of ADDRESSES.slice(6)) {
     await openIn(page, "Pseudo", address);
     await expectAllTranslated(page, WORLD);
   }

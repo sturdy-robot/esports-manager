@@ -10,13 +10,36 @@ use rand::{Rng, RngExt};
 use crate::variation::about;
 use crate::{Morale, Personality, Trait, Trust};
 
-/// What a player wants to talk about.
+/// How many talks the coach can start in one day.
+pub const TALKS_A_DAY: usize = 2;
+
+/// What a talk is about.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Topic {
     /// The team keeps losing.
     LosingStreak,
     /// The team beat a much better one.
     SurpriseWin,
+    /// A rival provoked the player. The coach starts this one.
+    Provoked,
+    /// The same, and it hurt them.
+    HurtByRival,
+}
+
+impl Topic {
+    /// Every one of them.
+    pub const ALL: [Self; 4] = [
+        Self::LosingStreak,
+        Self::SurpriseWin,
+        Self::Provoked,
+        Self::HurtByRival,
+    ];
+
+    /// Whether the coach starts the talk, and not the player.
+    #[must_use]
+    pub const fn is_up_to_coach(self) -> bool {
+        matches!(self, Self::Provoked | Self::HurtByRival)
+    }
 }
 
 /// How the coach talks to a player.
@@ -108,9 +131,11 @@ impl Approach {
     fn at_such_a_time(self, topic: Topic) -> i32 {
         match (topic, self) {
             (_, Self::Encourage) | (Topic::LosingStreak, Self::Listen) => 25,
-            (Topic::LosingStreak, Self::BeDirect)
-            | (Topic::SurpriseWin, Self::Listen | Self::DemandMore) => 0,
-            (Topic::SurpriseWin, Self::BeDirect) => -25,
+            (Topic::LosingStreak | Topic::HurtByRival, Self::BeDirect)
+            | (Topic::SurpriseWin, Self::Listen | Self::DemandMore)
+            | (Topic::HurtByRival, Self::Listen)
+            | (Topic::Provoked, _) => 0,
+            (Topic::SurpriseWin, Self::BeDirect) | (Topic::HurtByRival, Self::DemandMore) => -25,
             (Topic::LosingStreak, Self::DemandMore) => -50,
         }
     }
@@ -187,6 +212,8 @@ mod tests {
         let (good, cold) = (Outcome::Good, Outcome::Cold);
         assert_eq!(all(Topic::LosingStreak, someone), [good, good, good, cold]);
         assert_eq!(all(Topic::SurpriseWin, someone), [good, good, cold, good]);
+        assert_eq!(all(Topic::Provoked, someone), [good; 4]);
+        assert_eq!(all(Topic::HurtByRival, someone), [good, good, good, cold]);
     }
 
     // spec: TALK-008

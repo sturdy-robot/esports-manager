@@ -4,11 +4,12 @@
 
 //! Players who provoke a rival before a match.
 
+mod coach;
 mod league;
 mod motivation;
 mod rivals;
 
-use domain::{Date, PlayerId, Reaction, TeamId};
+use domain::{Date, PlayerId, Reaction, Stand, TeamId};
 
 use self::league::League;
 use crate::feelings::Feelings;
@@ -16,6 +17,8 @@ use crate::random::stream;
 use crate::results::DayResult;
 use crate::{Article, BrokenSave, MatchId, Save, newsroom};
 
+pub(crate) use self::coach::{OpenTaunt, Side, open_taunt, talks_left};
+pub use self::coach::{stand_by, talk_about};
 pub(crate) use self::motivation::Provoked;
 pub(crate) use self::rivals::Provocation;
 
@@ -35,6 +38,38 @@ pub struct AboutTaunt {
     pub is_talker_second: bool,
     /// How the rival took it. A whole team wants to win even more.
     pub reaction: Reaction,
+}
+
+/// A provocation in a save.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KeptTaunt {
+    /// The number of its article.
+    pub article: u32,
+    /// The day of the article.
+    pub day: Date,
+    /// Who provoked whom.
+    pub about: AboutTaunt,
+    /// What the coach did about it, if they did something.
+    pub response: Option<Response>,
+}
+
+/// What the coach did about a provocation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Response {
+    /// The day they did it.
+    pub day: Date,
+    /// What they did.
+    pub action: Action,
+}
+
+/// What a coach can do about a provocation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Action {
+    /// They talked to their player, who was the target. This is the number of the
+    /// talk.
+    Talk(u32),
+    /// They said what they think of it to their player, who did it.
+    Stand(Stand),
 }
 
 /// What players say about their rivals at the end of a day: at most one thing in

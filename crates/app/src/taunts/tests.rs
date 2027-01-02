@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+mod coach;
 mod motivation;
 mod record;
 mod rest;
@@ -22,8 +23,8 @@ use crate::test_world::career::id;
 use crate::test_world::played_cup::{self, Game, TEAMS};
 use crate::test_world::{content, key, knockout, league, player};
 use crate::{
-    Article, ArticleContent, DueMatch, KeptMatch, MatchId, NewsChoices, NewsFact, TauntArticle,
-    UsedExcerpt, Value, go_on,
+    Article, ArticleContent, DueMatch, KeptMatch, KeptTaunt, MatchId, NewsChoices, NewsFact,
+    TauntArticle, UsedExcerpt, Value, go_on,
 };
 
 const TODAY: &str = "2027-01-23";

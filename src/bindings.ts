@@ -60,6 +60,13 @@ export const commands = {
 	getArticle: (number: number, language: string, options?: InvokeOptions) => __TAURI_INVOKE<ArticlePage | null>("get_article", { number, language }, options),
 	/** The pictures of the players that an article can name. Nothing outside a career. */
 	getArticlePictures: (number: number, options?: InvokeOptions) => __TAURI_INVOKE<{ [key in string]: string } | null>("get_article_pictures", { number }, options),
+	/** Talks to the user's player whom a rival provoked in this article. It counts once. */
+	talkAboutArticle: (number: number, approach: Approach, options?: InvokeOptions) => __TAURI_INVOKE<null>("talk_about_article", { number, approach }, options),
+	/**
+	 * Tells the user's player who provoked a rival in this article what the user thinks
+	 * of it. It counts once.
+	 */
+	standByPlayer: (number: number, stand: Stand, options?: InvokeOptions) => __TAURI_INVOKE<null>("stand_by_player", { number, stand }, options),
 	/**
 	 * The newest articles in this language, such as `pt-BR`, at most this many.
 	 * Nothing outside a career.
@@ -172,6 +179,13 @@ export type Approach =
 /**  Asks for more. */
 "demand-more";
 
+/**  What an article means for the user's team. */
+export type ArticleAside = 
+/**  A rival provoked one of the user's players. */
+({ target: TargetAside }) & { talker?: never } | 
+/**  One of the user's players provoked a rival. */
+({ talker: TalkerAside }) & { target?: never };
+
 /**  What a list shows of an article. */
 export type ArticleCard = {
 	/**  Names it in this career. */
@@ -222,6 +236,11 @@ export type ArticlePage = {
 	card: ArticleCard,
 	/**  Its paragraphs. */
 	body: ArticleParagraph[],
+	/**
+	 *  What it means for the user's team, and what the user can do about it. It goes
+	 *  away after the match.
+	 */
+	aside?: ArticleAside | null,
 	/**  The newest articles of the same portal, without this one. */
 	more: ArticleCard[],
 };
@@ -965,6 +984,15 @@ export type Pronouns =
 /**  "They" in English. Other languages avoid words with a gender where they can. */
 "they";
 
+/**  How a player takes it when a rival provokes them. */
+export type Reaction = 
+/**  They want to win even more. */
+"motivated" | 
+/**  They don't care. */
+"unmoved" | 
+/**  It hurts them. */
+"hurt";
+
 /**  A region and its teams. */
 export type RegionOffer = {
 	/**  Its id, such as `region:brazil`. */
@@ -1169,6 +1197,13 @@ export type StageView = {
 	bracket?: BracketView | null,
 };
 
+/**  What the user thinks of a player who provoked a rival. */
+export type Stand = 
+/**  That they are right. */
+"back" | 
+/**  That they have to stop for a while. */
+"tone-down";
+
 /**  When a career begins. */
 export type Start = 
 /**  Just before the first match. */
@@ -1210,6 +1245,54 @@ export type TableLine = {
 	last: boolean[],
 };
 
+/**  The talk with someone who was provoked. */
+export type TalkAbout = 
+/**  The user can start it. */
+"ready" | 
+/**  The user can't start more talks today. */
+"none_left" | 
+/**  It is over. */
+{ over: {
+	/**  What the user did. */
+	approach: Approach,
+	/**  What came of it. */
+	outcome: Outcome,
+} };
+
+/**  What one of the user's players started. */
+export type TalkerAside = {
+	/**  The one who did it. */
+	player: ArticlePlayer,
+	/**  The team of the rival. */
+	rivals: TeamSummary,
+	/**  The day of the match. */
+	day: string,
+	/**  Whether the other team will want revenge. */
+	will_want_revenge: boolean,
+	/**  Which of the wordings the player uses, from 0 to 2. */
+	wording: number,
+	/**  For how many days they provoke nobody if the user asks them to tone it down. */
+	quiet_days: number,
+	/**  What the user told them, if they did. */
+	stand?: Stand | null,
+};
+
+/**  How one of the user's players took it. */
+export type TargetAside = {
+	/**  The one who was provoked. Nobody if it was about the whole team. */
+	player?: ArticlePlayer | null,
+	/**  The name of the rival who did it. */
+	rival: string,
+	/**  The day of the match. */
+	day: string,
+	/**  How they took it. */
+	reaction: Reaction,
+	/**  Which of the wordings the player uses, from 0 to 2. */
+	wording: number,
+	/**  Whether the user can talk to them about it. */
+	talk: TalkAbout,
+};
+
 /**  A team that needs a coach. */
 export type TeamOffer = {
 	/**  The team. */
@@ -1239,12 +1322,16 @@ export type ThemeChoice =
 /**  Always dark. */
 "dark";
 
-/**  What a player wants to talk about. */
+/**  What a talk is about. */
 export type Topic = 
 /**  The team keeps losing. */
 "losing-streak" | 
 /**  The team beat a much better one. */
-"surprise-win";
+"surprise-win" | 
+/**  A rival provoked the player. */
+"provoked" | 
+/**  The same, and it hurt them. */
+"hurt-by-rival";
 
 /**  One tournament in the list of all of them. */
 export type TournamentLine = {

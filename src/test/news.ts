@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import type { ArticleCard, ArticleList, ArticlePage, TeamSummary } from "../bindings";
+import type { ArticleAside, ArticleCard, ArticleList, ArticlePage, TeamSummary } from "../bindings";
+import { TAUNT } from "./asides";
 
 const scene = (shape: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400"><rect width="800" height="400" fill="#16191d"/>${shape}</svg>`;
@@ -25,9 +26,6 @@ const CUP = { id: "tournament:cup", name: "Cup", full_name: null, logo: LOGO };
 
 const PAVIO = { id: "player:pavio", nickname: "Pavio" };
 const BRASA = { id: "player:brasa", nickname: "Brasa" };
-
-/** The article in which Brasa provokes Pavio. */
-const TAUNT = 11;
 
 /** An even one is satire, which has no match. A higher number is newer. */
 function card(number: number, language: string): ArticleCard {
@@ -100,6 +98,7 @@ export function answerArticles(
 export function answerArticle(
   wanted: string | null,
   { language, number }: { readonly language: string; readonly number: number },
+  aside: ArticleAside | null,
 ): ArticlePage | null {
   if (wanted === "broken") {
     throw new Error("the news is broken");
@@ -112,6 +111,7 @@ export function answerArticle(
   const more = newest(language).filter((other) => isSame(other) && other.number !== number);
   return {
     card: card(number, language),
+    aside,
     body: [
       {
         words: [

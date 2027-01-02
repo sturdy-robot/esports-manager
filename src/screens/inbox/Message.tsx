@@ -4,7 +4,7 @@
 
 import { useLocalization } from "@fluent/react";
 import { type ReactNode, useEffect } from "react";
-import type { Message as MessageData, MessageEnding } from "../../bindings";
+import type { Message as MessageData, MessageEnding, Topic } from "../../bindings";
 import { AnswerGroup } from "../../components/inbox/AnswerGroup";
 import { Known } from "../../components/inbox/Known";
 import { Button } from "../../components/ui/Button";
@@ -117,13 +117,22 @@ interface AnsweredProps {
   readonly others: readonly MessageData[];
 }
 
-function Answered({ message: { player }, ending, others }: AnsweredProps) {
+/** Whether the user started the talk, below an article. */
+const isUpToUser = (topic: Topic) => topic === "provoked" || topic === "hurt-by-rival";
+
+function Answered({ message: { player, topic }, ending, others }: AnsweredProps) {
   const { l10n } = useLocalization();
   const { approach, outcome } = ending;
   const [next] = others;
   return (
     <>
-      {approach && <Words>{l10n.getString("message-reply", { approach, outcome })}</Words>}
+      {approach && (
+        <Words>
+          {isUpToUser(topic)
+            ? l10n.getString("provoked-reply", { approach, outcome })
+            : l10n.getString("message-reply", { approach, outcome })}
+        </Words>
+      )}
       <Known player={player} hasTrust={false} />
       <dl className="flex flex-wrap gap-x-8 gap-y-3 border-divider border-y py-3 *:min-w-min *:grow *:basis-0">
         <div>

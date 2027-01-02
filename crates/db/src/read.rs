@@ -5,8 +5,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use app::{
-    AboutTaunt, BrokenSave, CoachPicture, DueMatch, FIRST_SEASON, GameRecords, GenreContent, Image,
-    KeptMatch, KeptTalk, KeptTournament, MatchId, NewsChoices, Now, Save, Svg,
+    BrokenSave, CoachPicture, DueMatch, FIRST_SEASON, GameRecords, GenreContent, Image, KeptMatch,
+    KeptTalk, KeptTaunt, KeptTournament, MatchId, NewsChoices, Now, Save, Svg,
 };
 use diesel::prelude::*;
 use domain::{
@@ -122,7 +122,7 @@ impl Save for SaveFile {
         Ok(tournament_read::next_match_day(&mut self.connection, team)?)
     }
 
-    fn taunts(&mut self, since: Date) -> Result<Vec<(Date, AboutTaunt)>, BrokenSave> {
+    fn taunts(&mut self, since: Date) -> Result<Vec<KeptTaunt>, BrokenSave> {
         Ok(taunts::since(&mut self.connection, since)?)
     }
 

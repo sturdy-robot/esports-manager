@@ -5,7 +5,7 @@
 use super::*;
 
 /// Ana provoked Bia this many days ago.
-fn earlier(days: u8, talker: &str, rival: &str) -> (Date, AboutTaunt) {
+pub(super) fn earlier(days: u8, talker: &str, rival: &str) -> KeptTaunt {
     let team = |player: &str| {
         let team = if player == "ana" {
             "team:us"
@@ -22,7 +22,12 @@ fn earlier(days: u8, talker: &str, rival: &str) -> (Date, AboutTaunt) {
         is_talker_second: false,
         reaction: Reaction::Unmoved,
     };
-    (domain::days_before(today(), days), about)
+    KeptTaunt {
+        article: 1,
+        day: domain::days_before(today(), days),
+        about,
+        response: None,
+    }
 }
 
 // spec: PRES-009
@@ -51,10 +56,10 @@ fn nobody_does_it_again_too_soon() {
 fn two_players_have_one_article_before_their_match() {
     let answer = |about: fn(&mut AboutTaunt)| {
         let mut save = save(&[NEXT]);
-        let (day, mut one) = earlier(1, "bia", "ana");
-        one.next = id("cup", 1);
-        about(&mut one);
-        save.taunts = vec![(day, one)];
+        let mut one = earlier(1, "bia", "ana");
+        one.about.next = id("cup", 1);
+        about(&mut one.about);
+        save.taunts = vec![one];
         talkers(&nights(&mut save, &[]))
     };
     assert_eq!(answer(|_| ()), set(&[]));

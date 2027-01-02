@@ -18,7 +18,7 @@ use crate::exchange::copy;
 use crate::saves::{Open, career_of, file_name, files};
 use crate::schema::{career, stamp};
 use crate::{
-    SaveError, SaveFile, Saves, Stamp, articles, feelings, games, talks, tournament_write,
+    SaveError, SaveFile, Saves, Stamp, articles, feelings, games, talks, taunts, tournament_write,
 };
 
 /// How many automatic saves of a career remain.
@@ -113,6 +113,8 @@ impl SaveFile {
             trust,
             asked,
             endings,
+            held,
+            response,
             articles,
         } = step;
         self.connection.transaction(|connection| {
@@ -129,6 +131,12 @@ impl SaveFile {
             }
             if let Some(talk) = asked {
                 talks::add(connection, talk)?;
+            }
+            if let Some(held) = held {
+                talks::held(connection, held)?;
+            }
+            if let Some((article, response)) = response {
+                taunts::respond(connection, *article, *response)?;
             }
             for article in articles {
                 articles::add(connection, article)?;

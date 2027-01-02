@@ -14,7 +14,7 @@ const TWICE: [Game<'_>; 2] = [
 ];
 
 /// Ana provoked Bia, or Bia's whole team, before today's match.
-fn provoked(is_about_team: bool, reaction: Reaction) -> (Date, AboutTaunt) {
+fn provoked(is_about_team: bool, reaction: Reaction) -> KeptTaunt {
     let about = AboutTaunt {
         next: id("cup", 1),
         talker: (name("ana"), "team:us".parse().unwrap()),
@@ -23,11 +23,16 @@ fn provoked(is_about_team: bool, reaction: Reaction) -> (Date, AboutTaunt) {
         is_talker_second: true,
         reaction,
     };
-    (domain::days_before(today(), 2), about)
+    KeptTaunt {
+        article: 1,
+        day: domain::days_before(today(), 2),
+        about,
+        response: None,
+    }
 }
 
 /// How often Bia's team wins a game of the match on this day.
-fn chance(taunts: &[(Date, AboutTaunt)], day: &str) -> u32 {
+fn chance(taunts: &[KeptTaunt], day: &str) -> u32 {
     let mut save = save(&TWICE);
     save.taunts = taunts.to_vec();
     save.due.retain(|one| one.game.date == day.parse().unwrap());
@@ -63,10 +68,10 @@ fn motivation_does_not_add_up() {
 #[test]
 fn a_whole_team_can_be_motivated() {
     let of_rival = |is_about_team| {
-        let (day, mut about) = provoked(is_about_team, Reaction::Motivated);
+        let mut kept = provoked(is_about_team, Reaction::Motivated);
         // Someone else of Bia's team, who doesn't play today.
-        about.rival.0 = name("caio");
-        chance(&[(day, about)], TODAY)
+        kept.about.rival.0 = name("caio");
+        chance(&[kept], TODAY)
     };
     let usual = Chance::ALWAYS / 2;
     assert_eq!([false, true].map(of_rival), [usual, usual + 30]);

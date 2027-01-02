@@ -176,7 +176,7 @@ fn league(
     }))
 }
 
-fn article_player(id: &PlayerId, person: &Person) -> ArticlePlayer {
+pub(super) fn article_player(id: &PlayerId, person: &Person) -> ArticlePlayer {
     ArticlePlayer {
         id: id.to_string(),
         nickname: person.nickname.to_string(),

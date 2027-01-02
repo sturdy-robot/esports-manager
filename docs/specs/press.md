@@ -93,14 +93,16 @@ What people say in public: the press conference after the user's matches, quotes
 ### How the target reacts
 
 - A player who was provoked reacts by personality. Ambitious or hot-headed people get [motivation](#motivation). Calm people don't react. Everyone else has an equal chance of motivation, no reaction, or losing 4 morale.
-- **When it is about a player of the user's team,** the article shows how they reacted, and the user can talk to them. This 1on1 counts towards the day's [limit](talks.md#limits). The next press conference can ask about it.
-- **When a player of the user's team does it,** the team gains 0.5% of its fans, and the other team can get motivation. The user can back the player, which gives them 4 morale, or ask them to tone it down. Then the player loses 2 morale, and doesn't provoke anyone for 28 days.
+- **When it is about a player of the user's team,** a card below the article has a line from them and how they took it. The user can talk to them about it once. This [1on1](talks.md#talks-that-the-user-starts) counts towards the day's [limit](talks.md#limits). The next press conference can ask about it.
+- When it is about the user's whole team, the card says that everyone is more motivated. There is nobody in particular to talk to.
+- **When a player of the user's team does it,** the team gains 0.5% of its fans, and the other team can get motivation. The card says when the other team will want revenge. The user can back the player, which gives them 4 morale, or ask them to tone it down. Then the player loses 2 morale, and doesn't provoke anyone for 28 days. The user can do one of the two, once. Both numbers [vary a little](players.md#condition).
 
 ### Motivation
 
 - A motivated player plays with one more OVR point in the next match against the team that provoked them. It doesn't add up, and it ends with that match or the split.
 - Everyone in a team gets it when the whole team was the target, or when the user provoked them at a press conference.
 - The user sees who is motivated in their own team. For another team they see only that it "will want revenge".
+- **The card is there until the match is over.** Then nothing about it can change any more.
 
 ### The game remembers
 
@@ -133,7 +135,7 @@ The [design language](../design/README.md#press-and-trash-talk) has the pictures
 1. Quotes in articles, from what a game's record knows, and what a result leads to.
 2. Trash talk, in three parts:
    1. Who provokes whom before a match, with the article. Someone can already lose morale. Motivation does nothing yet.
-   2. Motivation, and what the user can do about it. The article then shows how the user's own player reacted.
+   2. Motivation, and what the user can do about it. The card below the article shows how the user's own player reacted.
    3. What the game remembers, and trash talk after a win.
 3. The press conference, with its effects on morale and motivation.
 4. Its effects on fans and the board, with [finance](finance.md) and the [board](board.md). Until then, no answer shows them.
@@ -242,6 +244,18 @@ The [design language](../design/README.md#press-and-trash-talk) has the pictures
 - **Given** an article with a quote
 - **When** the user opens it
 - **Then** the words before the quote have the person's name and role, and a screen reader announces a quote
+
+### PRES-018: Talking to a player who was provoked
+
+- **Given** an article in which a rival provokes a player of the user's team
+- **When** the user talks to the player about it, and tries to do it again
+- **Then** the talk changes morale and trust once, and the article shows what came of it
+
+### PRES-019: Too late after the match
+
+- **Given** an article about a provocation that the user did nothing about
+- **When** the match is over
+- **Then** the card below the article is gone, and the user can't talk about it, back the player or ask them to tone it down
 
 ## Open questions
 

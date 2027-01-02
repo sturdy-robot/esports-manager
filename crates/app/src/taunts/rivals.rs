@@ -5,13 +5,13 @@
 //! The two players of a provocation, and how they are chosen.
 
 use domain::{
-    Chance, Date, History, Meeting, Personality, PlayerId, Reaction, Rivalry, TARGET_REST,
-    TAUNT_REST, Taunt, TeamId, answers_taunt, days_before, taunt_weight,
+    Chance, Date, History, Meeting, Personality, PlayerId, QUIET_DAYS, Reaction, Rivalry, Stand,
+    TARGET_REST, TAUNT_DAYS, TAUNT_REST, Taunt, TeamId, answers_taunt, days_before, taunt_weight,
 };
 use rand::Rng;
 
-use super::AboutTaunt;
 use super::league::{Next, history};
+use super::{AboutTaunt, Action};
 use crate::random::weighted;
 use crate::{BrokenSave, DueMatch, GenreContent, Save};
 
@@ -110,16 +110,24 @@ pub(super) fn choose(
     today: Date,
     random: &mut impl Rng,
 ) -> Result<Option<Duel>, BrokenSave> {
-    let recent = save.taunts(days_before(today, TAUNT_REST - 1))?;
+    // The coach can ask for quiet until the match.
+    let recent = save.taunts(days_before(today, QUIET_DAYS + TAUNT_DAYS))?;
     all.retain(|duel| {
-        !recent.iter().any(|(day, one)| {
+        !recent.iter().any(|kept| {
+            let one = &kept.about;
+            let is_within = |day: Date, days| day > days_before(today, days);
             let is_target = one.rival.1 == duel.rival.team;
+            let is_same = one.talker.0 == duel.talker.player;
+            let has_to_be_quiet = kept.response.is_some_and(|response| {
+                response.action == Action::Stand(Stand::ToneDown)
+                    && is_within(response.day, QUIET_DAYS)
+            });
             let is_answer = one.next == duel.next.id
                 && one.talker.0 == duel.rival.player
                 && one.rival.0 == duel.talker.player;
             is_answer
-                || one.talker.0 == duel.talker.player
-                || (is_target && *day > days_before(today, TARGET_REST))
+                || (is_same && (has_to_be_quiet || is_within(kept.day, TAUNT_REST)))
+                || (is_target && is_within(kept.day, TARGET_REST))
         })
     });
     let weights: Vec<u64> = all.iter().map(|duel| duel.weight).collect();
