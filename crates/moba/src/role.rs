@@ -65,6 +65,27 @@ impl Role {
     }
 }
 
+/// What a text calls someone with one of the usual roles, for a man and for a
+/// woman. Any other role has only the name that its package gives.
+///
+/// A language that the game doesn't know gets the English words, which most fans
+/// use.
+#[must_use]
+pub fn role_words(role: &RoleId, language: &str) -> Option<[&'static str; 2]> {
+    let is_portuguese = language == "pt";
+    Some(match role.to_string().as_str() {
+        "role:top" => ["top laner"; 2],
+        "role:jungle" if is_portuguese => ["caçador", "caçadora"],
+        "role:jungle" => ["jungler"; 2],
+        "role:mid" => ["mid laner"; 2],
+        "role:bot" if is_portuguese => ["atirador", "atiradora"],
+        "role:bot" => ["bot laner"; 2],
+        "role:support" if is_portuguese => ["suporte"; 2],
+        "role:support" => ["support"; 2],
+        _ => return None,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use domain::{Name, Skill};
@@ -134,5 +155,18 @@ mod tests {
             })
             .is_some()
         );
+    }
+
+    #[test]
+    fn a_text_has_words_for_the_usual_roles() {
+        let words = |role: &str, language| super::role_words(&role.parse().unwrap(), language);
+        for role in ["top", "jungle", "mid", "bot", "support"] {
+            let role = format!("role:{role}");
+            assert!(words(&role, "en").is_some() && words(&role, "pt").is_some());
+            assert_eq!(words(&role, "ko"), words(&role, "en"));
+        }
+        assert_eq!(words("role:bot", "pt"), Some(["atirador", "atiradora"]));
+        assert_eq!(words("role:bot", "en"), Some(["bot laner"; 2]));
+        assert_eq!(words("role:coach", "pt"), None);
     }
 }

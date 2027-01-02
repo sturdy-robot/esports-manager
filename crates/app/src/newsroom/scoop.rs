@@ -10,13 +10,13 @@ use domain::{
     Gap, Match, Party, PlayerDay, PlayerId, PortalId, RegionId, RegionSide, Scoop, Score,
     Situation, TeamForm, TeamId,
 };
-use moba::{Figure, GameFact, GameRecord, Games, PlayerRecord};
+use moba::{Figure, GameFact, GameRecord, Games, PlayerRecord, role_words};
 
 use super::stage::StageToday;
 use super::{Value, Won, stars};
 use crate::news_fact::NewsFact;
 use crate::results::{DayResult, GameRecords};
-use crate::{BrokenSave, Save};
+use crate::{BrokenSave, GenreContent, Save};
 
 /// A longer run is never counted, because nobody has one.
 const LONGEST_RUN: u8 = u8::MAX;
@@ -28,6 +28,8 @@ pub(super) struct MatchScoop<'a> {
     /// Everyone who played. The best winner and the worst loser come first.
     players: Vec<PlayerId>,
     days: BTreeMap<PlayerId, PlayerDay>,
+    /// What everyone who played does in their team.
+    roles: BTreeMap<PlayerId, Value>,
     /// What the table and the calendar say about both teams, by the gap's name.
     values: BTreeMap<&'static str, Value>,
     winner: (&'a TeamId, RegionId),
@@ -86,12 +88,14 @@ impl<'a> MatchScoop<'a> {
             loser_won_last: run(&between, won.winner, false) > 0,
             stakes: stage.as_ref().map_or_default(StageToday::stakes),
         };
+        let roles = [roles(save, won.winner)?, roles(save, won.loser)?];
         let mut region = |team: &TeamId| Ok::<_, BrokenSave>(save.team(team)?.0.region);
         Ok(Self {
             situation,
             games,
             players,
             days,
+            roles: roles.into_iter().flatten().collect(),
             values,
             winner: (won.winner, region(won.winner)?),
             loser: (won.loser, region(won.loser)?),
@@ -138,6 +142,9 @@ impl<'a> MatchScoop<'a> {
         }
         if gap == Gap::PLAYER {
             return player.cloned().map(Value::Player);
+        }
+        if gap == Gap::ROLE {
+            return self.roles.get(player?).cloned();
         }
         if gap == Gap::PLAYER_TEAM {
             let team = match self.party_of(player?)? {
@@ -195,6 +202,20 @@ impl Scoop<NewsFact> for MatchScoop<'_> {
             (*region == self.loser.1).then_some(RegionSide::Lost)
         }
     }
+}
+
+/// The role of each player of a team, or its name if no text has words for it.
+fn roles(save: &mut dyn Save, team: &TeamId) -> Result<Vec<(PlayerId, Value)>, BrokenSave> {
+    let GenreContent::Moba(squad) = save.players_of(team)?;
+    let role = |(id, player): (&PlayerId, &moba::Player)| {
+        let value = if role_words(&player.role, "en").is_some() {
+            Value::Role(player.role.clone())
+        } else {
+            Value::Text(squad.roles.get(&player.role)?.name.to_string())
+        };
+        Some((id.clone(), value))
+    };
+    Ok(squad.players.iter().filter_map(role).collect())
 }
 
 /// How many matches in a row a team has won, or lost. The newest comes first.

@@ -61,7 +61,8 @@ pub enum Figure {
 
 impl GameFact {
     /// What a text about a player can name, whatever the fact is.
-    pub const OF_PLAYER: [Gap; 4] = [
+    pub const OF_PLAYER: [Gap; 5] = [
+        Gap::ROLE,
         Gap::plain("kda"),
         Gap::plain("kills"),
         Gap::plain("deaths"),

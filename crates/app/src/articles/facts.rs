@@ -8,6 +8,8 @@ use std::collections::BTreeMap;
 
 use domain::{Gap, Locale, Pronouns, TeamId, WordGender, WordGenders};
 
+use moba::{RoleId, role_words};
+
 use super::{ArticlePlayer, ArticleResult, ArticleSide, NO_COLOUR, NewsArchive, Word};
 use crate::{AboutMatch, BrokenSave, TeamSummary, TournamentSummary, Value};
 
@@ -16,6 +18,7 @@ pub(super) enum Filled {
     Team(TeamSummary, WordGenders),
     Tournament(TournamentSummary, WordGenders),
     Player(ArticlePlayer, Pronouns),
+    Role(RoleId, Pronouns),
     Number(u32),
     Place(u32),
     Text(String),
@@ -27,6 +30,12 @@ impl Filled {
             Self::Team(team, _) => Word::Team(team.clone()),
             Self::Tournament(tournament, _) => Word::Tournament(tournament.clone()),
             Self::Player(player, _) => Word::Player(player.clone()),
+            Self::Role(role, pronouns) => {
+                let words = role_words(role, language.language());
+                let [first, feminine] = words.unwrap_or_default();
+                let is_feminine = *pronouns == Pronouns::She;
+                Word::Text(if is_feminine { feminine } else { first }.to_owned())
+            }
             Self::Number(number) => Word::Text(grouped(*number, language)),
             Self::Place(place) => Word::Text(ordinal(*place, language)),
             Self::Text(text) => Word::Text(text.clone()),
@@ -38,8 +47,9 @@ impl Filled {
     pub(super) fn gender(&self, language: &Locale) -> WordGender {
         match self {
             Self::Team(_, genders) | Self::Tournament(_, genders) => genders.in_language(language),
-            Self::Player(_, Pronouns::She) => WordGender::Feminine,
+            Self::Player(_, Pronouns::She) | Self::Role(_, Pronouns::She) => WordGender::Feminine,
             Self::Player(_, Pronouns::He | Pronouns::They)
+            | Self::Role(_, Pronouns::He | Pronouns::They)
             | Self::Number(_)
             | Self::Place(_)
             | Self::Text(_) => WordGender::default(),
@@ -130,6 +140,12 @@ pub(super) fn values(
     save: &mut impl NewsArchive,
     values: &BTreeMap<String, Value>,
 ) -> Result<BTreeMap<String, Filled>, BrokenSave> {
+    let mut pronouns = Pronouns::default();
+    for value in values.values() {
+        if let Value::Player(id) = value {
+            pronouns = save.player(id)?.pronouns;
+        }
+    }
     let mut fill = |value: &Value| {
         Ok(match value {
             Value::Team(id) => {
@@ -144,6 +160,7 @@ pub(super) fn values(
                 };
                 Filled::Player(player, person.pronouns)
             }
+            Value::Role(role) => Filled::Role(role.clone(), pronouns),
             Value::Number(number) => Filled::Number(*number),
             Value::Place(place) => Filled::Place(*place),
             Value::Text(text) => Filled::Text(text.clone()),

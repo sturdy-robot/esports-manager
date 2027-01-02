@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 
 use domain::{
-    Candidate, Date, Draft, ExcerptId, Fit, NewsKind, Party, PlayerId, PortalId, RegionId,
+    Candidate, Date, Draft, ExcerptId, Fit, Gap, NewsKind, Party, PlayerId, PortalId, RegionId,
     Storyline, StorylineId, Subject, Tone, compose, satire, scene_for, who, worth_telling,
 };
 use rand::RngExt;
@@ -15,7 +15,8 @@ use rand_chacha::ChaCha8Rng;
 
 use super::scoop::{MatchScoop, is_in_article};
 use super::{
-    AboutMatch, Article, ArticleContent, MatchArticle, NewsChoices, UsedExcerpt, UsedStoryline, Won,
+    AboutMatch, Article, ArticleContent, MatchArticle, NewsChoices, UsedExcerpt, UsedStoryline,
+    Value, Won,
 };
 use crate::news_fact::NewsFact;
 use crate::random::stream;
@@ -139,8 +140,12 @@ impl Desk {
                 let value = scoop.value(*gap, facts, player.as_ref())?;
                 Some((gap.as_str().to_owned(), value))
             });
+            let about = player.clone().map(|player| {
+                let gap = Gap::PLAYER.as_str().to_owned();
+                (gap, Value::Player(player))
+            });
             Some(UsedExcerpt {
-                values: values.collect(),
+                values: values.chain(about).collect(),
                 pick: random.random(),
                 id,
             })

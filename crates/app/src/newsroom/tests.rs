@@ -18,7 +18,7 @@ use crate::results::{DayResult, GameRecords};
 use crate::save::fake::OneTeam;
 use crate::test_world::career::{career, id};
 use crate::test_world::played_cup::{self, Game, TEAMS};
-use crate::test_world::{key, knockout, league};
+use crate::test_world::{key, knockout, league, player};
 use crate::{DueMatch, NewsFact, go_on, play_match};
 
 const TODAY: &str = "2027-01-23";
@@ -561,6 +561,34 @@ fn a_paragraph_about_a_player_has_their_numbers() {
     assert_eq!(about("Pentakill"), of("player:bia", "team:us", "9/2/5", 9));
     assert_eq!(about("Worst"), of("player:caio", "team:weak", "1/2/5", 1));
     assert_eq!(about("IsStar"), None);
+}
+
+#[test]
+fn a_paragraph_can_name_the_role() {
+    let role = |role: &str| {
+        let mut save = save(&[]);
+        let mut bia = player("Bia", "2006-03-14", "team:us", 75);
+        bia.role = role.parse().unwrap();
+        save.content.players = [("player:bia".parse().unwrap(), bia)].into();
+        let named = save.content.roles.values().next().unwrap().clone();
+        save.content
+            .roles
+            .insert("role:coach".parse().unwrap(), named);
+        let subject = Subject::Facts(vec![fact("Best")]);
+        add(
+            &mut save.news,
+            "player",
+            rule(Place::Detail, subject),
+            &[Gap::ROLE],
+        );
+        let articles = written(&mut save, &[with_players()]);
+        let mut values = of_match(&articles[0]).excerpts[3].values.clone();
+        // The role follows how people refer to the player.
+        assert!(values.contains_key("player"));
+        values.remove("role").unwrap()
+    };
+    assert_eq!(role("role:bot"), Value::Role("role:bot".parse().unwrap()));
+    assert!(matches!(role("role:coach"), Value::Text(_)));
 }
 
 #[test]
