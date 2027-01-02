@@ -18,7 +18,7 @@ use crate::random::stream;
 use crate::results::DayResult;
 use crate::{Article, BrokenSave, MatchId, Save, newsroom};
 
-pub(crate) use self::coach::{OpenTaunt, Side, open_taunt, talks_left};
+pub(crate) use self::coach::{NextMeeting, OpenTaunt, Side, open_taunt, talks_left};
 pub use self::coach::{stand_by, talk_about};
 pub(crate) use self::league::finals_won;
 pub(crate) use self::motivation::Provoked;

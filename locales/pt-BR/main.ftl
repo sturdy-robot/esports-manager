@@ -1009,11 +1009,19 @@ provoked-line-after-defeat =
     }
 provoked-reaction-after-defeat =
     { $reaction ->
-        [motivated] Com mais motivação se os times se enfrentarem de novo neste split
+        [motivated]
+            { $split ->
+                [over] Com mais motivação, mas o split já acabou
+               *[on] Com mais motivação se os times se enfrentarem de novo neste split
+            }
         [unmoved] Nem se importou
        *[hurt] Perdeu um pouco de moral
     }
-provoked-team-after-defeat = Todo mundo tem mais motivação se os times se enfrentarem de novo neste split
+provoked-team-after-defeat =
+    { $split ->
+        [over] Todo mundo tem mais motivação, mas o split já acabou
+       *[on] Todo mundo tem mais motivação se os times se enfrentarem de novo neste split
+    }
 provoked-talk = Conversar com { $player }
 provoked-how = Como você conversa com { $player }?
 provoked-none-left = Você não pode começar mais conversas hoje. Amanhã dá para conversar de novo.
@@ -1082,7 +1090,11 @@ hurt-reply =
     }
 provoker-title = { $player } provocou { $team }
 provoker-revenge = { $team } vai querer dar o troco na partida de { DATETIME($day, weekday: "long") }
-provoker-revenge-after-win = { $team } vai querer dar o troco se os times se enfrentarem de novo neste split
+provoker-revenge-after-win =
+    { $split ->
+        [over] { $team } quer dar o troco, mas o split já acabou
+       *[on] { $team } vai querer dar o troco se os times se enfrentarem de novo neste split
+    }
 provoker-back = Apoiar { $player }
 provoker-tone-down = Pedir para maneirar
 provoker-quiet = Se você pedir isso, { $player } fica { $days } dias sem provocar ninguém.

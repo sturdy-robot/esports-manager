@@ -46,8 +46,8 @@ mod world;
 pub use about::{About, about};
 pub use articles::{
     ArticleAside, ArticleCard, ArticleFace, ArticleList, ArticlePage, ArticleParagraph,
-    ArticlePlayer, ArticleResult, ArticleRivals, ArticleSide, NewsArchive, PortalSummary,
-    TalkAbout, TalkerAside, TargetAside, Word, article, article_pictures, articles,
+    ArticlePlayer, ArticleResult, ArticleRivals, ArticleSide, NewsArchive, NextMeeting,
+    PortalSummary, TalkAbout, TalkerAside, TargetAside, Word, article, article_pictures, articles,
 };
 pub use bracket::{
     BracketFact, BracketMatchView, BracketOutcome, BracketSide, BracketSource, BracketView,

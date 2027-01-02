@@ -146,10 +146,19 @@ fn only_someone_who_did_better_talks() {
             assert_eq!(after(&[WON], marks, kept), []);
         }
     }
-    // Someone who wasn't in the match has no mark.
-    let (mut save, _) = evening(&[WON], (Mark::Good, Mark::Bad), Kept::InSave);
-    save.games.clear();
-    assert_eq!(nights(&mut save, &[]), []);
+    // Someone who wasn't in the match has no mark, and nobody did better than them.
+    for side in [0, 1] {
+        let (mut save, _) = evening(&[WON], (Mark::Good, Mark::Bad), Kept::InSave);
+        let GameRecords::Moba(games) = &mut save.games[0].1;
+        let teams = &mut games[0].teams;
+        let team = if side == 0 {
+            &mut teams.0
+        } else {
+            &mut teams.1
+        };
+        team.players.clear();
+        assert_eq!(nights(&mut save, &[]), []);
+    }
 }
 
 // spec: PRES-004

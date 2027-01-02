@@ -97,7 +97,9 @@ pub(super) fn duels(
         let (one, other) = (side(one, first)?, side(other, second)?);
         let duel = |talker: &Side, rival: &Side, history: History, is_talker_second| {
             let mark = |side: &Side| marks.get(&side.player);
-            let did_better = mark(talker) > mark(rival);
+            let did_better = mark(talker)
+                .zip(mark(rival))
+                .is_some_and(|(own, other)| own > other);
             if of.won.is_some() && !(of.has_won(&talker.team) && did_better) {
                 return None;
             }

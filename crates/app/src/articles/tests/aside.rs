@@ -8,8 +8,10 @@ use domain::{BestOf, Match, Moment, Topic, days_before, days_later};
 
 use super::taunts::{BOTH, with_taunt};
 use super::*;
-use crate::articles::TargetAside;
+use crate::articles::{NextMeeting, TargetAside};
 use crate::test_world::career::id;
+use crate::test_world::league;
+use crate::test_world::played_cup::{self, TEAMS};
 use crate::{
     Action, Approach, ArticleAside, DueMatch, Ending, KeptTalk, KeptTaunt, Outcome, Reaction,
     Response, Stand, Talk, TalkAbout,
@@ -79,7 +81,7 @@ fn an_article_shows_how_our_player_took_it() {
     let aside = target(&mut save);
     assert_eq!(aside.player.unwrap().nickname, "Bia");
     assert_eq!(aside.rival, "Ana");
-    assert_eq!(aside.day.as_deref(), Some("2027-01-25"));
+    assert_eq!(aside.next, NextMeeting::On("2027-01-25".to_owned()));
     assert_eq!((aside.reaction, aside.wording), (Reaction::Hurt, 1));
     assert_eq!(aside.talk, TalkAbout::Ready);
     save.talks = vec![talk(1), talk(2)];
@@ -109,7 +111,10 @@ fn a_whole_team_has_no_single_player() {
 fn after_a_win_nobody_knows_when_they_meet_again() {
     let mut save = save_with(|kept| kept.about.moment = Moment::AfterWin);
     save.due.clear();
-    assert_eq!(target(&mut save).day, None);
+    assert_eq!(target(&mut save).next, NextMeeting::NotThisSplit);
+    let next = [("2027-01-30", "team:weak", "team:strong", None)];
+    save.matches = played_cup::save(league(TEAMS, 2, 1), &next).matches;
+    assert_eq!(target(&mut save).next, NextMeeting::Perhaps);
 }
 
 // spec: PRES-013
@@ -134,7 +139,8 @@ fn an_article_shows_what_our_player_started() {
     let calm = talker(domain::Reaction::Unmoved, None);
     assert_eq!(calm.player.nickname, "Bia");
     assert_eq!(calm.rivals.id, "team:strong");
-    assert_eq!((calm.day.as_deref(), calm.wording), (Some("2027-01-25"), 1));
+    assert_eq!(calm.next, NextMeeting::On("2027-01-25".to_owned()));
+    assert_eq!(calm.wording, 1);
     assert_eq!((calm.will_want_revenge, calm.stand), (false, None));
     assert_eq!(calm.quiet_days, 28);
     let hot = talker(domain::Reaction::Motivated, Some(domain::Stand::ToneDown));

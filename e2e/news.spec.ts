@@ -177,6 +177,17 @@ test("after a win or a defeat, nobody knows when the teams meet again", async ({
   ).toBeVisible();
 });
 
+test("after the last match of a split, nobody waits for a rematch", async ({ page }) => {
+  await page.goto("/?aside=split-over#/news/11");
+  await expect(aside(page, /Pavio.* has read this/)).toContainText("the split is over");
+  await page.goto("/?aside=split-over#/news/15");
+  await expect(aside(page, /Your team has read this/)).toContainText("the split is over");
+  await page.goto("/?aside=split-over#/news/13");
+  await expect(aside(page, /Pavio.* provoked/)).toContainText(
+    "want revenge, but the split is over",
+  );
+});
+
 test("the user asks their own player to tone it down", async ({ page }) => {
   await page.goto("/#/news/13");
   const card = aside(page, /Pavio.* provoked .*Boitatá/);

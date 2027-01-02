@@ -131,6 +131,7 @@ impl<'a> League<'a> {
                 tournament: self.id.clone(),
                 split: split.clone(),
                 stage: one.stage.clone(),
+                // There is only one season so far.
                 season: FIRST_SEASON,
                 number: one.number,
             },

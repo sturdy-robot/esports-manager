@@ -65,7 +65,7 @@ What people say in public: the press conference after the user's matches, quotes
 
 - **It is only about the game.** Never about looks, body, family, country, gender, money, health or private life. Nobody threatens anyone.
 - It happens in the last three days before a match, or on the evening after a win. It is usually about the opponent in the same role. Nobody looks ahead to a match against a team on the day that the two met.
-- **After a win, only the winners do it.** They need a better mark for the match than the rival in the same role.
+- **After a win, only the winners do it.** They need a better mark for the match than the rival in the same role, and both have to have played.
 - **It is rare.** A league has about one a week, and about two during playoffs. A player does it at most once in 14 days, and nobody is the target twice in seven. Nobody else of their team is either. Two players provoke each other only once around the same match, so someone who was provoked before it and won doesn't start again after it. Before a match and after a win count together. An answer doesn't count as provoking someone.
 - The user reads it from the leagues that their team plays in.
 - One in four is about the whole other team. It always is when the player's team [always wins](#when-one-team-always-wins).
@@ -106,7 +106,7 @@ What people say in public: the press conference after the user's matches, quotes
 - A motivated player plays with one more OVR point in the next match against the team that provoked them. After a defeat, that is the next one between the two in the same split. It doesn't add up, and it ends with that match or the split.
 - Everyone in a team gets it when the whole team was the target, or when the user provoked them at a press conference.
 - The user sees who is motivated in their own team. For another team they see only that it "will want revenge".
-- **The card is there until the match is over.** After a win or a defeat, it is there until the user's team plays again, and doesn't say when the two teams meet. Then nothing about it can change any more.
+- **The card is there until the match is over.** After a win or a defeat, it is there until the user's team plays again, and doesn't say when the two teams meet. When the split has no more matches, it says that the split is over. Then nothing about it can change any more.
 
 ### The game remembers
 
