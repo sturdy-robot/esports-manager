@@ -340,7 +340,7 @@ fn a_page_has_the_pictures_of_the_team() {
     assert_eq!(shown("player:bia"), ["player:ana"]);
     assert_eq!(shown("player:caio"), ["player:caio"]);
     for nobody in ["player:davi", "player:nobody", "Ana"] {
-        assert!(shown(nobody).is_empty());
+        assert_eq!(shown(nobody), Vec::<String>::new());
     }
 }
 

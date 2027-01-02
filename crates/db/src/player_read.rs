@@ -43,14 +43,14 @@ pub(crate) fn matches_of(
     player: &PlayerId,
 ) -> Result<Vec<(MatchId, Match, Score)>, SaveError> {
     let player = player.to_string();
-    let played: Vec<i32> = moba_games::table
+    let of_match: Vec<i32> = moba_games::table
         .inner_join(moba_game_players::table)
         .filter(moba_game_players::player.eq(&player))
         .select(moba_games::of_match)
         .distinct()
         .load(connection)?;
     let rows: Vec<(i32, MatchRow)> = matches::table
-        .filter(matches::id.eq_any(played))
+        .filter(matches::id.eq_any(of_match))
         .filter(matches::first_games.is_not_null())
         .order((matches::date.desc(), matches::id.desc()))
         .select((matches::id, MatchRow::as_select()))
