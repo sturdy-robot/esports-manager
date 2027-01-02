@@ -5657,5 +5657,473 @@
                 "pt-BR": "{O|A $loser} não foi {$loser: eliminado|eliminada} com a derrota, mas deixa a disputa se tropeçar de novo. O time enfrenta {o|a $loser_next} na sequência.",
             },
         ),
+        "excerpt:menos_run_ended_title_1": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} beat {$loser} to end {$streak} straight losses to them",
+                "pt-BR": "{$winner} vence {$loser} após {$streak} derrotas seguidas no confronto",
+            },
+        ),
+        "excerpt:menos_run_ended_title_2": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} end losing run against {$loser}",
+                "pt-BR": "{$winner} quebra sequência de derrotas contra {$loser}",
+            },
+        ),
+        "excerpt:menos_run_ended_title_3": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} end {$streak} consecutive losses to {$loser}",
+                "pt-BR": "{$loser} perde para {$winner} após {$streak} vitórias seguidas no duelo",
+            },
+        ),
+        "excerpt:menos_run_ended_title_4": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} end losing streak against {$loser} in {$league}",
+                "pt-BR": "{$winner} volta a bater {$loser} {no|na $league}",
+            },
+        ),
+        "excerpt:menos_run_ended_summary_1": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} beat {$loser} to end a run of {$streak} straight losses against them.",
+                "pt-BR": "{O|A $winner} venceu {o|a $loser} e encerrou uma sequência de {$streak} derrotas no confronto.",
+            },
+        ),
+        "excerpt:menos_run_ended_summary_2": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$loser} had won the previous {$streak} matches against {$winner}, and that run is now over.",
+                "pt-BR": "Depois de perder os últimos {$streak} jogos para {o|a $loser}, {o|a $winner} voltou a vencer o confronto.",
+            },
+        ),
+        "excerpt:menos_run_ended_summary_3": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} beat {$loser} and ended their losing run in this matchup.",
+                "pt-BR": "{O|A $winner} bateu {o|a $loser} e acabou com a sequência de derrotas no confronto.",
+            },
+        ),
+        "excerpt:menos_run_ended_result_1": (
+            portal: "portal:menos",
+            part: Result,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} beat {$loser} {$score} to end a run of {$streak} straight defeats in this matchup.",
+                "pt-BR": "{O|A $winner} venceu {o|a $loser} por {$score} e encerrou a sequência de {$streak} vitórias do adversário no confronto.",
+            },
+        ),
+        "excerpt:menos_run_ended_result_2": (
+            portal: "portal:menos",
+            part: Result,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$loser} had won the last {$streak} meetings against {$winner}, but they lost {$score} this time.",
+                "pt-BR": "{O|A $loser} vinha de {$streak} vitórias seguidas sobre {o|a $winner}, mas perdeu por {$score} desta vez.",
+            },
+        ),
+        "excerpt:menos_run_ended_result_3": (
+            portal: "portal:menos",
+            part: Result,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} took a {$score} win over {$loser} in {$league}. Before this match, they had lost the last {$streak} meetings against the same opponent.",
+                "pt-BR": "{O|A $winner} bateu {o|a $loser} por {$score} {no|na $league}. Antes disso, o time tinha perdido os últimos {$streak} jogos desse confronto.",
+            },
+        ),
+        "excerpt:menos_run_ended_result_4": (
+            portal: "portal:menos",
+            part: Result,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} got past {$loser} {$score} and ended their losing run in this matchup.",
+                "pt-BR": "{O|A $winner} ganhou {do|da $loser} por {$score} e encerrou a sequência de derrotas para esse adversário.",
+            },
+        ),
+        "excerpt:menos_same_final_title_1": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} beat {$loser} to make it {$streak} finals in a row",
+                "pt-BR": "{$winner} bate {$loser} e vence {$streak} finais seguidas no confronto",
+            },
+        ),
+        "excerpt:menos_same_final_title_2": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} take the {$league} title over {$loser} again",
+                "pt-BR": "{$winner} fica com o título {do|da $league} sobre {$loser} de novo",
+            },
+        ),
+        "excerpt:menos_same_final_title_3": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$loser} lose to {$winner} in {$streak} straight finals",
+                "pt-BR": "{$loser} chega a {$streak} finais seguidas perdendo para {$winner}",
+            },
+        ),
+        "excerpt:menos_same_final_title_4": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} beat {$loser} {$score} to win the title again",
+                "pt-BR": "{$winner} faz {$score} em {$loser} e fica com o título de novo",
+            },
+        ),
+        "excerpt:menos_same_final_summary_1": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} beat {$loser} for the title, making it {$streak} straight finals won against the same opponent.",
+                "pt-BR": "{O|A $winner} bateu {o|a $loser} na decisão e venceu o adversário em {$streak} finais seguidas.",
+            },
+        ),
+        "excerpt:menos_same_final_summary_2": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$loser} fell to {$winner} in the {$league} final again, taking their run to {$streak} straight finals lost to the same team.",
+                "pt-BR": "{O|A $loser} perdeu a final {do|da $league} para {o|a $winner} e soma {$streak} finais seguidas perdidas para esse adversário.",
+            },
+        ),
+        "excerpt:menos_same_final_summary_3": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} beat {$loser} in the final once more to take the title.",
+                "pt-BR": "{O|A $winner} venceu {o|a $loser} na decisão mais uma vez e ficou com o título.",
+            },
+        ),
+        "excerpt:menos_same_final_result_1": (
+            portal: "portal:menos",
+            part: Result,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} beat {$loser} {$score} in the final to win the title. They have now beaten the same opponent in {$streak} finals in a row.",
+                "pt-BR": "{O|A $winner} venceu {o|a $loser} por {$score} na final e ficou com o título. Já são {$streak} finais seguidas vencidas sobre esse adversário.",
+            },
+        ),
+        "excerpt:menos_same_final_result_2": (
+            portal: "portal:menos",
+            part: Result,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} won the {$league} final {$score} against {$loser}. That is {$streak} straight finals that the losing side have dropped to this opponent.",
+                "pt-BR": "{O|A $winner} bateu {o|a $loser} por {$score} na decisão {do|da $league} e levou o título mais uma vez. O adversário chegou a {$streak} finais seguidas perdendo esse confronto.",
+            },
+        ),
+        "excerpt:menos_same_final_result_3": (
+            portal: "portal:menos",
+            part: Result,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$loser} lost the final {$score} to {$winner}. That makes {$streak} finals in a row where the title went the same way against this opponent.",
+                "pt-BR": "{O|A $loser} perdeu a final para {o|a $winner} por {$score}. São {$streak} finais seguidas perdendo o título para o mesmo adversário.",
+            },
+        ),
+        "excerpt:menos_same_final_result_4": (
+            portal: "portal:menos",
+            part: Result,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} took the {$league} title with a {$score} win over {$loser}. Across the last {$streak} finals between these teams, the same side have won every time.",
+                "pt-BR": "{O|A $winner} ganhou {do|da $loser} por {$score} e garantiu o título {do|da $league}. Nas últimas {$streak} finais entre as equipes, o vencedor foi o mesmo.",
+            },
+        ),
+        "excerpt:menos_said_and_did_title_1": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$winner} beat {$loser} after {$player} talks trash",
+                "pt-BR": "{$player} provoca antes do jogo e {$winner} vence {$loser}",
+            },
+        ),
+        "excerpt:menos_said_and_did_title_2": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$player} calls out {$loser} and {$winner} win",
+                "pt-BR": "{$winner} bate {$loser} após provocação de {$player}",
+            },
+        ),
+        "excerpt:menos_said_and_did_title_3": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$player_team} beat {$loser} after trash talk from {$player}",
+                "pt-BR": "{$player_team} vence {$loser} depois de provocação de {$player} em entrevista",
+            },
+        ),
+        "excerpt:menos_said_and_did_title_4": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$winner} win after {$player} calls out {$loser}",
+                "pt-BR": "{$player} provoca {$loser} e {$player_team} confirma vitória",
+            },
+        ),
+        "excerpt:menos_said_and_did_title_5": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$player} talks trash and {$player_team} beat {$loser} in {$league}",
+                "pt-BR": "{$winner} vence {$loser} {no|na $league} após provocação de {$player}",
+            },
+        ),
+        "excerpt:menos_said_and_did_summary_1": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$player} provoked {$loser} in a pre-match interview, and {$player_team} went on to win the match.",
+                "pt-BR": "{$player} provocou {o|a $loser} antes da partida e {o|a $player_team} confirmou a vitória.",
+            },
+        ),
+        "excerpt:menos_said_and_did_summary_2": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$winner} beat {$loser} after {$player} talked trash before the match.",
+                "pt-BR": "{O|A $winner} bateu {o|a $loser} depois de {$player} provocar o adversário na entrevista antes do jogo.",
+            },
+        ),
+        "excerpt:menos_said_and_did_summary_3": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$player_team} {$role} {$player} called out {$loser} ahead of the match, and the team got the win.",
+                "pt-BR": "{$player: O|A} {$role} {$player} provocou {o|a $loser} antes do jogo, e {o|a $winner} saiu com a vitória.",
+            },
+        ),
+        "excerpt:menos_said_and_did_summary_4": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$winner} followed up pre-match trash talk from {$player} with a win over {$loser}.",
+                "pt-BR": "Antes do jogo, {$player} provocou o adversário em entrevista, e {o|a $player_team} venceu {o|a $loser}.",
+            },
+        ),
+        "excerpt:menos_said_and_did_detail_1": (
+            portal: "portal:menos",
+            part: Detail,
+            when: [WinnerTalked],
+            text: {
+                "en": "Before the match, {$player} said {$said} in an interview. {$player_team} then won the match.",
+                "pt-BR": "Antes do jogo, {$player} falou {$said} em entrevista. Com a vitória {do|da $player_team}, {$player: o|a} {$role} cumpriu o que disse.",
+            },
+        ),
+        "excerpt:menos_said_and_did_detail_2": (
+            portal: "portal:menos",
+            part: Detail,
+            when: [WinnerTalked],
+            text: {
+                "en": "{$player_team} {$role} {$player} said {$said} ahead of the match. The team won against {$loser}, so the pre-match talk held up.",
+                "pt-BR": "Na entrevista antes da partida, {$player: o|a} {$role} {$player} disse {$said}. Na partida, {o|a $player_team} venceu {o|a $loser}.",
+            },
+        ),
+        "excerpt:menos_said_and_did_detail_3": (
+            portal: "portal:menos",
+            part: Detail,
+            when: [WinnerTalked],
+            text: {
+                "en": "In an interview before the match, {$player} said {$said}. {$winner} then beat {$loser}.",
+                "pt-BR": "{$player} já tinha provocado antes da partida, quando disse {$said}. {O|A $winner} confirmou a vitória contra {o|a $loser}.",
+            },
+        ),
+        "excerpt:menos_said_and_did_detail_4": (
+            portal: "portal:menos",
+            part: Detail,
+            when: [WinnerTalked],
+            text: {
+                "en": "{$player} said {$said} in a pre-match interview, and {$player_team} won the match.",
+                "pt-BR": "Em entrevista antes do jogo, {$player} falou {$said}, e {o|a $player_team} venceu a partida.",
+            },
+        ),
+        "excerpt:menos_said_and_did_detail_5": (
+            portal: "portal:menos",
+            part: Detail,
+            when: [WinnerTalked],
+            text: {
+                "en": "Ahead of the {$league} match, {$player} said {$said}. {$player_team} went on to beat {$loser}.",
+                "pt-BR": "{$player} havia dito {$said} antes do jogo {no|na $league}. No fim, {o|a $player_team} ficou mesmo com a vitória sobre {o|a $loser}.",
+            },
+        ),
+        "excerpt:menos_said_and_did_detail_6": (
+            portal: "portal:menos",
+            part: Detail,
+            when: [WinnerTalked],
+            text: {
+                "en": "{$player} had provoked the opponent before the match and said {$said}. {$winner} beat {$loser}, so the team backed up the pre-match talk.",
+                "pt-BR": "{$player: O|A} {$role} {$player} provocou em entrevista antes da partida e falou {$said}. Na partida, {o|a $winner} levou a melhor sobre {o|a $loser}.",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_title_1": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$loser} lose to {$winner} after pre-match trash talk from {$player}",
+                "pt-BR": "{$player} provoca antes do jogo, mas {$loser} perde para {$winner}",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_title_2": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$winner} beat {$loser} after pre-match trash talk from {$player}",
+                "pt-BR": "{$player_team} perde para {$winner} após provocação de {$player}",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_title_3": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$player} provokes {$winner} before the match, but {$player_team} lose",
+                "pt-BR": "{$player} provoca {$winner} em entrevista, mas {$player_team} perde",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_title_4": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$player_team} lose to {$winner} in {$league} after trash talk from {$player}",
+                "pt-BR": "{$winner} vence {$player_team} {no|na $league} após provocação de {$player}",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_title_5": (
+            portal: "portal:menos",
+            part: Title,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$player_team} fall to {$winner} after {$player} calls them out",
+                "pt-BR": "{$loser} cai para {$winner} depois de {$player} provocar antes do jogo",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_summary_1": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$player} provoked {$winner} in an interview before the match, and {$player_team} ended up losing.",
+                "pt-BR": "{$player} provocou {o|a $winner} antes do jogo, mas {o|a $player_team} perdeu a partida.",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_summary_2": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$winner} beat {$loser} after {$player} had called them out before it started.",
+                "pt-BR": "{O|A $winner} venceu {o|a $loser} depois de {$player} provocar o adversário na entrevista antes da partida.",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_summary_3": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$player_team} {$role} {$player} talked trash before the match, only for the team to lose to {$winner}.",
+                "pt-BR": "{$player: O|A} {$role} {$player} provocou {o|a $winner} antes do jogo, mas {o|a $loser} acabou perdendo.",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_summary_4": (
+            portal: "portal:menos",
+            part: Summary,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "The result went against the pre-match trash talk from {$player}, as {$winner} beat {$loser}.",
+                "pt-BR": "Antes do jogo, {$player} provocou {o|a $winner} em entrevista, mas {o|a $player_team} perdeu a partida.",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_detail_1": (
+            portal: "portal:menos",
+            part: Detail,
+            when: [LoserTalked],
+            text: {
+                "en": "Before the match, {$player} said {$said} in an interview. {$player_team} then lost to {$winner}.",
+                "pt-BR": "Antes da partida, {$player} disse {$said} em entrevista. Depois, {o|a $player_team} perdeu para {o|a $winner}.",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_detail_2": (
+            portal: "portal:menos",
+            part: Detail,
+            when: [LoserTalked],
+            text: {
+                "en": "{$player_team} {$role} {$player} said {$said} ahead of the match. It was {$winner} who took the win.",
+                "pt-BR": "Na entrevista antes do jogo, {$player: o|a} {$role} {$player} falou {$said}. Na partida, quem venceu foi {o|a $winner}.",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_detail_3": (
+            portal: "portal:menos",
+            part: Detail,
+            when: [LoserTalked],
+            text: {
+                "en": "{$player} had said {$said} before the match. The day ended in defeat for {$player_team}.",
+                "pt-BR": "{$player} havia dito {$said} antes do jogo. O dia acabou com derrota {do|da $player_team}.",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_detail_4": (
+            portal: "portal:menos",
+            part: Detail,
+            when: [LoserTalked],
+            text: {
+                "en": "Ahead of the {$league} match, {$player} said {$said}. It didn't work out, and {$loser} lost to {$winner}.",
+                "pt-BR": "Em entrevista antes do jogo {no|na $league}, {$player} falou {$said}. Não deu certo, e {o|a $loser} perdeu para {o|a $winner}.",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_detail_5": (
+            portal: "portal:menos",
+            part: Detail,
+            when: [LoserTalked],
+            text: {
+                "en": "{$player} called out the other team before the match and said {$said}. In the end, {$winner} beat {$player_team}.",
+                "pt-BR": "{$player} provocou antes da partida e disse {$said}. No fim, {o|a $winner} bateu {o|a $player_team}.",
+            },
+        ),
+        "excerpt:menos_talked_too_soon_detail_6": (
+            portal: "portal:menos",
+            part: Detail,
+            when: [LoserTalked],
+            text: {
+                "en": "In an interview before the match, {$player} said {$said}, but {$player_team} lost to {$winner}.",
+                "pt-BR": "{$player: O|A} {$role} {$player} disse {$said} antes do jogo, mas {o|a $player_team} perdeu para {o|a $winner}.",
+            },
+        ),
     },
 )

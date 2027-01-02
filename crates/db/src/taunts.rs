@@ -7,13 +7,13 @@
 use app::{AboutTaunt, Action, KeptTaunt, Response};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
-use domain::{Date, Reaction, Stand};
+use domain::{Date, QuoteId, Reaction, Stand};
 
 use crate::SaveError;
 use crate::games::row_of;
 use crate::news_rows::named;
 use crate::rows::{bad, id};
-use crate::schema::{articles, taunts};
+use crate::schema::{article_quotes, articles, taunts};
 use crate::tournament_read::match_at;
 use crate::tournament_rows::date;
 
@@ -181,10 +181,25 @@ pub(crate) fn since(
                 article: u32::try_from(*number).map_err(|_| bad(number, "number", &of))?,
                 day: date(day, &of)?,
                 about: row.read(connection, &of)?,
+                said: said_in(connection, *number, &of)?,
                 response: response.read(&of)?,
             })
         })
         .collect()
+}
+
+/// What the one who provoked the rival said. In an article, they speak first.
+fn said_in(
+    connection: &mut SqliteConnection,
+    article: i32,
+    of: &str,
+) -> Result<QuoteId, SaveError> {
+    let quote: String = article_quotes::table
+        .filter(article_quotes::article.eq(article))
+        .order(article_quotes::place)
+        .select(article_quotes::quote)
+        .first(connection)?;
+    id(&quote, "quote", of)
 }
 
 const TALK: &str = "talk";

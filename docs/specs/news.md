@@ -46,7 +46,7 @@ How the world tells the user what happened. Things that need an answer never mix
 
 ### Which articles appear
 
-- When the user's team has played, one article is about that match. A day with other matches in the user's league also gets one about the most surprising of them, the one whose winner had the lowest chance. The game never shows that chance. Both come out with the results, and have the date of the match. The user's match leads.
+- When the user's team has played, one article is about that match. A day with other matches in the user's league also gets one about the most surprising of them, the one whose winner had the lowest chance. The game never shows that chance. **A match of the user's league with [trash talk](press.md#trash-talk) before it always gets one too,** so the user finds out who was right. All of them come out with the results, and have the date of the match. The user's match leads.
 - Each day also has a 1 in 7 chance of a satirical article.
 - An article about a match is [put together from excerpts](#how-an-article-is-put-together). A satirical one is a story written as a whole, because its joke needs a build-up.
 - **An article tells what was remarkable in the match.** The [storylines spec](storylines.md) lists the situations it can tell, such as an unbeaten team that loses to the last one, and the facts behind them.
@@ -67,6 +67,7 @@ How the world tells the user what happened. Things that need an answer never mix
 - **An article has a title, a summary and up to five paragraphs, and each is an excerpt of the same portal.** So each portal keeps its own voice.
 - The first paragraph says who beat whom, and the score. Up to three more follow, each about something that happened or what it means for a team. The last one says what comes next.
 - **The title, the scene and the first paragraph that can tell it are about the match's storyline.** Without one, the article is about an ordinary match, and it may say that it was ordinary or boring.
+- **Words that someone said [before the match](press.md#the-game-remembers) come before anything else that isn't about the storyline.** That player can also have a paragraph about how they played. Nobody else is in two.
 - Next come other storylines and how players did. The table comes last.
 - **The article ends with what comes next,** if anyone knows. That is the next match of a team, a winner who waits for an opponent, or a loser who is out with another defeat. It doesn't come after a paragraph that already named the next match.
 - **Most paragraphs put two or three facts together,** such as a comeback and the player who led it. A row of single facts reads like a list.
@@ -267,3 +268,9 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 - **Given** an article about a player who provoked a rival
 - **When** the user reads it
 - **Then** the pictures of both are on its scene, in the order of their match
+### NEWS-030: Trash talk is never left open
+
+- **Given** two other matches in the user's league today, an ordinary one before which a player provoked a rival, and an upset
+- **When** they end
+- **Then** the news has an article about each of them
+

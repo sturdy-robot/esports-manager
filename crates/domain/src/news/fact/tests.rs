@@ -29,7 +29,8 @@ fn match_of(games: i64) -> Situation {
         winner: TeamForm::default(),
         loser: TeamForm::default(),
         winner_won_last: 0,
-        loser_won_last: false,
+        loser_won_last: 0,
+        finals_won: 0,
         stakes: Stakes::default(),
     }
 }
@@ -51,6 +52,7 @@ fn a_win_without_anything_special_has_no_facts() {
         TeamFact::LoserLast,
         TeamFact::LoserWonLast,
         TeamFact::WinnerWonLast(count(1)),
+        TeamFact::LoserHadWonAgainst(count(1)),
         TeamFact::Rivals,
         TeamFact::Final,
         TeamFact::LoserOut,
@@ -59,6 +61,7 @@ fn a_win_without_anything_special_has_no_facts() {
         TeamFact::FirstTitle,
         TeamFact::TitleAgain,
         TeamFact::LostFinals(count(1)),
+        TeamFact::LostFinalsToWinner(count(1)),
         TeamFact::Abroad,
         TeamFact::WeakerRegionWon,
         TeamFact::LoserWasBestAtHome,
@@ -210,8 +213,46 @@ fn a_bracket_decides_more() {
 #[test]
 fn a_revenge_needs_a_defeat() {
     let mut one = match_of(1);
-    one.loser_won_last = true;
+    one.loser_won_last = 1;
     assert!(one.has(TeamFact::LoserWonLast));
+}
+
+// spec: PRES-011
+#[test]
+fn a_long_run_against_one_team_can_end() {
+    let one = Situation {
+        loser_won_last: 4,
+        ..match_of(1)
+    };
+    let against = |number| TeamFact::LoserHadWonAgainst(count(number));
+    assert!(one.has(against(4)) && !one.has(against(5)));
+    assert_eq!(
+        (one.streak(against(3)), one.run(against(3))),
+        (Some(4), None)
+    );
+    assert!(against(3).excludes(&TeamFact::WinnerWonLast(count(1))));
+}
+
+// spec: STRY-010
+#[test]
+fn a_team_can_lose_every_final_to_the_same_one() {
+    let with = |winner| Situation {
+        finals_won: 2,
+        stakes: Stakes {
+            winner,
+            loser: AfterLoss::Out,
+        },
+        ..match_of(5)
+    };
+    let lost = |number| TeamFact::LostFinalsToWinner(count(number));
+    let decider = with(AfterWin::Title);
+    assert!(decider.has(lost(3)) && !decider.has(lost(4)));
+    assert_eq!(
+        (decider.streak(lost(3)), decider.run(lost(3))),
+        (Some(3), None)
+    );
+    // Another match between the two isn't a final.
+    assert!(!with(AfterWin::LaterStage).has(lost(3)));
 }
 
 // spec: PKGE-038
@@ -246,10 +287,15 @@ fn a_fact_knows_what_it_is_about() {
     for name in ["LoserOut", "LoserLed", "LostFinals", "LoserWasChampion"] {
         assert_eq!(about(name), (the_match, Party::Loser, false), "{name}");
     }
-    for name in ["WinnerWon", "WinnerHadLost", "WinnerWonLast"] {
+    for name in [
+        "WinnerWon",
+        "WinnerHadLost",
+        "WinnerWonLast",
+        "LoserHadWonAgainst",
+    ] {
         assert_eq!(about(name), (the_match, Party::Winner, true), "{name}");
     }
-    for name in ["LoserLost", "LoserHadWon"] {
+    for name in ["LoserLost", "LoserHadWon", "LostFinalsToWinner"] {
         assert_eq!(about(name), (the_match, Party::Loser, true), "{name}");
     }
     for name in ["WinnerInTop", "WinnerInLast", "WinnerFirst", "Rivals"] {

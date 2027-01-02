@@ -205,6 +205,56 @@ fn a_final_decides_the_title() {
     assert_eq!(on(9, "final"), "any");
 }
 
+/// The title about a fact, and what it calls a streak.
+fn streak_of(save: &mut OneTeam, result: &DayResult, (name, number): (&str, i64)) -> Option<Value> {
+    let fact = NewsFact::named(name, Some(number)).unwrap();
+    save.news.storylines.clear();
+    let title = rule(Place::Title, Subject::Facts(vec![fact]));
+    add(&mut save.news, "special", title, &[Gap::STREAK]);
+    let articles = written(save, from_ref(result));
+    let title = &of_match(&articles[0]).excerpts[0];
+    title.values.get("streak").cloned()
+}
+
+// spec: STRY-010
+#[test]
+fn finals_lost_to_the_same_team_are_counted() {
+    let of = |number, last: &str, least| {
+        let finals = [
+            ("2027-01-10", "team:us", "team:strong", Some((1, 0))),
+            ("2027-01-12", "team:strong", "team:us", Some((0, 1))),
+        ];
+        let mut save = played_cup::save(knockout(TEAMS), &finals);
+        for one in save.matches.get_mut(&key("one")).unwrap() {
+            (one.stage, one.number) = (key("final"), 2);
+        }
+        save.news = choices();
+        let mut played = result(last, "strong", (1, 0), 600);
+        (played.due.id.stage, played.due.id.number) = (key("final"), number);
+        streak_of(&mut save, &played, ("LostFinalsToWinner", least))
+    };
+    assert_eq!(of(2, "us", 3), Some(Value::Number(3)));
+    assert_eq!(of(2, "us", 4), None);
+    // Another match between the two, and a final against another team.
+    assert_eq!(of(1, "us", 1), None);
+    assert_eq!(of(2, "weak", 2), None);
+}
+
+// spec: PRES-011
+#[test]
+fn a_run_against_one_team_ends() {
+    let lost = ("2027-01-10", "team:us", "team:strong", Some((0, 1)));
+    let between = ("2027-01-11", "team:weak", "team:strong", Some((1, 0)));
+    let games = [lost, lost, between, lost];
+    let won = result("us", "strong", (1, 0), 600);
+    let of = |games: &[Game<'_>], least| {
+        streak_of(&mut save(games), &won, ("LoserHadWonAgainst", least))
+    };
+    assert_eq!(of(&games, 3), Some(Value::Number(3)));
+    assert_eq!(of(&games, 4), None);
+    assert_eq!(of(&games[1..], 3), None);
+}
+
 #[test]
 fn a_bracket_sends_teams_on_and_out() {
     let on = |number, fact| {

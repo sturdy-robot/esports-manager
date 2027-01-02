@@ -76,7 +76,12 @@ impl Filler<'_> {
         about: Option<&'b PlayerId>,
     ) -> impl Iterator<Item = (String, Value)> + 'b {
         let own = gaps.into_iter().filter(|gap| !is_in_article(**gap));
-        own.filter_map(move |gap| Some(named(*gap, self.scoop.value(*gap, facts, about)?)))
+        // The words for a role follow the gender of its player.
+        let with_player = own.flat_map(|gap| {
+            let of = (*gap == Gap::TARGET_ROLE).then_some(Gap::TARGET);
+            [*gap].into_iter().chain(of)
+        });
+        with_player.filter_map(move |gap| Some(named(gap, self.scoop.value(gap, facts, about)?)))
     }
 }
 

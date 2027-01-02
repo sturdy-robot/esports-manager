@@ -5,6 +5,7 @@
 mod lead;
 mod next;
 mod quotes;
+mod words;
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -59,6 +60,10 @@ impl Fact for Any {
 
     fn gaps(&self) -> &'static [Gap] {
         &[]
+    }
+
+    fn is_about_words(&self) -> bool {
+        matches!(self, Self::Player(fact) if fact.is_about_words())
     }
 }
 

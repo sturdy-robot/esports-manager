@@ -7,6 +7,7 @@ mod quotes;
 mod storylines;
 mod table;
 mod tone;
+mod trash_talk;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::slice::from_ref;

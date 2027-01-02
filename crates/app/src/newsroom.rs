@@ -11,6 +11,7 @@ mod speakers;
 mod stage;
 mod stars;
 mod taunt;
+mod trash_talk;
 
 use std::collections::BTreeMap;
 
@@ -26,6 +27,7 @@ use self::desk::Desk;
 use self::scoop::MatchScoop;
 pub(crate) use self::stage::at;
 pub(crate) use self::taunt::about_taunt;
+use self::trash_talk::matches_with_words;
 use crate::news_fact::NewsFact;
 use crate::random::stream;
 use crate::results::DayResult;
@@ -177,8 +179,9 @@ pub struct NewsChoices {
     pub last_article: u32,
 }
 
-/// Writes about today's matches: the user's, and the most surprising of the
-/// others in the user's leagues. The user's comes last, so it leads the news. `new`
+/// Writes about today's matches: the user's, and of the others in the user's
+/// leagues those with trash talk before them and the most surprising one. The
+/// user's comes last, so it leads the news. `new`
 /// has the matches that today's results made known.
 pub(crate) fn about_matches(
     save: &mut dyn Save,
@@ -196,8 +199,13 @@ pub(crate) fn about_matches(
             others.push(result);
         }
     }
-    let surprise = others.into_iter().min_by_key(|result| result.chance);
-    let matches: Vec<_> = surprise.into_iter().chain(own).collect();
+    let with_words = matches_with_words(save, today)?;
+    let surprise = (0..).zip(&others).min_by_key(|(_, result)| result.chance);
+    let surprise: Option<usize> = surprise.map(|(place, _)| place);
+    let told = (0..)
+        .zip(others)
+        .filter(|(place, result)| Some(*place) == surprise || with_words.contains(&result.due.id));
+    let matches: Vec<_> = told.map(|(_, result)| result).chain(own).collect();
     if matches.is_empty() {
         return Ok(Vec::new());
     }

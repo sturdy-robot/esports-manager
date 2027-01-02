@@ -27,6 +27,12 @@ pub trait Fact: Copy + PartialEq {
 
     /// What a text about it can name, besides what every match has.
     fn gaps(&self) -> &'static [Gap];
+
+    /// Whether it is about what two rivals said before the match. Both can speak
+    /// after it.
+    fn is_about_words(&self) -> bool {
+        false
+    }
 }
 
 /// What a paragraph is about. Later ones come later in an article.

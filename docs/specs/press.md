@@ -50,9 +50,10 @@ What people say in public: the press conference after the user's matches, quotes
   | One player's good game | A teammate, the coach or that player |
   | A player's bad game | The coach or a teammate, about the match |
   | A result | The coach or a player of the winning team, and perhaps one of the losing team |
-  | Something said before it | The one who was provoked, then the one who provoked |
+  | Something said before it | The one who was provoked or the one who provoked, even when the article is about the other team |
 
 - A player who had a "bad" or "terrible" match isn't quoted, unless they provoked someone before it.
+- After a match with something said before it, a quote about that comes before one about nothing in particular.
 - The user's side comes from the press conference, word for word. When the user's answer fits the article, it comes before any other quote of the team.
 - **Who speaks is someone of the team that the article is about.** That is the winner, unless the title is about the other team or one of its players.
 - A quote about the article's own subject comes first. Of the others, the game takes the one it used longest ago, so the same words take long to come back.
@@ -108,7 +109,9 @@ What people say in public: the press conference after the user's matches, quotes
 ### The game remembers
 
 - The game keeps who said it, about whom, when, and to which portal.
-- After the match, [two facts](storylines.md#facts-to-come) tell whether the one who talked won or lost. An article can then bring back the exact words.
+- After the match, [three facts](storylines.md#facts-about-a-player) tell whether the one who talked won or lost, and whether the one who was provoked had the last word. The article brings back the exact words, the few that the title of the first article had.
+- **Only what was said before that match counts.** Older words don't come back.
+- The one who talked and lost admits it. Someone proud may not.
 - It forgets a quote when the season ends.
 
 ### Ownership
@@ -257,6 +260,18 @@ The [design language](../design/README.md#press-and-trash-talk) has the pictures
 - **Given** an article about a provocation that the user did nothing about
 - **When** the match is over
 - **Then** the card below the article is gone, and the user can't talk about it, back the player or ask them to tone it down
+
+### PRES-020: The exact words come back
+
+- **Given** a player who said before a match that it would be easy
+- **When** their team loses it
+- **Then** the article about the match has the same words, and says who said them
+
+### PRES-021: Either of the two can speak
+
+- **Given** an article about a player who talked too soon
+- **When** it has a quote
+- **Then** it is from that player, or from the one they had provoked
 
 ## Open questions
 

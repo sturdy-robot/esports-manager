@@ -38,6 +38,7 @@ A number in parentheses can be changed in each storyline.
 | `WinnerFirst`, `LoserLast` | The team is first, or last, after all matches of the day, with at least three played |
 | `LoserWonLast` | The loser had won the last match between the two |
 | `WinnerWonLast(3)` | The winner had won the last ones between the two, that many in a row |
+| `LoserHadWonAgainst(3)` | The loser had won the last ones between the two, that many in a row, and this match ended the run |
 | `Rivals` | The two were next to each other in the table |
 
 ### Facts about what was at stake
@@ -53,6 +54,7 @@ A number in parentheses can be changed in each storyline.
 | `LoserWasChampion` | The loser won the last edition |
 | `FirstTitle`, `TitleAgain` | The winner won its first title here, or its second in a row |
 | `LostFinals(2)` | The loser has now lost that many finals in a row |
+| `LostFinalsToWinner(3)` | It was a final, and the loser has now lost that many of them in a row to this winner. Other matches between the two don't count |
 | `Abroad` | It is an international event |
 | `WeakerRegionWon` | The winner's region is weaker than the loser's. A region is as strong as its best teams |
 | `LoserWasBestAtHome` | The loser is the champion or the leader of its own league |
@@ -99,8 +101,11 @@ They are about what comes before a match, so they go only with each other, in an
 | `IsBack` | The player had retired, and returned |
 | `OldTeam` | The player beat a team they used to play for |
 | `CameIn` | The player replaced someone during the series, and the team won from then on |
+| `WinnerTalked` | The player had [provoked](press.md#trash-talk) the other team, or someone in it, before this match, and won |
+| `LoserTalked` | The same, and lost |
+| `AnsweredBack` | A rival had provoked the player, or the whole team, before this match, and the player's team won |
 
-All the player facts of one storyline are about the same player. Its texts call them `player`, whoever it is.
+All the player facts of one storyline are about the same player. Its texts call them `player`, whoever it is. With the last three, `target` is the other one of the two, and `said` the words that started it.
 
 ### Facts to come
 
@@ -108,11 +113,7 @@ The game doesn't know these yet, and refuses a storyline with one of them. Each 
 
 | Fact | When it is true |
 |---|---|
-| `LoserHadWonAgainst(3)` | The loser had won that many in a row against this winner, before this match |
-| `LostFinalsToWinner(3)` | The loser has now lost that many finals in a row to this winner |
 | `PerfectGame` | The losing team ended a game with no kills, towers or objectives |
-| `WinnerTalked` | A player of the winning team had [provoked](press.md#trash-talk) the other team, or someone in it, before this match |
-| `LoserTalked` | The same, for the losing team |
 
 ### The storylines of the base world
 
@@ -150,6 +151,10 @@ The game doesn't know these yet, and refuses a storyline with one of them. Each 
 | A comeback in gold | `Comeback(5000)` | Small |
 | Revenge | `LoserWonLast` | Small |
 | A new leader | `WinnerFirst` | Small |
+| Always the same winner in the final | `Final`, `LostFinalsToWinner(3)` | Historic, instead of "a team wins the title" |
+| The end of a long run | `LoserHadWonAgainst(3)` | Big, instead of "the underdogs win", "revenge" and "talked too soon" |
+| Said it and did it | `WinnerTalked` | Big |
+| Talked too soon | `LoserTalked` | Big |
 
 ### Storylines to come
 
@@ -157,11 +162,7 @@ They need the [facts to come](#facts-to-come).
 
 | Storyline | Facts | Size |
 |---|---|---|
-| Always the same winner in the final | `Final`, `LostFinalsToWinner(3)` | Historic, instead of "a team wins the title" |
-| The end of a long run | `LoserHadWonAgainst(3)` | Big |
 | A perfect game | `PerfectGame` | Big |
-| Said it and did it | `WinnerTalked` | Big |
-| Talked too soon | `LoserTalked` | Big |
 
 ### What comes when
 
@@ -263,6 +264,12 @@ None of its own. The article page and the feed show them.
 - **Given** the first match of a bracket in which everyone can lose once
 - **When** it ends, before anyone knows who the winner plays next
 - **Then** the news can say that the winner waits for its opponent, and that the loser is out if it loses again
+
+### STRY-010: Always the same winner
+
+- **Given** a team that lost its last two finals to the same opponent, and meets it in another one
+- **When** the opponent wins again
+- **Then** the article is about the third final in a row that it lost to this team
 
 ## Open questions
 

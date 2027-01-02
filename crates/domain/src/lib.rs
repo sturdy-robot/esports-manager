@@ -55,15 +55,15 @@ pub use mark::Mark;
 pub use mood::Mood;
 pub use morale::{Morale, MoraleStep};
 pub use news::{
-    AfterLoss, AfterWin, Available, AvailableQuote, BadFact, BadStoryline, Candidate, Draft,
-    Excerpt, ExcerptId, ExcerptKind, Exchange, Fact, Fit, Form, Gap, Headline, Listed, NewsKind,
-    Paragraph, Part, Party, Passage, Pick, Place, PlayerDay, PlayerFact, Portal, PortalId,
-    PortalKind, Quote, QuoteId, QuoteKind, QuoteRule, RegionSide, Rule, Said, Scene, SceneId,
-    SceneKind, Scoop, ShortQuote, Situation, Size, Speakers, Stakes, Story, StoryId, StoryKind,
-    StoryText, Storyline, StorylineId, StorylineKind, Subject, TablePlace, Taunt, TauntDraft,
-    TauntFact, TeamFact, TeamForm, Template, Theme, Told, Tone, Voice, Words, check_together,
-    compose, compose_taunt, has_satire, is_same_kind, satire, scene_for, shared_language, who,
-    worth_telling,
+    AfterLoss, AfterWin, Available, AvailableQuote, BadFact, BadStoryline, BeforeMatch, Candidate,
+    Draft, Excerpt, ExcerptId, ExcerptKind, Exchange, Fact, Fit, Form, Gap, Headline, Listed,
+    NewsKind, Paragraph, Part, Party, Passage, Pick, Place, PlayerDay, PlayerFact, Portal,
+    PortalId, PortalKind, Quote, QuoteId, QuoteKind, QuoteRule, RegionSide, Rule, Said, Scene,
+    SceneId, SceneKind, Scoop, ShortQuote, Situation, Size, Speakers, Stakes, Story, StoryId,
+    StoryKind, StoryText, Storyline, StorylineId, StorylineKind, Subject, TablePlace, Taunt,
+    TauntDraft, TauntFact, TeamFact, TeamForm, Template, Theme, Told, Tone, Voice, Words,
+    check_together, compose, compose_taunt, has_satire, is_same_kind, satire, scene_for,
+    shared_language, who, worth_telling,
 };
 pub use person::{Language, LanguageLevel, Person, Pronouns};
 pub use personality::{Description, Personality, Trait};

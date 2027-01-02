@@ -371,6 +371,7 @@ fn a_save_keeps_who_provoked_whom() {
             article,
             day: one.day,
             about,
+            said: "quote:provokes".parse().unwrap(),
             response: None,
         });
     let about: Vec<_> = about.collect();

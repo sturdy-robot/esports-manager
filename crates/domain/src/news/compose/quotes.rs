@@ -21,12 +21,24 @@ struct Sayable<'a, F> {
     about: Option<PlayerId>,
 }
 
+impl<F: Fact> Sayable<'_, F> {
+    fn is_about_words(&self) -> bool {
+        self.one.rule.when.iter().any(Fact::is_about_words)
+    }
+}
+
 impl<'a, F: Fact, S: Scoop<F> + Speakers> Desk<'a, F, S> {
     /// What someone said about the match, after words that introduce them. `about`
-    /// is what the article is about.
+    /// is what the article is about. If it is about what someone said before the
+    /// match, either of the two rivals can speak.
     pub(super) fn quote(&self, about: &[F], random: &mut impl Rng) -> Option<Passage> {
         let party = self.party_of(about);
-        let is_about = |fact: &F| about.iter().any(|told| told.is_like(fact));
+        let is_about_words = about.iter().any(Fact::is_about_words);
+        let is_about = |fact: &F| {
+            let is_answer = is_about_words && fact.is_about_words();
+            is_answer || about.iter().any(|told| told.is_like(fact))
+        };
+        let answers = |one: &Sayable<'_, F>| is_about_words && one.is_about_words();
         let Sayable {
             id,
             speakers,
@@ -34,12 +46,14 @@ impl<'a, F: Fact, S: Scoop<F> + Speakers> Desk<'a, F, S> {
             ..
         } = self
             .sayable()
-            .filter(|one| self.speaks_for(one) == Some(party))
+            .filter(|one| self.speaks_for(one) == Some(party) || answers(one))
             .min_by_key(|one| {
                 let when = &one.one.rule.when;
                 let is_related = !when.is_empty() && when.iter().all(is_about);
-                (!is_related, one.one.last_used, random.random::<u64>())
+                let rank = (!is_related, !one.is_about_words());
+                (rank, one.one.last_used, random.random::<u64>())
             })?;
+        let party = self.scoop.party(speakers.first()?)?;
         let speaker = speakers
             .into_iter()
             .min_by_key(|_| random.random::<u64>())?;

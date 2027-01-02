@@ -26,6 +26,7 @@ pub(super) fn earlier(days: u8, talker: &str, rival: &str) -> KeptTaunt {
         article: 1,
         day: domain::days_before(today(), days),
         about,
+        said: "quote:taunt".parse().unwrap(),
         response: None,
     }
 }

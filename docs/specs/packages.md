@@ -167,7 +167,7 @@ excerpts: {
 - `side` is `Won` or `Lost`, for a match in which a team of the portal's region played one from another region and won, or lost. Without it, the excerpt takes no side.
 - `harsh: true` is for one that is hard on the loser.
 - A title has at most 100 characters, a summary 160, and a paragraph 500. A name to fill in counts as it is written. Words with several forms count as the longest one.
-- A name between `{$` and `}` is filled in by the game: `winner`, `loser`, `score` and `league`. It can also use the place, record and next opponent of each team. An excerpt about a streak can use `streak`, and one about a player or a game has the names and numbers of its fact, such as the player's nickname, role and kills.
+- A name between `{$` and `}` is filled in by the game: `winner`, `loser`, `score` and `league`. It can also use the place, record and next opponent of each team. An excerpt about a streak can use `streak`, and one about a player or a game has the names and numbers of its fact, such as the player's nickname, role and kills. One about what a player [said before the match](storylines.md#facts-about-a-player) can also use `target`, `target_role` and `said`, a few of those words. The game adds the quotation marks.
 - **Words between braces with `/` are alternatives, such as `{beat/get past/see off}`.** The game picks one for each article and keeps it, so one title can read in several ways. Each language can have its own number of them.
 - A `Result` has to name `winner`, `loser` and `score`.
 - A `WinnerSays` or `LoserSays` has to name `speaker`, and can use `speaker_role`. It has at most 160 characters. One that names `player` is only for a quote about someone else.
@@ -202,7 +202,7 @@ quotes: {
 - `by` is `Winner` or `Loser`, for anyone of that team, or `Player` or `Teammate`. `Player` is the one that the facts are about, so those two need a fact about a player, and the other two can't have one.
 - `nature` is how the person has to be: `Ambitious`, `EasyGoing`, `Loyal`, `Restless`, `HotHeaded`, `Calm`, `HardWorking`, `LaidBack`, `Proud`, `Modest`, `TeamPlayer` or `Reserved`. Without it, anyone can say it.
 - `when` and `unless` list facts, as in an excerpt.
-- The text has no quotation marks, and at most 300 characters. It can name what its facts have, and `speaker`, for words that follow the gender of the one who talks.
+- The text has no quotation marks, and at most 300 characters. It can name what its facts have except `said`, and `speaker`, for words that follow the gender of the one who talks.
 
 ### Trash talk
 

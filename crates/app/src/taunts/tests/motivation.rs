@@ -27,6 +27,7 @@ fn provoked(is_about_team: bool, reaction: Reaction) -> KeptTaunt {
         article: 1,
         day: domain::days_before(today(), 2),
         about,
+        said: "quote:taunt".parse().unwrap(),
         response: None,
     }
 }

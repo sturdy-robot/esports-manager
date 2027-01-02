@@ -5645,5 +5645,473 @@
                 "pt-BR": "{O|A $loser_next} é o próximo adversário {do|da $loser}, que segue na disputa após a derrota, mas sai se perder outra vez.",
             },
         ),
+        "excerpt:comma_run_ended_title_1": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} end run of {$streak} losses to {$loser}",
+                "pt-BR": "{$winner} bate {$loser} após {$streak} derrotas seguidas no confronto",
+            },
+        ),
+        "excerpt:comma_run_ended_title_2": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$loser} lose to {$winner} as winning run ends",
+                "pt-BR": "{$winner} encerra sequência sem vencer {$loser}",
+            },
+        ),
+        "excerpt:comma_run_ended_title_3": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} beat {$loser} after {$streak} straight losses in the matchup",
+                "pt-BR": "{$winner} põe fim a {$streak} derrotas seguidas contra {$loser}",
+            },
+        ),
+        "excerpt:comma_run_ended_title_4": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} beat {$loser} to end their losing run in the matchup",
+                "pt-BR": "{$loser} perde para {$winner} e sequência no confronto acaba",
+            },
+        ),
+        "excerpt:comma_run_ended_summary_1": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} beat {$loser} and put an end to a run of {$streak} straight losses in the matchup.",
+                "pt-BR": "Depois de perder {$streak} partidas seguidas para {o|a $loser}, {o|a $winner} venceu o confronto.",
+            },
+        ),
+        "excerpt:comma_run_ended_summary_2": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$loser} had won the last {$streak} matches against {$winner}, and that run is now over.",
+                "pt-BR": "{O|A $loser} tinha vencido as últimas {$streak} partidas contra {o|a $winner}, mas perdeu desta vez.",
+            },
+        ),
+        "excerpt:comma_run_ended_summary_3": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$loser} had won every recent match against {$winner}, but they lost this one.",
+                "pt-BR": "{O|A $winner} voltou a ganhar {do|da $loser} e interrompeu a sequência de derrotas no confronto.",
+            },
+        ),
+        "excerpt:comma_run_ended_result_1": (
+            portal: "portal:comma",
+            part: Result,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} beat {$loser} {$score} and ended a run of {$streak} straight losses against them.",
+                "pt-BR": "{O|A $winner} venceu {o|a $loser} por {$score} e encerrou uma sequência de {$streak} derrotas seguidas no confronto.",
+            },
+        ),
+        "excerpt:comma_run_ended_result_2": (
+            portal: "portal:comma",
+            part: Result,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$loser} came into the match on {$streak} straight wins against {$winner}, but they lost {$score}. The defeat ends their winning run in the matchup.",
+                "pt-BR": "{O|A $loser} chegou ao jogo {no|na $league} com {$streak} vitórias seguidas sobre {o|a $winner}, mas perdeu por {$score} e viu a sequência acabar.",
+            },
+        ),
+        "excerpt:comma_run_ended_result_3": (
+            portal: "portal:comma",
+            part: Result,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$winner} beat {$loser} {$score} in {$league}. Before this match, their opponents had won {$streak} straight meetings between the two.",
+                "pt-BR": "{O|A $winner} bateu {o|a $loser} por {$score}. O resultado encerra uma sequência de {$streak} vitórias do adversário no confronto.",
+            },
+        ),
+        "excerpt:comma_run_ended_result_4": (
+            portal: "portal:comma",
+            part: Result,
+            storyline: "storyline:run_ended",
+            text: {
+                "en": "{$loser} lost {$score} to {$winner}, ending their winning run in this matchup.",
+                "pt-BR": "{O|A $winner} ganhou {do|da $loser} por {$score} e voltou a vencer o adversário depois de uma sequência de derrotas no confronto.",
+            },
+        ),
+        "excerpt:comma_same_final_title_1": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} make it {$streak} finals in a row over {$loser}",
+                "pt-BR": "{$winner} vence {$streak} finais seguidas contra {$loser}",
+            },
+        ),
+        "excerpt:comma_same_final_title_2": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} beat {$loser} {$score} for another title",
+                "pt-BR": "{$winner} vence {$loser} por {$score} e leva mais um título",
+            },
+        ),
+        "excerpt:comma_same_final_title_3": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$loser} lose {$streak} finals in a row to {$winner}",
+                "pt-BR": "{$loser} perde {$streak} finais seguidas para {$winner}",
+            },
+        ),
+        "excerpt:comma_same_final_title_4": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} beat {$loser} in the {$league} final again",
+                "pt-BR": "{$winner} vence {$loser} outra vez na final e fica com o título",
+            },
+        ),
+        "excerpt:comma_same_final_summary_1": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} beat {$loser} for the title and have now won {$streak} straight finals against them.",
+                "pt-BR": "{O|A $winner} bateu {o|a $loser} na decisão e venceu {$streak} finais seguidas contra esse adversário.",
+            },
+        ),
+        "excerpt:comma_same_final_summary_2": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$loser} lost the {$league} final to {$winner}, making it {$streak} finals in a row they have lost to this opponent.",
+                "pt-BR": "Com mais uma derrota para {o|a $winner}, {o|a $loser} chegou a {$streak} finais seguidas perdidas para o mesmo adversário.",
+            },
+        ),
+        "excerpt:comma_same_final_summary_3": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} won the {$league} title by beating {$loser} in another final between the two sides.",
+                "pt-BR": "{O|A $winner} ficou com o título {do|da $league} ao vencer {o|a $loser} em mais uma final entre os dois times.",
+            },
+        ),
+        "excerpt:comma_same_final_result_1": (
+            portal: "portal:comma",
+            part: Result,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} beat {$loser} {$score} in the {$league} final to win the title. They have now won {$streak} straight finals against this opponent.",
+                "pt-BR": "{O|A $winner} venceu {o|a $loser} por {$score} na final e ficou com o título {do|da $league}. O time agora soma {$streak} finais seguidas vencendo o mesmo adversário.",
+            },
+        ),
+        "excerpt:comma_same_final_result_2": (
+            portal: "portal:comma",
+            part: Result,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$loser} lost the final {$score} to {$winner}. That makes {$streak} finals in a row they have lost to the same opponent.",
+                "pt-BR": "{O|A $loser} voltou a perder a final para {o|a $winner}, desta vez por {$score}. Com o resultado, a equipe chegou a {$streak} finais seguidas perdendo o título para o mesmo adversário.",
+            },
+        ),
+        "excerpt:comma_same_final_result_3": (
+            portal: "portal:comma",
+            part: Result,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "{$winner} won the title with a {$score} win over {$loser} in the final. They have now beaten the same opponent in {$streak} straight finals.",
+                "pt-BR": "{O|A $winner} bateu {o|a $loser} por {$score} na decisão e levou o título. Já são {$streak} finais seguidas vencidas sobre o mesmo adversário.",
+            },
+        ),
+        "excerpt:comma_same_final_result_4": (
+            portal: "portal:comma",
+            part: Result,
+            storyline: "storyline:same_final",
+            text: {
+                "en": "Another final between these two ended the same way, with {$winner} beating {$loser} {$score} for the title. Their opponents have now lost {$streak} finals in a row in this matchup.",
+                "pt-BR": "A final terminou novamente com {o|a $winner} {$winner: campeão|campeã}, após vitória por {$score} sobre {o|a $loser}. O resultado amplia para {$streak} o número de finais seguidas perdidas pelo adversário nesse confronto.",
+            },
+        ),
+        "excerpt:comma_said_and_did_title_1": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$winner} beat {$loser} after trash talk from {$player}",
+                "pt-BR": "{$winner} vence {$loser} após provocação de {$player}",
+            },
+        ),
+        "excerpt:comma_said_and_did_title_2": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$player} calls out {$loser} and {$winner} take the win",
+                "pt-BR": "{$player} cutuca {$loser} antes do jogo e {$winner} ganha",
+            },
+        ),
+        "excerpt:comma_said_and_did_title_3": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$winner} win against {$loser} after big talk from {$player}",
+                "pt-BR": "{$winner} bate {$loser} depois de recado de {$player}",
+            },
+        ),
+        "excerpt:comma_said_and_did_title_4": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$player} talks trash before the match and {$winner} beat {$loser}",
+                "pt-BR": "{$player} fala grosso antes da partida e {$winner} vence {$loser}",
+            },
+        ),
+        "excerpt:comma_said_and_did_title_5": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$player} has a go at {$loser} and {$winner} win",
+                "pt-BR": "{$player} alfineta antes do duelo e {$winner} ganha de {$loser}",
+            },
+        ),
+        "excerpt:comma_said_and_did_summary_1": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$winner} won against {$loser} after {$player} called them out before the match.",
+                "pt-BR": "{$player} cutucou {o|a $loser} antes da partida, e {o|a $winner} saiu com a vitória.",
+            },
+        ),
+        "excerpt:comma_said_and_did_summary_2": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$winner} {$role} {$player} talked trash in an interview before the game, and the team beat {$loser}.",
+                "pt-BR": "Antes do jogo, {$player: o|a} {$role} {$player} mandou recado para {o|a $loser}, e {o|a $winner} ganhou.",
+            },
+        ),
+        "excerpt:comma_said_and_did_summary_3": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "{$player} had a go at {$loser} before the {$league} match, and {$winner} took the win.",
+                "pt-BR": "{O|A $winner} venceu {o|a $loser} depois de {$player} alfinetar o adversário na entrevista.",
+            },
+        ),
+        "excerpt:comma_said_and_did_summary_4": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:said_and_did",
+            text: {
+                "en": "There was big talk from {$player} before the game against {$loser}, and {$player_team} won.",
+                "pt-BR": "{$player} falou grosso na entrevista antes do duelo {no|na $league}, e {o|a $player_team} venceu {o|a $loser}.",
+            },
+        ),
+        "excerpt:comma_said_and_did_detail_1": (
+            portal: "portal:comma",
+            part: Detail,
+            when: [WinnerTalked],
+            text: {
+                "en": "{$winner} won the match against {$loser} after {$player} said {$said} in an interview.",
+                "pt-BR": "Antes do jogo contra {o|a $loser}, {$player} disse {$said}. Depois, {o|a $winner} venceu a partida.",
+            },
+        ),
+        "excerpt:comma_said_and_did_detail_2": (
+            portal: "portal:comma",
+            part: Detail,
+            when: [WinnerTalked],
+            text: {
+                "en": "{$player_team} {$role} {$player} talked trash in an interview before the match and said {$said}. The team beat {$loser}.",
+                "pt-BR": "{$player: O|A} {$role} {$player} cutucou o adversário antes da partida e falou {$said}. No jogo, {o|a $player_team} ganhou {do|da $loser}.",
+            },
+        ),
+        "excerpt:comma_said_and_did_detail_3": (
+            portal: "portal:comma",
+            part: Detail,
+            when: [WinnerTalked],
+            text: {
+                "en": "{$winner} beat {$loser} after {$player} called out the other side in an interview. Ahead of the match, they said {$said}.",
+                "pt-BR": "{O|A $winner} levou a melhor sobre {o|a $loser} depois de {$player} provocar antes do duelo. Na entrevista, {$player: ele|ela} disse {$said}.",
+            },
+        ),
+        "excerpt:comma_said_and_did_detail_4": (
+            portal: "portal:comma",
+            part: Detail,
+            when: [WinnerTalked],
+            text: {
+                "en": "In an interview before the {$league} game, {$player} had a go at {$loser} and said {$said}. {$winner} won the match.",
+                "pt-BR": "{$player} mandou recado na entrevista antes do jogo e afirmou {$said}. {O|A $player_team} bateu {o|a $loser}.",
+            },
+        ),
+        "excerpt:comma_said_and_did_detail_5": (
+            portal: "portal:comma",
+            part: Detail,
+            when: [WinnerTalked],
+            text: {
+                "en": "{$player} had said {$said} in an interview before the match. {$player_team} then beat {$loser}.",
+                "pt-BR": "Antes do confronto {no|na $league}, {$player} falou grosso e disse {$said}. {O|A $winner} passou {pelo|pela $loser}.",
+            },
+        ),
+        "excerpt:comma_said_and_did_detail_6": (
+            portal: "portal:comma",
+            part: Detail,
+            when: [WinnerTalked],
+            text: {
+                "en": "There was big talk from {$player} ahead of the match against {$loser}. The {$role} said {$said}, and {$winner} took the win.",
+                "pt-BR": "{$player} tinha falado {$said} na entrevista antes da partida. Depois da alfinetada, {o|a $winner} ganhou {do|da $loser}.",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_title_1": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$loser} lose to {$winner} after trash talk from {$player}",
+                "pt-BR": "{$loser} perde para {$winner} após provocação de {$player}",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_title_2": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$player} calls out {$winner}, but {$loser} lose",
+                "pt-BR": "{$player} cutuca {$winner} antes do jogo, mas {$loser} perde",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_title_3": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$winner} beat {$loser} after big talk from {$player}",
+                "pt-BR": "{$winner} bate {$loser} depois de {$player} falar grosso",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_title_4": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$player} talks trash before the match, then {$loser} lose to {$winner}",
+                "pt-BR": "{$player} alfineta {$winner} antes do duelo, mas {$loser} perde",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_title_5": (
+            portal: "portal:comma",
+            part: Title,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$player} has a go at {$winner} before the game, but {$loser} lose",
+                "pt-BR": "{$winner} vence {$loser} após recado de {$player} antes do jogo",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_summary_1": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$winner} beat {$loser} after {$player} talked trash ahead of the match.",
+                "pt-BR": "{$player} cutucou {o|a $winner} antes do jogo, mas {o|a $loser} perdeu a partida.",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_summary_2": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$player_team} {$role} {$player} called out {$winner} in an interview, then the team lost.",
+                "pt-BR": "{O|A $winner} venceu {o|a $loser} depois que {$player: o|a} {$role} {$player} alfinetou o adversário na entrevista.",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_summary_3": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "There was big talk from {$player} ahead of the {$league} match, but {$loser} lost to {$winner}.",
+                "pt-BR": "{$player} falou grosso na entrevista antes do jogo {no|na $league}, só que {o|a $player_team} perdeu para {o|a $winner}.",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_summary_4": (
+            portal: "portal:comma",
+            part: Summary,
+            storyline: "storyline:talked_too_soon",
+            text: {
+                "en": "{$player} had a go at {$winner} in an interview before the game, but {$loser} dropped the match.",
+                "pt-BR": "{$player: O|A} {$role} {$player} mandou recado antes da partida, mas {o|a $loser} perdeu para {o|a $winner}.",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_detail_1": (
+            portal: "portal:comma",
+            part: Detail,
+            when: [LoserTalked],
+            text: {
+                "en": "{$player} said {$said} ahead of the game against {$winner}, but {$loser} lost.",
+                "pt-BR": "Antes do jogo contra {o|a $winner}, {$player} disse {$said}, mas {o|a $loser} perdeu a partida.",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_detail_2": (
+            portal: "portal:comma",
+            part: Detail,
+            when: [LoserTalked],
+            text: {
+                "en": "{$player_team} {$role} {$player} talked trash in an interview before the match and said {$said}. The team then lost to {$winner}.",
+                "pt-BR": "{$player: O|A} {$role} {$player} cutucou antes da partida e falou {$said}. No jogo, {o|a $player_team} perdeu para {o|a $winner}.",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_detail_3": (
+            portal: "portal:comma",
+            part: Detail,
+            when: [LoserTalked],
+            text: {
+                "en": "{$loser} lost to {$winner} after {$player} called out the other team in an interview. Ahead of the game, they said {$said}.",
+                "pt-BR": "Na entrevista antes do duelo, {$player} provocou e afirmou {$said}, só que {o|a $winner} bateu {o|a $loser}.",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_detail_4": (
+            portal: "portal:comma",
+            part: Detail,
+            when: [LoserTalked],
+            text: {
+                "en": "In an interview before the {$league} match, {$player} had a go at {$winner} and said {$said}, then {$loser} dropped the game.",
+                "pt-BR": "{$player} falou grosso na entrevista antes da partida e disse {$said}. Depois, {o|a $winner} ganhou {do|da $loser}.",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_detail_5": (
+            portal: "portal:comma",
+            part: Detail,
+            when: [LoserTalked],
+            text: {
+                "en": "{$player} had said {$said} in an interview before the match, then {$winner} beat {$loser}.",
+                "pt-BR": "{O|A $loser} perdeu para {o|a $winner} {no|na $league} depois de {$player} mandar recado antes do jogo. Na entrevista, {$player: ele|ela} disse {$said}.",
+            },
+        ),
+        "excerpt:comma_talked_too_soon_detail_6": (
+            portal: "portal:comma",
+            part: Detail,
+            when: [LoserTalked],
+            text: {
+                "en": "There was big talk from {$player} ahead of the game against {$winner}. The {$role} said {$said}, but {$loser} lost the match.",
+                "pt-BR": "{$player} alfinetou na entrevista antes do jogo e disse {$said}. Depois, {o|a $winner} venceu {o|a $loser}.",
+            },
+        ),
     },
 )
