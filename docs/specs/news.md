@@ -59,6 +59,7 @@ How the world tells the user what happened. Things that need an answer never mix
 - A portal writes mostly about its own region. It also reports the biggest news of the others, such as who won a league or a big upset.
 - **When a team of its region plays one from another region, the portal tells the match from its own team's side,** whether it won or lost. Between two teams of its region, or two from elsewhere, it takes no side.
 - **How a portal takes a result depends on what people expected, and that comes from how strong the teams are.** A win by the weaker team is a big moment. A win by the favourite is a normal day, and a defeat of the favourite is a bad one. No rule names a region. In the base world, Brazilian portals celebrate a win over a Korean team, and Korean portals are hard on a team that loses to a Brazilian one. In a mod where Brazil is the strongest region, it is the other way round.
+- In the base world, Menos Esports, Bode Esports and Diário da Moita belong to Brazil. The Frenemy and Comma Esports write for the whole world. Each new region gets its own portals together with its league.
 - The text follows the game's language, not the region's. Someone who plays in Korea with the game in English reads Korean portals in English.
 
 ### How an article is put together
@@ -73,7 +74,7 @@ How the world tells the user what happened. Things that need an answer never mix
 - An excerpt can say which facts it doesn't go with.
 - Of the excerpts that fit, the game takes the one it used longest ago. Portals that can write about the match take turns in the same way.
 - An article can praise or criticise how someone played. It never goes beyond the match.
-- An excerpt can be **harsh** on the loser. A user whose background has **harsher news** gets the harsh ones first when their team loses, during their first season. Nobody else gets one about their own team.
+- An excerpt can be **harsh** on the loser. A user whose background has **harsher news** gets the harsh ones first when their team loses, during their first season. Everyone else gets one about their own team only when it was the favourite and lost to a team from another region.
 - An article is in one language. If one of its excerpts isn't in the user's language, all of it is in English, or else in the first language that all of them have.
 - Every text follows the [writing rules](../writing/news.md).
 
@@ -171,7 +172,7 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 
 ### NEWS-014: A harsh excerpt needs the background
 
-- **Given** two users whose teams lost the same way, and only one has the **Harsher news** background
+- **Given** two users whose teams lost the same match of their league, and only one has the **Harsher news** background
 - **When** the articles appear
 - **Then** only that user's article can have a harsh excerpt
 
@@ -223,7 +224,8 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 - **When** the user opens it
 - **Then** exactly one paragraph says who won, who lost and the score
 
-## Open questions
+### NEWS-023: A favourite that loses abroad gets harsh news
 
-1. Today a harsh excerpt about the user's own team needs the **Harsher news** background. Should a portal also be harsh when the user's team was the favourite and lost to a team from another region? Recommended: yes, for any user, because that is what makes a strong region feel demanding.
-2. Regions get their own portals as their leagues are added. Until then, should the portals of the base world stay as they are? Recommended: Menos Esports, Bode Esports and Diário da Moita belong to Brazil, and The Frenemy and Comma Esports to the whole world.
+- **Given** a user without the **Harsher news** background, whose team was the favourite
+- **When** it loses to a team from another region
+- **Then** a portal of the team's region can use a harsh excerpt about it
