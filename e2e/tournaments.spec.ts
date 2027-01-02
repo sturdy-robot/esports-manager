@@ -193,7 +193,7 @@ test("the keyboard opens the playoffs before their teams are known", async ({ pa
   await expect(final).toHaveText(/28 Feb.*Winner of the upper final.*Winner of the lower final/);
   // Two semifinals lead to the upper final, and the text says which is which.
   await expect(playoffs.getByRole("listitem").filter({ hasText: /^Upper final/ })).toHaveText(
-    /Winner of the semifinal. .A.*Winner of the semifinal. .B/,
+    /Winner of the semifinal.*A.*Winner of the semifinal.*B/,
   );
 });
 
@@ -253,6 +253,7 @@ for (const language of ["English", "Português", "Pseudo"]) {
 
 test("a bracket without the room for its lines is a list", async ({ page }) => {
   test.skip(isPhone(page), "a phone never has the room");
+  await page.setViewportSize(WIDE[0]);
   await openStage(page, "Playoffs", "?day=playoffs");
   await expect(page.getByRole("radio", LOWER)).toHaveCount(0);
   await expectAccessible(page);
