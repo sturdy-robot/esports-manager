@@ -54,6 +54,20 @@ pub enum TeamFact {
     LoserOut,
     /// The winner has a place in a later stage.
     WinnerIn,
+    /// The loser won the last edition.
+    LoserWasChampion,
+    /// The winner won its first title here.
+    FirstTitle,
+    /// The winner won its second title in a row.
+    TitleAgain,
+    /// The loser has now lost this many finals in a row.
+    LostFinals(Count),
+    /// It is an international event.
+    Abroad,
+    /// The winner's region is weaker than the loser's.
+    WeakerRegionWon,
+    /// The loser is the champion or the leader of its own league.
+    LoserWasBestAtHome,
     /// The winner lost no game of a longer match.
     Sweep,
     /// The last possible game decided it.
@@ -163,6 +177,14 @@ impl Situation {
             TeamFact::Final => self.stakes.is_final,
             TeamFact::LoserOut => self.stakes.is_loser_out,
             TeamFact::WinnerIn => self.stakes.is_winner_in,
+            // The game has no past seasons and no international events yet.
+            TeamFact::LoserWasChampion
+            | TeamFact::FirstTitle
+            | TeamFact::TitleAgain
+            | TeamFact::LostFinals(_)
+            | TeamFact::Abroad
+            | TeamFact::WeakerRegionWon
+            | TeamFact::LoserWasBestAtHome => false,
             TeamFact::Sweep => is_long && self.lost_games == 0,
             TeamFact::LastGame => is_long && self.lost_games == self.best_of.games() / 2,
             TeamFact::LoserLed(least) => usize::from(self.loser_led) >= least.get(),
@@ -190,6 +212,13 @@ impl Situation {
             | TeamFact::Final
             | TeamFact::LoserOut
             | TeamFact::WinnerIn
+            | TeamFact::LoserWasChampion
+            | TeamFact::FirstTitle
+            | TeamFact::TitleAgain
+            | TeamFact::LostFinals(_)
+            | TeamFact::Abroad
+            | TeamFact::WeakerRegionWon
+            | TeamFact::LoserWasBestAtHome
             | TeamFact::Sweep
             | TeamFact::LastGame
             | TeamFact::LoserLed(_) => None,
@@ -209,6 +238,7 @@ impl Fact for TeamFact {
                 | (Self::WinnerWon(_), Self::WinnerHadLost(_))
                 | (Self::LoserLost(_), Self::LoserHadWon(_))
                 | (Self::LoserWonLast, Self::WinnerWonLast(_))
+                | (Self::FirstTitle, Self::TitleAgain)
         )
     }
 }
