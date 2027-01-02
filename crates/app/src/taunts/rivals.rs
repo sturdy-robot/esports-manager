@@ -102,10 +102,6 @@ pub(super) fn duels(save: &mut dyn Save, next: &Next) -> Result<Vec<Duel>, Broke
     Ok(all)
 }
 
-/// A provocation from this many days ago can still keep someone quiet, because the
-/// coach can ask for that until the match.
-const LOOK_BACK: u8 = QUIET_DAYS + TAUNT_DAYS;
-
 /// Chooses who does it. Nobody does it again too soon, no team is the target again
 /// too soon, and two players do it only once before the same match.
 pub(super) fn choose(
@@ -114,7 +110,8 @@ pub(super) fn choose(
     today: Date,
     random: &mut impl Rng,
 ) -> Result<Option<Duel>, BrokenSave> {
-    let recent = save.taunts(days_before(today, LOOK_BACK))?;
+    // The coach can ask for quiet until the match, some days after the provocation.
+    let recent = save.taunts(days_before(days_before(today, QUIET_DAYS), TAUNT_DAYS))?;
     all.retain(|duel| {
         !recent.iter().any(|kept| {
             let one = &kept.about;
