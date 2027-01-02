@@ -203,7 +203,7 @@ fn languages(person: &Person) -> Vec<SpokenLanguage> {
 fn best(general: &[SkillLine], moba: &[SkillLine]) -> Vec<SkillLine> {
     let mut all: Vec<&SkillLine> = moba.iter().chain(general).collect();
     all.sort_by_key(|line| Reverse(line.rating.most()));
-    all.into_iter().take(BEST).cloned().collect()
+    all.into_iter().take(BEST).copied().collect()
 }
 
 fn own(save: &mut impl Save, id: &PlayerId) -> Result<OwnPlayer, BrokenSave> {
