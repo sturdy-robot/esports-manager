@@ -92,9 +92,9 @@ export class TimeStandIn {
     const morning = side(tournamentPage({ ...this.moment, isPlayed: false }), TEAM.id);
     return ownGames(page)
       .filter(({ day }) => day === this.moment.today)
-      .map((game) => ({
+      .map((game, index) => ({
         game: ownMatch(page, game),
-        place_before: morning.place ?? null,
+        place_before: index === 0 ? (morning.place ?? null) : null,
         after: game.after,
         rivals: RIVALS,
       }));

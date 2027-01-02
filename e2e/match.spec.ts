@@ -135,6 +135,8 @@ test("a tie needs one more game on the same day", async ({ page }) => {
   await button(page, "Play").click();
 
   await expect(title(page, /You won!/)).toBeFocused();
+  // The day's first match already said how the place changed.
+  await expect(card(page, "What changed")).toHaveText(/^What changed.?.?1.?st/);
   await expect(card(page, "What changed")).not.toContainText("One more game");
   const deciding = card(page, /^Match day/)
     .getByRole("listitem")

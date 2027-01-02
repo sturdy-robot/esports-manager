@@ -103,7 +103,8 @@ pub struct MatchSide {
 pub struct MatchToday {
     /// The match, with each team as it is now.
     pub game: OwnMatch,
-    /// The place of the user's team when the day started.
+    /// The place of the user's team when the day started. A second match of the
+    /// day has none, because the first one has already changed it.
     pub place_before: Option<u32>,
     /// What comes next after a match of a bracket, if it is over.
     pub after: Option<AfterMatch>,
@@ -156,7 +157,7 @@ pub fn matches_today(save: &mut impl Save) -> Result<Vec<MatchToday>, BrokenSave
     for (game, after, them) in games {
         all.push(MatchToday {
             game,
-            place_before,
+            place_before: if all.is_empty() { place_before } else { None },
             after,
             rivals: rivals(save, &them)?,
         });

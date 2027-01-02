@@ -36,8 +36,8 @@ pub fn decide(teams: &[TeamId], played: &[Played], deciding: &[Played]) -> Decis
     Decision::Places(places)
 }
 
-/// The table of a round robin. A deciding game moves teams, but it isn't a match
-/// that they won or lost.
+/// The table of a round robin. A deciding game isn't a match that a team won or
+/// lost. Only its loser moves, because the winner is still level with the others.
 #[must_use]
 pub fn decided_standings(
     teams: &[TeamId],
@@ -79,11 +79,8 @@ impl Ladder {
             let (Some(from), Some(_)) = (place_of(loser), place_of(winner)) else {
                 continue;
             };
+            // The winner is the last one left when `teams` has the order of the draw.
             placed.insert(0, left.remove(from));
-            if let Some(from) = left.iter().position(|line| line.team == *winner) {
-                let winner = left.remove(from);
-                left.push(winner);
-            }
         }
         Self { left, placed }
     }
@@ -176,5 +173,7 @@ mod tests {
         assert_eq!(lines(""), ["a 2-1", "b 2-1", "c 2-1", "d 0-3"]);
         assert_eq!(lines("cb"), ["a 2-1", "c 2-1", "b 2-1", "d 0-3"]);
         assert_eq!(lines("cb ca"), ["c 2-1", "a 2-1", "b 2-1", "d 0-3"]);
+        // Whoever wins is still level with the others, and stays where they were.
+        assert_eq!(lines("ac"), ["a 2-1", "b 2-1", "c 2-1", "d 0-3"]);
     }
 }

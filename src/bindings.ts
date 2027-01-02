@@ -589,7 +589,10 @@ export type MatchSide = {
 export type MatchToday = {
 	/**  The match, with each team as it is now. */
 	game: OwnMatch,
-	/**  The place of the user's team when the day started. */
+	/**
+	 *  The place of the user's team when the day started. A second match of the
+	 *  day has none, because the first one has already changed it.
+	 */
 	place_before?: number | null,
 	/**  What comes next after a match of a bracket, if it is over. */
 	after?: AfterMatch | null,
