@@ -272,6 +272,9 @@ fn a_deciding_game_is_the_second_match_of_its_day() {
     );
     let ids: Vec<&str> = all.iter().map(|one| &*one.game.them.team.id).collect();
     assert_eq!(ids, ["team:strong", "team:weak"]);
+    // The day began in third place. The first match has already changed it.
+    let before: Vec<Option<u32>> = all.iter().map(|one| one.place_before).collect();
+    assert_eq!(before, [Some(3), None]);
     // It is a single game, and no win or loss in the table.
     let last = &all[1].game;
     assert_eq!(

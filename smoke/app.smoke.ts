@@ -173,9 +173,9 @@ async function checkBracket(app: WebdriverIO.Browser): Promise<void> {
   await app.$("[role=tablist]").$("button*=Playoffs").click();
   await app.$("h2=How it works").waitForDisplayed();
   const matches = await app.$$("[role=tabpanel] ol > li").length;
-  const final = await app.$("//*[@role='tabpanel']//p[contains(., 'final')]").isExisting();
-  if (matches < 2 || !final) {
-    throw new Error(`the playoffs have ${matches} matches, with a final: ${final}`);
+  const finals = await app.$$("//*[@role='tabpanel']//ol/li[contains(., 'Grand final')]").length;
+  if (matches < 2 || finals !== 1) {
+    throw new Error(`the playoffs have ${matches} matches, and ${finals} grand finals`);
   }
   console.log(`the playoffs have ${matches} matches`);
 }
