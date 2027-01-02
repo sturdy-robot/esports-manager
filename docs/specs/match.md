@@ -98,7 +98,7 @@ How a MOBA game plays out once the draft is over. Every result has a cause that 
 
 ## Moddable data
 
-Packages define the map's rules: objectives, their timers, waves and what each one gives. A package can therefore play an older era of the genre. Commentary lines are package data too, in each language.
+Packages define the [map's rules](packages.md#map): objectives, their timers, waves and what each one gives. [Patches](patches.md#patches-from-a-package) change them during a career. A package can therefore play an older era of the genre. Commentary lines are package data too, in each language.
 
 ## Screens
 
