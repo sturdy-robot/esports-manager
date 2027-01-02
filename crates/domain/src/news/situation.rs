@@ -31,8 +31,10 @@ pub struct Situation {
     pub loser: TeamForm,
     /// How many matches in a row the winner had won between the two.
     pub winner_won_last: usize,
-    /// Whether the loser had won the last match between the two.
-    pub loser_won_last: bool,
+    /// How many matches in a row the loser had won between the two.
+    pub loser_won_last: usize,
+    /// How many of their last finals in a row the winner had won, before this one.
+    pub finals_won: usize,
     /// What the match decided in a bracket.
     pub stakes: Stakes,
 }
@@ -140,13 +142,17 @@ impl Situation {
             TeamFact::LoserLast => loser
                 .now
                 .is_some_and(|at| !at.is_early() && at.place == at.of),
-            TeamFact::LoserWonLast => self.loser_won_last,
+            TeamFact::LoserWonLast => self.loser_won_last > 0,
+            TeamFact::LoserHadWonAgainst(least) => self.loser_won_last >= least.get(),
             TeamFact::WinnerWonLast(least) => self.winner_won_last >= least.get(),
             TeamFact::Rivals => {
                 let places = winner.before.zip(loser.before);
                 places.is_some_and(|(one, other)| one.is_next_to(other))
             }
             TeamFact::Final => self.stakes.winner == AfterWin::Title,
+            TeamFact::LostFinalsToWinner(least) => {
+                self.has(TeamFact::Final) && self.finals_won + 1 >= least.get()
+            }
             TeamFact::LoserOut => self.stakes.loser == AfterLoss::Out,
             TeamFact::WinnerIn => self.stakes.winner == AfterWin::LaterStage,
             TeamFact::WinnerPlaysOn => matches!(self.stakes.winner, AfterWin::NextMatch { .. }),
@@ -189,6 +195,10 @@ impl Situation {
             Some(self.loser.won)
         } else if let TeamFact::WinnerHadLost(_) = fact {
             Some(self.winner.lost)
+        } else if let TeamFact::LoserHadWonAgainst(_) = fact {
+            Some(self.loser_won_last)
+        } else if let TeamFact::LostFinalsToWinner(_) = fact {
+            Some(self.finals_won + 1)
         } else {
             self.run(fact)
         }

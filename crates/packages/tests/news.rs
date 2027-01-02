@@ -248,6 +248,36 @@ fn a_quote_has_a_speaker() {
     assert_eq!(nobody.reason, Reason::News(reason));
 }
 
+// spec: PRES-020
+#[test]
+fn an_article_can_bring_back_what_was_said() {
+    let about = |facts: &str, words: &str| {
+        let text = changed(NEWS, "when: [GreatDay]", &format!("when: [{facts}]"));
+        with(&changed(&text, "{$player} finished {$kda}.", words))
+    };
+    let words = "{$player} told {$target}, a {$target_role}, {$said}.";
+    for fact in ["WinnerTalked", "LoserTalked", "AnsweredBack"] {
+        assert!(about(fact, words).load(&["base"]).is_ok(), "{fact}");
+    }
+    let unknown = |problem: Problem, gap: &str| {
+        let Reason::UnknownOption { found, known } = problem.reason else {
+            panic!("{:?}", problem.reason);
+        };
+        assert_eq!(found, gap);
+        assert!(!known.contains(&found));
+    };
+    unknown(about("GreatDay", words).problem(), "{$target}");
+    // Nobody quotes someone inside of a quote.
+    let quote = changed(NEWS, "when: [Best]", "when: [LoserTalked]");
+    let quote = |words| with(&changed(&quote, "{$player} carried us.", words));
+    assert!(
+        quote("{$target} said {$player} talks.")
+            .load(&["base"])
+            .is_ok()
+    );
+    unknown(quote("{$player}: {$said}").problem(), "{$said}");
+}
+
 // spec: STRY-006
 #[test]
 fn a_mod_can_add_a_storyline() {

@@ -39,6 +39,8 @@ pub enum TeamFact {
     LoserWonLast,
     /// The winner has won this many in a row between the two, before this one.
     WinnerWonLast(Count),
+    /// The loser had won this many in a row between the two.
+    LoserHadWonAgainst(Count),
     /// The two were next to each other in the table.
     Rivals,
     /// It decided the title.
@@ -62,6 +64,8 @@ pub enum TeamFact {
     TitleAgain,
     /// The loser has now lost this many finals in a row.
     LostFinals(Count),
+    /// The loser has now lost this many finals in a row to this winner.
+    LostFinalsToWinner(Count),
     /// It is an international event.
     Abroad,
     /// The winner's region is weaker than the loser's.
@@ -95,7 +99,10 @@ impl Fact for TeamFact {
                 )
                 | (Self::WinnerWon(_), Self::WinnerHadLost(_))
                 | (Self::LoserLost(_), Self::LoserHadWon(_))
-                | (Self::LoserWonLast, Self::WinnerWonLast(_))
+                | (
+                    Self::LoserWonLast | Self::LoserHadWonAgainst(_),
+                    Self::WinnerWonLast(_)
+                )
                 | (Self::FirstTitle, Self::TitleAgain)
                 | (
                     Self::WinnerPlaysOn | Self::WinnerWaits,
@@ -131,6 +138,7 @@ impl Fact for TeamFact {
                 | Self::LoserLastChance
                 | Self::LoserWasChampion
                 | Self::LostFinals(_)
+                | Self::LostFinalsToWinner(_)
                 | Self::LoserWasBestAtHome
                 | Self::LoserLed(_)
         );
@@ -149,6 +157,8 @@ impl Fact for TeamFact {
                 | Self::LoserHadWon(_)
                 | Self::WinnerHadLost(_)
                 | Self::WinnerWonLast(_)
+                | Self::LoserHadWonAgainst(_)
+                | Self::LostFinalsToWinner(_)
         );
         if has_streak { &[Gap::STREAK] } else { &[] }
     }
@@ -169,6 +179,7 @@ impl Listed for TeamFact {
         ("LoserLast", Form::Plain(Self::LoserLast)),
         ("LoserWonLast", Form::Plain(Self::LoserWonLast)),
         ("WinnerWonLast", Form::Count(Self::WinnerWonLast)),
+        ("LoserHadWonAgainst", Form::Count(Self::LoserHadWonAgainst)),
         ("Rivals", Form::Plain(Self::Rivals)),
         ("Final", Form::Plain(Self::Final)),
         ("LoserOut", Form::Plain(Self::LoserOut)),
@@ -180,6 +191,7 @@ impl Listed for TeamFact {
         ("FirstTitle", Form::Plain(Self::FirstTitle)),
         ("TitleAgain", Form::Plain(Self::TitleAgain)),
         ("LostFinals", Form::Count(Self::LostFinals)),
+        ("LostFinalsToWinner", Form::Count(Self::LostFinalsToWinner)),
         ("Abroad", Form::Plain(Self::Abroad)),
         ("WeakerRegionWon", Form::Plain(Self::WeakerRegionWon)),
         ("LoserWasBestAtHome", Form::Plain(Self::LoserWasBestAtHome)),
@@ -200,7 +212,9 @@ impl Listed for TeamFact {
         | Self::WinnerInLast(count)
         | Self::LoserInLast(count)
         | Self::WinnerWonLast(count)
+        | Self::LoserHadWonAgainst(count)
         | Self::LostFinals(count)
+        | Self::LostFinalsToWinner(count)
         | Self::LoserLed(count) = self
         {
             u32::try_from(count.get()).ok()

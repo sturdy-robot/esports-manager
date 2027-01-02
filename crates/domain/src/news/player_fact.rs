@@ -35,6 +35,24 @@ pub enum PlayerFact {
     OldTeam,
     /// The player replaced someone, and the team won from then on.
     CameIn,
+    /// The player had provoked the other team before the match, and beat it.
+    WinnerTalked,
+    /// The player had provoked the other team before the match, and lost.
+    LoserTalked,
+    /// Someone had provoked the player before the match, and the player beat them.
+    AnsweredBack,
+}
+
+/// What a player had to do with trash talk before a match.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum BeforeMatch {
+    /// Nothing.
+    #[default]
+    Quiet,
+    /// They provoked the other team, or someone in it.
+    Talked,
+    /// A rival provoked them, or their whole team.
+    Challenged,
 }
 
 /// How a match went for one player.
@@ -48,6 +66,8 @@ pub struct PlayerDay {
     pub is_extreme: bool,
     /// Whether they were a star of the league before this match.
     pub is_star: bool,
+    /// What they had to do with trash talk before it.
+    pub before: BeforeMatch,
 }
 
 impl PlayerDay {
@@ -62,6 +82,9 @@ impl PlayerDay {
             PlayerFact::BadDay => self.mark == Mark::Terrible,
             PlayerFact::WonAlone => is_great && !self.has_won,
             PlayerFact::IsStar => self.is_star,
+            PlayerFact::WinnerTalked => self.has_won && self.before == BeforeMatch::Talked,
+            PlayerFact::LoserTalked => !self.has_won && self.before == BeforeMatch::Talked,
+            PlayerFact::AnsweredBack => self.has_won && self.before == BeforeMatch::Challenged,
             // The game has no transfers, past seasons or substitutes yet.
             PlayerFact::IsRookie
             | PlayerFact::IsDebut
@@ -82,9 +105,14 @@ impl Fact for PlayerFact {
             (self, other),
             (Self::GreatDay | Self::WonAlone, Self::BadDay)
                 | (
-                    Self::Best | Self::CameIn | Self::OldTeam,
-                    Self::Worst | Self::WonAlone
+                    Self::Best
+                        | Self::CameIn
+                        | Self::OldTeam
+                        | Self::WinnerTalked
+                        | Self::AnsweredBack,
+                    Self::Worst | Self::WonAlone | Self::LoserTalked
                 )
+                | (Self::WinnerTalked, Self::AnsweredBack)
                 | (Self::IsBack, Self::IsRookie | Self::IsDebut)
                 | (Self::IsStar, Self::IsDebut)
         )
@@ -95,7 +123,7 @@ impl Fact for PlayerFact {
     }
 
     fn party(&self) -> Party {
-        if matches!(self, Self::Worst | Self::WonAlone) {
+        if matches!(self, Self::Worst | Self::WonAlone | Self::LoserTalked) {
             Party::Loser
         } else {
             Party::Winner
@@ -103,7 +131,23 @@ impl Fact for PlayerFact {
     }
 
     fn gaps(&self) -> &'static [Gap] {
+        if self.is_about_words() {
+            return &[
+                Gap::PLAYER,
+                Gap::PLAYER_TEAM,
+                Gap::TARGET,
+                Gap::TARGET_ROLE,
+                Gap::SAID,
+            ];
+        }
         &[Gap::PLAYER, Gap::PLAYER_TEAM]
+    }
+
+    fn is_about_words(&self) -> bool {
+        matches!(
+            self,
+            Self::WinnerTalked | Self::LoserTalked | Self::AnsweredBack
+        )
     }
 }
 
@@ -120,6 +164,9 @@ impl Listed for PlayerFact {
         ("IsBack", Form::Plain(Self::IsBack)),
         ("OldTeam", Form::Plain(Self::OldTeam)),
         ("CameIn", Form::Plain(Self::CameIn)),
+        ("WinnerTalked", Form::Plain(Self::WinnerTalked)),
+        ("LoserTalked", Form::Plain(Self::LoserTalked)),
+        ("AnsweredBack", Form::Plain(Self::AnsweredBack)),
     ];
 
     fn number(&self) -> Option<u32> {
@@ -129,7 +176,7 @@ impl Listed for PlayerFact {
 
 #[cfg(test)]
 mod tests {
-    use super::{PlayerDay, PlayerFact};
+    use super::{BeforeMatch, PlayerDay, PlayerFact};
     use crate::Mark;
     use crate::news::listed::{Fact, Listed, Party, Theme};
 
@@ -139,6 +186,7 @@ mod tests {
             has_won,
             is_extreme,
             is_star,
+            before: BeforeMatch::Quiet,
         };
         let all = PlayerFact::ALL.iter().map(|(name, _)| *name);
         all.filter(|name| day.has(PlayerFact::named(name, None).unwrap()))
@@ -167,10 +215,34 @@ mod tests {
         for (name, _) in PlayerFact::ALL {
             let fact = PlayerFact::named(name, None).unwrap();
             assert_eq!((fact.name(), fact.number()), (*name, None));
-            assert_eq!((fact.theme(), fact.gaps().len()), (Theme::Player, 2));
-            let is_loser = matches!(fact, PlayerFact::Worst | PlayerFact::WonAlone);
+            let gaps = if fact.is_about_words() { 5 } else { 2 };
+            assert_eq!((fact.theme(), fact.gaps().len()), (Theme::Player, gaps));
+            let is_loser = ["Worst", "WonAlone", "LoserTalked"].contains(name);
             assert_eq!(fact.party() == Party::Loser, is_loser, "{name}");
         }
+    }
+
+    // spec: PRES-020
+    #[test]
+    fn a_result_proves_what_someone_said_right_or_wrong() {
+        let facts = |before, has_won| {
+            let day = PlayerDay {
+                mark: Mark::Good,
+                has_won,
+                is_extreme: false,
+                is_star: false,
+                before,
+            };
+            let all = PlayerFact::ALL.iter().map(|(name, _)| *name);
+            all.filter(|name| day.has(PlayerFact::named(name, None).unwrap()))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(facts(BeforeMatch::Talked, true), ["WinnerTalked"]);
+        assert_eq!(facts(BeforeMatch::Talked, false), ["LoserTalked"]);
+        assert_eq!(facts(BeforeMatch::Challenged, true), ["AnsweredBack"]);
+        let nothing: [&str; 0] = [];
+        assert_eq!(facts(BeforeMatch::Challenged, false), nothing);
+        assert_eq!(facts(BeforeMatch::default(), true), nothing);
     }
 
     #[test]
@@ -181,5 +253,9 @@ mod tests {
         assert!(PlayerFact::IsBack.excludes(&PlayerFact::IsRookie));
         assert!(PlayerFact::IsStar.excludes(&PlayerFact::IsDebut));
         assert!(!PlayerFact::IsStar.excludes(&PlayerFact::BadDay));
+        assert!(PlayerFact::WinnerTalked.excludes(&PlayerFact::LoserTalked));
+        assert!(PlayerFact::AnsweredBack.excludes(&PlayerFact::LoserTalked));
+        assert!(PlayerFact::WinnerTalked.excludes(&PlayerFact::AnsweredBack));
+        assert!(!PlayerFact::LoserTalked.excludes(&PlayerFact::Worst));
     }
 }

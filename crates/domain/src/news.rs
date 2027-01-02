@@ -30,7 +30,7 @@ pub use excerpt::{
 };
 pub use fact::TeamFact;
 pub use listed::{BadFact, Fact, Form, Listed, Party, Theme, is_same_kind};
-pub use player_fact::{PlayerDay, PlayerFact};
+pub use player_fact::{BeforeMatch, PlayerDay, PlayerFact};
 pub use quote::{
     AvailableQuote, Quote, QuoteId, QuoteKind, QuoteRule, Said, ShortQuote, Speakers, Voice,
 };

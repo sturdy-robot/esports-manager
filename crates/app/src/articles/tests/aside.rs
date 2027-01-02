@@ -26,6 +26,7 @@ fn save_with(change: impl FnOnce(&mut KeptTaunt)) -> OneTeam {
         article: 1,
         day: days_before(today, 1),
         about: taunt.about.clone(),
+        said: "quote:taunt".parse().unwrap(),
         response: None,
     };
     change(&mut kept);

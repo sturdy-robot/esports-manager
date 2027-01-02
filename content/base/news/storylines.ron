@@ -69,5 +69,17 @@
         "storyline:gold_comeback": (size: Small, facts: [Comeback(5000)]),
         "storyline:revenge": (size: Small, facts: [LoserWonLast]),
         "storyline:new_leader": (size: Small, facts: [WinnerFirst]),
+        "storyline:same_final": (
+            size: Historic,
+            facts: [Final, LostFinalsToWinner(3)],
+            before: ["storyline:champion"],
+        ),
+        "storyline:run_ended": (
+            size: Big,
+            facts: [LoserHadWonAgainst(3)],
+            before: ["storyline:upset", "storyline:revenge", "storyline:talked_too_soon"],
+        ),
+        "storyline:said_and_did": (size: Big, facts: [WinnerTalked]),
+        "storyline:talked_too_soon": (size: Big, facts: [LoserTalked]),
     },
 )

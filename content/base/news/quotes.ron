@@ -946,5 +946,249 @@
                 "pt-BR": "Não vou fingir que gostei de tudo só porque a gente ganhou. Precisamos jogar muito melhor.",
             },
         ),
+        "quote:told_you_1": (
+            by: Player,
+            when: [WinnerTalked],
+            text: {
+                "en": "I told everyone before the match. {$loser} can rewatch the interview if they forgot what I said.",
+                "pt-BR": "Eu avisei antes do jogo e aconteceu. Da próxima vez {o|a $loser} já pode acreditar no que eu falo.",
+            },
+        ),
+        "quote:told_you_2": (
+            by: Player,
+            when: [WinnerTalked],
+            text: {
+                "en": "People thought I was joking in that interview. I really meant what I said.",
+                "pt-BR": "Muita gente riu do que eu falei na entrevista. Agora eu também estou rindo.",
+            },
+        ),
+        "quote:told_you_3": (
+            by: Player,
+            when: [WinnerTalked],
+            text: {
+                "en": "I hope {$target} watched my interview. I would say the exact same thing again right now.",
+                "pt-BR": "Eu falei antes da partida e ganhamos. Alguém pergunta se {$target} ainda acha que eu exagerei.",
+            },
+        ),
+        "quote:told_you_4": (
+            by: Player,
+            when: [WinnerTalked],
+            text: {
+                "en": "It's only embarrassing if you lose. We won, so I'm pretty happy with what I said.",
+                "pt-BR": "Não precisa nem fazer outra entrevista comigo. Era só ouvir o que eu falei antes do jogo.",
+            },
+        ),
+        "quote:told_you_5": (
+            by: Player,
+            when: [WinnerTalked],
+            text: {
+                "en": "I said what I said, and we beat {$loser}. Ask their {$target_role} if they still doubt me.",
+                "pt-BR": "Eu falei antes do jogo porque eu conheço meu time. Agora {o|a $loser} também conhece.",
+            },
+        ),
+        "quote:told_you_6": (
+            by: Player,
+            when: [WinnerTalked],
+            text: {
+                "en": "Next time I talk before a match, just believe me. I only say it when I know we will win.",
+                "pt-BR": "Quando eu falo antes do jogo, não é brincadeira. Pode anotar que eu acerto na próxima também.",
+            },
+        ),
+        "quote:eats_words_1": (
+            by: Player,
+            when: [LoserTalked],
+            text: {
+                "en": "Yeah, I talked a lot before the match and {$winner} beat us. I deserve all the jokes I'm about to get.",
+                "pt-BR": "Eu falei demais antes do jogo e {o|a $winner} venceu. Agora é aguentar as piadas.",
+            },
+        ),
+        "quote:eats_words_2": (
+            by: Player,
+            when: [LoserTalked],
+            text: {
+                "en": "My interview sounds pretty funny now. If you talk before the match, you have to laugh when you lose.",
+                "pt-BR": "Aquela entrevista ficou bem engraçada agora que perdemos. Mereço toda a zoeira.",
+            },
+        ),
+        "quote:eats_words_3": (
+            by: Player,
+            when: [LoserTalked],
+            text: {
+                "en": "Fair play to {$target}. I talked before the match and lost, so they can laugh at me all they want.",
+                "pt-BR": "Eu falei antes da partida e acabei perdendo. Se {$target} quiser rir de mim agora, {$target: ele|ela} tem razão.",
+            },
+        ),
+        "quote:eats_words_4": (
+            by: Player,
+            when: [LoserTalked],
+            text: {
+                "en": "Can we delete that interview from earlier? I'm going to stay off the internet for a while.",
+                "pt-BR": "Acho que vou evitar os comentários por uns dias. Falei demais antes do jogo e perdi.",
+            },
+        ),
+        "quote:eats_words_5": (
+            by: Player,
+            when: [LoserTalked],
+            text: {
+                "en": "I was totally wrong and {$winner} proved it. Next time maybe I wait until after we win to talk.",
+                "pt-BR": "Eu errei completamente no que falei. Parabéns {pro|pra $winner}, eu aceito a derrota rindo.",
+            },
+        ),
+        "quote:eats_words_6": (
+            by: Player,
+            when: [LoserTalked],
+            text: {
+                "en": "That didn't go how I planned. At least the fans got a funny clip out of my interview.",
+                "pt-BR": "Na próxima entrevista acho melhor eu ficar em silêncio. Bom, provavelmente vou falar de novo, mas dessa vez eu perdi mesmo.",
+            },
+        ),
+        "quote:still_better_1": (
+            by: Player,
+            nature: Proud,
+            when: [LoserTalked],
+            text: {
+                "en": "{$winner} got the win today, fine. I still believe everything I said before the match.",
+                "pt-BR": "Eu aceito o resultado, {o|a $winner} ganhou. Mas eu não retiro nada do que eu falei.",
+            },
+        ),
+        "quote:still_better_2": (
+            by: Player,
+            nature: Proud,
+            when: [LoserTalked],
+            text: {
+                "en": "They beat us, I accept the result. That doesn't mean I think they are the better team.",
+                "pt-BR": "Perdemos hoje e acabou. Mesmo assim, continuo achando que nosso time é melhor.",
+            },
+        ),
+        "quote:still_better_3": (
+            by: Player,
+            nature: Proud,
+            when: [LoserTalked],
+            text: {
+                "en": "Good for {$target}, they won this match. I still mean what I said, and I want the rematch.",
+                "pt-BR": "Perdemos essa partida, tudo bem. Só quero jogar contra {$target} de novo logo.",
+            },
+        ),
+        "quote:still_better_4": (
+            by: Player,
+            nature: Proud,
+            when: [LoserTalked],
+            text: {
+                "en": "A loss is a loss, no excuses. I still think we beat them next time we play.",
+                "pt-BR": "O resultado está lá e eu respeito isso. Só não vou fingir que mudei de opinião.",
+            },
+        ),
+        "quote:answered_1": (
+            by: Player,
+            when: [AnsweredBack],
+            text: {
+                "en": "I watched what {$target} said before the match. Curious what they have to say now.",
+                "pt-BR": "Eu vi a entrevista {$target: do|da} {$target} antes do jogo. Acho que agora {$target: ele|ela} vai falar bem menos.",
+            },
+        ),
+        "quote:answered_2": (
+            by: Player,
+            when: [AnsweredBack],
+            text: {
+                "en": "They had plenty to say before the match. Winning is always way more fun after that kind of interview.",
+                "pt-BR": "Falaram bastante da gente antes da partida. Que bom que a gente respondeu vencendo.",
+            },
+        ),
+        "quote:answered_3": (
+            by: Player,
+            when: [AnsweredBack],
+            text: {
+                "en": "Someone should check on the {$target_role} from {$loser}. They seemed very confident before the game.",
+                "pt-BR": "Quero muito ver a entrevista {$target: do|da} {$target_role} {do|da $loser} agora. Antes do jogo tinha assunto de sobra.",
+            },
+        ),
+        "quote:answered_4": (
+            by: Player,
+            when: [AnsweredBack],
+            text: {
+                "en": "Thanks for the extra motivation before the match. Please do another interview before we play again.",
+                "pt-BR": "Valeu pela motivação antes do jogo. Pode dar outra entrevista assim antes da próxima partida.",
+            },
+        ),
+        "quote:answered_5": (
+            by: Player,
+            when: [AnsweredBack],
+            text: {
+                "en": "You have to love when our opponents talk before the match. It makes winning way funnier.",
+                "pt-BR": "Eu adoro quando provocam nosso time antes da partida. Fica muito mais divertido ganhar depois.",
+            },
+        ),
+        "quote:run_over_1": (
+            by: Winner,
+            when: [LoserHadWonAgainst(3)],
+            text: {
+                "en": "We finally beat {$loser}. After losing to them over and over, this feels so good.",
+                "pt-BR": "Finalmente ganhamos {do|da $loser}. Que alívio acabar com essa sequência de derrotas.",
+            },
+        ),
+        "quote:run_over_2": (
+            by: Winner,
+            when: [LoserHadWonAgainst(3)],
+            text: {
+                "en": "I honestly started to wonder if we would ever beat them. What a relief to finally get this win.",
+                "pt-BR": "A gente perdeu tantas vezes pra esse time que eu quase nem acredito. Estou muito feliz.",
+            },
+        ),
+        "quote:run_over_3": (
+            by: Winner,
+            when: [LoserHadWonAgainst(3)],
+            text: {
+                "en": "People kept reminding us how often {$loser} beat us. We don't have to hear that any more.",
+                "pt-BR": "Todo mundo falava que a gente nunca ganhava {do|da $loser}. Agora finalmente podem parar de perguntar isso.",
+            },
+        ),
+        "quote:run_over_4": (
+            by: Winner,
+            when: [LoserHadWonAgainst(3)],
+            text: {
+                "en": "We lost to them so many times that this win feels unreal. I'm just really happy for my team.",
+                "pt-BR": "Depois de tantas derrotas nesse confronto, essa vitória significa muito pra gente. É um alívio enorme.",
+            },
+        ),
+        "quote:run_over_5": (
+            by: Winner,
+            when: [LoserHadWonAgainst(3)],
+            text: {
+                "en": "The losing streak against {$loser} is finally over. We worked so hard for this win.",
+                "pt-BR": "A gente treinou muito esperando esse momento. Finalmente vencemos {o|a $loser} e podemos comemorar de verdade.",
+            },
+        ),
+        "quote:run_over_6": (
+            by: Winner,
+            when: [LoserHadWonAgainst(3)],
+            text: {
+                "en": "We listened to jokes about losing to {$loser} for a long time. Finally beating them today feels amazing.",
+                "pt-BR": "A gente ouviu piada sobre perder {pro|pra $loser} por muito tempo. Hoje finalmente conseguimos ganhar e a sensação é ótima.",
+            },
+        ),
+        "quote:run_over_7": (
+            by: Winner,
+            when: [LoserHadWonAgainst(3)],
+            text: {
+                "en": "The streak is finally over. People can stop saying {$loser} always beat us.",
+                "pt-BR": "A sequência acabou. Agora ninguém pode mais falar que {o|a $loser} sempre ganha da gente.",
+            },
+        ),
+        "quote:same_final_1": (
+            by: Winner,
+            when: [Final, LostFinalsToWinner(2)],
+            text: {
+                "en": "Winning another final against {$loser} feels great. We always play our best when a trophy is at stake.",
+                "pt-BR": "Vencer outra final contra {o|a $loser} é bom demais. A gente sempre joga melhor quando vale o título.",
+            },
+        ),
+        "quote:same_final_2": (
+            by: Winner,
+            when: [Final, LostFinalsToWinner(2)],
+            text: {
+                "en": "I honestly hope {$loser} make the next final too. Clearly we enjoy playing them for a title.",
+                "pt-BR": "Espero encontrar {o|a $loser} na próxima final também. Já deu pra ver que a gente se dá bem nesse confronto.",
+            },
+        ),
     },
 )

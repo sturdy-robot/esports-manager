@@ -5,9 +5,9 @@
 use super::*;
 use crate::{AvailableQuote, Description, QuoteId, QuoteRule, Voice};
 
-type Quotes = BTreeMap<QuoteId, AvailableQuote<Any>>;
+pub(super) type Quotes = BTreeMap<QuoteId, AvailableQuote<Any>>;
 
-fn quote(all: &mut Quotes, name: &str, voice: Voice, when: &str) {
+pub(super) fn quote(all: &mut Quotes, name: &str, voice: Voice, when: &str) {
     let rule = QuoteRule {
         voice,
         nature: None,
@@ -29,7 +29,7 @@ fn of<'a>(all: &'a mut Quotes, name: &str) -> &'a mut AvailableQuote<Any> {
 }
 
 /// A portal that can introduce someone of each team.
-fn site() -> All {
+pub(super) fn site() -> All {
     let mut all = portal("a");
     add(&mut all, "a", "i_won", Place::WinnerSays, "");
     add(&mut all, "a", "i_lost", Place::LoserSays, "");
@@ -42,7 +42,7 @@ fn said(excerpts: &All, quotes: &Quotes, lines: &[(&str, &str)], about: &Match) 
     said_after(0, excerpts, quotes, lines, about)
 }
 
-fn said_after(
+pub(super) fn said_after(
     seed: u64,
     excerpts: &All,
     quotes: &Quotes,

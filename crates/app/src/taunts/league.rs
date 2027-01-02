@@ -7,7 +7,8 @@
 use std::collections::BTreeSet;
 
 use domain::{
-    Date, Key, Meeting, Play, Score, TAUNT_DAYS, TeamId, TournamentId, days_later, someone_taunts,
+    Date, History, Key, Meeting, Play, Score, TAUNT_DAYS, TeamId, TournamentId, days_later,
+    someone_taunts,
 };
 use rand_chacha::ChaCha8Rng;
 
@@ -151,6 +152,16 @@ pub(super) fn history(
     all.sort_by_key(|past| past.game.date);
     all.reverse();
     Ok(all)
+}
+
+/// How many of their last finals in a row a team has won against another one.
+pub(crate) fn finals_won(
+    save: &mut dyn Save,
+    (winner, loser): (&TeamId, &TeamId),
+) -> Result<usize, BrokenSave> {
+    let past = history(save, (winner, loser))?;
+    let meetings: Vec<Meeting> = past.iter().map(|past| past.seen_by(winner)).collect();
+    Ok(History::new(&meetings).finals)
 }
 
 impl Past {

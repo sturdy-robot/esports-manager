@@ -7,15 +7,17 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use domain::{
-    Description, Gap, Mark, Match, Party, PlayerDay, PlayerId, PortalId, RegionId, RegionSide,
-    Scoop, Score, Situation, TablePlace, TeamForm, TeamId,
+    AfterWin, BeforeMatch, Description, Gap, Mark, Match, Party, PlayerDay, PlayerId, PortalId,
+    RegionId, RegionSide, Scoop, Score, Situation, TablePlace, TeamForm, TeamId,
 };
 use moba::{Figure, GameFact, GameRecord, Games, PlayerRecord, role_words};
 
 use super::stage::StageToday;
+use super::trash_talk::TrashTalk;
 use super::{Value, Won, stars};
 use crate::news_fact::NewsFact;
 use crate::results::{DayResult, GameRecords};
+use crate::taunts::finals_won;
 use crate::{BrokenSave, DueMatch, GenreContent, Save};
 
 /// A longer run is never counted, because nobody has one.
@@ -32,6 +34,8 @@ pub(super) struct MatchScoop<'a> {
     pub(super) natures: BTreeMap<PlayerId, Vec<Description>>,
     /// What everyone who played does in their team.
     roles: BTreeMap<PlayerId, Value>,
+    /// What they said to each other before it.
+    trash_talk: TrashTalk,
     /// What the table and the calendar say about both teams, by the gap's name.
     values: BTreeMap<&'static str, Value>,
     winner: (&'a TeamId, RegionId),
@@ -52,7 +56,8 @@ impl<'a> MatchScoop<'a> {
             has_first_won: !won.is_winner_second(),
         };
         let stars = stars::of(save, &won.due.id)?;
-        let (players, days) = days(&games, &stars);
+        let trash_talk = TrashTalk::read(save, (&won.due.id, won.due.game.date))?;
+        let (players, days) = days(&games, &stars, &trash_talk);
         let earlier = won.earlier(today);
         let stage = StageToday::read(save, won, earlier, (today, new))?;
         let mut values = BTreeMap::new();
@@ -72,6 +77,9 @@ impl<'a> MatchScoop<'a> {
             let (first, second) = &game.teams;
             [first, second].contains(&won.loser)
         });
+        let stakes = stage
+            .as_ref()
+            .map_or_default(|stage| stage.stakes(won.winner));
         let situation = Situation {
             chance: won.chance,
             best_of: won.due.game.best_of,
@@ -80,10 +88,9 @@ impl<'a> MatchScoop<'a> {
             winner,
             loser,
             winner_won_last: run(&between, won.winner, true),
-            loser_won_last: run(&between, won.winner, false) > 0,
-            stakes: stage
-                .as_ref()
-                .map_or_default(|stage| stage.stakes(won.winner)),
+            loser_won_last: run(&between, won.winner, false),
+            finals_won: finals_before(save, won, stakes.winner)?,
+            stakes,
         };
         let roles = [roles(save, won.winner)?, roles(save, won.loser)?];
         let natures = natures(save, &players)?;
@@ -95,6 +102,7 @@ impl<'a> MatchScoop<'a> {
             players,
             days,
             roles: roles.into_iter().flatten().collect(),
+            trash_talk,
             values,
             winner: (won.winner, region(won.winner)?),
             loser: (won.loser, region(won.loser)?),
@@ -114,6 +122,11 @@ impl<'a> MatchScoop<'a> {
         } else {
             Party::Loser
         })
+    }
+
+    /// What someone had to do with trash talk before the match.
+    pub(super) fn before_of(&self, player: &PlayerId) -> BeforeMatch {
+        self.trash_talk.of(player)
     }
 
     /// How someone played.
@@ -156,6 +169,16 @@ impl<'a> MatchScoop<'a> {
                 Party::Loser => self.loser.0,
             };
             return Some(Value::Team(team.clone()));
+        }
+        if gap == Gap::TARGET {
+            let target = self.trash_talk.other(player?)?;
+            return Some(Value::Player(target.clone()));
+        }
+        if gap == Gap::TARGET_ROLE {
+            return self.roles.get(self.trash_talk.other(player?)?).cloned();
+        }
+        if gap == Gap::SAID {
+            return self.trash_talk.said(player?).cloned().map(Value::Said);
         }
         if let Some(value) = self.values.get(gap.as_str()) {
             return Some(value.clone());
@@ -267,6 +290,16 @@ fn form_of(
     }
 }
 
+/// How many finals in a row the winner had won against the loser. Any other match
+/// has none.
+fn finals_before(save: &mut dyn Save, won: &Won<'_>, after: AfterWin) -> Result<usize, BrokenSave> {
+    if after == AfterWin::Title {
+        finals_won(save, (won.winner, won.loser))
+    } else {
+        Ok(0)
+    }
+}
+
 /// How many matches in a row a team has won, or lost. The newest comes first.
 fn run(results: &[(Match, Score)], team: &TeamId, has_won: bool) -> usize {
     let in_a_row = results.iter().take_while(|(game, score)| {
@@ -297,6 +330,7 @@ fn loser_led(games: &Games<'_>) -> u8 {
 fn days(
     games: &Games<'_>,
     stars: &BTreeSet<PlayerId>,
+    trash_talk: &TrashTalk,
 ) -> (Vec<PlayerId>, BTreeMap<PlayerId, PlayerDay>) {
     let all = games.players();
     let of = |has_won| {
@@ -318,6 +352,7 @@ fn days(
             has_won: *has_won,
             is_extreme: extremes.contains(&sum.player),
             is_star: stars.contains(&sum.player),
+            before: trash_talk.of(&sum.player),
         };
         (sum.player.clone(), day)
     };

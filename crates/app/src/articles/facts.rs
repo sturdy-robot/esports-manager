@@ -49,7 +49,8 @@ impl Filled {
             Self::Place(place) => Word::Text(ordinal(*place, language)),
             Self::Weekday(day) => Word::Text(weekday(*day, language).0.to_owned()),
             Self::Said(short) => {
-                let words = short.get(language);
+                // Someone's own words are better than none.
+                let words = short.get(language).or_else(|| Some(short.iter().next()?.1));
                 Word::Text(words.map_or_else(String::new, |words| format!("“{words}”")))
             }
             Self::Text(text) => Word::Text(text.clone()),

@@ -99,3 +99,35 @@ fn a_quote_in_another_language_stays_out() {
     assert_eq!(in_english.body.len(), 2);
     assert!(in_english.body.iter().all(|one| one.quote.is_none()));
 }
+
+// spec: PRES-020
+#[test]
+fn words_from_before_the_match_are_quoted() {
+    let shown = |words: &[(&str, &str)], language: &str| {
+        let mut save = with_quote(&BOTH);
+        let short = words.iter().map(|(code, text)| {
+            let code = Locale::new(code).unwrap();
+            (code, domain::ShortQuote::new(text).unwrap())
+        });
+        let (news, kept) = &mut save.archive;
+        let best = news.quotes.values_mut().next().unwrap();
+        best.short = Some(Keyed::new(short.collect()).unwrap());
+        let ArticleContent::Match(article) = &mut kept[0].article.content else {
+            panic!("no match");
+        };
+        let said = ("said", Value::Said("quote:best".parse().unwrap()));
+        let player = ("player", Value::Player("player:ana".parse().unwrap()));
+        article.excerpts.push(used("words", &[said, player]));
+        let both = [
+            ("en", "{$player} said {$said}."),
+            ("pt-BR", "{$player} disse {$said}."),
+        ];
+        write(&mut save, "words", &both);
+        last(&mut save, language).0
+    };
+    let easy = [("en", "I win"), ("pt-BR", "Eu ganho")];
+    assert_eq!(shown(&easy, "pt-BR"), "Ana disse “Eu ganho”.");
+    assert_eq!(shown(&easy, "en"), "Ana said “I win”.");
+    // Someone's own words are better than none.
+    assert_eq!(shown(&easy[1..], "en"), "Ana said “Eu ganho”.");
+}

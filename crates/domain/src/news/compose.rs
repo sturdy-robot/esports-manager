@@ -267,8 +267,10 @@ impl<'a, F: Fact, S: Scoop<F> + Speakers> Desk<'a, F, S> {
         random: &mut impl Rng,
     ) -> Option<Fitting<'a, F>> {
         let rank = |one: &Fitting<'a, F>| {
-            let is_wanted = self.is_wanted(one);
-            Some((is_other(one, lead), Reverse(is_wanted), order(one, lead)))
+            // What someone said before the match is what readers wait for.
+            let is_about_words = one.facts.iter().any(Fact::is_about_words);
+            let first = (Reverse(is_about_words), Reverse(self.is_wanted(one)));
+            Some((is_other(one, lead), first, order(one, lead)))
         };
         first_by(self.fitting(Place::Detail, told), rank, random)
     }
@@ -319,7 +321,15 @@ impl<'a, F: Fact, S: Scoop<F> + Speakers> Desk<'a, F, S> {
             if !suits {
                 return None;
             }
-            let player = who(facts, self.scoop, &told.players)?;
+            // What someone said before the match isn't how they played in it.
+            let is_about_words = facts.iter().any(Fact::is_about_words);
+            let nobody = BTreeSet::new();
+            let told = if is_about_words {
+                &nobody
+            } else {
+                &told.players
+            };
+            let player = who(facts, self.scoop, told)?;
             let of = player.as_ref();
             let fits = !unless.iter().any(|fact| self.scoop.holds(fact, of))
                 && one.gaps.iter().all(|gap| can_fill(*gap, facts, of));

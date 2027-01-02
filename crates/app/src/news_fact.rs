@@ -101,9 +101,10 @@ impl NewsFact {
         if voice.is_before_match() {
             return Self::gaps_before_match(facts, voice == Voice::Target);
         }
-        let mut gaps = Self::gaps_of(facts);
-        gaps.push(Gap::SPEAKER);
-        gaps
+        // Nobody quotes someone inside of a quote.
+        let own = Self::gaps_of(facts).into_iter();
+        let own = own.filter(|gap| *gap != Gap::SAID);
+        own.chain([Gap::SPEAKER]).collect()
     }
 
     /// Someone who answers always talks about the player who provoked them.
@@ -212,6 +213,10 @@ impl Fact for NewsFact {
         }
     }
 
+    fn is_about_words(&self) -> bool {
+        matches!(self, Self::Player(fact) if fact.is_about_words())
+    }
+
     fn party(&self) -> Party {
         match self {
             Self::Team(fact) => fact.party(),
@@ -242,6 +247,13 @@ mod tests {
     fn fact(name: &str) -> NewsFact {
         let plain = NewsFact::named(name, None);
         plain.or_else(|_| NewsFact::named(name, Some(3))).unwrap()
+    }
+
+    #[test]
+    fn three_facts_are_about_what_was_said() {
+        let facts = NewsFact::names().filter(|name| fact(name).is_about_words());
+        let facts: Vec<&str> = facts.collect();
+        assert_eq!(facts, ["WinnerTalked", "LoserTalked", "AnsweredBack"]);
     }
 
     #[test]
@@ -303,6 +315,10 @@ mod tests {
         let player = names(&["GreatDay"]);
         assert!(player.contains("player") && player.contains("kda"));
         assert!(names(&["Comeback"]).contains("gold"));
+        let words = names(&["LoserTalked"]);
+        assert!(words.is_superset(&["target", "target_role", "said"].into()));
+        let said = NewsFact::gaps_said(Voice::Player, &[fact("LoserTalked")]);
+        assert!(said.contains(&Gap::TARGET) && !said.contains(&Gap::SAID));
         for facts in [&[][..], &[fact("GreatDay")]] {
             let gaps = NewsFact::gaps_before_quote(facts);
             let of_player = gaps.iter().filter(|gap| **gap == Gap::PLAYER);

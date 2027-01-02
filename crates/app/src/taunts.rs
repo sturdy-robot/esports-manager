@@ -9,7 +9,7 @@ mod league;
 mod motivation;
 mod rivals;
 
-use domain::{Date, PlayerId, Reaction, Stand, TeamId};
+use domain::{Date, PlayerId, QuoteId, Reaction, Stand, TeamId};
 
 use self::league::League;
 use crate::feelings::Feelings;
@@ -19,6 +19,7 @@ use crate::{Article, BrokenSave, MatchId, Save, newsroom};
 
 pub(crate) use self::coach::{OpenTaunt, Side, open_taunt, talks_left};
 pub use self::coach::{stand_by, talk_about};
+pub(crate) use self::league::finals_won;
 pub(crate) use self::motivation::Provoked;
 pub(crate) use self::rivals::Provocation;
 
@@ -49,6 +50,8 @@ pub struct KeptTaunt {
     pub day: Date,
     /// Who provoked whom.
     pub about: AboutTaunt,
+    /// What they said.
+    pub said: QuoteId,
     /// What the coach did about it, if they did something.
     pub response: Option<Response>,
 }

@@ -40,6 +40,7 @@ fn provoked(talker: &str, change: impl FnOnce(&mut KeptTaunt)) -> Career {
             is_talker_second: false,
             reaction: Reaction::Motivated,
         },
+        said: "quote:taunt".parse().unwrap(),
         response: None,
     };
     change(&mut kept);
