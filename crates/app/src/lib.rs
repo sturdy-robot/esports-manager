@@ -21,6 +21,7 @@ mod news_fact;
 mod newsroom;
 mod offer;
 mod own_match;
+mod own_page;
 mod photo;
 mod picture;
 mod problem;
