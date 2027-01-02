@@ -179,7 +179,13 @@ impl History {
     /// Whether it wins against the other one so often that everyone talks about it.
     #[must_use]
     pub const fn always_wins(&self) -> bool {
-        self.weight >= Self::RUN || self.finals * 2 >= Self::RUN
+        self.weight >= Self::RUN || self.has_run()
+    }
+
+    /// Whether it has a run of matches or of finals that a text can count.
+    #[must_use]
+    pub const fn has_run(&self) -> bool {
+        self.won >= Self::RUN || self.finals * 2 >= Self::RUN
     }
 }
 

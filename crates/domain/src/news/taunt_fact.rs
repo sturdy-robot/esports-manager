@@ -51,7 +51,7 @@ impl Taunt {
         match fact {
             TauntFact::AboutPlayer => !is_about_team,
             TauntFact::AboutTeam => *is_about_team,
-            TauntFact::TalkerWonLast => history.has_won_last == Some(true),
+            TauntFact::TalkerWonLast => history.has_won_last == Some(true) && !history.has_run(),
             TauntFact::TalkerLostLast => history.has_won_last == Some(false),
             TauntFact::TalkerWon(least) => history.won >= least.get(),
             TauntFact::TalkerWonFinals(least) => history.finals >= least.get(),
@@ -193,6 +193,11 @@ mod tests {
         );
         let won = taunt(&[(true, false), (true, true), (false, false)]);
         assert_eq!(all(&won), ["AboutPlayer", "TalkerWonLast", "TalkerWon"]);
+        // A longer run says more than the last match does.
+        let run = taunt(&[(true, false); 3]);
+        assert_eq!(all(&run), ["AboutPlayer", "TalkerWon"]);
+        let finals = taunt(&[(true, true), (false, false), (true, true)]);
+        assert_eq!(all(&finals), ["AboutPlayer", "TalkerWonFinals"]);
         let streak = |taunt: &Taunt, name| taunt.streak(named(name, Some(2)));
         let many = taunt(&[(true, true), (true, false), (true, true), (true, true)]);
         assert_eq!(streak(&many, "TalkerWon"), Some(4));

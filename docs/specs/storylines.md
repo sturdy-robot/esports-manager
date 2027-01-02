@@ -79,7 +79,8 @@ They are about what comes before a match, so they go only with each other, in an
 | Fact | When it is true |
 |---|---|
 | `AboutPlayer`, `AboutTeam` | What the talker says is about the rival in the same role, or about the whole other team |
-| `TalkerWonLast`, `TalkerLostLast` | The talker's team won, or lost, the last match between the two |
+| `TalkerWonLast` | The talker's team won the last match between the two, and has no [run](press.md#when-one-team-always-wins) to talk about |
+| `TalkerLostLast` | The talker's team lost the last match between the two |
 | `TalkerWon(3)` | The talker's team won the last ones between the two, that many in a row |
 | `TalkerWonFinals(2)` | The same, counting only the finals between the two |
 | `BeforeFinal` | The match ahead decides the title |

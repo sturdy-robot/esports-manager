@@ -132,7 +132,7 @@ pub(super) fn history(
     let mut all = Vec::new();
     for (id, kept) in save.tournaments()? {
         let teams = kept.tournament.teams.as_slice();
-        if !(teams.contains(one) && teams.contains(other)) {
+        if ![one, other].into_iter().all(|team| teams.contains(team)) {
             continue;
         }
         for (key, split) in kept.tournament.splits.iter() {
@@ -157,7 +157,7 @@ impl Past {
     pub(super) fn seen_by(&self, team: &TeamId) -> Meeting {
         let (first, second) = self.score.games();
         Meeting {
-            has_won: (first > second) == (self.game.teams.0 == *team),
+            has_won: first.cmp(&second).is_gt() == (self.game.teams.0 == *team),
             is_final: self.is_final,
         }
     }
