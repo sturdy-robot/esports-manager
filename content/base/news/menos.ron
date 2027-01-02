@@ -5860,8 +5860,8 @@
             part: Title,
             storyline: "storyline:said_and_did",
             text: {
-                "en": "{$winner} beat {$loser} after {$player} talks trash",
-                "pt-BR": "{$player} provoca antes do jogo e {$winner} vence {$loser}",
+                "en": "{$winner} beat {$loser} after trash talk from {$player}",
+                "pt-BR": "{$winner} vence {$loser} após provocação de {$player}",
             },
         ),
         "excerpt:menos_said_and_did_title_2": (
@@ -5869,8 +5869,8 @@
             part: Title,
             storyline: "storyline:said_and_did",
             text: {
-                "en": "{$player} calls out {$loser} and {$winner} win",
-                "pt-BR": "{$winner} bate {$loser} após provocação de {$player}",
+                "en": "{$player} calls out {$loser} before the match and {$winner} win",
+                "pt-BR": "{$player} cutuca {$loser} antes do jogo e {$winner} ganha",
             },
         ),
         "excerpt:menos_said_and_did_title_3": (
@@ -5878,8 +5878,8 @@
             part: Title,
             storyline: "storyline:said_and_did",
             text: {
-                "en": "{$player_team} beat {$loser} after trash talk from {$player}",
-                "pt-BR": "{$player_team} vence {$loser} depois de provocação de {$player} em entrevista",
+                "en": "{$winner} beat {$loser} after big talk from {$player}",
+                "pt-BR": "{$winner} bate {$loser} depois de {$player} falar grosso em entrevista",
             },
         ),
         "excerpt:menos_said_and_did_title_4": (
@@ -5887,8 +5887,8 @@
             part: Title,
             storyline: "storyline:said_and_did",
             text: {
-                "en": "{$winner} win after {$player} calls out {$loser}",
-                "pt-BR": "{$player} provoca {$loser} e {$player_team} confirma vitória",
+                "en": "{$player_team} beat {$loser} after {$player} talks trash",
+                "pt-BR": "{$player} alfineta antes da partida e {$player_team} vence {$loser}",
             },
         ),
         "excerpt:menos_said_and_did_title_5": (
@@ -5896,8 +5896,8 @@
             part: Title,
             storyline: "storyline:said_and_did",
             text: {
-                "en": "{$player} talks trash and {$player_team} beat {$loser} in {$league}",
-                "pt-BR": "{$winner} vence {$loser} {no|na $league} após provocação de {$player}",
+                "en": "{$player} has a go at {$loser} in an interview and {$winner} win",
+                "pt-BR": "{$winner} ganha de {$loser} após recado de {$player}",
             },
         ),
         "excerpt:menos_said_and_did_summary_1": (
@@ -5905,8 +5905,8 @@
             part: Summary,
             storyline: "storyline:said_and_did",
             text: {
-                "en": "{$player} provoked {$loser} in a pre-match interview, and {$player_team} went on to win the match.",
-                "pt-BR": "{$player} provocou {o|a $loser} antes da partida e {o|a $player_team} confirmou a vitória.",
+                "en": "{$winner} {$role} {$player} talked trash in an interview before the match, and the team beat {$loser}.",
+                "pt-BR": "{$player: O|A} {$role} {$player} cutucou {o|a $loser} antes da partida, e {o|a $winner} venceu o jogo.",
             },
         ),
         "excerpt:menos_said_and_did_summary_2": (
@@ -5914,8 +5914,8 @@
             part: Summary,
             storyline: "storyline:said_and_did",
             text: {
-                "en": "{$winner} beat {$loser} after {$player} talked trash before the match.",
-                "pt-BR": "{O|A $winner} bateu {o|a $loser} depois de {$player} provocar o adversário na entrevista antes do jogo.",
+                "en": "{$player} called out {$loser} ahead of the {$league} match, and {$player_team} went on to win.",
+                "pt-BR": "{$player}, {do|da $player_team}, falou grosso em entrevista antes do duelo {no|na $league}, e o time bateu {o|a $loser}.",
             },
         ),
         "excerpt:menos_said_and_did_summary_3": (
@@ -5923,8 +5923,8 @@
             part: Summary,
             storyline: "storyline:said_and_did",
             text: {
-                "en": "{$player_team} {$role} {$player} called out {$loser} ahead of the match, and the team got the win.",
-                "pt-BR": "{$player: O|A} {$role} {$player} provocou {o|a $loser} antes do jogo, e {o|a $winner} saiu com a vitória.",
+                "en": "{$player} had a go at {$loser} in an interview before the match, and {$winner} won.",
+                "pt-BR": "{O|A $winner} venceu {o|a $loser} depois de {$player}, {$role} da equipe, mandar recado antes da partida.",
             },
         ),
         "excerpt:menos_said_and_did_summary_4": (
@@ -5932,8 +5932,8 @@
             part: Summary,
             storyline: "storyline:said_and_did",
             text: {
-                "en": "{$winner} followed up pre-match trash talk from {$player} with a win over {$loser}.",
-                "pt-BR": "Antes do jogo, {$player} provocou o adversário em entrevista, e {o|a $player_team} venceu {o|a $loser}.",
+                "en": "{$winner} beat {$loser} after big talk from {$role} {$player} in an interview before the match.",
+                "pt-BR": "{O|A $winner} ganhou {do|da $loser} após a provocação de {$player} antes da partida.",
             },
         ),
         "excerpt:menos_said_and_did_detail_1": (
@@ -5941,8 +5941,8 @@
             part: Detail,
             when: [WinnerTalked],
             text: {
-                "en": "Before the match, {$player} said {$said} in an interview. {$player_team} then won the match.",
-                "pt-BR": "Antes do jogo, {$player} falou {$said} em entrevista. Com a vitória {do|da $player_team}, {$player: o|a} {$role} cumpriu o que disse.",
+                "en": "Before the match, {$winner} {$role} {$player} said {$said}. The team went on to beat {$loser}.",
+                "pt-BR": "Antes do jogo, {$player}, {$role} {do|da $winner}, falou {$said}. A equipe venceu {o|a $loser}.",
             },
         ),
         "excerpt:menos_said_and_did_detail_2": (
@@ -5950,8 +5950,8 @@
             part: Detail,
             when: [WinnerTalked],
             text: {
-                "en": "{$player_team} {$role} {$player} said {$said} ahead of the match. The team won against {$loser}, so the pre-match talk held up.",
-                "pt-BR": "Na entrevista antes da partida, {$player: o|a} {$role} {$player} disse {$said}. Na partida, {o|a $player_team} venceu {o|a $loser}.",
+                "en": "{$player} talked trash in an interview before the match and said {$said}. {$player_team} beat {$loser}.",
+                "pt-BR": "{$player} cutucou antes da partida e disse {$said}. No jogo, {o|a $player_team} bateu {o|a $loser}.",
             },
         ),
         "excerpt:menos_said_and_did_detail_3": (
@@ -5959,8 +5959,8 @@
             part: Detail,
             when: [WinnerTalked],
             text: {
-                "en": "In an interview before the match, {$player} said {$said}. {$winner} then beat {$loser}.",
-                "pt-BR": "{$player} já tinha provocado antes da partida, quando disse {$said}. {O|A $winner} confirmou a vitória contra {o|a $loser}.",
+                "en": "There was big talk from {$player} before the {$league} match. The {$role} said {$said}. {$winner} beat {$loser}.",
+                "pt-BR": "Na entrevista antes do duelo {no|na $league}, {$player} disse {$said}. Depois, {o|a $winner} ganhou {do|da $loser}.",
             },
         ),
         "excerpt:menos_said_and_did_detail_4": (
@@ -5968,8 +5968,8 @@
             part: Detail,
             when: [WinnerTalked],
             text: {
-                "en": "{$player} said {$said} in a pre-match interview, and {$player_team} won the match.",
-                "pt-BR": "Em entrevista antes do jogo, {$player} falou {$said}, e {o|a $player_team} venceu a partida.",
+                "en": "{$player} gave an interview before the match and said {$said}. {$player_team} ended up beating {$loser}.",
+                "pt-BR": "{$player} falou grosso antes do jogo e disse {$said}. {O|A $winner} saiu com a vitória sobre {o|a $loser}.",
             },
         ),
         "excerpt:menos_said_and_did_detail_5": (
@@ -5977,8 +5977,8 @@
             part: Detail,
             when: [WinnerTalked],
             text: {
-                "en": "Ahead of the {$league} match, {$player} said {$said}. {$player_team} went on to beat {$loser}.",
-                "pt-BR": "{$player} havia dito {$said} antes do jogo {no|na $league}. No fim, {o|a $player_team} ficou mesmo com a vitória sobre {o|a $loser}.",
+                "en": "{$winner} beat {$loser} after {$player} called the other team out before the match. In that interview, they said {$said}.",
+                "pt-BR": "{$player: O|A} {$role} {$player} mandou recado na entrevista antes do jogo e falou {$said}. {O|A $player_team} venceu {o|a $loser}.",
             },
         ),
         "excerpt:menos_said_and_did_detail_6": (
@@ -5986,8 +5986,8 @@
             part: Detail,
             when: [WinnerTalked],
             text: {
-                "en": "{$player} had provoked the opponent before the match and said {$said}. {$winner} beat {$loser}, so the team backed up the pre-match talk.",
-                "pt-BR": "{$player: O|A} {$role} {$player} provocou em entrevista antes da partida e falou {$said}. Na partida, {o|a $winner} levou a melhor sobre {o|a $loser}.",
+                "en": "Before the match, {$player} talked trash and said {$said}. At least {$winner} beat {$loser}.",
+                "pt-BR": "Antes da partida, {$player} provocou e disse {$said}. Pelo menos {o|a $winner} venceu {o|a $loser}.",
             },
         ),
         "excerpt:menos_talked_too_soon_title_1": (
@@ -5995,8 +5995,8 @@
             part: Title,
             storyline: "storyline:talked_too_soon",
             text: {
-                "en": "{$loser} lose to {$winner} after pre-match trash talk from {$player}",
-                "pt-BR": "{$player} provoca antes do jogo, mas {$loser} perde para {$winner}",
+                "en": "{$loser} lose to {$winner} after trash talk from {$player}",
+                "pt-BR": "{$loser} perde para {$winner} após provocação de {$player}",
             },
         ),
         "excerpt:menos_talked_too_soon_title_2": (
@@ -6004,8 +6004,8 @@
             part: Title,
             storyline: "storyline:talked_too_soon",
             text: {
-                "en": "{$winner} beat {$loser} after pre-match trash talk from {$player}",
-                "pt-BR": "{$player_team} perde para {$winner} após provocação de {$player}",
+                "en": "{$player} calls out {$winner} before the match, then {$loser} lose",
+                "pt-BR": "{$player} cutuca {$winner} antes do jogo, mas {$loser} perde",
             },
         ),
         "excerpt:menos_talked_too_soon_title_3": (
@@ -6013,8 +6013,8 @@
             part: Title,
             storyline: "storyline:talked_too_soon",
             text: {
-                "en": "{$player} provokes {$winner} before the match, but {$player_team} lose",
-                "pt-BR": "{$player} provoca {$winner} em entrevista, mas {$player_team} perde",
+                "en": "{$winner} beat {$loser} after big talk from {$player}",
+                "pt-BR": "{$winner} vence {$loser} depois de {$player} falar grosso em entrevista",
             },
         ),
         "excerpt:menos_talked_too_soon_title_4": (
@@ -6022,8 +6022,8 @@
             part: Title,
             storyline: "storyline:talked_too_soon",
             text: {
-                "en": "{$player_team} lose to {$winner} in {$league} after trash talk from {$player}",
-                "pt-BR": "{$winner} vence {$player_team} {no|na $league} após provocação de {$player}",
+                "en": "{$player_team} lose to {$winner} after {$player} talks trash",
+                "pt-BR": "{$player} alfineta antes da partida, mas {$player_team} perde para {$winner}",
             },
         ),
         "excerpt:menos_talked_too_soon_title_5": (
@@ -6031,8 +6031,8 @@
             part: Title,
             storyline: "storyline:talked_too_soon",
             text: {
-                "en": "{$player_team} fall to {$winner} after {$player} calls them out",
-                "pt-BR": "{$loser} cai para {$winner} depois de {$player} provocar antes do jogo",
+                "en": "{$player} has a go at {$winner} before the match, but {$loser} lose",
+                "pt-BR": "{$winner} bate {$loser} após recado de {$player} antes do jogo",
             },
         ),
         "excerpt:menos_talked_too_soon_summary_1": (
@@ -6040,8 +6040,8 @@
             part: Summary,
             storyline: "storyline:talked_too_soon",
             text: {
-                "en": "{$player} provoked {$winner} in an interview before the match, and {$player_team} ended up losing.",
-                "pt-BR": "{$player} provocou {o|a $winner} antes do jogo, mas {o|a $player_team} perdeu a partida.",
+                "en": "{$loser} {$role} {$player} talked trash before the match, but the team lost to {$winner}.",
+                "pt-BR": "{$player: O|A} {$role} {$player} cutucou {o|a $winner} antes do jogo, mas {o|a $loser} perdeu a partida.",
             },
         ),
         "excerpt:menos_talked_too_soon_summary_2": (
@@ -6049,8 +6049,8 @@
             part: Summary,
             storyline: "storyline:talked_too_soon",
             text: {
-                "en": "{$winner} beat {$loser} after {$player} had called them out before it started.",
-                "pt-BR": "{O|A $winner} venceu {o|a $loser} depois de {$player} provocar o adversário na entrevista antes da partida.",
+                "en": "{$player} called out {$winner} ahead of the {$league} match, then {$player_team} lost.",
+                "pt-BR": "{$player}, {do|da $player_team}, falou grosso em entrevista antes do duelo {no|na $league}, só que o time perdeu para {o|a $winner}.",
             },
         ),
         "excerpt:menos_talked_too_soon_summary_3": (
@@ -6058,8 +6058,8 @@
             part: Summary,
             storyline: "storyline:talked_too_soon",
             text: {
-                "en": "{$player_team} {$role} {$player} talked trash before the match, only for the team to lose to {$winner}.",
-                "pt-BR": "{$player: O|A} {$role} {$player} provocou {o|a $winner} antes do jogo, mas {o|a $loser} acabou perdendo.",
+                "en": "{$player} had a go at {$winner} in an interview before the match, but {$loser} lost.",
+                "pt-BR": "{$player}, {$role} {do|da $loser}, mandou recado antes da partida, mas o time perdeu para {o|a $winner}.",
             },
         ),
         "excerpt:menos_talked_too_soon_summary_4": (
@@ -6067,8 +6067,8 @@
             part: Summary,
             storyline: "storyline:talked_too_soon",
             text: {
-                "en": "The result went against the pre-match trash talk from {$player}, as {$winner} beat {$loser}.",
-                "pt-BR": "Antes do jogo, {$player} provocou {o|a $winner} em entrevista, mas {o|a $player_team} perdeu a partida.",
+                "en": "{$loser} lost to {$winner} after big talk from {$role} {$player} in an interview before the match.",
+                "pt-BR": "{O|A $winner} venceu {o|a $loser} após a provocação de {$player} antes do jogo.",
             },
         ),
         "excerpt:menos_talked_too_soon_detail_1": (
@@ -6076,8 +6076,8 @@
             part: Detail,
             when: [LoserTalked],
             text: {
-                "en": "Before the match, {$player} said {$said} in an interview. {$player_team} then lost to {$winner}.",
-                "pt-BR": "Antes da partida, {$player} disse {$said} em entrevista. Depois, {o|a $player_team} perdeu para {o|a $winner}.",
+                "en": "Before the match, {$loser} {$role} {$player} said {$said}. The team then lost to {$winner}.",
+                "pt-BR": "Antes do jogo, {$player}, {$role} {do|da $loser}, falou {$said}. Só que a equipe perdeu para {o|a $winner}.",
             },
         ),
         "excerpt:menos_talked_too_soon_detail_2": (
@@ -6085,8 +6085,8 @@
             part: Detail,
             when: [LoserTalked],
             text: {
-                "en": "{$player_team} {$role} {$player} said {$said} ahead of the match. It was {$winner} who took the win.",
-                "pt-BR": "Na entrevista antes do jogo, {$player: o|a} {$role} {$player} falou {$said}. Na partida, quem venceu foi {o|a $winner}.",
+                "en": "{$player} talked trash in an interview before the match and said {$said}. {$player_team} lost to {$winner}.",
+                "pt-BR": "{$player} alfinetou antes da partida e disse {$said}. No jogo, {o|a $player_team} perdeu para {o|a $winner}.",
             },
         ),
         "excerpt:menos_talked_too_soon_detail_3": (
@@ -6094,8 +6094,8 @@
             part: Detail,
             when: [LoserTalked],
             text: {
-                "en": "{$player} had said {$said} before the match. The day ended in defeat for {$player_team}.",
-                "pt-BR": "{$player} havia dito {$said} antes do jogo. O dia acabou com derrota {do|da $player_team}.",
+                "en": "{$player} gave an interview ahead of the {$league} match and said {$said}. {$winner} beat {$loser}.",
+                "pt-BR": "Na entrevista antes do duelo {no|na $league}, {$player} disse {$said}. Depois, {o|a $winner} bateu {o|a $loser}.",
             },
         ),
         "excerpt:menos_talked_too_soon_detail_4": (
@@ -6103,8 +6103,8 @@
             part: Detail,
             when: [LoserTalked],
             text: {
-                "en": "Ahead of the {$league} match, {$player} said {$said}. It didn't work out, and {$loser} lost to {$winner}.",
-                "pt-BR": "Em entrevista antes do jogo {no|na $league}, {$player} falou {$said}. Não deu certo, e {o|a $loser} perdeu para {o|a $winner}.",
+                "en": "{$loser} lost to {$winner} after {$player} called the other team out before the match. In that interview, they said {$said}.",
+                "pt-BR": "{$player: O|A} {$role} {$player} falou grosso em entrevista antes da partida e disse {$said}. {O|A $loser} acabou perdendo para {o|a $winner}.",
             },
         ),
         "excerpt:menos_talked_too_soon_detail_5": (
@@ -6112,8 +6112,8 @@
             part: Detail,
             when: [LoserTalked],
             text: {
-                "en": "{$player} called out the other team before the match and said {$said}. In the end, {$winner} beat {$player_team}.",
-                "pt-BR": "{$player} provocou antes da partida e disse {$said}. No fim, {o|a $winner} bateu {o|a $player_team}.",
+                "en": "{$player} had a go at {$winner} before the match. In the interview, they said {$said}. Then {$player_team} lost, which makes the defeat worse.",
+                "pt-BR": "Antes da partida, {$player} provocou e disse {$said}. Só que {o|a $player_team} perdeu para {o|a $winner}, o que deixa a derrota ainda pior.",
             },
         ),
         "excerpt:menos_talked_too_soon_detail_6": (
@@ -6121,8 +6121,8 @@
             part: Detail,
             when: [LoserTalked],
             text: {
-                "en": "In an interview before the match, {$player} said {$said}, but {$player_team} lost to {$winner}.",
-                "pt-BR": "{$player: O|A} {$role} {$player} disse {$said} antes do jogo, mas {o|a $player_team} perdeu para {o|a $winner}.",
+                "en": "There was big talk from {$player} before the match, and the {$role} said {$said}. {$loser} lost to {$winner}, and the interview does not help after a loss.",
+                "pt-BR": "{$player} mandou recado antes do jogo e falou {$said}. {O|A $loser} perdeu para {o|a $winner}, e a entrevista não ajuda depois de uma derrota.",
             },
         ),
     },
