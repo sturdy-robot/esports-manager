@@ -223,7 +223,7 @@ player-languages = Idiomas
 # $language é como "inglês"
 player-language =
     { $level ->
-        [native] { $language } (nativo)
+        [native] { $language } (língua materna)
         [fluent] { $language } (fluente)
         [good] { $language } (bom)
         [basic] { $language } (básico)

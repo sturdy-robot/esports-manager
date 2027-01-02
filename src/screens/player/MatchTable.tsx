@@ -35,7 +35,8 @@ export function MatchTable({ player: { nickname }, matches, isFull = false }: Ma
       isSmall={!isFull}
       label={l10n.getString("place-matches")}
       rows={matches}
-      keyOf={({ day, rival }) => `${day} ${rival.id}`}
+      // Two teams can meet twice in one day, so only the place names a match.
+      keyOf={(match) => String(matches.indexOf(match))}
       columns={[
         { name: l10n.getString("player-match-day"), cell: date },
         {
