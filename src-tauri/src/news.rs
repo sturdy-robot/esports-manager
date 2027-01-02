@@ -83,10 +83,12 @@ pub(crate) fn stand_by_player(
 
 #[cfg(test)]
 mod tests {
-    use app::ArticleList;
+    use app::{Approach, ArticleAside, ArticleList, Stand};
+    use db::{Saves, Stamp};
     use tauri::Manager;
 
     use crate::commands::tests::{app_in, choices};
+    use crate::new_game::BaseWorld;
     use crate::{commands, matches};
 
     // spec: NEWS-011
@@ -132,5 +134,50 @@ mod tests {
         // Both teams' starters can be in it, and each of them has a picture.
         let pictures = pictures(card.number).unwrap().unwrap();
         assert!(pictures.len() >= 10, "{:?}", pictures.keys());
+    }
+
+    // spec: PRES-013
+    // spec: PRES-018
+    #[test]
+    fn the_coach_reacts_to_trash_talk() {
+        let home = tempfile::tempdir().unwrap();
+        let app = tauri::test::mock_app();
+        app.manage(BaseWorld::at("../content/base"));
+        // Always the same career, in which both happen in the first days.
+        let stamp = || {
+            Ok(Stamp {
+                career: 1,
+                seed: 16,
+                made: 0,
+            })
+        };
+        app.manage(Saves::resume(home.path().to_owned(), stamp));
+        let choices = app::Choices {
+            start: app::Start::Season,
+            ..choices("team:maen")
+        };
+        commands::start_career(app.state(), app.state(), choices).unwrap();
+        let aside = |number| {
+            let page = super::get_article(app.state(), number, "en".to_owned());
+            page.unwrap().unwrap().aside
+        };
+        matches::go_on(app.state(), Vec::new()).unwrap();
+        let list = super::get_articles(app.state(), "en".to_owned(), 30);
+        let (mut target, mut talker) = (None, None);
+        for card in list.unwrap().unwrap().articles {
+            match aside(card.number) {
+                Some(ArticleAside::Target(_)) => target = Some(card.number),
+                Some(ArticleAside::Talker(_)) => talker = Some(card.number),
+                None => {}
+            }
+        }
+        let (target, talker) = (target.unwrap(), talker.unwrap());
+
+        super::talk_about_article(app.state(), target, Approach::Listen).unwrap();
+        let after = format!("{:?}", aside(target));
+        assert!(after.contains("approach: Listen"), "{after}");
+        super::stand_by_player(app.state(), talker, Stand::ToneDown).unwrap();
+        let after = format!("{:?}", aside(talker));
+        assert!(after.contains("stand: Some(ToneDown)"), "{after}");
     }
 }
