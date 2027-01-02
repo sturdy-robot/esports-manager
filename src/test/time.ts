@@ -23,6 +23,7 @@ const MOMENTS: Readonly<Record<string, Moment>> = {
   free: { today: "2027-02-08", isPlayed: false },
   played: { today: "2027-02-10", isPlayed: true },
   over: { today: "2027-03-01", isPlayed: false },
+  tie: { today: "2027-02-13", isPlayed: false },
   semifinal: { today: "2027-02-20", isPlayed: false },
   playoffs: { today: "2027-02-21", isPlayed: false },
   final: { today: "2027-02-28", isPlayed: false },
@@ -112,7 +113,13 @@ export class TimeStandIn {
 
   play(): null {
     this.failOnce();
-    this.moment = { ...this.moment, isPlayed: true };
+    const { today, isPlayed } = this.moment;
+    const hasTie = today === MOMENTS.tie?.today;
+    this.moment = {
+      today,
+      isPlayed: true,
+      ...(hasTie && { tie: isPlayed ? ("played" as const) : ("waits" as const) }),
+    };
     return null;
   }
 
@@ -166,8 +173,10 @@ interface OwnGame {
 /** Every match of the user's team whose teams are known. */
 function ownGames(page: TournamentPage): OwnGame[] {
   const inTable = (roundOf(page)?.days ?? []).flatMap(({ number, day, matches }) =>
-    matches.map(({ first, second, hour, score }) => ({
-      round: { kind: "match_day", number } as const,
+    matches.map(({ first, second, hour, score, is_deciding }) => ({
+      round: is_deciding
+        ? ({ kind: "deciding" } as const)
+        : ({ kind: "match_day", number } as const),
       day,
       hour,
       best_of: 1,

@@ -4,6 +4,7 @@
 
 import type {
   MatchDayView,
+  MatchView,
   RoundRobinView,
   StageView,
   TableLine,
@@ -84,21 +85,38 @@ const DAYS: readonly (readonly [string, readonly (readonly [number, number])[]])
 
 const idOf = (place: number) => TEAMS[place]?.id ?? "";
 
+/** The first two of the table meet again, after the last matches. */
+const decidingGame = (day: string, { today, tie }: Moment): MatchView[] =>
+  tie && day === today
+    ? [
+        {
+          first: idOf(0),
+          second: idOf(3),
+          hour: 19,
+          score: tie === "played" ? [1, 0] : null,
+          is_deciding: true,
+        },
+      ]
+    : [];
+
 function days(moment: Moment): MatchDayView[] {
   return DAYS.map(([day, pairs], index) => ({
     number: index + 1,
     day,
-    matches: pairs.map(([winner, loser], order) => {
-      // The winner isn't always the team that comes first.
-      const isSwapped = order % 2 === 1;
-      return {
-        first: idOf(isSwapped ? loser : winner),
-        second: idOf(isSwapped ? winner : loser),
-        hour: 13 + order,
-        score: isOver(day, moment) ? (isSwapped ? [0, 1] : [1, 0]) : null,
-        is_deciding: false,
-      };
-    }),
+    matches: [
+      ...pairs.map(([winner, loser], order): MatchView => {
+        // The winner isn't always the team that comes first.
+        const isSwapped = order % 2 === 1;
+        return {
+          first: idOf(isSwapped ? loser : winner),
+          second: idOf(isSwapped ? winner : loser),
+          hour: 13 + order,
+          score: isOver(day, moment) ? (isSwapped ? [0, 1] : [1, 0]) : null,
+          is_deciding: false,
+        };
+      }),
+      ...(isOver(day, moment) ? decidingGame(day, moment) : []),
+    ],
   }));
 }
 

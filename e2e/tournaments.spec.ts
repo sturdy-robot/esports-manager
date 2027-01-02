@@ -45,6 +45,12 @@ const NAMES = [
 /** Short dates, which the pseudo-language leaves alone too. */
 const DAYS = [17, 18, 19, 20, 21, 22, 27, 28].map((day) => `${day} Feb`);
 const LEAGUE = "#/tournaments/tournament:lagoon";
+const LOWER = { name: "Lower bracket" };
+/** In the game's own default window, and with more room. */
+const WIDE = [
+  { width: 1280, height: 800 },
+  { width: 1440, height: 900 },
+] as const;
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 600;
 const title = (page: Page, name: string) => page.getByRole("heading", { level: 1, name });
 
@@ -185,6 +191,10 @@ test("the keyboard opens the playoffs before their teams are known", async ({ pa
   const playoffs = page.getByRole("tabpanel", { name: "Playoffs" });
   const final = playoffs.getByRole("listitem").filter({ hasText: /^Grand final/ });
   await expect(final).toHaveText(/28 Feb.*Winner of the upper final.*Winner of the lower final/);
+  // Two semifinals lead to the upper final, and the text says which is which.
+  await expect(playoffs.getByRole("listitem").filter({ hasText: /^Upper final/ })).toHaveText(
+    /Winner of the semifinal. .A.*Winner of the semifinal. .B/,
+  );
 });
 
 test("the playoffs show who plays on", async ({ page }) => {
@@ -198,18 +208,56 @@ test("the playoffs show who plays on", async ({ page }) => {
     await upper.click();
     await expect(match(/^Lower round/)).toHaveCount(0);
   }
-  await expect(match(/^Semifinal/).first()).toHaveText(/Jacaré Esports.*2.*Garoa.*3/);
+  await expect(match(/^.?Semifinal.*A.*20 Feb/)).toHaveText(/Jacaré Esports.*2.*Garoa.*3/);
   await expect(match(/^Grand final/)).toBeVisible();
 });
 
-test("the lines of a bracket are there when they fit", async ({ page }) => {
+/** The boxes of the drawn bracket that cover each other. */
+const covered = (page: Page) =>
+  page.evaluate(() => {
+    const boxes = [...document.querySelectorAll("[role=tabpanel] ul, [role=tabpanel] p")]
+      .filter((element) => element.closest("[aria-hidden=true]"))
+      .map((element) => ({
+        text: element.textContent,
+        ...element.getBoundingClientRect().toJSON(),
+      }));
+    return boxes.flatMap((one, index) =>
+      boxes
+        .slice(index + 1)
+        .filter(
+          (other) =>
+            one.left < other.right - 1 &&
+            other.left < one.right - 1 &&
+            one.top < other.bottom - 1 &&
+            other.top < one.bottom - 1,
+        )
+        .map((other) => `${one.text} / ${other.text}`),
+    );
+  });
+
+for (const language of ["English", "Português", "Pseudo"]) {
+  test(`the drawn bracket fits its names in ${language}`, async ({ page }) => {
+    test.skip(isPhone(page), "a phone never has the room");
+    for (const size of WIDE) {
+      await page.setViewportSize(size);
+      for (const answer of ["", "?day=playoffs"]) {
+        await openIn(page, language, `${answer}${LEAGUE}`);
+        await page.getByRole("tab", { name: "Playoffs" }).click();
+        await expect(page.locator("[role=tabpanel] svg path").first()).toBeAttached();
+        expect(await covered(page)).toEqual([]);
+        await expectNothingClipped(page);
+      }
+    }
+  });
+}
+
+test("a bracket without the room for its lines is a list", async ({ page }) => {
   test.skip(isPhone(page), "a phone never has the room");
-  await page.setViewportSize({ width: 1440, height: 900 });
   await openStage(page, "Playoffs", "?day=playoffs");
-  await expect(page.getByRole("radio", { name: "Upper bracket" })).toHaveCount(0);
-  await expectNothingClipped(page);
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await expect(page.getByRole("radio", { name: "Upper bracket" })).toBeVisible();
+  await expect(page.getByRole("radio", LOWER)).toHaveCount(0);
+  await expectAccessible(page);
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect(page.getByRole("radio", LOWER)).toBeChecked();
 });
 
 // spec: COMP-013

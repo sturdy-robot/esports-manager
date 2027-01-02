@@ -136,9 +136,10 @@ Packages define tournaments, splits, stages, dates, places and points, with a na
 - A stage without matches yet says when it is played, and why it has none: its teams come from another stage, or its calendar isn't out.
 - A place nobody has won yet has an empty box, and says what decides it.
 - A bracket is drawn with lines only where it fits at the user's text size. Otherwise, and always on compact, it is a list of matches by round, upper and lower apart.
-- A bracket is there as soon as the calendar of its split is out. Its matches get their names from its shape. With a second chance, they are the rounds of an upper and a lower bracket. In a play-in, they are the places that meet, such as "5th against 6th". So a mod's bracket has names too.
+- A bracket is there as soon as the calendar of its split is out. Its matches get their names from its shape. With a second chance, they are the rounds of an upper and a lower bracket. In a play-in, they are the places that meet, such as "5th against 6th". So a mod's bracket has names too. Matches with the same name also get a letter, such as "Semifinal A".
 - Under a bracket, a few short facts say how it works, such as how many places it gives and who can lose once.
 - The matches of a bracket on one day start three hours apart, from 13:00.
+- During a play-in and the playoffs, Home and the result of a match keep the table of the regular season, because it says where each team came from.
 - While the user's team is in a play-in or in the playoffs, the top bar names that stage in place of a table place.
 - A screen reader gets the bracket as that list, and the year as a list of names and dates.
 - It never shows a chance to win.

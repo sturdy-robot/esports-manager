@@ -126,6 +126,7 @@ The genre's names and rules come from its crate, so these only show what they ar
 |---|---|---|---|
 | `MatchHeader` | The top of every match screen | Both crests and names, with the score, time or step between them | Native header |
 | `MatchFrame` | Every page of a match | No sidebar or bottom bar, because only the match counts now. The way back to Home is there only until the match starts. In a small window the crests are enough, and the heading has the names for screen readers | `MatchHeader` |
+| `Bracket` | A play-in or playoffs | Lines only where there is room for them, which the game's first window has. Otherwise a list, one part at a time. A play-in has its matches beside each other. An empty place says what decides it, and matches with the same name have a letter. Screen readers get the list | `SegmentedChoice` |
 | `LineUp` | The five who play | Picture, name, role and OVR. The other team's OVR is a range. A row is a line on a phone | `Card` |
 | `TeamForm` | How a team is doing | Its place, then `LastFive`. Before the first match it shows nothing | `LastFive` |
 | `TurnBar` | Whose turn it is in the draft | Words, an arrow towards the team, and a filled half. Cyan only for the user. A new turn is announced | Ours |

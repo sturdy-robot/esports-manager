@@ -11,7 +11,7 @@ import type {
   TournamentPage,
 } from "../../bindings";
 import { useWidthInRem } from "../../hooks/useWidthInRem";
-import { widthOf } from "../../lib/bracket";
+import { draw } from "../../lib/bracket";
 import { Card } from "../ui/Card";
 import { Icon } from "../ui/Icon";
 import type { IconName } from "../ui/icons";
@@ -30,20 +30,20 @@ interface BracketProps {
 export function Bracket({ stage, bracket: { matches, facts }, page }: BracketProps) {
   const { element, rem, width } = useWidthInRem();
   const isPlayIn = matches.some(({ part }) => part === "single");
-  const isDrawn = width >= widthOf(matches);
+  const drawing = isPlayIn ? undefined : draw(matches, width);
   return (
     <div ref={element} className="flex min-w-0 flex-col gap-6">
       <span ref={rem} aria-hidden="true" className="absolute w-4" />
       {isPlayIn && <PlayIn name={stage.name} matches={matches} page={page} />}
-      {!isPlayIn && isDrawn && (
+      {drawing && (
         <>
-          <BracketDrawing matches={matches} page={page} />
+          <BracketDrawing drawing={drawing} matches={matches} page={page} />
           <div className="sr-only">
             <BracketList matches={matches} page={page} />
           </div>
         </>
       )}
-      {!isPlayIn && !isDrawn && <BracketParts matches={matches} page={page} />}
+      {!isPlayIn && !drawing && <BracketParts matches={matches} page={page} />}
       {facts.length > 0 && <Facts facts={facts} />}
     </div>
   );
@@ -64,7 +64,7 @@ function PlayIn({ name, matches, page }: PlayInProps) {
     >
       {[...matches.entries()].map(([index, match]) => (
         <li key={index} className="flex min-w-0 flex-col gap-0.5">
-          <MatchName match={match} page={page} />
+          <MatchName match={match} page={page} matches={matches} />
           <MatchTeams match={match} page={page} matches={matches} />
           <p className="mt-1 text-muted">{stakeText(l10n, match)}</p>
         </li>
@@ -89,7 +89,7 @@ function Facts({ facts }: { readonly facts: readonly BracketFact[] }) {
         {facts.map((fact) => {
           const { icon, title, help } = textOf(l10n, fact);
           return (
-            <li key={fact.kind} className="flex items-start gap-3">
+            <li key={title} className="flex items-start gap-3">
               <span className="text-muted">
                 <Icon name={icon} />
               </span>

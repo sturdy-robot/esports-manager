@@ -4,10 +4,11 @@
 
 import { useLocalization } from "@fluent/react";
 import type { BracketMatchView, TournamentPage } from "../../bindings";
-import { draw } from "../../lib/bracket";
+import type { Drawing } from "../../lib/bracket";
 import { MatchName, MatchTeams } from "./BracketMatch";
 
 interface BracketDrawingProps {
+  readonly drawing: Drawing;
   readonly matches: readonly BracketMatchView[];
   readonly page: TournamentPage;
 }
@@ -15,9 +16,9 @@ interface BracketDrawingProps {
 const rem = (size: number) => `${size}rem`;
 
 /** A bracket with its lines. A screen reader gets the list in place of it. */
-export function BracketDrawing({ matches, page }: BracketDrawingProps) {
+export function BracketDrawing({ drawing, matches, page }: BracketDrawingProps) {
   const { l10n } = useLocalization();
-  const { width, height, spots, parts, lines } = draw(matches);
+  const { width, height, column, spots, parts, lines } = drawing;
   return (
     <div
       aria-hidden="true"
@@ -45,11 +46,15 @@ export function BracketDrawing({ matches, page }: BracketDrawingProps) {
       {spots.map(({ match, start, top }) => (
         <div
           key={`${start} ${top}`}
-          className="absolute w-43"
-          style={{ insetInlineStart: rem(start), insetBlockStart: rem(top) }}
+          className="absolute"
+          style={{
+            inlineSize: rem(column),
+            insetInlineStart: rem(start),
+            insetBlockStart: rem(top),
+          }}
         >
           <div className="absolute inset-x-0 bottom-full pb-0.5">
-            <MatchName match={match} page={page} />
+            <MatchName match={match} page={page} matches={matches} />
           </div>
           <MatchTeams match={match} page={page} matches={matches} />
         </div>

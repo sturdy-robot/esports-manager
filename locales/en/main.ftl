@@ -614,6 +614,8 @@ bracket-round =
         [last_place] Last place
        *[number] Round { $number }
     }
+# Tells two matches with the same name apart, such as "Semifinal A"
+bracket-one-of = { $match }{"\u00A0"}{ $letter }
 bracket-winner =
     { $round ->
         [final] Winner of the final

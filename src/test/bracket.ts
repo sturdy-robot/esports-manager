@@ -15,6 +15,8 @@ import type {
 export interface Moment {
   readonly today: string;
   readonly isPlayed: boolean;
+  /** A game after the last match day, to decide a tie. */
+  readonly tie?: "waits" | "played";
 }
 
 export const isOver = (day: string, { today, isPlayed }: Moment) =>
