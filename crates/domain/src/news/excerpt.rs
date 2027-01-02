@@ -36,17 +36,46 @@ pub enum Place {
     LoserSays,
     /// The last paragraph, which says what comes next.
     Next,
+    /// The biggest words of an article about a player who provokes a rival.
+    TauntTitle,
+    /// What comes under that title in a list.
+    TauntSummary,
+    /// The first paragraph of that article, which says who plays against whom.
+    Opening,
+    /// The words before the one who provokes speaks.
+    TalkerSays,
+    /// The words before the rival answers.
+    TargetSays,
+    /// How the two teams did against each other.
+    Record,
 }
 
 impl Place {
     /// Whether someone speaks after it.
     #[must_use]
     pub const fn introduces(self) -> bool {
-        matches!(self, Self::WinnerSays | Self::LoserSays)
+        matches!(
+            self,
+            Self::WinnerSays | Self::LoserSays | Self::TalkerSays | Self::TargetSays
+        )
+    }
+
+    /// Whether it is in an article that comes before a match.
+    #[must_use]
+    pub const fn is_before_match(self) -> bool {
+        matches!(
+            self,
+            Self::TauntTitle
+                | Self::TauntSummary
+                | Self::Opening
+                | Self::TalkerSays
+                | Self::TargetSays
+                | Self::Record
+        )
     }
 
     /// Every one, in order.
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 13] = [
         Self::Title,
         Self::Summary,
         Self::Result,
@@ -54,18 +83,37 @@ impl Place {
         Self::WinnerSays,
         Self::LoserSays,
         Self::Next,
+        Self::TauntTitle,
+        Self::TauntSummary,
+        Self::Opening,
+        Self::TalkerSays,
+        Self::TargetSays,
+        Self::Record,
     ];
 
     /// What every article about a match has.
     pub const NEEDED: [Self; 3] = [Self::Title, Self::Summary, Self::Result];
 
+    /// What every article about a player who provokes a rival has.
+    pub const NEEDED_BEFORE_MATCH: [Self; 4] = [
+        Self::TauntTitle,
+        Self::TauntSummary,
+        Self::Opening,
+        Self::TalkerSays,
+    ];
+
     /// The most characters that its text can have.
     #[must_use]
     pub const fn most(self) -> usize {
         match self {
-            Self::Title => 100,
-            Self::Summary | Self::WinnerSays | Self::LoserSays => 160,
-            Self::Result | Self::Detail | Self::Next => 500,
+            Self::Title | Self::TauntTitle => 100,
+            Self::Summary
+            | Self::TauntSummary
+            | Self::WinnerSays
+            | Self::LoserSays
+            | Self::TalkerSays
+            | Self::TargetSays => 160,
+            Self::Result | Self::Detail | Self::Next | Self::Opening | Self::Record => 500,
         }
     }
 }
@@ -132,8 +180,17 @@ impl<F> Rule<F> {
     pub const fn must_name(&self) -> &'static [Gap] {
         match self.place {
             Place::Result => &[Gap::WINNER, Gap::LOSER, Gap::SCORE],
-            Place::WinnerSays | Place::LoserSays => &[Gap::SPEAKER],
-            Place::Title | Place::Summary | Place::Detail | Place::Next => &[],
+            Place::WinnerSays | Place::LoserSays | Place::TalkerSays | Place::TargetSays => {
+                &[Gap::SPEAKER]
+            }
+            Place::Opening => &[Gap::SPEAKER_TEAM, Gap::TARGET_TEAM],
+            Place::Title
+            | Place::Summary
+            | Place::Detail
+            | Place::Next
+            | Place::TauntTitle
+            | Place::TauntSummary
+            | Place::Record => &[],
         }
     }
 }
@@ -173,7 +230,12 @@ mod tests {
     #[test]
     fn someone_speaks_after_two_of_the_places() {
         let speaks = Place::ALL.map(Place::introduces);
-        assert_eq!(speaks, [false, false, false, false, true, true, false]);
+        let of_match = [false, false, false, false, true, true, false];
+        let before = [false, false, false, true, true, false];
+        assert_eq!(speaks[..7], of_match);
+        assert_eq!(speaks[7..], before);
+        let is_before = Place::ALL.map(Place::is_before_match);
+        assert_eq!(is_before, std::array::from_fn(|place| place >= 7));
     }
 
     #[test]
@@ -205,13 +267,15 @@ mod tests {
     #[test]
     fn some_parts_have_to_name_someone() {
         let must = Place::ALL.map(|place| rule(place).must_name().len());
-        assert_eq!(must, [0, 0, 3, 0, 1, 1, 0]);
+        assert_eq!(must, [0, 0, 3, 0, 1, 1, 0, 0, 0, 2, 1, 1, 0]);
         let result = rule(Place::Result);
         assert_eq!(result.must_name(), [Gap::WINNER, Gap::LOSER, Gap::SCORE]);
         assert!(Place::ALL.is_sorted());
         assert_eq!(
             Place::ALL.map(Place::most),
-            [100, 160, 500, 500, 160, 160, 500]
+            [
+                100, 160, 500, 500, 160, 160, 500, 100, 160, 500, 160, 160, 500
+            ]
         );
     }
 

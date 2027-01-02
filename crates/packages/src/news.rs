@@ -55,6 +55,9 @@ pub(crate) fn scene(
     } = scene;
     let kind = kind(written_kind);
     let when = excerpt::facts(when)?;
+    if let Some((_, reason)) = excerpt::other_moment(&when, &[], false) {
+        return Err(reason);
+    }
     if !when.is_empty() && kind != NewsKind::Results {
         return Err(Reason::News(BadNews::FactsWithoutMatch));
     }

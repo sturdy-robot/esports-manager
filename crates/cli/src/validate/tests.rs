@@ -85,7 +85,7 @@ fn bad_stages() -> [BadStage; 10] {
     ]
 }
 
-fn bad_news() -> [BadNews; 11] {
+fn bad_news() -> [BadNews; 13] {
     let text = || "x".to_owned();
     [
         BadNews::OtherPortal {
@@ -97,6 +97,8 @@ fn bad_news() -> [BadNews; 11] {
         BadNews::TwoSubjects,
         BadNews::DetailForAny,
         BadNews::UnknownSpeaker,
+        BadNews::OtherMoment(text()),
+        BadNews::NotInQuote,
         BadNews::SameFact(text()),
         BadNews::NeverTogether(text(), text()),
         BadNews::MissingNames {

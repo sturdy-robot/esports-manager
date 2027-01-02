@@ -80,6 +80,6 @@ impl Filler<'_> {
     }
 }
 
-fn named(gap: Gap, value: Value) -> (String, Value) {
+pub(super) fn named(gap: Gap, value: Value) -> (String, Value) {
     (gap.as_str().to_owned(), value)
 }

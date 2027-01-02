@@ -8,7 +8,7 @@
             name: "Bode Esports",
             logo: "news/portals/bode.svg",
             region: "region:brazil",
-            writes: [Transfers, Rumours],
+            writes: [Transfers, Rumours, Interviews],
         ),
         "portal:comma": (
             name: "Comma Esports",

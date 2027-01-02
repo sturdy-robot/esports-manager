@@ -63,8 +63,10 @@ What people say in public: the press conference after the user's matches, quotes
 ### Trash talk
 
 - **It is only about the game.** Never about looks, body, family, country, gender, money, health or private life. Nobody threatens anyone.
-- It happens before a match, usually about the opponent in the same role, or after a win.
-- **It is rare.** A league has about one a week, and about two during playoffs. A player does it at most once in 14 days, and nobody is the target twice in seven.
+- It happens in the last three days before a match, usually about the opponent in the same role, or after a win. Nobody talks about a team on the day that the two met.
+- **It is rare.** A league has about one a week, and about two during playoffs. A player does it at most once in 14 days, and nobody is the target twice in seven. Nobody else of their team is either.
+- The user reads it from the leagues that their team plays in.
+- One in four is about the whole other team. It always is when the player's team [always wins](#when-one-team-always-wins).
 - **Personality decides who does it.** The higher someone's ego and temper, the more often. Someone modest or calm almost never does.
 - These make it more likely:
 
@@ -75,13 +77,16 @@ What people say in public: the press conference after the user's matches, quotes
   | The player's team lost the last match between the two | 2 |
   | The player's team [always wins](#when-one-team-always-wins) | 3 |
 
-- Each one is an article. A player of the user's team does it by the same rules.
+- **Each one is an article.** It says when the two teams play, what the player said, and how their last match ended or how long a run is. Nobody provokes anyone if no portal has words for it. A player of the user's team does it by the same rules.
+- **The rival can answer in the same article.** Someone proud or hot-headed does in seven out of ten, someone modest or calm in two, and others in four.
 
 ### When one team always wins
 
 - **A run counts from three wins in a row against the same team.** A win in a final counts as two, so two finals are enough.
 - The winning side brings up the record, such as "We beat them in the last 3 finals". The number is always the real one.
-- The other side can answer. They admit the record, or provoke back.
+- Either the player or the portal mentions the record, and never both in one article.
+- The other side can answer. They admit the record if the player mentioned it, or provoke back.
+- Two finals count even when other matches between the two came after them.
 - **When the run ends, the other side gets the article.** Players of the winning side who had provoked them can admit it.
 - A perfect game is one in which the losing team had no kills, towers or objectives. The winners can bring it up until the two meet again.
 

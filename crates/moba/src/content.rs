@@ -84,6 +84,20 @@ impl<'a> LineUp<'a> {
         self.starters.iter().chain(&self.substitutes)
     }
 
+    /// Who plays against whom: the starters of both teams in each role.
+    #[must_use]
+    pub fn facing(&self, other: &LineUp<'_>) -> Vec<(PlayerId, PlayerId)> {
+        let rival = |member: &Member<'_>| {
+            let mut others = other.starters.iter();
+            others.find(|other| other.player.role == member.player.role)
+        };
+        let all = self.starters.iter().filter_map(|member| {
+            let rival = rival(member)?;
+            Some((member.id.clone(), rival.id.clone()))
+        });
+        all.collect()
+    }
+
     /// How good the team is: the average of its starters, where half a point
     /// rounds up. A team without players has none.
     #[must_use]
@@ -96,7 +110,7 @@ impl<'a> LineUp<'a> {
 
 #[cfg(test)]
 mod tests {
-    use domain::Name;
+    use domain::{Name, PlayerId};
 
     use super::{Content, Member};
     use crate::test_player::player;
@@ -139,6 +153,25 @@ mod tests {
         assert_eq!(ids(&line_up.substitutes), ["player:f", "player:a"]);
         assert_eq!(line_up.starters.first().unwrap().ovr, 50);
         assert_eq!(line_up.members().count(), 4);
+    }
+
+    #[test]
+    fn starters_face_the_one_in_their_role() {
+        let content = content(&[
+            ("player:a", player(Some("team:us"), "role:mid", 60)),
+            ("player:b", player(Some("team:us"), "role:top", 50)),
+            ("player:c", player(Some("team:us"), "role:top", 40)),
+            ("player:d", player(Some("team:them"), "role:mid", 90)),
+        ]);
+        let line_up = |team: &str| content.best_line_up(&team.parse().unwrap());
+        let (us, them) = (line_up("team:us"), line_up("team:them"));
+        let (our, their) = (
+            "player:a".parse::<PlayerId>().unwrap(),
+            "player:d".parse::<PlayerId>().unwrap(),
+        );
+        // Nobody on the other team plays top.
+        assert_eq!(us.facing(&them), [(our.clone(), their.clone())]);
+        assert_eq!(them.facing(&us), [(their, our)]);
     }
 
     #[test]

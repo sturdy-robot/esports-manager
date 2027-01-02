@@ -27,6 +27,7 @@ mod personality;
 mod skill;
 mod start;
 mod talk;
+mod taunt;
 mod team;
 mod tournament;
 mod trust;
@@ -37,7 +38,7 @@ pub use coach::{Background, BackgroundId, BackgroundKind, Coach, Effect, Picture
 pub use colour::Colour;
 pub use count::{BestOf, Count};
 pub use country::Country;
-pub use days::days_later;
+pub use days::{days_before, days_later};
 pub use estimate::Estimate;
 pub use grammar::{Forms, WordGender, WordGenders, takes_an};
 pub use hash::hash;
@@ -53,19 +54,24 @@ pub use mark::Mark;
 pub use morale::{Morale, MoraleStep};
 pub use news::{
     AfterLoss, AfterWin, Available, AvailableQuote, BadFact, BadStoryline, Candidate, Draft,
-    Excerpt, ExcerptId, ExcerptKind, Fact, Fit, Form, Gap, Headline, Listed, NewsKind, Paragraph,
-    Part, Party, Passage, Pick, Place, PlayerDay, PlayerFact, Portal, PortalId, PortalKind, Quote,
-    QuoteId, QuoteKind, QuoteRule, RegionSide, Rule, Said, Scene, SceneId, SceneKind, Scoop,
-    Situation, Size, Speakers, Stakes, Story, StoryId, StoryKind, StoryText, Storyline,
-    StorylineId, StorylineKind, Subject, TablePlace, TeamFact, TeamForm, Template, Theme, Told,
-    Tone, Voice, Words, check_together, compose, has_satire, is_same_kind, satire, scene_for,
-    shared_language, who, worth_telling,
+    Excerpt, ExcerptId, ExcerptKind, Exchange, Fact, Fit, Form, Gap, Headline, Listed, NewsKind,
+    Paragraph, Part, Party, Passage, Pick, Place, PlayerDay, PlayerFact, Portal, PortalId,
+    PortalKind, Quote, QuoteId, QuoteKind, QuoteRule, RegionSide, Rule, Said, Scene, SceneId,
+    SceneKind, Scoop, ShortQuote, Situation, Size, Speakers, Stakes, Story, StoryId, StoryKind,
+    StoryText, Storyline, StorylineId, StorylineKind, Subject, TablePlace, Taunt, TauntDraft,
+    TauntFact, TeamFact, TeamForm, Template, Theme, Told, Tone, Voice, Words, check_together,
+    compose, compose_taunt, has_satire, is_same_kind, satire, scene_for, shared_language, who,
+    worth_telling,
 };
 pub use person::{Language, LanguageLevel, Person, Pronouns};
 pub use personality::{Description, Personality, Trait};
 pub use skill::{GeneralSkills, Skill};
 pub use start::StartDates;
 pub use talk::{Approach, Day, Listener, Outcome, Topic};
+pub use taunt::{
+    History, Meeting, Reaction, Rivalry, TARGET_REST, TAUNT_DAYS, TAUNT_REST, answers_taunt,
+    someone_taunts, taunt_weight,
+};
 pub use team::{Region, RegionId, RegionKind, Tag, Team};
 pub use tournament::{
     BadStage, Bracket, BracketMatch, BracketPart, BracketState, Decision, Entrants, Lead, Match,

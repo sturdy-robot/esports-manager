@@ -1,0 +1,901 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    quotes: {
+        "quote:taunt_player_1": (
+            by: Talker,
+            when: [AboutPlayer],
+            text: {
+                "en": "Facing {$target} doesn't bother me. I'm not worried at all.",
+                "pt-BR": "Jogar contra {$target} não me assusta. Eu sei que eu jogo melhor.",
+            },
+            short: {
+                "en": "I'm not worried at all",
+                "pt-BR": "Eu sei que eu jogo melhor",
+            },
+        ),
+        "quote:taunt_player_2": (
+            by: Talker,
+            when: [AboutPlayer],
+            text: {
+                "en": "Honestly, I think {$target} is overrated. It's going to be an easy match for me.",
+                "pt-BR": "Sinceramente, não vejo nada demais em {$target}. Na hora do jogo eu resolvo.",
+            },
+            short: {
+                "en": "It's going to be an easy match for me",
+                "pt-BR": "Na hora do jogo eu resolvo",
+            },
+        ),
+        "quote:taunt_player_3": (
+            by: Talker,
+            when: [AboutPlayer],
+            text: {
+                "en": "I didn't do any extra prep for {$target}. I just show up and win.",
+                "pt-BR": "Não precisei mudar nada no meu treino por causa de {$target}. Eu confio no meu jogo.",
+            },
+            short: {
+                "en": "I just show up and win",
+                "pt-BR": "Eu confio no meu jogo",
+            },
+        ),
+        "quote:taunt_player_4": (
+            by: Talker,
+            when: [AboutPlayer],
+            text: {
+                "en": "Playing {$target} in the {$target_role} role should be fun. I know I'm better.",
+                "pt-BR": "Enfrentar {$target} é bom pra mim. No jogo eu mostro quem joga mais.",
+            },
+            short: {
+                "en": "I know I'm better",
+                "pt-BR": "No jogo eu mostro quem joga mais",
+            },
+        ),
+        "quote:taunt_player_5": (
+            by: Talker,
+            when: [AboutPlayer],
+            text: {
+                "en": "I don't see {$target} causing me any problems. They can't keep up with me.",
+                "pt-BR": "Não acho que {$target} vai complicar o jogo. Vai ser fácil pra mim.",
+            },
+            short: {
+                "en": "They can't keep up with me",
+                "pt-BR": "Vai ser fácil pra mim",
+            },
+        ),
+        "quote:taunt_player_6": (
+            by: Talker,
+            when: [AboutPlayer],
+            text: {
+                "en": "{$target} is a decent {$target_role}, sure. That's just not enough against me.",
+                "pt-BR": "Eu não perco essa disputa. Eu respeito {$target} como {$target_role}, mas eu jogo muito mais.",
+            },
+            short: {
+                "en": "That's just not enough against me",
+                "pt-BR": "Eu não perco essa disputa",
+            },
+        ),
+        "quote:taunt_player_7": (
+            by: Talker,
+            when: [AboutPlayer],
+            text: {
+                "en": "{$target} is alright, I guess. I just think I'm clearly better.",
+                "pt-BR": "Até acho que {$target} joga bem. Eu continuo sendo muito melhor.",
+            },
+            short: {
+                "en": "I just think I'm clearly better",
+                "pt-BR": "Eu continuo sendo muito melhor",
+            },
+        ),
+        "quote:taunt_player_8": (
+            by: Talker,
+            when: [AboutPlayer],
+            text: {
+                "en": "I know {$target} wants to beat me. That's just not going to happen.",
+                "pt-BR": "Nem pensei muito em {$target} antes desse jogo. Meu foco é fazer o meu.",
+            },
+            short: {
+                "en": "That's just not going to happen",
+                "pt-BR": "Meu foco é fazer o meu",
+            },
+        ),
+        "quote:taunt_player_9": (
+            by: Talker,
+            when: [AboutPlayer],
+            text: {
+                "en": "I don't think {$target} can handle me. They're going to struggle in this match.",
+                "pt-BR": "Eu vou controlar o jogo inteiro. {$target} vai ter uma partida bem difícil.",
+            },
+            short: {
+                "en": "They're going to struggle in this match",
+                "pt-BR": "Eu vou controlar o jogo inteiro",
+            },
+        ),
+        "quote:taunt_player_10": (
+            by: Talker,
+            when: [AboutPlayer],
+            text: {
+                "en": "I'm actually excited to face {$target}. Winning this matchup will feel great.",
+                "pt-BR": "Pra mim, {$target} não assusta ninguém. Eu entro nessa partida muito confiante.",
+            },
+            short: {
+                "en": "Winning this matchup will feel great",
+                "pt-BR": "Eu entro nessa partida muito confiante",
+            },
+        ),
+        "quote:taunt_player_11": (
+            by: Talker,
+            when: [AboutPlayer],
+            text: {
+                "en": "I don't expect {$target} to keep this close. I'm going to take over the match.",
+                "pt-BR": "Se {$target} acha que vai ser fácil, {$target: ele|ela} vai se surpreender. Eu vou dominar esse jogo.",
+            },
+            short: {
+                "en": "I'm going to take over the match",
+                "pt-BR": "Eu vou dominar esse jogo",
+            },
+        ),
+        "quote:taunt_player_12": (
+            by: Talker,
+            when: [AboutPlayer],
+            text: {
+                "en": "Honestly, {$target} just isn't a threat to me. I expect to win this matchup.",
+                "pt-BR": "Na real, eu acho que {$target} não aguenta. Eu garanto a minha parte na partida.",
+            },
+            short: {
+                "en": "I expect to win this matchup",
+                "pt-BR": "Eu garanto a minha parte na partida",
+            },
+        ),
+        "quote:taunt_player_proud_1": (
+            by: Talker,
+            nature: Proud,
+            when: [AboutPlayer],
+            text: {
+                "en": "Asking me about {$target} is pretty funny. Nobody in this role is close to me.",
+                "pt-BR": "Eu nem sei por que me perguntam de {$target}. Ninguém aqui chega no meu nível.",
+            },
+            short: {
+                "en": "Nobody in this role is close to me",
+                "pt-BR": "Ninguém aqui chega no meu nível",
+            },
+        ),
+        "quote:taunt_player_proud_2": (
+            by: Talker,
+            nature: Proud,
+            when: [AboutPlayer],
+            text: {
+                "en": "{$target} should be glad they get to play me. You don't beat someone at my level.",
+                "pt-BR": "{$target} devia agradecer por jogar contra mim. Eu tô muito acima de todo mundo.",
+            },
+            short: {
+                "en": "You don't beat someone at my level",
+                "pt-BR": "Eu tô muito acima de todo mundo",
+            },
+        ),
+        "quote:taunt_player_proud_3": (
+            by: Talker,
+            nature: Proud,
+            when: [AboutPlayer],
+            text: {
+                "en": "Compare me to {$target} all you want. I already know I'm the best player in the match.",
+                "pt-BR": "Não existe ninguém na função de {$target_role} que me preocupe, muito menos {$target}. Eu me garanto demais.",
+            },
+            short: {
+                "en": "I'm the best player in the match",
+                "pt-BR": "Eu me garanto demais",
+            },
+        ),
+        "quote:taunt_player_proud_4": (
+            by: Talker,
+            nature: Proud,
+            when: [AboutPlayer],
+            text: {
+                "en": "It doesn't matter if it's {$target} or anyone else. I'm just better than everyone.",
+                "pt-BR": "Eu nem olho quem tá do outro lado, pode ser {$target} ou qualquer pessoa. Eu ganho de todo mundo.",
+            },
+            short: {
+                "en": "I'm just better than everyone",
+                "pt-BR": "Eu ganho de todo mundo",
+            },
+        ),
+        "quote:taunt_player_proud_5": (
+            by: Talker,
+            nature: Proud,
+            when: [AboutPlayer],
+            text: {
+                "en": "I feel a little bad for {$target}, honestly. Having to face me is never fair.",
+                "pt-BR": "Eu não tenho culpa de ser melhor que {$target}. É só entrar no jogo e assistir.",
+            },
+            short: {
+                "en": "Having to face me is never fair",
+                "pt-BR": "É só entrar no jogo e assistir",
+            },
+        ),
+        "quote:taunt_player_hot_1": (
+            by: Talker,
+            nature: HotHeaded,
+            when: [AboutPlayer],
+            text: {
+                "en": "Why am I even talking about {$target}? I just want to get on stage and beat them.",
+                "pt-BR": "Chega de falar de {$target}. Eu quero entrar no jogo e ganhar logo.",
+            },
+            short: {
+                "en": "I just want to get on stage and beat them",
+                "pt-BR": "Eu quero entrar no jogo e ganhar logo",
+            },
+        ),
+        "quote:taunt_player_hot_2": (
+            by: Talker,
+            nature: HotHeaded,
+            when: [AboutPlayer],
+            text: {
+                "en": "I'm done answering questions about {$target}. Just put us in the match.",
+                "pt-BR": "Eu não tenho paciência pra essa conversa sobre {$target}. Eu vou lá e vou ganhar.",
+            },
+            short: {
+                "en": "Just put us in the match",
+                "pt-BR": "Eu vou lá e vou ganhar",
+            },
+        ),
+        "quote:taunt_player_hot_3": (
+            by: Talker,
+            nature: HotHeaded,
+            when: [AboutPlayer],
+            text: {
+                "en": "Don't waste my time with {$target}. They're not beating me in this match.",
+                "pt-BR": "Para de me perguntar de {$target}. Vai ser rápido e eu vou sair com a vitória.",
+            },
+            short: {
+                "en": "They're not beating me in this match",
+                "pt-BR": "Vai ser rápido e eu vou sair com a vitória",
+            },
+        ),
+        "quote:taunt_player_hot_4": (
+            by: Talker,
+            nature: HotHeaded,
+            when: [AboutPlayer],
+            text: {
+                "en": "I'm not here to be nice about {$target}. I'm going to win and that's it.",
+                "pt-BR": "Eu não vim aqui pra elogiar {$target}. Eu vim pra mostrar que eu sou melhor.",
+            },
+            short: {
+                "en": "I'm going to win and that's it",
+                "pt-BR": "Eu vim pra mostrar que eu sou melhor",
+            },
+        ),
+        "quote:taunt_team_1": (
+            by: Talker,
+            when: [AboutTeam],
+            text: {
+                "en": "{$target_team} are overrated. I really think we're the much better team.",
+                "pt-BR": "A gente não tem medo {do|da $target_team}. A gente joga melhor e vai ganhar.",
+            },
+            short: {
+                "en": "I really think we're the much better team",
+                "pt-BR": "A gente joga melhor e vai ganhar",
+            },
+        ),
+        "quote:taunt_team_2": (
+            by: Talker,
+            when: [AboutTeam],
+            text: {
+                "en": "Playing {$target_team} doesn't worry us at all. It's going to be an easy win.",
+                "pt-BR": "Enfrentar {o|a $target_team} não assusta a gente. Vai ser uma partida tranquila.",
+            },
+            short: {
+                "en": "It's going to be an easy win",
+                "pt-BR": "Vai ser uma partida tranquila",
+            },
+        ),
+        "quote:taunt_team_3": (
+            by: Talker,
+            when: [AboutTeam],
+            text: {
+                "en": "I don't see what's so scary about {$target_team}. We're just stronger than them.",
+                "pt-BR": "Sinceramente, não acho que {o|a $target_team} seja tudo isso. A gente vence fácil.",
+            },
+            short: {
+                "en": "We're just stronger than them",
+                "pt-BR": "A gente vence fácil",
+            },
+        ),
+        "quote:taunt_team_4": (
+            by: Talker,
+            when: [AboutTeam],
+            text: {
+                "en": "I respect {$target_team}, sure. We're still taking this match.",
+                "pt-BR": "A gente respeita {o|a $target_team}, claro. Nessa partida a vitória é da gente.",
+            },
+            short: {
+                "en": "We're still taking this match",
+                "pt-BR": "Nessa partida a vitória é da gente",
+            },
+        ),
+        "quote:taunt_team_5": (
+            by: Talker,
+            when: [AboutTeam],
+            text: {
+                "en": "Losing to {$target_team} isn't even an option. We're way better than they are.",
+                "pt-BR": "Pra mim, perder {pro|pra $target_team} não existe. A gente entra pra vencer.",
+            },
+            short: {
+                "en": "We're way better than they are",
+                "pt-BR": "A gente entra pra vencer",
+            },
+        ),
+        "quote:taunt_team_6": (
+            by: Talker,
+            when: [AboutTeam],
+            text: {
+                "en": "I don't see how {$target_team} beat us. We're playing at a much higher level.",
+                "pt-BR": "Não vejo como {o|a $target_team} pode parar a gente. A gente tá muito confiante.",
+            },
+            short: {
+                "en": "We're playing at a much higher level",
+                "pt-BR": "A gente tá muito confiante",
+            },
+        ),
+        "quote:taunt_team_7": (
+            by: Talker,
+            when: [AboutTeam],
+            text: {
+                "en": "{$target_team} can try whatever they want. They're not winning this match.",
+                "pt-BR": "A gente queria mesmo enfrentar {o|a $target_team}. Vai ser bom ganhar essa partida.",
+            },
+            short: {
+                "en": "They're not winning this match",
+                "pt-BR": "Vai ser bom ganhar essa partida",
+            },
+        ),
+        "quote:taunt_team_8": (
+            by: Talker,
+            when: [AboutTeam],
+            text: {
+                "en": "I'm really not impressed by {$target_team}. We should win without much trouble.",
+                "pt-BR": "Eu acho que {o|a $target_team} vai sofrer bastante contra a gente. A gente tá muito forte.",
+            },
+            short: {
+                "en": "We should win without much trouble",
+                "pt-BR": "A gente tá muito forte",
+            },
+        ),
+        "quote:taunt_team_9": (
+            by: Talker,
+            when: [AboutTeam],
+            text: {
+                "en": "We don't need anything fancy for {$target_team}. If we just play our game, we win.",
+                "pt-BR": "A gente nem precisa inventar nada contra {o|a $target_team}. Fazendo o simples, a gente ganha.",
+            },
+            short: {
+                "en": "If we just play our game, we win",
+                "pt-BR": "Fazendo o simples, a gente ganha",
+            },
+        ),
+        "quote:taunt_team_10": (
+            by: Talker,
+            when: [AboutTeam],
+            text: {
+                "en": "I'm glad we get to face {$target_team}. It's going to be a quick match.",
+                "pt-BR": "A gente sabe da força {do|da $target_team}, mas eu não me preocupo. A gente é muito melhor.",
+            },
+            short: {
+                "en": "It's going to be a quick match",
+                "pt-BR": "A gente é muito melhor",
+            },
+        ),
+        "quote:taunt_last_won_1": (
+            by: Talker,
+            when: [AboutTeam, TalkerWonLast],
+            text: {
+                "en": "We already took the last match off {$target_team}. I'm feeling pretty good about our chances.",
+                "pt-BR": "A gente ganhou {do|da $target_team} na última partida. Dessa vez não vai ser diferente.",
+            },
+            short: {
+                "en": "I'm feeling pretty good about our chances",
+                "pt-BR": "Dessa vez não vai ser diferente",
+            },
+        ),
+        "quote:taunt_last_won_2": (
+            by: Talker,
+            when: [AboutTeam, TalkerWonLast],
+            text: {
+                "en": "We beat {$target_team} last time, so I'm relaxed. We know we can win this.",
+                "pt-BR": "Da última vez a gente venceu {o|a $target_team}. A gente já sabe como ganhar.",
+            },
+            short: {
+                "en": "We know we can win this",
+                "pt-BR": "A gente já sabe como ganhar",
+            },
+        ),
+        "quote:taunt_last_won_3": (
+            by: Talker,
+            when: [AboutTeam, TalkerWonLast],
+            text: {
+                "en": "{$target_team} couldn't beat us last time. I don't see them doing it this time.",
+                "pt-BR": "Não tem motivo pra temer {o|a $target_team}. A gente já venceu o último jogo.",
+            },
+            short: {
+                "en": "I don't see them doing it this time",
+                "pt-BR": "A gente já venceu o último jogo",
+            },
+        ),
+        "quote:taunt_last_won_4": (
+            by: Talker,
+            when: [AboutTeam, TalkerWonLast],
+            text: {
+                "en": "We came out ahead in the last match against {$target_team}. We're going to do it again.",
+                "pt-BR": "No último jogo contra {o|a $target_team} deu a gente. A gente vai ganhar de novo.",
+            },
+            short: {
+                "en": "We're going to do it again",
+                "pt-BR": "A gente vai ganhar de novo",
+            },
+        ),
+        "quote:taunt_last_won_5": (
+            by: Talker,
+            when: [AboutTeam, TalkerWonLast],
+            text: {
+                "en": "Last time we played {$target_team}, we got the win. I'm pretty sure we'll win again.",
+                "pt-BR": "A gente já ganhou {do|da $target_team} da última vez. A gente vai repetir o resultado.",
+            },
+            short: {
+                "en": "I'm pretty sure we'll win again",
+                "pt-BR": "A gente vai repetir o resultado",
+            },
+        ),
+        "quote:taunt_last_lost_1": (
+            by: Talker,
+            when: [AboutTeam, TalkerLostLast],
+            text: {
+                "en": "Sure, {$target_team} won the last match. I'm still not impressed by them.",
+                "pt-BR": "A gente perdeu {pro|pra $target_team} da última vez. Mesmo assim, eu não me impressiono.",
+            },
+            short: {
+                "en": "I'm still not impressed by them",
+                "pt-BR": "Mesmo assim, eu não me impressiono",
+            },
+        ),
+        "quote:taunt_last_lost_2": (
+            by: Talker,
+            when: [AboutTeam, TalkerLostLast],
+            text: {
+                "en": "Losing to {$target_team} last time meant nothing. We're clearly the better team.",
+                "pt-BR": "Perder {pro|pra $target_team} no último jogo não quer dizer nada. Dessa vez a gente ganha.",
+            },
+            short: {
+                "en": "We're clearly the better team",
+                "pt-BR": "Dessa vez a gente ganha",
+            },
+        ),
+        "quote:taunt_last_lost_3": (
+            by: Talker,
+            when: [AboutTeam, TalkerLostLast],
+            text: {
+                "en": "{$target_team} won the last match, sure. I really don't see it happening again.",
+                "pt-BR": "Na última partida {o|a $target_team} ganhou, acontece. Não vai acontecer de novo.",
+            },
+            short: {
+                "en": "I really don't see it happening again",
+                "pt-BR": "Não vai acontecer de novo",
+            },
+        ),
+        "quote:taunt_last_lost_4": (
+            by: Talker,
+            when: [AboutTeam, TalkerLostLast],
+            text: {
+                "en": "Yeah, we dropped the last match to {$target_team}. I really don't think they're better than us.",
+                "pt-BR": "Eu sei que a gente perdeu {pro|pra $target_team} da última vez. Sinceramente, não vi nada demais.",
+            },
+            short: {
+                "en": "I really don't think they're better than us",
+                "pt-BR": "Sinceramente, não vi nada demais",
+            },
+        ),
+        "quote:taunt_last_lost_5": (
+            by: Talker,
+            when: [AboutTeam, TalkerLostLast],
+            text: {
+                "en": "{$target_team} beat us last time, whatever. They're not doing it again.",
+                "pt-BR": "Eu não me abalo por perder {pro|pra $target_team} no último jogo. Dessa vez a gente vence.",
+            },
+            short: {
+                "en": "They're not doing it again",
+                "pt-BR": "Dessa vez a gente vence",
+            },
+        ),
+        "quote:taunt_run_1": (
+            by: Talker,
+            when: [AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "We've beaten {$target_team} {$streak} matches in a row. That's not changing this time.",
+                "pt-BR": "A gente ganhou as últimas {$streak} partidas contra {o|a $target_team}. Não vai mudar dessa vez.",
+            },
+            short: {
+                "en": "That's not changing this time",
+                "pt-BR": "Não vai mudar dessa vez",
+            },
+        ),
+        "quote:taunt_run_2": (
+            by: Talker,
+            when: [AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "We took the last {$streak} matches against {$target_team}. I don't think they have an answer for us.",
+                "pt-BR": "Já são {$streak} vitórias seguidas contra {o|a $target_team}. A gente manda nesse confronto.",
+            },
+            short: {
+                "en": "I don't think they have an answer for us",
+                "pt-BR": "A gente manda nesse confronto",
+            },
+        ),
+        "quote:taunt_run_3": (
+            by: Talker,
+            when: [AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "{$target_team} lost the last {$streak} matches to us. I don't see why they'd win this match.",
+                "pt-BR": "Contra {o|a $target_team} já foram {$streak} vitórias seguidas. Eu nem me preocupo mais.",
+            },
+            short: {
+                "en": "I don't see why they'd win this match",
+                "pt-BR": "Eu nem me preocupo mais",
+            },
+        ),
+        "quote:taunt_run_4": (
+            by: Talker,
+            when: [AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "Winning {$streak} straight against {$target_team} isn't luck. We're just better than them.",
+                "pt-BR": "A gente venceu {o|a $target_team} {$streak} vezes seguidas. Isso mostra quem é melhor.",
+            },
+            short: {
+                "en": "We're just better than them",
+                "pt-BR": "Isso mostra quem é melhor",
+            },
+        ),
+        "quote:taunt_run_5": (
+            by: Talker,
+            when: [AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "We've won the last {$streak} matches against {$target_team}. I'm feeling pretty confident.",
+                "pt-BR": "São {$streak} partidas seguidas ganhando {do|da $target_team}. A gente entra muito confiante.",
+            },
+            short: {
+                "en": "I'm feeling pretty confident",
+                "pt-BR": "A gente entra muito confiante",
+            },
+        ),
+        "quote:taunt_run_6": (
+            by: Talker,
+            when: [AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "At this point {$target_team} have lost {$streak} in a row to us. They know how this goes.",
+                "pt-BR": "Depois de perder {$streak} partidas seguidas pra gente, {o|a $target_team} já sabe o que vem. A gente vai vencer de novo.",
+            },
+            short: {
+                "en": "They know how this goes",
+                "pt-BR": "A gente vai vencer de novo",
+            },
+        ),
+        "quote:taunt_run_7": (
+            by: Talker,
+            when: [AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "We've won {$streak} straight against {$target_team}. I don't think our run ends here.",
+                "pt-BR": "A gente já ganhou {do|da $target_team} {$streak} vezes seguidas. Eles não assustam mais a gente.",
+            },
+            short: {
+                "en": "I don't think our run ends here",
+                "pt-BR": "Eles não assustam mais a gente",
+            },
+        ),
+        "quote:taunt_run_8": (
+            by: Talker,
+            when: [AboutTeam, TalkerWon(3)],
+            text: {
+                "en": "You don't beat {$target_team} {$streak} times in a row by accident. We're clearly the better team.",
+                "pt-BR": "Depois de {$streak} vitórias seguidas contra {o|a $target_team}, tá bem claro quem é melhor. A gente não vai parar.",
+            },
+            short: {
+                "en": "We're clearly the better team",
+                "pt-BR": "A gente não vai parar",
+            },
+        ),
+        "quote:taunt_finals_1": (
+            by: Talker,
+            when: [AboutTeam, TalkerWonFinals(2), BeforeFinal],
+            text: {
+                "en": "We beat {$target_team} in the last {$streak} finals. We're taking this final too.",
+                "pt-BR": "A gente já ganhou {do|da $target_team} nas últimas {$streak} finais. Essa final também é da gente.",
+            },
+            short: {
+                "en": "We're taking this final too",
+                "pt-BR": "Essa final também é da gente",
+            },
+        ),
+        "quote:taunt_finals_2": (
+            by: Talker,
+            when: [AboutTeam, TalkerWonFinals(2), BeforeFinal],
+            text: {
+                "en": "{$target_team} lost the last {$streak} finals to us. Nothing is going to change this time.",
+                "pt-BR": "Já foram {$streak} finais seguidas vencendo {o|a $target_team}. A gente sabe jogar final.",
+            },
+            short: {
+                "en": "Nothing is going to change this time",
+                "pt-BR": "A gente sabe jogar final",
+            },
+        ),
+        "quote:taunt_finals_3": (
+            by: Talker,
+            when: [AboutTeam, TalkerWonFinals(2), BeforeFinal],
+            text: {
+                "en": "We've won {$streak} finals in a row against {$target_team}. They just can't beat us in a final.",
+                "pt-BR": "Contra {o|a $target_team} em final a gente já levou {$streak} seguidas. A gente vai vencer de novo.",
+            },
+            short: {
+                "en": "They just can't beat us in a final",
+                "pt-BR": "A gente vai vencer de novo",
+            },
+        ),
+        "quote:taunt_finals_4": (
+            by: Talker,
+            when: [AboutTeam, TalkerWonFinals(2), BeforeFinal],
+            text: {
+                "en": "Facing {$target_team} in a final after beating them in the last {$streak} feels great. We know how to win here.",
+                "pt-BR": "Outra final contra {o|a $target_team} depois de {$streak} vitórias seguidas. Eu tô bem confiante.",
+            },
+            short: {
+                "en": "We know how to win here",
+                "pt-BR": "Eu tô bem confiante",
+            },
+        ),
+        "quote:taunt_finals_5": (
+            by: Talker,
+            when: [AboutTeam, TalkerWonFinals(2), BeforeFinal],
+            text: {
+                "en": "After {$streak} straight finals wins over {$target_team}, the pressure is all on them. We're completely relaxed.",
+                "pt-BR": "A gente venceu as últimas {$streak} finais contra {o|a $target_team}. Não vejo eles mudando isso.",
+            },
+            short: {
+                "en": "We're completely relaxed",
+                "pt-BR": "Não vejo eles mudando isso",
+            },
+        ),
+        "quote:taunt_final_1": (
+            by: Talker,
+            when: [AboutTeam, BeforeFinal],
+            text: {
+                "en": "Playing {$target_team} in the final is great. We're going to win this match.",
+                "pt-BR": "Eu queria mesmo enfrentar {o|a $target_team} nessa final. A gente vai ganhar esse jogo.",
+            },
+            short: {
+                "en": "We're going to win this match",
+                "pt-BR": "A gente vai ganhar esse jogo",
+            },
+        ),
+        "quote:taunt_final_2": (
+            by: Talker,
+            when: [AboutTeam, BeforeFinal],
+            text: {
+                "en": "Meeting {$target_team} in the final doesn't make me nervous. We're the better team.",
+                "pt-BR": "Chegar na final contra {o|a $target_team} não assusta a gente. A gente joga muito melhor.",
+            },
+            short: {
+                "en": "We're the better team",
+                "pt-BR": "A gente joga muito melhor",
+            },
+        ),
+        "quote:taunt_final_3": (
+            by: Talker,
+            when: [AboutTeam, BeforeFinal],
+            text: {
+                "en": "It's a final against {$target_team}, sure, I still expect an easy match. We're just stronger.",
+                "pt-BR": "É uma final contra {o|a $target_team}, mas eu tô de boa. A gente vai entrar e resolver.",
+            },
+            short: {
+                "en": "We're just stronger",
+                "pt-BR": "A gente vai entrar e resolver",
+            },
+        ),
+        "quote:taunt_final_4": (
+            by: Talker,
+            when: [AboutTeam, BeforeFinal],
+            text: {
+                "en": "A final against {$target_team} doesn't change anything for me. I don't see them beating us.",
+                "pt-BR": "Não importa que é final contra {o|a $target_team}. A gente vai controlar a partida e vencer.",
+            },
+            short: {
+                "en": "I don't see them beating us",
+                "pt-BR": "A gente vai controlar a partida e vencer",
+            },
+        ),
+        "quote:taunt_final_5": (
+            by: Talker,
+            when: [AboutTeam, BeforeFinal],
+            text: {
+                "en": "{$target_team} made the final, good for them. They're still losing to us.",
+                "pt-BR": "A final é contra {o|a $target_team} e eu confio demais na gente. Eles não vão aguentar.",
+            },
+            short: {
+                "en": "They're still losing to us",
+                "pt-BR": "Eles não vão aguentar",
+            },
+        ),
+        "quote:answer_cool_1": (
+            by: Target,
+            text: {
+                "en": "I heard {$target} had a lot to say. It really doesn't bother me.",
+                "pt-BR": "Deixa {$target} falar o que {$target: ele|ela} quiser. Eu não ligo pra isso.",
+            },
+        ),
+        "quote:answer_cool_2": (
+            by: Target,
+            text: {
+                "en": "I actually laughed when I heard what {$target} said. We'll see what happens in the match.",
+                "pt-BR": "Eu até achei engraçado o que {$target} falou. No jogo a gente vê.",
+            },
+        ),
+        "quote:answer_cool_3": (
+            by: Target,
+            text: {
+                "en": "What {$target} says doesn't change anything. I'm just focused on the match.",
+                "pt-BR": "Não faz diferença nenhuma o que {$target} diz. Meu foco continua no jogo.",
+            },
+        ),
+        "quote:answer_cool_4": (
+            by: Target,
+            text: {
+                "en": "If {$target} feels that way, fair enough. It doesn't affect me at all.",
+                "pt-BR": "Se {$target} acha isso, tudo bem. Eu continuo bem de boa.",
+            },
+        ),
+        "quote:answer_cool_5": (
+            by: Target,
+            text: {
+                "en": "I barely paid attention to what {$target} said. None of that matters once the match starts.",
+                "pt-BR": "Eu nem dei muita atenção pro que {$target} falou. O que vale acontece no palco.",
+            },
+        ),
+        "quote:answer_cool_6": (
+            by: Target,
+            text: {
+                "en": "Good for {$target}, honestly. I'm still completely calm about this match.",
+                "pt-BR": "Pode falar à vontade, {$target}. Isso não muda nada pra mim.",
+            },
+        ),
+        "quote:answer_cool_7": (
+            by: Target,
+            text: {
+                "en": "I get why {$target} is trying to get a reaction. I just don't really care.",
+                "pt-BR": "Eu entendo {$target} querer provocar antes da partida. Comigo isso não funciona.",
+            },
+        ),
+        "quote:answer_cool_8": (
+            by: Target,
+            text: {
+                "en": "I don't mind {$target} talking before the match. I prefer to show it on stage.",
+                "pt-BR": "A provocação de {$target} não me afeta. Eu vou jogar do mesmo jeito.",
+            },
+        ),
+        "quote:answer_back_1": (
+            by: Target,
+            nature: Proud,
+            text: {
+                "en": "{$target} is pretty bold for someone about to lose. I hope they can back it up.",
+                "pt-BR": "{$target} tem muita coragem pra falar assim. No palco a história vai ser bem diferente.",
+            },
+        ),
+        "quote:answer_back_2": (
+            by: Target,
+            nature: HotHeaded,
+            text: {
+                "en": "{$target} talks a lot for someone I'm going to beat. They're going to regret saying that.",
+                "pt-BR": "{$target} fala muito, mas {$target: ele|ela} não ganha de mim. No jogo eu vou provar.",
+            },
+        ),
+        "quote:answer_back_3": (
+            by: Target,
+            nature: Proud,
+            text: {
+                "en": "I love the confidence from {$target}. It will look funny when they lose.",
+                "pt-BR": "Adorei a confiança de {$target}. Quero ver manter isso na partida.",
+            },
+        ),
+        "quote:answer_back_4": (
+            by: Target,
+            nature: HotHeaded,
+            text: {
+                "en": "Too bad {$target} doesn't play as well as they talk. I'm going to outplay them.",
+                "pt-BR": "Pena que {$target} não joga tudo o que fala. Eu vou ganhar com tranquilidade.",
+            },
+        ),
+        "quote:answer_back_5": (
+            by: Target,
+            nature: Proud,
+            text: {
+                "en": "I'm actually glad {$target} talked trash. Beating them will be even more fun.",
+                "pt-BR": "Gostei que {$target} resolveu provocar. Ganhar vai ser ainda mais divertido.",
+            },
+        ),
+        "quote:answer_back_6": (
+            by: Target,
+            nature: HotHeaded,
+            text: {
+                "en": "{$target} should practice more and talk less. They're not ready for this match.",
+                "pt-BR": "{$target} devia treinar mais em vez de provocar. Vai faltar jogo na hora da partida.",
+            },
+        ),
+        "quote:answer_back_7": (
+            by: Target,
+            nature: Proud,
+            text: {
+                "en": "I heard what {$target} said. I'll make sure they remember this match.",
+                "pt-BR": "Eu ouvi bem o que {$target} falou. Na partida eu vou dar a resposta.",
+            },
+        ),
+        "quote:answer_back_8": (
+            by: Target,
+            nature: HotHeaded,
+            text: {
+                "en": "It's funny how confident {$target} sounds. They're about to find out I'm better.",
+                "pt-BR": "Eu acho engraçado {$target} provocar tanto. No jogo eu vou mostrar quem é melhor.",
+            },
+        ),
+        "quote:answer_back_9": (
+            by: Target,
+            nature: Proud,
+            text: {
+                "en": "If {$target} thinks that's going to scare me, they're wrong. I'm taking this win.",
+                "pt-BR": "Se {$target} acha que me assusta com entrevista, errou feio. Eu vou ganhar esse jogo.",
+            },
+        ),
+        "quote:answer_back_10": (
+            by: Target,
+            nature: HotHeaded,
+            text: {
+                "en": "Let {$target} keep talking. I'm going to prove them wrong on stage.",
+                "pt-BR": "Pode anotar o que {$target} disse. Eu vou provar no palco que eu sou melhor.",
+            },
+        ),
+        "quote:answer_run_1": (
+            by: Target,
+            when: [TalkerWon(3)],
+            text: {
+                "en": "Fair enough, {$target} is right that {$target_team} always beat us. I'm still confident going in.",
+                "pt-BR": "{$target} não mentiu, {o|a $target_team} sempre ganhou da gente. Mesmo assim, eu não tenho medo.",
+            },
+        ),
+        "quote:answer_run_2": (
+            by: Target,
+            when: [TalkerWon(3)],
+            text: {
+                "en": "Yeah, {$target_team} always win against us, just like {$target} said. I'm not scared of them at all.",
+                "pt-BR": "É verdade o que {$target} falou sobre {o|a $target_team}. Dessa vez a gente vai ganhar.",
+            },
+        ),
+        "quote:answer_run_3": (
+            by: Target,
+            when: [TalkerWon(3)],
+            text: {
+                "en": "{$target} isn't lying about {$target_team} always beating us. I'm still not worried.",
+                "pt-BR": "Não dá pra negar o que {$target} disse, {o|a $target_team} sempre venceu a gente. Eu não me assusto com isso.",
+            },
+        ),
+        "quote:answer_run_4": (
+            by: Target,
+            when: [TalkerWon(3)],
+            text: {
+                "en": "{$target} has a point, we always lose to {$target_team}. I still think we win this match.",
+                "pt-BR": "{$target} tem razão, a gente sempre perdeu {pro|pra $target_team}. Isso não muda a minha confiança.",
+            },
+        ),
+        "quote:answer_run_5": (
+            by: Target,
+            when: [TalkerWon(3)],
+            text: {
+                "en": "I'll give {$target} that, {$target_team} always beat us. We're ready to win this match.",
+                "pt-BR": "Eu admito, {$target} falou a verdade sobre {o|a $target_team}. A gente vai mudar isso nessa partida.",
+            },
+        ),
+    },
+)

@@ -68,17 +68,7 @@ pub fn compose<F: Fact>(
     random: &mut impl Rng,
 ) -> Option<Draft<F>> {
     let Words { excerpts, quotes } = words;
-    let mut portals: BTreeMap<&PortalId, Option<u32>> = BTreeMap::new();
-    for one in excerpts.values() {
-        let last = portals.entry(&one.rule.portal).or_default();
-        *last = (*last).max(one.last_used);
-    }
-    let mut turns: Vec<_> = portals
-        .into_iter()
-        .map(|(portal, last)| ((last, random.random::<u64>()), portal))
-        .collect();
-    turns.sort_unstable();
-    turns.into_iter().find_map(|(_, portal)| {
+    turns(excerpts, random).into_iter().find_map(|portal| {
         let desk = Desk {
             own: excerpts
                 .iter()
@@ -92,6 +82,24 @@ pub fn compose<F: Fact>(
         };
         desk.write(portal, random)
     })
+}
+
+/// Every portal. The one that wrote longest ago comes first.
+pub(super) fn turns<'a, F>(
+    excerpts: &'a BTreeMap<ExcerptId, Available<F>>,
+    random: &mut impl Rng,
+) -> Vec<&'a PortalId> {
+    let mut portals: BTreeMap<&PortalId, Option<u32>> = BTreeMap::new();
+    for one in excerpts.values() {
+        let last = portals.entry(&one.rule.portal).or_default();
+        *last = (*last).max(one.last_used);
+    }
+    let mut turns: Vec<_> = portals
+        .into_iter()
+        .map(|(portal, last)| ((last, random.random::<u64>()), portal))
+        .collect();
+    turns.sort_unstable();
+    turns.into_iter().map(|(_, portal)| portal).collect()
 }
 
 /// One portal that writes about one match.

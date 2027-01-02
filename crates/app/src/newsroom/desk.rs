@@ -21,7 +21,7 @@ use crate::{BrokenSave, Save};
 /// Writes the articles of a day. Those of the same day also take turns.
 pub(super) struct Desk {
     today: Date,
-    random: ChaCha8Rng,
+    pub(super) random: ChaCha8Rng,
     pub(super) choices: NewsChoices,
     pub(super) articles: Vec<Article>,
 }
@@ -134,7 +134,7 @@ impl Desk {
         self.print(portal, ArticleContent::Satire(story), NewsKind::Satire, &[]);
     }
 
-    fn print(
+    pub(super) fn print(
         &mut self,
         portal: PortalId,
         content: ArticleContent,

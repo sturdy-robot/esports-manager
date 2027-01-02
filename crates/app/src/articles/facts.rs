@@ -6,12 +6,19 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Gap, Locale, Pronouns, TeamId, WordGender, WordGenders};
+use domain::{
+    Gap, Keyed, Locale, Person, PlayerId, Pronouns, ShortQuote, TeamId, TournamentId, Weekday,
+    WordGender, WordGenders,
+};
 
 use moba::{RoleId, role_words};
 
-use super::{ArticlePlayer, ArticleResult, ArticleSide, NO_COLOUR, NewsArchive, Word};
-use crate::{AboutMatch, BrokenSave, TeamSummary, TournamentSummary, Value};
+use super::weekday::weekday;
+use super::{
+    ArticleFace, ArticlePlayer, ArticleResult, ArticleRivals, ArticleSide, NO_COLOUR, NewsArchive,
+    Word,
+};
+use crate::{AboutMatch, AboutTaunt, BrokenSave, TeamSummary, TournamentSummary, Value};
 
 /// What a gap stands for, in every language.
 pub(super) enum Filled {
@@ -21,6 +28,8 @@ pub(super) enum Filled {
     Role(RoleId, Pronouns),
     Number(u32),
     Place(u32),
+    Weekday(Weekday),
+    Said(Keyed<ShortQuote, Locale>),
     Text(String),
 }
 
@@ -38,6 +47,11 @@ impl Filled {
             }
             Self::Number(number) => Word::Text(grouped(*number, language)),
             Self::Place(place) => Word::Text(ordinal(*place, language)),
+            Self::Weekday(day) => Word::Text(weekday(*day, language).0.to_owned()),
+            Self::Said(short) => {
+                let words = short.get(language);
+                Word::Text(words.map_or_else(String::new, |words| format!("“{words}”")))
+            }
             Self::Text(text) => Word::Text(text.clone()),
         }
     }
@@ -48,10 +62,12 @@ impl Filled {
         match self {
             Self::Team(_, genders) | Self::Tournament(_, genders) => genders.in_language(language),
             Self::Player(_, Pronouns::She) | Self::Role(_, Pronouns::She) => WordGender::Feminine,
+            Self::Weekday(day) => weekday(*day, language).1,
             Self::Player(_, Pronouns::He | Pronouns::They)
             | Self::Role(_, Pronouns::He | Pronouns::They)
             | Self::Number(_)
             | Self::Place(_)
+            | Self::Said(_)
             | Self::Text(_) => WordGender::default(),
         }
     }
@@ -59,65 +75,111 @@ impl Filled {
 
 /// What is the same in all of an article.
 pub(super) struct Facts {
-    teams: [(TeamSummary, WordGenders); 2],
     filled: BTreeMap<&'static str, Filled>,
     pub(super) colours: [String; 2],
-    games: (u8, u8),
-    pub(super) is_winner_second: bool,
+    /// Whether the drawing has to show the two teams the other way round.
+    pub(super) is_mirrored: bool,
+    pub(super) shown: Shown,
+}
+
+/// What an article shows about its match.
+pub(super) enum Shown {
+    /// How it ended.
+    Result(ArticleResult),
+    /// Two of its players, who haven't played it yet.
+    Rivals(ArticleRivals),
 }
 
 impl Facts {
-    pub(super) fn read(
+    pub(super) fn of_match(
         save: &mut impl NewsArchive,
         about: &AboutMatch,
     ) -> Result<Self, BrokenSave> {
         let AboutMatch {
-            tournament: id,
+            tournament,
             winner,
             loser,
-            games,
+            games: (won, lost),
             is_winner_second,
         } = about;
         let (winner, first) = team(save, winner)?;
         let (loser, second) = team(save, loser)?;
-        let (won, lost) = games;
+        let side = |(team, _): &(TeamSummary, WordGenders), won: u8| ArticleSide {
+            team: team.clone(),
+            won,
+        };
+        let sides = (side(&winner, *won), side(&loser, *lost));
+        let (first_side, second_side) = in_order(sides, *is_winner_second);
         let score = Filled::Text(format!("{won}\u{2013}{lost}"));
         let mut filled = BTreeMap::from([(Gap::SCORE.as_str(), score)]);
-        if let Some(kept) = save.tournament(id)? {
-            let summary = TournamentSummary::new(id, &kept.tournament, kept.logo);
-            let league = Filled::Tournament(summary, kept.tournament.genders);
-            filled.insert(Gap::LEAGUE.as_str(), league);
-        }
-        for (gap, (summary, genders)) in [(Gap::WINNER, &winner), (Gap::LOSER, &loser)] {
-            let team = Filled::Team(summary.clone(), genders.clone());
-            filled.insert(gap.as_str(), team);
+        filled.extend(league(save, tournament)?);
+        for (gap, (summary, genders)) in [(Gap::WINNER, winner), (Gap::LOSER, loser)] {
+            filled.insert(gap.as_str(), Filled::Team(summary, genders));
         }
         Ok(Self {
-            teams: [winner, loser],
             filled,
             colours: [first, second],
-            games: *games,
-            is_winner_second: *is_winner_second,
+            is_mirrored: *is_winner_second,
+            shown: Shown::Result(ArticleResult {
+                first: first_side,
+                second: second_side,
+            }),
+        })
+    }
+
+    pub(super) fn of_taunt(
+        save: &mut impl NewsArchive,
+        about: &AboutTaunt,
+    ) -> Result<Self, BrokenSave> {
+        let mut face = |(player, of): &(PlayerId, TeamId)| {
+            let ((team, _), colour) = team(save, of)?;
+            let player = article_player(player, &save.player(player)?);
+            Ok::<_, BrokenSave>((ArticleFace { player, team }, colour))
+        };
+        let faces = (face(&about.talker)?, face(&about.rival)?);
+        let (first, second) = in_order(faces, about.is_talker_second);
+        Ok(Self {
+            filled: league(save, &about.next.tournament)?.into_iter().collect(),
+            colours: [first.1, second.1],
+            is_mirrored: false,
+            shown: Shown::Rivals(ArticleRivals {
+                first: first.0,
+                second: second.0,
+            }),
         })
     }
 
     pub(super) fn get(&self, gap: Gap) -> Option<&Filled> {
         self.filled.get(gap.as_str())
     }
+}
 
-    pub(super) fn result(&self) -> ArticleResult {
-        let side = |(team, _): &(TeamSummary, WordGenders), won| ArticleSide {
-            team: team.clone(),
-            won,
-        };
-        let [winner, loser] = &self.teams;
-        let (winner, loser) = (side(winner, self.games.0), side(loser, self.games.1));
-        let (first, second) = if self.is_winner_second {
-            (loser, winner)
-        } else {
-            (winner, loser)
-        };
-        ArticleResult { first, second }
+/// The two sides in the order of their match.
+fn in_order<T>((one, other): (T, T), is_second: bool) -> (T, T) {
+    if is_second {
+        (other, one)
+    } else {
+        (one, other)
+    }
+}
+
+/// The tournament, if the save has it.
+fn league(
+    save: &mut impl NewsArchive,
+    id: &TournamentId,
+) -> Result<Option<(&'static str, Filled)>, BrokenSave> {
+    let kept = save.tournament(id)?;
+    Ok(kept.map(|kept| {
+        let summary = TournamentSummary::new(id, &kept.tournament, kept.logo);
+        let league = Filled::Tournament(summary, kept.tournament.genders);
+        (Gap::LEAGUE.as_str(), league)
+    }))
+}
+
+fn article_player(id: &PlayerId, person: &Person) -> ArticlePlayer {
+    ArticlePlayer {
+        id: id.to_string(),
+        nickname: person.nickname.to_string(),
     }
 }
 
@@ -148,19 +210,11 @@ pub(super) fn values(
             }
             Value::Player(id) => {
                 let person = save.player(id)?;
-                let player = ArticlePlayer {
-                    id: id.to_string(),
-                    nickname: person.nickname.to_string(),
-                };
-                Filled::Player(player, person.pronouns)
+                Filled::Player(article_player(id, &person), person.pronouns)
             }
             Value::Role(role) => {
-                let of = if gap == Gap::SPEAKER_ROLE.as_str() {
-                    Gap::SPEAKER
-                } else {
-                    Gap::PLAYER
-                };
-                let pronouns = match values.get(of.as_str()) {
+                let of = gap.strip_suffix("_role").unwrap_or(Gap::PLAYER.as_str());
+                let pronouns = match values.get(of) {
                     Some(Value::Player(id)) => save.player(id)?.pronouns,
                     _ => Pronouns::default(),
                 };
@@ -168,6 +222,8 @@ pub(super) fn values(
             }
             Value::Number(number) => Filled::Number(*number),
             Value::Place(place) => Filled::Place(*place),
+            Value::Weekday(day) => Filled::Weekday(*day),
+            Value::Said(quote) => Filled::Said(save.short_quote(quote)?),
             Value::Text(text) => Filled::Text(text.clone()),
         })
     };

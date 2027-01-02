@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use super::{AfterLoss, AfterWin, Situation, Stakes, TablePlace, TeamFact, TeamForm};
+use super::TeamFact;
 use crate::news::listed::{BadFact, Fact, Listed, Party, Theme};
+use crate::news::situation::{AfterLoss, AfterWin, Situation, Stakes, TablePlace, TeamForm};
 use crate::news::template::Gap;
 use crate::{BestOf, Chance, Count};
 

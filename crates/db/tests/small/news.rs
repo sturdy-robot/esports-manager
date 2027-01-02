@@ -9,8 +9,8 @@ use std::collections::BTreeMap;
 use app::{News, NewsFact, Svg};
 use domain::{
     Description, Excerpt, ExcerptId, Keyed, Locale, Name, NewsKind, Place, Portal, Quote, QuoteId,
-    QuoteRule, RegionSide, Rule, Scene, SceneId, Size, Story, StoryText, Storyline, StorylineId,
-    Subject, Template, Voice,
+    QuoteRule, RegionSide, Rule, Scene, SceneId, ShortQuote, Size, Story, StoryText, Storyline,
+    StorylineId, Subject, Template, Voice,
 };
 
 fn template(words: &str) -> Template {
@@ -94,7 +94,13 @@ fn excerpts() -> BTreeMap<ExcerptId, Excerpt<NewsFact>> {
                 | Place::Result
                 | Place::WinnerSays
                 | Place::LoserSays
-                | Place::Next => None,
+                | Place::Next
+                | Place::TauntTitle
+                | Place::TauntSummary
+                | Place::Opening
+                | Place::TalkerSays
+                | Place::TargetSays
+                | Place::Record => None,
             },
             is_harsh: is_detail,
         };
@@ -131,6 +137,32 @@ fn excerpts() -> BTreeMap<ExcerptId, Excerpt<NewsFact>> {
     ])
 }
 
+/// What an article needs before a match.
+fn before_match() -> BTreeMap<ExcerptId, Excerpt<NewsFact>> {
+    let places = [
+        ("taunt_title", Place::TauntTitle, "{$speaker}: {$said}"),
+        ("taunt_summary", Place::TauntSummary, "On {$weekday}"),
+        ("opening", Place::Opening, "{$speaker_team}"),
+        ("talks", Place::TalkerSays, "{$speaker}:"),
+        ("answers", Place::TargetSays, "{$speaker} on {$target}:"),
+        ("record", Place::Record, "{$last_score}"),
+    ];
+    let excerpt = |(name, place, words): (&str, Place, &str)| {
+        let rule = Rule {
+            portal: "portal:all".parse().unwrap(),
+            place,
+            subject: Subject::Facts(vec![fact("AboutPlayer")]),
+            unless: Vec::new(),
+            side: None,
+            is_harsh: false,
+        };
+        let texts = both(words);
+        let id = format!("excerpt:{name}").parse().unwrap();
+        (id, Excerpt { rule, texts })
+    };
+    places.map(excerpt).into()
+}
+
 /// A quote for each nature, and one of each voice.
 fn quotes() -> BTreeMap<QuoteId, Quote<NewsFact>> {
     let quote = |name: &str, voice, nature, when: &[&str]| {
@@ -142,7 +174,14 @@ fn quotes() -> BTreeMap<QuoteId, Quote<NewsFact>> {
         };
         let texts = both("{$speaker} {was/is} happy");
         let id = format!("quote:{}", name.to_lowercase()).parse().unwrap();
-        (id, Quote { rule, texts })
+        let short = (voice == Voice::Talker).then(|| {
+            let short = ["pt-BR", "en"].map(|code| {
+                let short = ShortQuote::new(&format!("happy {code}")).unwrap();
+                (Locale::new(code).unwrap(), short)
+            });
+            Keyed::new(short.into()).unwrap()
+        });
+        (id, Quote { rule, texts, short })
     };
     let natures = Description::ALL.map(|nature| {
         let name = format!("{nature:?}");
@@ -152,6 +191,8 @@ fn quotes() -> BTreeMap<QuoteId, Quote<NewsFact>> {
         quote("any", Voice::Loser, None, &[]),
         quote("mate", Voice::Teammate, None, &["GreatDay"]),
         quote("own", Voice::Player, None, &["GreatDay", "Upset"]),
+        quote("provokes", Voice::Talker, None, &[]),
+        quote("replies", Voice::Target, None, &[]),
     ];
     natures.into_iter().chain(voices).collect()
 }
@@ -171,7 +212,7 @@ pub(crate) fn news() -> News {
         portal_logos: BTreeMap::from([("portal:all".parse().unwrap(), drawing("all"))]),
         scenes: scenes(),
         storylines: storylines(),
-        excerpts: excerpts(),
+        excerpts: excerpts().into_iter().chain(before_match()).collect(),
         quotes: quotes(),
         stories: BTreeMap::from([("story:joke".parse().unwrap(), joke())]),
     }

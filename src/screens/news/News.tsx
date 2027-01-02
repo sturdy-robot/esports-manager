@@ -60,7 +60,7 @@ function Articles({ list: { articles, has_more }, isLoading, onMore }: ArticlesP
     return (
       <div className="bg-raised">
         <ArticlePicture
-          article={{ drawing: emptyArena, is_mirrored: false, result: null }}
+          article={{ number: 0, drawing: emptyArena, is_mirrored: false }}
           size="page"
         />
         <div className="px-5 py-2">

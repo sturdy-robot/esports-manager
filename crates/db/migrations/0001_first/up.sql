@@ -310,6 +310,8 @@ CREATE TABLE quote_texts (
     place INTEGER NOT NULL,
     language TEXT NOT NULL,
     words TEXT NOT NULL,
+    -- A few of the words for a title, if the quote has them.
+    short TEXT,
     PRIMARY KEY (quote, place),
     UNIQUE (quote, language)
 ) STRICT;
@@ -339,7 +341,23 @@ CREATE TABLE story_paragraphs (
     FOREIGN KEY (story, text) REFERENCES story_texts (story, place)
 ) STRICT;
 
--- What the portals wrote, in order. It is a satirical story or about a match.
+-- Players who provoked a rival before a match.
+CREATE TABLE taunts (
+    id INTEGER NOT NULL PRIMARY KEY,
+    of_match INTEGER NOT NULL REFERENCES matches (id),
+    talker TEXT NOT NULL REFERENCES players (id),
+    talker_team TEXT NOT NULL REFERENCES teams (id),
+    rival TEXT NOT NULL REFERENCES players (id),
+    rival_team TEXT NOT NULL REFERENCES teams (id),
+    -- 1 when it was about the whole other team.
+    about_team INTEGER NOT NULL CHECK (about_team IN (0, 1)),
+    -- 1 when the match lists the talker's team second.
+    talker_second INTEGER NOT NULL CHECK (talker_second IN (0, 1)),
+    reaction TEXT NOT NULL
+) STRICT;
+
+-- What the portals wrote, in order. It is a satirical story, about a match, or
+-- about a player who provokes a rival.
 CREATE TABLE articles (
     number INTEGER NOT NULL PRIMARY KEY,
     day TEXT NOT NULL,
@@ -353,7 +371,8 @@ CREATE TABLE articles (
     lost INTEGER,
     -- 1 when the match lists the winner second.
     winner_second INTEGER,
-    CHECK ((winner IS NULL) = (story IS NOT NULL)),
+    taunt INTEGER UNIQUE REFERENCES taunts (id),
+    CHECK ((story IS NOT NULL) + (winner IS NOT NULL) + (taunt IS NOT NULL) = 1),
     CHECK ((winner IS NULL) = (tournament IS NULL)),
     CHECK ((winner IS NULL) = (loser IS NULL)),
     CHECK ((winner IS NULL) = (won IS NULL)),

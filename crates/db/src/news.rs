@@ -10,7 +10,7 @@ use app::{BrokenSave, KeptArticle, News, NewsArchive, NewsChoices, NewsFact, Svg
 use diesel::prelude::*;
 use domain::{
     Available, Excerpt, ExcerptId, Gap, Keyed, Locale, Name, Person, PlayerId, Portal, PortalId,
-    QuoteId, SceneId, Story, StoryId, Storyline, StorylineId, Template,
+    QuoteId, SceneId, ShortQuote, Story, StoryId, Storyline, StorylineId, Template,
 };
 
 use crate::article_rows::count;
@@ -270,11 +270,20 @@ pub(crate) fn texts(
     rows: &[(String, String)],
     (what, of): (&'static str, &str),
 ) -> Result<Keyed<Template, Locale>, SaveError> {
+    in_each_language(rows, (what, of), |words| template(words, of))
+}
+
+/// Something in each language. `rows` has the code of each one.
+pub(crate) fn in_each_language<T>(
+    rows: &[(String, String)],
+    (what, of): (&'static str, &str),
+    read: impl Fn(&str) -> Result<T, SaveError>,
+) -> Result<Keyed<T, Locale>, SaveError> {
     let texts = rows
         .iter()
         .map(|(code, words)| {
             let language = Locale::new(code).ok_or_else(|| bad(code, "language", of))?;
-            Ok((language, template(words, of)?))
+            Ok((language, read(words)?))
         })
         .collect::<Result<Vec<_>, SaveError>>()?;
     Keyed::new(texts).map_err(|_| bad(of, what, of))
@@ -319,6 +328,10 @@ impl NewsArchive for SaveFile {
 
     fn quote(&mut self, id: &QuoteId) -> Result<Keyed<Template, Locale>, BrokenSave> {
         Ok(quotes::read(&mut self.connection, id)?)
+    }
+
+    fn short_quote(&mut self, id: &QuoteId) -> Result<Keyed<ShortQuote, Locale>, BrokenSave> {
+        Ok(quotes::read_short(&mut self.connection, id)?)
     }
 
     fn player(&mut self, id: &PlayerId) -> Result<Person, BrokenSave> {

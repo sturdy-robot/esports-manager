@@ -11,6 +11,7 @@ use crate::feelings::Feelings;
 use crate::newsroom;
 use crate::results::{DayOfMatches, play_day, plays_on};
 use crate::talks::{last_chances, leave_unanswered, someone_waits, who_asks};
+use crate::taunts;
 use crate::{BrokenSave, NotMoved, Now, Save, Step, Timeline};
 
 /// Time stops after this many days even if nothing needs the user, so it can
@@ -100,9 +101,11 @@ fn next_day(save: &mut dyn Save) -> Result<Option<Step>, BrokenSave> {
     }
     let DayOfMatches { results, new } = day;
     let endings = leave_unanswered(save, today, &mut feelings)?;
+    let mut articles = newsroom::at_night(save, today, &results, &new)?;
+    articles.extend(taunts::at_night(save, today, &results, &mut feelings)?);
     feelings.sleep(tomorrow);
     Ok(Some(Step {
-        articles: newsroom::at_night(save, today, &results, &new)?,
+        articles,
         new_matches: new,
         results: results.into_iter().map(Into::into).collect(),
         asked: who_asks(save, today, tomorrow)?,

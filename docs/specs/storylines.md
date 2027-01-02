@@ -72,6 +72,18 @@ A number in parentheses can be changed in each storyline.
 | `Bloody`, `Quiet` | A game had more than one kill a minute, or fewer than one every three |
 | `LeagueRecord` | The shortest, longest or bloodiest game of the season in this league, after at least 20 games |
 
+### Facts about trash talk
+
+They are about what comes before a match, so they go only with each other, in an [excerpt or quote from before a match](packages.md#trash-talk). A storyline, a scene and a text about a result can't have them. "Talker" is the player who provokes the rival.
+
+| Fact | When it is true |
+|---|---|
+| `AboutPlayer`, `AboutTeam` | What the talker says is about the rival in the same role, or about the whole other team |
+| `TalkerWonLast`, `TalkerLostLast` | The talker's team won, or lost, the last match between the two |
+| `TalkerWon(3)` | The talker's team won the last ones between the two, that many in a row |
+| `TalkerWonFinals(2)` | The same, counting only the finals between the two |
+| `BeforeFinal` | The match ahead decides the title |
+
 ### Facts about a player
 
 | Fact | When it is true |

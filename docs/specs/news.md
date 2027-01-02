@@ -36,7 +36,7 @@ How the world tells the user what happened. Things that need an answer never mix
 |---|---|
 | Menos Esports | Results, with dry jokes |
 | The Frenemy | Interviews and opinions |
-| Bode Esports | Rumours and transfers |
+| Bode Esports | Rumours, transfers, and players who [provoke each other](press.md#trash-talk) |
 | Comma Esports | World news, patches, and results without jokes |
 | Diário da Moita | Satire |
 

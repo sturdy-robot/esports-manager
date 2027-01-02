@@ -13,6 +13,9 @@ const SIZES = {
   list: "size-9",
   message: "size-14",
   card: "size-22",
+  /** Over the picture of an article, where two of them have to fit. */
+  story: "size-[min(3.5rem,36cqw)]",
+  lead: "size-[min(5.5rem,36cqw)]",
 } as const;
 
 /** What shows a player's picture, apart from its size. */

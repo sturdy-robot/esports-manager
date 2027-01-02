@@ -9,6 +9,7 @@ use std::collections::BTreeMap;
 use app::{AboutMatch, Article, ArticleContent, UsedExcerpt, UsedQuote, UsedStoryline, Value};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
+use domain::Weekday;
 
 use crate::SaveError;
 use crate::rows::{bad, id};
@@ -30,10 +31,12 @@ pub(crate) struct ArticleRow {
     won: Option<i32>,
     lost: Option<i32>,
     winner_second: Option<i32>,
+    pub(crate) taunt: Option<i32>,
 }
 
 impl ArticleRow {
-    pub(crate) fn new(number: i32, article: &Article) -> Self {
+    /// `taunt` is its row, if the article is about one.
+    pub(crate) fn new(number: i32, article: &Article, taunt: Option<i32>) -> Self {
         let Article {
             day,
             portal,
@@ -43,6 +46,7 @@ impl ArticleRow {
         let (story, of_match) = match content {
             ArticleContent::Satire(story) => (Some(story.to_string()), None),
             ArticleContent::Match(of_match) => (None, Some(of_match)),
+            ArticleContent::Taunt(_) => (None, None),
         };
         let about = of_match.map(|of_match| &of_match.about);
         Self {
@@ -57,6 +61,7 @@ impl ArticleRow {
             won: about.map(|about| about.games.0.into()),
             lost: about.map(|about| about.games.1.into()),
             winner_second: about.map(|about| about.is_winner_second.into()),
+            taunt,
         }
     }
 
@@ -202,6 +207,8 @@ impl ValueRow {
             Value::Role(role) => ("role", role.to_string()),
             Value::Number(number) => ("number", number.to_string()),
             Value::Place(place) => ("place", place.to_string()),
+            Value::Weekday(day) => ("weekday", day.to_monday_one_offset().to_string()),
+            Value::Said(quote) => ("quote", quote.to_string()),
             Value::Text(text) => ("text", text.clone()),
         };
         Self {
@@ -222,6 +229,12 @@ impl ValueRow {
             "role" => Value::Role(id(text, "role", of)?),
             "number" => Value::Number(number("number")?),
             "place" => Value::Place(number("place")?),
+            "weekday" => {
+                let day = text.parse().ok().map(Weekday::from_monday_one_offset);
+                let day = day.and_then(Result::ok);
+                Value::Weekday(day.ok_or_else(|| bad(text, "weekday", of))?)
+            }
+            "quote" => Value::Said(id(text, "quote", of)?),
             "text" => Value::Text(text.clone()),
             kind => return Err(bad(kind, "kind of value", of)),
         })

@@ -194,8 +194,18 @@ export type ArticleCard = {
 	 *  the right.
 	 */
 	is_mirrored: boolean,
-	/**  How the match ended, if it is about one. */
+	/**  How the match ended, if it is about one that is over. */
 	result?: ArticleResult | null,
+	/**  The two players, if it is about someone who provokes a rival. */
+	rivals?: ArticleRivals | null,
+};
+
+/**  A player on top of an article. */
+export type ArticleFace = {
+	/**  Who it is. */
+	player: ArticlePlayer,
+	/**  Their team. */
+	team: TeamSummary,
 };
 
 /**  The newest articles. */
@@ -238,6 +248,14 @@ export type ArticleResult = {
 	first: ArticleSide,
 	/**  The other team. */
 	second: ArticleSide,
+};
+
+/**  Two players who play against each other soon. */
+export type ArticleRivals = {
+	/**  The one whose team the match lists first, on the left of a picture. */
+	first: ArticleFace,
+	/**  The other one. */
+	second: ArticleFace,
 };
 
 /**  One team in the result of a match. */

@@ -7,10 +7,11 @@
 mod facts;
 mod pictures;
 mod telling;
+mod weekday;
 
 use domain::{
-    ExcerptId, Keyed, Locale, Name, Person, PlayerId, PortalId, QuoteId, SceneId, Story, StoryId,
-    Template,
+    ExcerptId, Keyed, Locale, Name, Person, PlayerId, PortalId, QuoteId, SceneId, ShortQuote,
+    Story, StoryId, Template,
 };
 
 use serde::Serialize;
@@ -60,6 +61,13 @@ pub trait NewsArchive: Save {
     ///
     /// Also returns an error if the save has no such quote.
     fn quote(&mut self, id: &QuoteId) -> Result<Keyed<Template, Locale>, BrokenSave>;
+
+    /// The few words of a quote that a title has, in every language.
+    ///
+    /// # Errors
+    ///
+    /// Also returns an error if the save has no such quote, or it has no such words.
+    fn short_quote(&mut self, id: &QuoteId) -> Result<Keyed<ShortQuote, Locale>, BrokenSave>;
 
     /// Who a player is.
     ///
@@ -118,8 +126,10 @@ pub struct ArticleCard {
     /// Whether to show the drawing the other way round, because the winner is on
     /// the right.
     pub is_mirrored: bool,
-    /// How the match ended, if it is about one.
+    /// How the match ended, if it is about one that is over.
     pub result: Option<ArticleResult>,
+    /// The two players, if it is about someone who provokes a rival.
+    pub rivals: Option<ArticleRivals>,
 }
 
 /// What every mention of a portal needs.
@@ -132,7 +142,7 @@ pub struct PortalSummary {
 }
 
 /// The match that an article is about.
-#[derive(Debug, PartialEq, Eq, Serialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 pub struct ArticleResult {
     /// The team that the match lists first, on the left of a picture.
     pub first: ArticleSide,
@@ -140,8 +150,26 @@ pub struct ArticleResult {
     pub second: ArticleSide,
 }
 
+/// Two players who play against each other soon.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct ArticleRivals {
+    /// The one whose team the match lists first, on the left of a picture.
+    pub first: ArticleFace,
+    /// The other one.
+    pub second: ArticleFace,
+}
+
+/// A player on top of an article.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+pub struct ArticleFace {
+    /// Who it is.
+    pub player: ArticlePlayer,
+    /// Their team.
+    pub team: TeamSummary,
+}
+
 /// One team in the result of a match.
-#[derive(Debug, PartialEq, Eq, Serialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 pub struct ArticleSide {
     /// Which team.
     pub team: TeamSummary,

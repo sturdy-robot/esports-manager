@@ -187,7 +187,7 @@ fn with_results(before: &[KeptMatch], id: &MatchId, today: &[DayResult]) -> Vec<
     all
 }
 
-fn at(table: &[Standing], team: &TeamId) -> Option<TablePlace> {
+pub(crate) fn at(table: &[Standing], team: &TeamId) -> Option<TablePlace> {
     let place = table.iter().position(|line| line.team == *team)?;
     Some(TablePlace {
         place: place + 1,

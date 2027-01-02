@@ -224,7 +224,11 @@ fn players_of(
         .load(connection)?)
 }
 
-fn row_of(connection: &mut SqliteConnection, of: &MatchId) -> Result<Option<i32>, SaveError> {
+/// The row of a match, if the save has it.
+pub(crate) fn row_of(
+    connection: &mut SqliteConnection,
+    of: &MatchId,
+) -> Result<Option<i32>, SaveError> {
     Ok(matches::table
         .inner_join(stages::table.inner_join(splits::table))
         .filter(splits::tournament.eq(of.tournament.to_string()))

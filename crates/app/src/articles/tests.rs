@@ -4,12 +4,13 @@
 
 mod pictures;
 mod quotes;
+mod taunts;
 mod words;
 
 use domain::{
     Colour, Excerpt, ExcerptId, Keyed, Locale, Name, NewsKind, Person, Place, PlayerId, Portal,
-    PortalId, Pronouns, Quote, QuoteId, QuoteRule, Rule, Scene, SceneId, Story, StoryId, StoryText,
-    Subject, Template, Voice, WordGender,
+    PortalId, Pronouns, Quote, QuoteId, QuoteRule, Rule, Scene, SceneId, ShortQuote, Story,
+    StoryId, StoryText, Subject, Template, Voice, WordGender,
 };
 
 use super::{ArticlePage, ArticleResult, ArticleSide, NewsArchive, Word, article, articles};
@@ -47,6 +48,10 @@ impl NewsArchive for OneTeam {
 
     fn quote(&mut self, id: &QuoteId) -> Result<Keyed<Template, Locale>, BrokenSave> {
         Ok(self.archive.0.quotes[id].texts.clone())
+    }
+
+    fn short_quote(&mut self, id: &QuoteId) -> Result<Keyed<ShortQuote, Locale>, BrokenSave> {
+        Ok(self.archive.0.quotes[id].short.clone().unwrap())
     }
 
     fn player(&mut self, id: &PlayerId) -> Result<Person, BrokenSave> {
