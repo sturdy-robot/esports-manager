@@ -3,16 +3,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 mod lead;
+mod next;
+mod quotes;
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
-use super::{Available, Draft, Scoop, compose};
+use super::{Available, Draft, Passage, Scoop, Words, compose};
 use crate::news::excerpt::{ExcerptId, Place, RegionSide, Rule, Subject};
 use crate::news::listed::{Fact, Form, Listed, Party, Theme};
-use crate::{Gap, PlayerFact, PlayerId, PortalId, StorylineId, TeamFact, Tone};
+use crate::{
+    Description, Gap, PlayerFact, PlayerId, PortalId, Speakers, StorylineId, TeamFact, Tone,
+};
 
 /// Facts about the teams and about players, as a game has.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,6 +69,7 @@ struct Match {
     order: Vec<PlayerId>,
     unknown: Option<Gap>,
     side: Option<RegionSide>,
+    natures: Vec<(PlayerId, Description)>,
 }
 
 impl Scoop<Any> for Match {
@@ -86,6 +91,26 @@ impl Scoop<Any> for Match {
     }
 }
 
+/// Everyone whose name starts with `l` lost.
+impl Speakers for Match {
+    fn party(&self, player: &PlayerId) -> Option<Party> {
+        let has_lost = player.to_string().starts_with("player:l");
+        Some(if has_lost {
+            Party::Loser
+        } else {
+            Party::Winner
+        })
+    }
+
+    fn is_asked(&self, player: &PlayerId) -> bool {
+        !self.holds(&Any::Player(PlayerFact::BadDay), Some(player))
+    }
+
+    fn is(&self, player: &PlayerId, nature: Description) -> bool {
+        self.natures.contains(&(player.clone(), nature))
+    }
+}
+
 fn facts(names: &str) -> Vec<Any> {
     names.split_whitespace().map(Any::named).collect()
 }
@@ -102,6 +127,7 @@ fn about(names: &str, players: &[(&str, &str)]) -> Match {
         order: players.iter().map(|(name, _)| id(name)).collect(),
         unknown: None,
         side: None,
+        natures: Vec::new(),
     }
 }
 
@@ -156,8 +182,12 @@ fn draft(all: &All, storylines: &[(&str, &str)], about: &Match, tone: Tone) -> O
         .iter()
         .map(|(name, own)| (storyline(name), facts(own)))
         .collect();
+    let words = Words {
+        excerpts: all,
+        quotes: &BTreeMap::new(),
+    };
     compose(
-        all,
+        words,
         &storylines,
         about,
         tone,
@@ -167,13 +197,15 @@ fn draft(all: &All, storylines: &[(&str, &str)], about: &Match, tone: Tone) -> O
 
 /// The names of the excerpts, in order, with the player of each one.
 fn names(draft: &Draft<Any>) -> String {
-    let name = |(id, player): &(ExcerptId, Option<PlayerId>)| {
+    let name = |Passage {
+                    excerpt, player, ..
+                }: &Passage| {
         let player = player.as_ref().map(ToString::to_string);
         let player = player.map_or_else(String::new, |one| one.replace("player:", "@"));
-        format!("{}{player}", id.to_string().replace("excerpt:", ""))
+        format!("{}{player}", excerpt.to_string().replace("excerpt:", ""))
     };
     draft
-        .excerpts
+        .passages
         .iter()
         .map(name)
         .collect::<Vec<_>>()
@@ -309,44 +341,6 @@ fn nothing_is_named_that_is_not_there() {
     assert!(told(&all, &[], &one).ends_with("r_a"));
 }
 
-// spec: NEWS-028
-#[test]
-fn an_article_ends_with_what_comes_next() {
-    let mut all = portal("a");
-    let next = Gap::name("winner_next");
-    for (name, place, subject) in [
-        ("d_sweep", Place::Detail, "Sweep"),
-        ("d_best", Place::Detail, "Best"),
-        ("d_first", Place::Detail, "WinnerFirst"),
-        ("d_last", Place::Detail, "LoserLast"),
-        ("n_any", Place::Next, ""),
-        ("n_out", Place::Next, "LoserOut"),
-    ] {
-        add(&mut all, "a", name, place, subject);
-    }
-    all.get_mut(&id("n_any")).unwrap().gaps = [next].into();
-    all.get_mut(&id("n_out")).unwrap().last_used = Some(2);
-    let mut one = about("Sweep WinnerFirst LoserLast", &[("x", "Best")]);
-    // It comes after the other three, whatever they are about.
-    let whole = told(&all, &[], &one);
-    assert_eq!(whole.split(' ').count(), 7, "{whole}");
-    assert!(whole.ends_with(" n_any"), "{whole}");
-    one.unknown = Some(next);
-    assert!(!told(&all, &[], &one).contains("n_"));
-    one.facts.extend(facts("LoserOut"));
-    assert!(told(&all, &[], &one).ends_with(" n_out"));
-
-    // A paragraph that already named the next match is enough.
-    let mut all = portal("a");
-    add(&mut all, "a", "d_first", Place::Detail, "WinnerFirst");
-    add(&mut all, "a", "n_any", Place::Next, "");
-    all.get_mut(&id("n_any")).unwrap().gaps = [next].into();
-    let one = about("WinnerFirst", &[]);
-    assert_eq!(told(&all, &[], &one), "t_a s_a r_a d_first n_any");
-    all.get_mut(&id("d_first")).unwrap().gaps = [Gap::name("loser_next")].into();
-    assert_eq!(told(&all, &[], &one), "t_a s_a r_a d_first");
-}
-
 #[test]
 fn a_side_needs_a_match_against_another_region() {
     let mut all = portal("a");
@@ -374,10 +368,10 @@ fn portals_and_excerpts_take_turns() {
     let mut titles = Vec::new();
     for number in 1..=6 {
         let draft = draft(&all, &[], &about("", &[]), Tone::Any).unwrap();
-        for (id, _) in &draft.excerpts {
-            all.get_mut(id).unwrap().last_used = Some(number);
+        for one in &draft.passages {
+            all.get_mut(&one.excerpt).unwrap().last_used = Some(number);
         }
-        titles.push(draft.excerpts[0].0.to_string());
+        titles.push(draft.passages[0].excerpt.to_string());
     }
     let count = |title: &str| titles.iter().filter(|one| one.ends_with(title)).count();
     assert_eq!(count("t_b"), 3);

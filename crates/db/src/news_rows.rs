@@ -19,12 +19,12 @@ use crate::rows::{bad, id};
 use crate::schema::{excerpts, scenes, story_texts, storylines};
 
 /// Writes facts as a package does, with a space between two of them.
-fn facts_text(facts: &[NewsFact]) -> String {
+pub(crate) fn facts_text(facts: &[NewsFact]) -> String {
     let facts: Vec<String> = facts.iter().map(ToString::to_string).collect();
     facts.join(" ")
 }
 
-fn facts(text: &str, of: &str) -> Result<Vec<NewsFact>, SaveError> {
+pub(crate) fn facts(text: &str, of: &str) -> Result<Vec<NewsFact>, SaveError> {
     let facts = text.split_whitespace();
     facts
         .map(|fact| fact.parse().map_err(|_| bad(fact, "fact", of)))
@@ -32,7 +32,7 @@ fn facts(text: &str, of: &str) -> Result<Vec<NewsFact>, SaveError> {
 }
 
 /// Finds which of these has this name.
-fn named<T: Copy>(
+pub(crate) fn named<T: Copy>(
     all: impl IntoIterator<Item = T>,
     name: impl Fn(T) -> &'static str,
     (text, what, of): (&str, &'static str, &str),
@@ -227,6 +227,8 @@ const fn part_text(place: Place) -> &'static str {
         Place::Summary => "summary",
         Place::Result => "result",
         Place::Detail => "detail",
+        Place::WinnerSays => "winner_says",
+        Place::LoserSays => "loser_says",
         Place::Next => "next",
     }
 }

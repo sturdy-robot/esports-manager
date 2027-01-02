@@ -1,0 +1,950 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    quotes: {
+        "quote:won_any_1": (
+            by: Winner,
+            text: {
+                "en": "I'm just relieved we got the win. It feels really good right now.",
+                "pt-BR": "É um alívio sair com a vitória. A gente precisava desse resultado.",
+            },
+        ),
+        "quote:won_any_2": (
+            by: Winner,
+            text: {
+                "en": "Results like this help our confidence a lot. I liked how we looked today.",
+                "pt-BR": "Essa vitória dá bastante confiança para a gente. Mostra que o time está bem.",
+            },
+        ),
+        "quote:won_any_3": (
+            by: Winner,
+            text: {
+                "en": "We have a lot of respect for {$loser}. Getting a win over them always feels good.",
+                "pt-BR": "Ganhar contra {o|a $loser} significa muito para a gente. A gente respeita bastante o time deles.",
+            },
+        ),
+        "quote:won_any_4": (
+            by: Winner,
+            text: {
+                "en": "Obviously I'm happy we won. We still know there's plenty we need to work on.",
+                "pt-BR": "É bom vencer, claro, mas a gente sabe que ainda tem muita coisa para melhorar.",
+            },
+        ),
+        "quote:won_any_5": (
+            by: Winner,
+            text: {
+                "en": "We came in wanting this win, and we got it. Simple as that.",
+                "pt-BR": "Não tem muito o que falar agora. A gente entrou querendo ganhar e conseguiu.",
+            },
+        ),
+        "quote:won_any_6": (
+            by: Winner,
+            text: {
+                "en": "I'm really glad for everyone on the team. This match meant a lot to all of us.",
+                "pt-BR": "Fico muito feliz pelo pessoal do time. Todo mundo queria muito essa vitória.",
+            },
+        ),
+        "quote:won_sweep_1": (
+            by: Winner,
+            when: [Sweep],
+            text: {
+                "en": "Honestly, I didn't expect to win without dropping a game. That part surprised me.",
+                "pt-BR": "Sinceramente, eu não esperava vencer sem perder nenhum jogo. Foi uma surpresa muito boa.",
+            },
+        ),
+        "quote:won_sweep_2": (
+            by: Winner,
+            when: [Sweep],
+            text: {
+                "en": "Finishing the series without giving up a game is great. It saves us a lot of energy.",
+                "pt-BR": "Fechar a série sem ceder nenhum jogo é ótimo. Poupa bastante energia da gente.",
+            },
+        ),
+        "quote:won_sweep_3": (
+            by: Winner,
+            when: [Sweep],
+            text: {
+                "en": "We thought {$loser} would take a game off us. Winning the whole series without a loss feels amazing.",
+                "pt-BR": "A gente achava que contra {o|a $loser} ia ser bem mais longo. Sair sem nenhuma derrota deixa a gente muito feliz.",
+            },
+        ),
+        "quote:won_sweep_4": (
+            by: Winner,
+            when: [Sweep],
+            text: {
+                "en": "Going through the entire series without losing gives us so much confidence.",
+                "pt-BR": "Não perder nenhum jogo na série mostra que a gente estava muito firme hoje.",
+            },
+        ),
+        "quote:won_sweep_5": (
+            by: Winner,
+            when: [Sweep],
+            text: {
+                "en": "I'm just glad we closed the series out without needing any extra games.",
+                "pt-BR": "Eu fico feliz que a gente conseguiu fechar a série sem precisar de mais jogos.",
+            },
+        ),
+        "quote:won_comeback_1": (
+            by: Winner,
+            when: [Comeback(5000)],
+            text: {
+                "en": "When we fell that far behind in gold, I honestly thought it was over. I still can't believe we won.",
+                "pt-BR": "Quando a gente ficou tão atrás em ouro, achei mesmo que tinha acabado. Ainda nem acredito que a gente virou.",
+            },
+        ),
+        "quote:won_comeback_2": (
+            by: Winner,
+            when: [Comeback(5000)],
+            text: {
+                "en": "We were so far behind in gold, yet nobody gave up. We just kept trying until the end.",
+                "pt-BR": "A desvantagem de ouro estava enorme, mas ninguém desistiu. A gente continuou tentando até o fim.",
+            },
+        ),
+        "quote:won_comeback_3": (
+            by: Winner,
+            when: [Comeback(5000)],
+            text: {
+                "en": "Winning from a gold deficit like that feels unreal. Mostly I'm just relieved right now.",
+                "pt-BR": "Ganhar estando tão atrás em ouro dá uma sensação muito estranha. Agora é só alívio.",
+            },
+        ),
+        "quote:won_comeback_4": (
+            by: Winner,
+            when: [Comeback(5000)],
+            text: {
+                "en": "I never want to be that far behind in gold again. It was stressful the whole time, so winning feels great.",
+                "pt-BR": "Não dá para contar com uma virada dessas sempre. Fico feliz pela vitória, mas foi tenso demais.",
+            },
+        ),
+        "quote:won_comeback_5": (
+            by: Winner,
+            when: [Comeback(5000)],
+            text: {
+                "en": "Staying calm when you're down that much gold is really hard. I'm proud of how our team handled it.",
+                "pt-BR": "Mesmo com muito menos ouro, a gente conseguiu manter a calma. Tenho muito orgulho do time por isso.",
+            },
+        ),
+        "quote:won_last_game_1": (
+            by: Winner,
+            when: [LastGame],
+            text: {
+                "en": "Playing a deciding game always makes me nervous. Winning it makes all that tension go away.",
+                "pt-BR": "Jogar o último jogo da série dá muito nervosismo. Sair com a vitória depois disso é muito bom.",
+            },
+        ),
+        "quote:won_last_game_2": (
+            by: Winner,
+            when: [LastGame],
+            text: {
+                "en": "Going all the way to the final game is exhausting. I'm just glad we won it at the end.",
+                "pt-BR": "Ir até o último jogo cansa demais. Agora eu só quero descansar e aproveitar a vitória.",
+            },
+        ),
+        "quote:won_last_game_3": (
+            by: Winner,
+            when: [LastGame],
+            text: {
+                "en": "Anything can happen when a series reaches the final game. I'm really glad we managed to take it.",
+                "pt-BR": "Quando chega no jogo decisivo, tudo fica em aberto. Fico muito feliz que deu certo para a gente.",
+            },
+        ),
+        "quote:won_last_game_4": (
+            by: Winner,
+            when: [LastGame],
+            text: {
+                "en": "Taking the final game against {$loser} makes this win feel even better.",
+                "pt-BR": "Decidir a série no último jogo contra {o|a $loser} deixa a vitória ainda mais especial.",
+            },
+        ),
+        "quote:won_last_game_5": (
+            by: Winner,
+            when: [LastGame],
+            text: {
+                "en": "Even when it came down to the last game, I trusted my teammates. I knew we could finish the series.",
+                "pt-BR": "Antes do último jogo eu ainda acreditava muito na gente. Sabia que a gente conseguia fechar.",
+            },
+        ),
+        "quote:won_title_1": (
+            by: Winner,
+            when: [Final],
+            text: {
+                "en": "It still feels unreal that we won the title. I haven't fully processed it yet.",
+                "pt-BR": "Ainda parece difícil acreditar que a gente ganhou o título. É uma sensação incrível.",
+            },
+        ),
+        "quote:won_title_2": (
+            by: Winner,
+            when: [Final],
+            text: {
+                "en": "Winning the title with {$winner} means everything to me. I'll remember this team for a long time.",
+                "pt-BR": "Ganhar o título {no|na $winner} significa tudo para mim. Eu sempre vou lembrar desse grupo.",
+            },
+        ),
+        "quote:won_title_3": (
+            by: Winner,
+            when: [Final],
+            text: {
+                "en": "I don't want to think about anything else tonight. I just want to celebrate the title with my teammates.",
+                "pt-BR": "Agora eu não quero pensar em mais nada. Só quero comemorar o título com o time.",
+            },
+        ),
+        "quote:won_title_4": (
+            by: Winner,
+            when: [Final],
+            text: {
+                "en": "We wanted this title from the start. Seeing everyone on the team this happy is the best part.",
+                "pt-BR": "A gente queria muito esse título desde o começo. Ver todo mundo feliz assim é o melhor de tudo.",
+            },
+        ),
+        "quote:won_title_5": (
+            by: Winner,
+            when: [Final],
+            text: {
+                "en": "This is the exact reason we compete. Winning the title feels better than anything else.",
+                "pt-BR": "A gente compete exatamente por momentos assim. Ganhar o título com esse time é muito bom.",
+            },
+        ),
+        "quote:won_upset_1": (
+            by: Winner,
+            when: [Upset],
+            text: {
+                "en": "We knew almost nobody picked us to win today. Proving people wrong feels really good.",
+                "pt-BR": "A gente sabia que quase ninguém acreditava na gente hoje. Ganhar assim deixa tudo bem melhor.",
+            },
+        ),
+        "quote:won_upset_2": (
+            by: Winner,
+            when: [Upset],
+            text: {
+                "en": "Not many people expected us to win, and that's fine. Inside the team we always believed we could.",
+                "pt-BR": "Pouca gente esperava essa vitória, mas a gente sempre acreditou que dava para ganhar.",
+            },
+        ),
+        "quote:won_upset_3": (
+            by: Winner,
+            when: [Upset],
+            text: {
+                "en": "Almost everyone expected {$loser} to beat us today. We knew we had a real chance if we trusted ourselves.",
+                "pt-BR": "Quase todo mundo achava que {o|a $loser} ia ganhar hoje. A gente sabia que tinha chance e aproveitou.",
+            },
+        ),
+        "quote:won_upset_4": (
+            by: Winner,
+            when: [Upset],
+            text: {
+                "en": "Nobody expecting us to win took away a lot of pressure. I think we felt pretty relaxed today.",
+                "pt-BR": "Quando pouca gente espera a sua vitória, a pressão é bem menor. Acho que isso ajudou a gente hoje.",
+            },
+        ),
+        "quote:won_upset_5": (
+            by: Winner,
+            when: [Upset],
+            text: {
+                "en": "Maybe people will start taking us more seriously after today. We knew what we were capable of.",
+                "pt-BR": "Acho que depois de hoje vão começar a olhar para a gente com mais respeito.",
+            },
+        ),
+        "quote:won_after_losses_1": (
+            by: Winner,
+            when: [WinnerHadLost(3)],
+            text: {
+                "en": "After losing so many matches in a row, this win is a massive relief.",
+                "pt-BR": "Depois de tantas derrotas seguidas, ganhar hoje dá um alívio enorme para a gente.",
+            },
+        ),
+        "quote:won_after_losses_2": (
+            by: Winner,
+            when: [WinnerHadLost(3)],
+            text: {
+                "en": "Losing that many times in a row really wears on you. It's nice to see everyone smiling again.",
+                "pt-BR": "Foi bem difícil passar por tantas derrotas seguidas. Fico muito feliz de ver todo mundo sorrindo de novo.",
+            },
+        ),
+        "quote:won_after_losses_3": (
+            by: Winner,
+            when: [WinnerHadLost(3)],
+            text: {
+                "en": "We really needed a win right now. Losing match after match makes it hard to stay confident.",
+                "pt-BR": "A gente precisava demais voltar a ganhar. Quando você perde várias seguidas, a confiança cai muito.",
+            },
+        ),
+        "quote:won_after_losses_4": (
+            by: Winner,
+            when: [WinnerHadLost(3)],
+            text: {
+                "en": "It's been so long since our last win. Honestly, I almost forgot how good this feels.",
+                "pt-BR": "Fazia tanto tempo que a gente não ganhava que eu quase tinha esquecido como é bom.",
+            },
+        ),
+        "quote:won_after_losses_5": (
+            by: Winner,
+            when: [WinnerHadLost(3)],
+            text: {
+                "en": "This win doesn't erase all those losses. Still, the mood in the team feels way better now.",
+                "pt-BR": "Essa vitória não apaga as derrotas anteriores, mas já melhora muito o clima no time.",
+            },
+        ),
+        "quote:won_streak_1": (
+            by: Winner,
+            when: [WinnerWon(4)],
+            text: {
+                "en": "Winning so many matches in a row feels amazing. Everyone on the team is really confident right now.",
+                "pt-BR": "Vencer várias partidas seguidas dá muita confiança para o time. A gente está muito bem.",
+            },
+        ),
+        "quote:won_streak_2": (
+            by: Winner,
+            when: [WinnerWon(4)],
+            text: {
+                "en": "The winning streak is nice, though we can't get comfortable. We want to keep playing at this level.",
+                "pt-BR": "A sequência de vitórias é muito boa, mas a gente não pode relaxar. Queremos continuar nesse nível.",
+            },
+        ),
+        "quote:won_streak_3": (
+            by: Winner,
+            when: [WinnerWon(4)],
+            text: {
+                "en": "When you keep winning like this, the mood around the team stays really good.",
+                "pt-BR": "Quando as vitórias vêm em sequência assim, o ambiente no time fica muito bom.",
+            },
+        ),
+        "quote:won_streak_4": (
+            by: Winner,
+            when: [WinnerWon(4)],
+            text: {
+                "en": "I don't really think about how long the streak is. I just want to keep winning.",
+                "pt-BR": "Eu nem fico contando quantas vitórias seguidas a gente tem. Eu só quero continuar ganhando.",
+            },
+        ),
+        "quote:won_streak_5": (
+            by: Winner,
+            when: [WinnerWon(4)],
+            text: {
+                "en": "We know every team wants to end our streak. Right now, I really like where we are.",
+                "pt-BR": "A gente sabe que todo mundo quer parar a sequência {do|da $winner}. Por enquanto a gente segue firme.",
+            },
+        ),
+        "quote:lost_any_1": (
+            by: Loser,
+            text: {
+                "en": "Losing always hurts, and there's not much else to say. We really wanted to win today.",
+                "pt-BR": "Perder sempre dói, não tem muito o que dizer. A gente queria muito sair com a vitória hoje.",
+            },
+        ),
+        "quote:lost_any_2": (
+            by: Loser,
+            text: {
+                "en": "We just weren't good enough today. There's no point making excuses.",
+                "pt-BR": "A gente simplesmente não foi bem o suficiente hoje. Não tem desculpa para essa derrota.",
+            },
+        ),
+        "quote:lost_any_3": (
+            by: Loser,
+            text: {
+                "en": "Credit to {$winner} today. They deserved the win and we have to accept that.",
+                "pt-BR": "Mérito {do|da $winner} hoje. Eles mereceram a vitória e a gente precisa aceitar isso.",
+            },
+        ),
+        "quote:lost_any_4": (
+            by: Loser,
+            text: {
+                "en": "I'm really frustrated right now. I need some quiet time before I even think about this match.",
+                "pt-BR": "Agora eu estou muito mal com a derrota. Preciso de um tempo para pensar com calma.",
+            },
+        ),
+        "quote:lost_any_5": (
+            by: Loser,
+            text: {
+                "en": "We have to go back and look at what happened. Losing today shows we still have a lot to fix.",
+                "pt-BR": "A gente vai ter que rever tudo com calma depois. Essa derrota mostra que falta bastante coisa.",
+            },
+        ),
+        "quote:lost_any_6": (
+            by: Loser,
+            text: {
+                "en": "I feel bad because I genuinely thought we were going to win today. This result is tough to take.",
+                "pt-BR": "Fico triste porque a gente acreditava muito na vitória hoje. É bem difícil aceitar esse resultado.",
+            },
+        ),
+        "quote:lost_any_7": (
+            by: Loser,
+            text: {
+                "en": "This obviously isn't the result we wanted. All we can do now is accept it and get better.",
+                "pt-BR": "Não era o resultado que a gente queria. Só resta aceitar a derrota e melhorar.",
+            },
+        ),
+        "quote:lost_sweep_1": (
+            by: Loser,
+            when: [Sweep],
+            text: {
+                "en": "Losing without taking a game really hurts. We expected to at least win something in the series.",
+                "pt-BR": "Perder a série sem ganhar nenhum jogo dói demais. A gente esperava conseguir competir bem mais.",
+            },
+        ),
+        "quote:lost_sweep_2": (
+            by: Loser,
+            when: [Sweep],
+            text: {
+                "en": "Walking out of a series without winning a game is rough. It's hard to even explain what happened.",
+                "pt-BR": "Sair da série sem nenhuma vitória é muito frustrante. É difícil até explicar o que aconteceu.",
+            },
+        ),
+        "quote:lost_sweep_3": (
+            by: Loser,
+            when: [Sweep],
+            text: {
+                "en": "We expected a longer series against {$winner}. Losing every game feels awful.",
+                "pt-BR": "A gente esperava uma série bem mais longa contra {o|a $winner}. Sair sem ganhar nenhum jogo é muito triste.",
+            },
+        ),
+        "quote:lost_sweep_4": (
+            by: Loser,
+            when: [Sweep],
+            text: {
+                "en": "When you don't win a game in the whole series, it's hard to find anything positive.",
+                "pt-BR": "Quando você perde todos os jogos da série, fica difícil tirar alguma coisa boa do dia.",
+            },
+        ),
+        "quote:lost_sweep_5": (
+            by: Loser,
+            when: [Sweep],
+            text: {
+                "en": "Nobody wants to end a series without a win. We clearly have a lot to work on.",
+                "pt-BR": "Ninguém quer terminar uma série sem vencer nenhum jogo. A gente precisa melhorar muito depois disso.",
+            },
+        ),
+        "quote:lost_lead_1": (
+            by: Loser,
+            when: [LoserLed(2)],
+            text: {
+                "en": "Losing after being ahead in the series hurts way more. We were so close to finishing it.",
+                "pt-BR": "Perder depois de estar na frente na série dói muito mais. A vitória estava perto demais.",
+            },
+        ),
+        "quote:lost_lead_2": (
+            by: Loser,
+            when: [LoserLed(1)],
+            text: {
+                "en": "We had the lead in the series and failed to close it out. That's really hard to accept.",
+                "pt-BR": "A gente teve a vantagem na série e não conseguiu fechar. É muito difícil aceitar isso agora.",
+            },
+        ),
+        "quote:lost_lead_3": (
+            by: Loser,
+            when: [LoserLed(2)],
+            text: {
+                "en": "When we were ahead in the series, I really thought we were going to win. Losing from there feels terrible.",
+                "pt-BR": "Quando a gente abriu vantagem na série, eu realmente achei que ia dar certo. Perder assim frustra demais.",
+            },
+        ),
+        "quote:lost_lead_4": (
+            by: Loser,
+            when: [LoserLed(1)],
+            text: {
+                "en": "Letting {$winner} come back in the series feels awful. We only have ourselves to blame.",
+                "pt-BR": "Deixar {o|a $winner} virar a série é muito ruim para a gente. A responsabilidade é toda nossa.",
+            },
+        ),
+        "quote:lost_lead_5": (
+            by: Loser,
+            when: [LoserLed(1)],
+            text: {
+                "en": "We started the series ahead and still walked away with a loss. I'm still trying to process it.",
+                "pt-BR": "A gente abriu vantagem na série e acabou perdendo no fim. Ainda estou tentando entender tudo isso.",
+            },
+        ),
+        "quote:lost_out_1": (
+            by: Loser,
+            when: [LoserOut],
+            unless: [Final],
+            text: {
+                "en": "It's really sad that it ends here for us. We wanted to keep playing so badly.",
+                "pt-BR": "É muito triste ver acabar assim. A gente queria muito continuar jogando.",
+            },
+        ),
+        "quote:lost_out_2": (
+            by: Loser,
+            when: [LoserOut],
+            unless: [Final],
+            text: {
+                "en": "It feels strange knowing we have no more matches left. I'm not ready for it to be over.",
+                "pt-BR": "Fica uma sensação bem vazia saber que não temos mais jogos. Eu não esperava acabar assim.",
+            },
+        ),
+        "quote:lost_out_3": (
+            by: Loser,
+            when: [LoserOut],
+            unless: [Final],
+            text: {
+                "en": "We wanted much more than this. Getting eliminated here is a huge disappointment.",
+                "pt-BR": "A gente tinha objetivos bem maiores. Sair fora agora é uma decepção enorme.",
+            },
+        ),
+        "quote:lost_out_4": (
+            by: Loser,
+            when: [LoserOut],
+            unless: [Final],
+            text: {
+                "en": "It's over for us this time. All I can think about now is coming back better.",
+                "pt-BR": "Dessa vez acabou para a gente, mas eu já penso em voltar muito melhor.",
+            },
+        ),
+        "quote:lost_out_5": (
+            by: Loser,
+            when: [LoserOut],
+            unless: [Final],
+            text: {
+                "en": "I feel terrible for everyone on the team. We put so much into this and now it's over.",
+                "pt-BR": "Eu fico mal pelo pessoal do time. Todo mundo se dedicou muito para acabar assim.",
+            },
+        ),
+        "quote:lost_out_6": (
+            by: Loser,
+            when: [LoserOut],
+            unless: [Final],
+            text: {
+                "en": "Now we just have to rest and figure out what went wrong. We need to be better next time.",
+                "pt-BR": "Agora é descansar um pouco e pensar no que deu errado. A gente precisa mudar bastante coisa.",
+            },
+        ),
+        "quote:lost_streak_1": (
+            by: Loser,
+            when: [LoserLost(3)],
+            text: {
+                "en": "Losing this many matches in a row is exhausting. It gets really hard to stay confident.",
+                "pt-BR": "Perder tantas partidas seguidas cansa demais a cabeça. Fica muito difícil manter a confiança.",
+            },
+        ),
+        "quote:lost_streak_2": (
+            by: Loser,
+            when: [LoserLost(3)],
+            text: {
+                "en": "I'm really tired of losing match after match. Something has to change for us soon.",
+                "pt-BR": "Eu não aguento mais perder toda vez. A gente precisa mudar alguma coisa logo.",
+            },
+        ),
+        "quote:lost_streak_3": (
+            by: Loser,
+            when: [LoserLost(3)],
+            text: {
+                "en": "When you lose this many times in a row, the mood in the team gets really rough.",
+                "pt-BR": "Quando você acumula tantas derrotas seguidas, o clima no time fica bem difícil.",
+            },
+        ),
+        "quote:lost_streak_4": (
+            by: Loser,
+            when: [LoserLost(3)],
+            text: {
+                "en": "You don't lose this many matches in a row by accident. We clearly have real problems to fix.",
+                "pt-BR": "A gente já perdeu várias seguidas, então não dá para falar em azar. Temos que melhorar muito.",
+            },
+        ),
+        "quote:lost_streak_5": (
+            by: Loser,
+            when: [LoserLost(3)],
+            text: {
+                "en": "Even with this losing streak, we can't stop trusting each other. That would only make things worse.",
+                "pt-BR": "Mesmo com essa sequência ruim, a gente não pode deixar de confiar no time.",
+            },
+        ),
+        "quote:lost_upset_1": (
+            by: Loser,
+            when: [Upset],
+            text: {
+                "en": "Everyone expected us to win today. Letting people down like this feels awful.",
+                "pt-BR": "Todo mundo esperava a nossa vitória hoje. Decepcionar assim dói bastante.",
+            },
+        ),
+        "quote:lost_upset_2": (
+            by: Loser,
+            when: [Upset],
+            text: {
+                "en": "Everyone acted like this match was already ours. Clearly that means nothing once the match starts.",
+                "pt-BR": "Todo mundo falava que a vitória era nossa, mas isso não garante nada na hora do jogo.",
+            },
+        ),
+        "quote:lost_upset_3": (
+            by: Loser,
+            when: [Upset],
+            text: {
+                "en": "Most people expected us to beat {$winner} today. They proved us wrong and we have to respect that.",
+                "pt-BR": "Pouca gente esperava que {o|a $winner} ganhasse hoje, mas eles mereceram. A gente não pode subestimar ninguém.",
+            },
+        ),
+        "quote:lost_upset_4": (
+            by: Loser,
+            when: [Upset],
+            text: {
+                "en": "I honestly expected us to win today too. Losing a match we thought we should take really hurts.",
+                "pt-BR": "Eu também achava que a gente ia ganhar hoje. Perder uma partida dessas incomoda demais.",
+            },
+        ),
+        "quote:lost_upset_5": (
+            by: Loser,
+            when: [Upset],
+            text: {
+                "en": "People are going to criticise us for losing this match, and I get it. We should have won.",
+                "pt-BR": "Quando todo mundo espera a sua vitória e você perde, as críticas vêm mesmo. A gente tem que aguentar.",
+            },
+        ),
+        "quote:lost_final_1": (
+            by: Loser,
+            when: [Final],
+            text: {
+                "en": "Making it all the way to the final and losing is the worst feeling. I'm just really sad right now.",
+                "pt-BR": "Chegar até a final e perder é a pior sensação que existe. Eu estou muito triste agora.",
+            },
+        ),
+        "quote:lost_final_2": (
+            by: Loser,
+            when: [Final],
+            text: {
+                "en": "Coming so close to the title and leaving without it hurts a lot. This is going to stay with me for a while.",
+                "pt-BR": "Ficar tão perto do título e não conseguir ganhar dói demais. Vai demorar para passar.",
+            },
+        ),
+        "quote:lost_final_3": (
+            by: Loser,
+            when: [Final],
+            text: {
+                "en": "I wanted to win this final for {$loser} so badly. Losing at the very end is hard to take.",
+                "pt-BR": "Eu queria muito conquistar esse título com o pessoal {do|da $loser}. É difícil terminar a final assim.",
+            },
+        ),
+        "quote:lost_final_4": (
+            by: Loser,
+            when: [Final],
+            text: {
+                "en": "Congrats to {$winner} on winning the title. We wanted it badly, and it hurts to watch them win it.",
+                "pt-BR": "Parabéns {pro|pra $winner} pelo título. A gente queria muito, mas hoje foi o dia deles.",
+            },
+        ),
+        "quote:lost_final_5": (
+            by: Loser,
+            when: [Final],
+            text: {
+                "en": "Losing a final feels terrible right now. Still, it just makes me want to get back here and win it next time.",
+                "pt-BR": "Perder uma final deixa muita tristeza, mas também dá vontade de voltar e ganhar na próxima.",
+            },
+        ),
+        "quote:mate_best_1": (
+            by: Teammate,
+            when: [Best],
+            text: {
+                "en": "{$player} was easily the best player in the match today. Nobody came close.",
+                "pt-BR": "Hoje {$player} foi {$player: o|a} melhor da partida, sem dúvida nenhuma.",
+            },
+        ),
+        "quote:mate_best_2": (
+            by: Teammate,
+            when: [Best],
+            text: {
+                "en": "Playing alongside {$player} makes my job so much easier. They were amazing today.",
+                "pt-BR": "Jogar ao lado de {$player} deixa tudo bem mais fácil para o resto do time.",
+            },
+        ),
+        "quote:mate_best_3": (
+            by: Teammate,
+            when: [Best],
+            text: {
+                "en": "We all trust {$player} completely. When they play at that level, everyone feels more confident.",
+                "pt-BR": "A gente confia demais em {$player}. Quando {$player: ele|ela} está nesse nível, dá muita segurança.",
+            },
+        ),
+        "quote:mate_best_4": (
+            by: Teammate,
+            when: [Best],
+            text: {
+                "en": "Anyone who watches {$player} every day isn't surprised at all. This is just how good they are.",
+                "pt-BR": "Quem conhece {$player} já esperava algo assim. Eu sabia que {$player: ele|ela} ia jogar muito hoje.",
+            },
+        ),
+        "quote:mate_best_5": (
+            by: Teammate,
+            when: [Best],
+            text: {
+                "en": "I'm really happy for {$player} today. They deserve all the credit they're going to get.",
+                "pt-BR": "Eu fico muito feliz por {$player} hoje. Todo elogio que {$player: ele|ela} receber é merecido.",
+            },
+        ),
+        "quote:mate_best_6": (
+            by: Teammate,
+            when: [Best],
+            text: {
+                "en": "I'm just glad {$player} is on my team. Having to play against them today would have been awful.",
+                "pt-BR": "Ainda bem que {$player} joga no nosso time. Enfrentar {$player: ele|ela} hoje ia ser um problema.",
+            },
+        ),
+        "quote:mate_best_7": (
+            by: Teammate,
+            when: [Best],
+            text: {
+                "en": "The level {$player} showed today was incredible. Honestly, it was just fun to watch them play.",
+                "pt-BR": "O nível de {$player} hoje foi impressionante. Deu gosto ver {$player: ele|ela} jogar.",
+            },
+        ),
+        "quote:mate_best_8": (
+            by: Teammate,
+            when: [Best],
+            text: {
+                "en": "{$player} made a massive difference for us today. You could feel how confident they were.",
+                "pt-BR": "Sem {$player} hoje tudo teria sido bem mais complicado. A atuação que {$player: ele|ela} teve foi excelente.",
+            },
+        ),
+        "quote:mate_penta_1": (
+            by: Teammate,
+            when: [Best, Pentakill],
+            text: {
+                "en": "Watching {$player} get that pentakill was awesome. Everyone on the team was so happy for them.",
+                "pt-BR": "Ver {$player} conseguir um pentakill foi muito legal. Todo mundo no time comemorou demais.",
+            },
+        ),
+        "quote:mate_penta_2": (
+            by: Teammate,
+            when: [Best, Pentakill],
+            text: {
+                "en": "You don't see a pentakill every day. I'm really glad {$player} got to have that moment.",
+                "pt-BR": "Um pentakill não acontece todo dia. Eu fico muito feliz que tenha sido de {$player}.",
+            },
+        ),
+        "quote:mate_penta_3": (
+            by: Teammate,
+            when: [Best, Pentakill],
+            text: {
+                "en": "I could barely believe what I was seeing when {$player} got the pentakill. That was crazy.",
+                "pt-BR": "Na hora do pentakill de {$player} eu nem acreditei direito. Foi um momento incrível de ver.",
+            },
+        ),
+        "quote:mate_penta_4": (
+            by: Teammate,
+            when: [Best, Pentakill],
+            text: {
+                "en": "{$player} is definitely going to talk about that pentakill all week. Honestly, they earned it.",
+                "pt-BR": "Agora {$player} vai falar desse pentakill o mês inteiro. Mas sinceramente, {$player: ele|ela} merece.",
+            },
+        ),
+        "quote:mate_penta_5": (
+            by: Teammate,
+            when: [Best, Pentakill],
+            text: {
+                "en": "Watching {$player} get a pentakill was so cool. I'm really happy for them.",
+                "pt-BR": "Fiquei muito feliz quando saiu o pentakill de {$player}. É ótimo ver alguém do time viver isso.",
+            },
+        ),
+        "quote:own_best_1": (
+            by: Player,
+            when: [Best],
+            text: {
+                "en": "I felt really good today, though I could only play like that because of my teammates.",
+                "pt-BR": "Eu me senti muito bem hoje, mas só consegui jogar assim por causa do meu time.",
+            },
+        ),
+        "quote:own_best_2": (
+            by: Player,
+            when: [Best],
+            text: {
+                "en": "I'm glad I could help the team out today. I just tried to do my job.",
+                "pt-BR": "Fico feliz de ter ajudado bastante o time hoje. Eu só tentei fazer a minha parte.",
+            },
+        ),
+        "quote:own_best_3": (
+            by: Player,
+            when: [Best],
+            text: {
+                "en": "It's nice to hear people say I played well. Still, what actually matters is the whole team.",
+                "pt-BR": "É legal ouvir que eu joguei bem, claro, mas o que importa mesmo é o grupo inteiro.",
+            },
+        ),
+        "quote:own_best_4": (
+            by: Player,
+            when: [Best],
+            text: {
+                "en": "Everything just felt natural for me today. Even then, you can't do anything by yourself in this game.",
+                "pt-BR": "Eu me senti muito bem jogando hoje. Ainda assim, ninguém consegue nada sem o time.",
+            },
+        ),
+        "quote:own_best_5": (
+            by: Player,
+            when: [Best],
+            text: {
+                "en": "I know I had a good match today, yet I still see plenty of things I can improve.",
+                "pt-BR": "Eu sei que joguei bem hoje, mas ainda vejo várias coisas que posso fazer melhor.",
+            },
+        ),
+        "quote:own_best_6": (
+            by: Player,
+            when: [Best],
+            text: {
+                "en": "It feels really good to play well when the team needs me. I'm happy with how I performed today.",
+                "pt-BR": "É muito bom sair da partida sentindo que eu consegui ajudar tanto o time.",
+            },
+        ),
+        "quote:own_penta_1": (
+            by: Player,
+            when: [Best, Pentakill],
+            text: {
+                "en": "Getting a pentakill always feels great. Honestly, I was a bit surprised it actually happened.",
+                "pt-BR": "Conseguir um pentakill é sempre uma sensação muito boa. Na hora eu nem acreditei direito.",
+            },
+        ),
+        "quote:own_penta_2": (
+            by: Player,
+            when: [Best, Pentakill],
+            text: {
+                "en": "I wasn't even thinking about a pentakill in the moment. I only realised what happened afterward.",
+                "pt-BR": "Eu nem estava pensando no pentakill na hora. Só percebi mesmo depois que já tinha acontecido.",
+            },
+        ),
+        "quote:own_penta_3": (
+            by: Player,
+            when: [Best, Pentakill],
+            text: {
+                "en": "You don't get a pentakill very often. I'm definitely going to remember this match for a while.",
+                "pt-BR": "Um pentakill não acontece toda hora. Com certeza eu vou lembrar dessa partida por muito tempo.",
+            },
+        ),
+        "quote:own_penta_4": (
+            by: Player,
+            when: [Best, Pentakill],
+            text: {
+                "en": "I'm really happy I got the pentakill. That's the kind of moment every player hopes for.",
+                "pt-BR": "Fiquei muito feliz com o pentakill. É um momento que a gente sempre gosta de viver.",
+            },
+        ),
+        "quote:own_penta_5": (
+            by: Player,
+            when: [Best, Pentakill],
+            text: {
+                "en": "The pentakill was really fun, honestly. Mostly I'm just glad I could contribute to the team.",
+                "pt-BR": "O pentakill foi muito legal, mas no fim eu só fico feliz de ter ajudado o time.",
+            },
+        ),
+        "quote:humble_1": (
+            by: Winner,
+            nature: Modest,
+            text: {
+                "en": "All the credit for this win goes to my teammates. They did so much for me today.",
+                "pt-BR": "Essa vitória é toda do pessoal do time. Eles me ajudaram demais hoje.",
+            },
+        ),
+        "quote:humble_2": (
+            by: Winner,
+            nature: Modest,
+            text: {
+                "en": "So many people help this team every day. This win belongs to all of them, not just me.",
+                "pt-BR": "Muita gente ajuda o time todos os dias. Essa vitória é de todo mundo.",
+            },
+        ),
+        "quote:humble_3": (
+            by: Winner,
+            nature: Modest,
+            text: {
+                "en": "I didn't do anything special today. We won because everyone on the team played well.",
+                "pt-BR": "Eu não fiz nada de especial hoje. A gente ganhou porque todo mundo ajudou.",
+            },
+        ),
+        "quote:humble_4": (
+            by: Winner,
+            nature: Modest,
+            text: {
+                "en": "I'm lucky to have teammates like this. They deserve way more credit for this win than I do.",
+                "pt-BR": "Eu tenho muita sorte de jogar com esse grupo. Eles fazem a vitória parecer bem mais simples.",
+            },
+        ),
+        "quote:humble_5": (
+            by: Winner,
+            nature: Modest,
+            text: {
+                "en": "This win was a complete team effort. Everyone around me made it possible today.",
+                "pt-BR": "O mérito dessa vitória é totalmente do time inteiro. Todo mundo foi muito importante hoje.",
+            },
+        ),
+        "quote:confident_1": (
+            by: Winner,
+            nature: Proud,
+            text: {
+                "en": "I expected us to win today. We know exactly how good we are.",
+                "pt-BR": "Eu já esperava essa vitória. A gente sabe muito bem do que é capaz.",
+            },
+        ),
+        "quote:confident_2": (
+            by: Winner,
+            nature: Proud,
+            text: {
+                "en": "When we play at our real level, we can beat anyone.",
+                "pt-BR": "Quando a gente joga no nosso nível, fica muito difícil ganhar da gente.",
+            },
+        ),
+        "quote:confident_3": (
+            by: Winner,
+            nature: Proud,
+            text: {
+                "en": "I never doubted we were going to win. I have complete confidence in myself and this team.",
+                "pt-BR": "Em nenhum momento eu duvidei da vitória. Eu confio muito no meu jogo e no meu time.",
+            },
+        ),
+        "quote:confident_4": (
+            by: Winner,
+            nature: Proud,
+            text: {
+                "en": "We came in sure we could win this match. Feels good to prove we were right.",
+                "pt-BR": "A gente entrou hoje com muita certeza de que ia ganhar. Foi bom confirmar isso.",
+            },
+        ),
+        "quote:confident_5": (
+            by: Winner,
+            nature: Proud,
+            text: {
+                "en": "I have a lot of faith in my own game. I like being in big matches because I know I'll deliver.",
+                "pt-BR": "Eu confio muito no que eu faço. Quando a partida importa de verdade, eu gosto de estar lá.",
+            },
+        ),
+        "quote:blunt_1": (
+            by: Winner,
+            nature: HotHeaded,
+            unless: [Sweep],
+            text: {
+                "en": "We won, sure, yet I'm not happy with how we played. We should have looked way better today.",
+                "pt-BR": "A gente ganhou, mas eu não saio feliz daqui. Dava para ter jogado bem melhor hoje.",
+            },
+        ),
+        "quote:blunt_2": (
+            by: Winner,
+            nature: HotHeaded,
+            unless: [Sweep],
+            text: {
+                "en": "Getting the win is fine, though we made way too many mistakes. That kind of thing annoys me.",
+                "pt-BR": "A vitória veio, mas a gente cometeu erros demais hoje. Isso me irrita bastante.",
+            },
+        ),
+        "quote:blunt_3": (
+            by: Winner,
+            nature: HotHeaded,
+            unless: [Sweep],
+            text: {
+                "en": "The result is good, obviously. Still, there's a lot from today that really bothered me.",
+                "pt-BR": "Eu fico feliz pela vitória, claro, mas teve muita coisa hoje que não me agradou de jeito nenhum.",
+            },
+        ),
+        "quote:blunt_4": (
+            by: Winner,
+            nature: HotHeaded,
+            unless: [Sweep],
+            text: {
+                "en": "Just getting the win isn't enough for me. I expect a much higher standard from us.",
+                "pt-BR": "Para mim, ganhar assim não basta. Eu espero um nível bem mais alto da gente.",
+            },
+        ),
+        "quote:blunt_5": (
+            by: Winner,
+            nature: HotHeaded,
+            unless: [Sweep],
+            text: {
+                "en": "I'm not going to pretend I liked everything just because we won. We have to be much better.",
+                "pt-BR": "Não vou fingir que gostei de tudo só porque a gente ganhou. Precisamos jogar muito melhor.",
+            },
+        ),
+    },
+)

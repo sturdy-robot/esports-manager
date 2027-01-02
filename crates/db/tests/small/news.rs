@@ -8,8 +8,9 @@ use std::collections::BTreeMap;
 
 use app::{News, NewsFact, Svg};
 use domain::{
-    Excerpt, ExcerptId, Keyed, Locale, Name, NewsKind, Place, Portal, RegionSide, Rule, Scene,
-    SceneId, Size, Story, StoryText, Storyline, StorylineId, Subject, Template,
+    Description, Excerpt, ExcerptId, Keyed, Locale, Name, NewsKind, Place, Portal, Quote, QuoteId,
+    QuoteRule, RegionSide, Rule, Scene, SceneId, Size, Story, StoryText, Storyline, StorylineId,
+    Subject, Template, Voice,
 };
 
 fn template(words: &str) -> Template {
@@ -89,7 +90,11 @@ fn excerpts() -> BTreeMap<ExcerptId, Excerpt<NewsFact>> {
             side: match place {
                 Place::Summary => Some(RegionSide::Won),
                 Place::Detail => Some(RegionSide::Lost),
-                Place::Title | Place::Result | Place::Next => None,
+                Place::Title
+                | Place::Result
+                | Place::WinnerSays
+                | Place::LoserSays
+                | Place::Next => None,
             },
             is_harsh: is_detail,
         };
@@ -111,7 +116,44 @@ fn excerpts() -> BTreeMap<ExcerptId, Excerpt<NewsFact>> {
             Subject::Any,
             "{$winner_next} next",
         ),
+        excerpt(
+            "excerpt:won",
+            Place::WinnerSays,
+            Subject::Any,
+            "{$speaker}:",
+        ),
+        excerpt(
+            "excerpt:lost",
+            Place::LoserSays,
+            Subject::Any,
+            "{$speaker}:",
+        ),
     ])
+}
+
+/// A quote for each nature, and one of each voice.
+fn quotes() -> BTreeMap<QuoteId, Quote<NewsFact>> {
+    let quote = |name: &str, voice, nature, when: &[&str]| {
+        let rule = QuoteRule {
+            voice,
+            nature,
+            when: when.iter().map(|name| fact(name)).collect(),
+            unless: vec![fact("Sweep")],
+        };
+        let texts = both("{$speaker} {was/is} happy");
+        let id = format!("quote:{}", name.to_lowercase()).parse().unwrap();
+        (id, Quote { rule, texts })
+    };
+    let natures = Description::ALL.map(|nature| {
+        let name = format!("{nature:?}");
+        quote(&name, Voice::Winner, Some(nature), &[])
+    });
+    let voices = [
+        quote("any", Voice::Loser, None, &[]),
+        quote("mate", Voice::Teammate, None, &["GreatDay"]),
+        quote("own", Voice::Player, None, &["GreatDay", "Upset"]),
+    ];
+    natures.into_iter().chain(voices).collect()
 }
 
 pub(crate) fn news() -> News {
@@ -130,6 +172,7 @@ pub(crate) fn news() -> News {
         scenes: scenes(),
         storylines: storylines(),
         excerpts: excerpts(),
+        quotes: quotes(),
         stories: BTreeMap::from([("story:joke".parse().unwrap(), joke())]),
     }
 }

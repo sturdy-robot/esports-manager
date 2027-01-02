@@ -74,7 +74,7 @@ How the world tells the user what happened. Things that need an answer never mix
 - **An excerpt fits only when everything it names exists.** One with a next opponent stays out of a team's last match, and one with a place in the table stays out of a bracket.
 - An excerpt can say which facts it doesn't go with.
 - Of the excerpts that fit, the game takes the one it used longest ago. Portals that can write about the match take turns in the same way.
-- It can have [quotes](press.md#quotes-in-articles) from people who were there.
+- It can have [quotes](press.md#quotes-in-articles) from people who were there. They come after the other paragraphs and before what comes next.
 - An article can praise or criticise how someone played. It never goes beyond the match.
 - An excerpt can be **harsh** on the loser. A user whose background has **harsher news** gets the harsh ones first when their team loses, during their first season. Only the storyline of the match comes before them, so a lost final is still about the title. Everyone else gets one about their own team only when it was the favourite and lost to a team from another region.
 - An article is in one language. If one of its excerpts isn't in the user's language, all of it is in English, or else in the first language that all of them have.

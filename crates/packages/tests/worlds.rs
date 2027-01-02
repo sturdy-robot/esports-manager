@@ -235,6 +235,7 @@ fn a_misspelled_list_shows_the_real_ones() {
         "scenes",
         "storylines",
         "excerpts",
+        "quotes",
         "stories",
     ]
     .map(str::to_owned)

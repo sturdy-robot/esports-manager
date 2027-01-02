@@ -5258,5 +5258,404 @@
                 "pt-BR": "{$player: O|A} {$role} {$player} morreu {$deaths} vezes em um jogo {pelo|pela $player_team} e teve o pior desempenho da equipe. Não há como defender uma atuação com tantas mortes.",
             },
         ),
+        "excerpt:menos_won_1": (
+            portal: "portal:menos",
+            part: WinnerSays,
+            text: {
+                "en": "{$winner} {$speaker_role} {$speaker} spoke after the match:",
+                "pt-BR": "Após o jogo, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $winner}, comentou a vitória:",
+            },
+        ),
+        "excerpt:menos_won_2": (
+            portal: "portal:menos",
+            part: WinnerSays,
+            text: {
+                "en": "Speaking after the game, {$winner} {$speaker_role} {$speaker} commented on the win:",
+                "pt-BR": "Do lado {do|da $winner}, {$speaker: o|a} {$speaker_role} {$speaker} falou após a partida:",
+            },
+        ),
+        "excerpt:menos_won_3": (
+            portal: "portal:menos",
+            part: WinnerSays,
+            text: {
+                "en": "For {$winner}, {$speaker_role} {$speaker} spoke right after the win:",
+                "pt-BR": "Logo após o jogo, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $winner}, falou sobre a partida:",
+            },
+        ),
+        "excerpt:menos_won_4": (
+            portal: "portal:menos",
+            part: WinnerSays,
+            text: {
+                "en": "After the game, {$speaker_role} {$speaker} talked about the win:",
+                "pt-BR": "Após a partida, {$speaker: o|a} {$speaker_role} {$speaker} comentou a vitória:",
+            },
+        ),
+        "excerpt:menos_won_5": (
+            portal: "portal:menos",
+            part: WinnerSays,
+            text: {
+                "en": "Right after the match, {$speaker_role} {$speaker} commented on the win:",
+                "pt-BR": "Depois do jogo, {$speaker: o|a} {$speaker_role} {$speaker} comentou o resultado:",
+            },
+        ),
+        "excerpt:menos_won_6": (
+            portal: "portal:menos",
+            part: WinnerSays,
+            text: {
+                "en": "Speaking after the win, {$speaker_role} {$speaker} said:",
+                "pt-BR": "Ao fim do jogo, {$speaker: o|a} {$speaker_role} {$speaker} comentou a partida:",
+            },
+        ),
+        "excerpt:menos_won_7": (
+            portal: "portal:menos",
+            part: WinnerSays,
+            text: {
+                "en": "After the match, {$winner} {$speaker_role} {$speaker} spoke about the win:",
+                "pt-BR": "Depois da partida, {$speaker: o|a} {$speaker_role} {$speaker} falou sobre a vitória {do|da $winner}:",
+            },
+        ),
+        "excerpt:menos_won_8": (
+            portal: "portal:menos",
+            part: WinnerSays,
+            text: {
+                "en": "Following the match, {$speaker_role} {$speaker} gave an interview on the result:",
+                "pt-BR": "Em entrevista após o jogo, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $winner}, avaliou o resultado:",
+            },
+        ),
+        "excerpt:menos_lost_1": (
+            portal: "portal:menos",
+            part: LoserSays,
+            text: {
+                "en": "{$loser} {$speaker_role} {$speaker} spoke after the loss:",
+                "pt-BR": "Após o jogo, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $loser}, comentou a derrota:",
+            },
+        ),
+        "excerpt:menos_lost_2": (
+            portal: "portal:menos",
+            part: LoserSays,
+            text: {
+                "en": "Speaking after the match, {$loser} {$speaker_role} {$speaker} commented on the loss:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker} falou {pelo|pela $loser} após a derrota:",
+            },
+        ),
+        "excerpt:menos_lost_3": (
+            portal: "portal:menos",
+            part: LoserSays,
+            text: {
+                "en": "Once the match was over, {$speaker_role} {$speaker} from {$loser} said:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $loser}, comentou o resultado após o fim da partida:",
+            },
+        ),
+        "excerpt:menos_lost_4": (
+            portal: "portal:menos",
+            part: LoserSays,
+            text: {
+                "en": "After the match, {$speaker_role} {$speaker} talked about the loss:",
+                "pt-BR": "Depois do jogo, {$speaker: o|a} {$speaker_role} {$speaker} comentou a derrota:",
+            },
+        ),
+        "excerpt:menos_lost_5": (
+            portal: "portal:menos",
+            part: LoserSays,
+            text: {
+                "en": "Right after the loss, {$speaker_role} {$speaker} commented on the match:",
+                "pt-BR": "Após a derrota, {$speaker: o|a} {$speaker_role} {$speaker} comentou o jogo:",
+            },
+        ),
+        "excerpt:menos_lost_6": (
+            portal: "portal:menos",
+            part: LoserSays,
+            text: {
+                "en": "Speaking after the defeat, {$speaker_role} {$speaker} said:",
+                "pt-BR": "Ao fim do jogo, {$speaker: o|a} {$speaker_role} {$speaker} falou sobre o resultado:",
+            },
+        ),
+        "excerpt:menos_lost_7": (
+            portal: "portal:menos",
+            part: LoserSays,
+            text: {
+                "en": "After the loss, {$loser} {$speaker_role} {$speaker} spoke about the match:",
+                "pt-BR": "Após a derrota, {$speaker: o|a} {$speaker_role} {$speaker} comentou o desempenho {do|da $loser}:",
+            },
+        ),
+        "excerpt:menos_lost_8": (
+            portal: "portal:menos",
+            part: LoserSays,
+            text: {
+                "en": "Speaking to reporters after the match, {$loser} {$speaker_role} {$speaker} addressed the loss:",
+                "pt-BR": "Na entrevista depois da partida, {$speaker: o|a} {$speaker_role} {$speaker} avaliou a derrota:",
+            },
+        ),
+        "excerpt:menos_about_mate_1": (
+            portal: "portal:menos",
+            part: WinnerSays,
+            when: [Best],
+            text: {
+                "en": "After the match, {$winner} {$speaker_role} {$speaker} spoke about {$player}:",
+                "pt-BR": "Após o jogo, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $winner}, falou sobre {$player}:",
+            },
+        ),
+        "excerpt:menos_about_mate_2": (
+            portal: "portal:menos",
+            part: WinnerSays,
+            when: [Best],
+            text: {
+                "en": "Speaking after the game, {$winner} {$speaker_role} {$speaker} mentioned {$player}:",
+                "pt-BR": "Do lado {do|da $winner}, {$speaker: o|a} {$speaker_role} {$speaker} citou {$player} após a partida:",
+            },
+        ),
+        "excerpt:menos_about_mate_3": (
+            portal: "portal:menos",
+            part: WinnerSays,
+            when: [Best],
+            text: {
+                "en": "After the win, {$speaker_role} {$speaker} spoke about teammate {$player}:",
+                "pt-BR": "Após a vitória, {$speaker: o|a} {$speaker_role} {$speaker} falou sobre {$player: o|a} colega de time {$player}:",
+            },
+        ),
+        "excerpt:menos_about_mate_4": (
+            portal: "portal:menos",
+            part: WinnerSays,
+            when: [Best],
+            text: {
+                "en": "Right after the game, {$speaker_role} {$speaker} had this to say about {$player}:",
+                "pt-BR": "Ao fim do jogo, {$speaker: o|a} {$speaker_role} {$speaker} comentou sobre {$player}:",
+            },
+        ),
+        "excerpt:menos_winner_next_1": (
+            portal: "portal:menos",
+            part: Next,
+            text: {
+                "en": "{$winner} face {$winner_next} in their next match.",
+                "pt-BR": "O próximo adversário {do|da $winner} é {o|a $winner_next}.",
+            },
+        ),
+        "excerpt:menos_winner_next_2": (
+            portal: "portal:menos",
+            part: Next,
+            text: {
+                "en": "After the win, {$winner} move on to face {$winner_next}.",
+                "pt-BR": "Com a vitória, {o|a $winner} segue para o jogo contra {o|a $winner_next}.",
+            },
+        ),
+        "excerpt:menos_winner_next_3": (
+            portal: "portal:menos",
+            part: Next,
+            text: {
+                "en": "{$winner} will play {$winner_next} next.",
+                "pt-BR": "Depois da vitória, o próximo jogo {do|da $winner} é contra {o|a $winner_next}.",
+            },
+        ),
+        "excerpt:menos_winner_next_4": (
+            portal: "portal:menos",
+            part: Next,
+            text: {
+                "en": "{$winner} are scheduled to meet {$winner_next} next.",
+                "pt-BR": "Na próxima partida, {o|a $winner} joga contra {o|a $winner_next}.",
+            },
+        ),
+        "excerpt:menos_loser_next_1": (
+            portal: "portal:menos",
+            part: Next,
+            text: {
+                "en": "{$loser} face {$loser_next} in their next match.",
+                "pt-BR": "O próximo adversário {do|da $loser} é {o|a $loser_next}.",
+            },
+        ),
+        "excerpt:menos_loser_next_2": (
+            portal: "portal:menos",
+            part: Next,
+            text: {
+                "en": "{$loser} meet {$loser_next} in their next {$league} game.",
+                "pt-BR": "Na sequência {do|da $league}, {o|a $loser} joga contra {o|a $loser_next}.",
+            },
+        ),
+        "excerpt:menos_loser_next_3": (
+            portal: "portal:menos",
+            part: Next,
+            text: {
+                "en": "Following the defeat, {$loser} have {$loser_next} up next.",
+                "pt-BR": "Com a derrota, {o|a $loser} agora tem {o|a $loser_next} pela frente.",
+            },
+        ),
+        "excerpt:menos_loser_next_4": (
+            portal: "portal:menos",
+            part: Next,
+            text: {
+                "en": "{$loser} have another match ahead after the defeat. They play {$loser_next}.",
+                "pt-BR": "{O|A $loser} sai sem a vitória e agora enfrenta {o|a $loser_next}.",
+            },
+        ),
+        "excerpt:menos_stage_1": (
+            portal: "portal:menos",
+            part: Next,
+            when: [WinnerIn],
+            text: {
+                "en": "With the win, {$winner} have clinched a place in the next stage of the {$league}.",
+                "pt-BR": "Com a vitória, {o|a $winner} garantiu vaga na próxima fase {do|da $league}.",
+            },
+        ),
+        "excerpt:menos_stage_2": (
+            portal: "portal:menos",
+            part: Next,
+            when: [WinnerIn],
+            text: {
+                "en": "{$winner} are guaranteed a spot in the next stage.",
+                "pt-BR": "{O|A $winner} já está {$winner: garantido|garantida} na próxima fase.",
+            },
+        ),
+        "excerpt:menos_stage_3": (
+            portal: "portal:menos",
+            part: Next,
+            when: [WinnerIn],
+            text: {
+                "en": "{$winner} have confirmed their place in the next stage with the win.",
+                "pt-BR": "{O|A $winner} segue para a próxima fase com esse resultado.",
+            },
+        ),
+        "excerpt:menos_stage_4": (
+            portal: "portal:menos",
+            part: Next,
+            when: [WinnerIn],
+            text: {
+                "en": "{$winner} will be in the next stage of the {$league}.",
+                "pt-BR": "A vitória garante {o|a $winner} na próxima fase {do|da $league}.",
+            },
+        ),
+        "excerpt:menos_plays_on_1": (
+            portal: "portal:menos",
+            part: Next,
+            when: [WinnerPlaysOn],
+            text: {
+                "en": "{$winner} move on and play {$winner_next} next.",
+                "pt-BR": "{O|A $winner} avança e enfrenta {o|a $winner_next} no próximo jogo.",
+            },
+        ),
+        "excerpt:menos_plays_on_2": (
+            portal: "portal:menos",
+            part: Next,
+            when: [WinnerPlaysOn],
+            text: {
+                "en": "{$winner} are through and meet {$winner_next} next.",
+                "pt-BR": "{O|A $winner} continua na disputa e pega {o|a $winner_next} na sequência.",
+            },
+        ),
+        "excerpt:menos_plays_on_3": (
+            portal: "portal:menos",
+            part: Next,
+            when: [WinnerPlaysOn],
+            text: {
+                "en": "{$winner_next} are up next for {$winner}, who advance with the win.",
+                "pt-BR": "{O|A $winner} segue na competição e joga a próxima partida contra {o|a $winner_next}.",
+            },
+        ),
+        "excerpt:menos_plays_on_4": (
+            portal: "portal:menos",
+            part: Next,
+            when: [WinnerPlaysOn],
+            text: {
+                "en": "{$winner} advance and already have their next opponent. They play {$winner_next}.",
+                "pt-BR": "Depois da vitória, {o|a $winner} segue adiante e tem jogo contra {o|a $winner_next}.",
+            },
+        ),
+        "excerpt:menos_waits_1": (
+            portal: "portal:menos",
+            part: Next,
+            when: [WinnerWaits],
+            text: {
+                "en": "{$winner} move on, though their next opponent is not set yet. Another match decides who they play.",
+                "pt-BR": "{O|A $winner} avança, mas o próximo adversário ainda não está definido. Outro jogo decide quem enfrenta o time.",
+            },
+        ),
+        "excerpt:menos_waits_2": (
+            portal: "portal:menos",
+            part: Next,
+            when: [WinnerWaits],
+            text: {
+                "en": "The win keeps {$winner} in the {$league}. Another match will decide their next opponent.",
+                "pt-BR": "{O|A $winner} continua {no|na $league}. O próximo adversário da equipe sai de outra partida.",
+            },
+        ),
+        "excerpt:menos_waits_3": (
+            portal: "portal:menos",
+            part: Next,
+            when: [WinnerWaits],
+            text: {
+                "en": "{$winner} stay in the competition, with their next opponent still undecided. Another match will settle it.",
+                "pt-BR": "{O|A $winner} avança e aguarda. A definição do próximo adversário fica para outro jogo.",
+            },
+        ),
+        "excerpt:menos_waits_4": (
+            portal: "portal:menos",
+            part: Next,
+            when: [WinnerWaits],
+            text: {
+                "en": "{$winner} stay in the race and wait on another match to decide who they face next.",
+                "pt-BR": "{O|A $winner} segue na disputa, ainda sem adversário. Outro jogo decide quem pega o time na próxima partida.",
+            },
+        ),
+        "excerpt:menos_last_chance_1": (
+            portal: "portal:menos",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "{$loser} are not out yet, even with the loss. One more defeat ends their run.",
+                "pt-BR": "A derrota não tira {o|a $loser} da disputa. Ainda assim, se perder de novo, o time está fora.",
+            },
+        ),
+        "excerpt:menos_last_chance_2": (
+            portal: "portal:menos",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "{$loser} are still in the competition despite the loss, though another slip puts them out.",
+                "pt-BR": "Mesmo com a derrota, {o|a $loser} não foi {$loser: eliminado|eliminada}. Se tropeçar de novo, o time sai da competição.",
+            },
+        ),
+        "excerpt:menos_last_chance_3": (
+            portal: "portal:menos",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "The loss does not eliminate {$loser}, but another defeat puts them out.",
+                "pt-BR": "{O|A $loser} continua na competição depois de perder. A partir de agora, qualquer derrota significa eliminação.",
+            },
+        ),
+        "excerpt:menos_last_chance_4": (
+            portal: "portal:menos",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "{$loser} lost, yet they are not eliminated. Losing again will knock them out.",
+                "pt-BR": "A eliminação ainda não veio para {o|a $loser}. O time continua na disputa, mas deixa a competição se perder de novo.",
+            },
+        ),
+        "excerpt:menos_last_chance_5": (
+            portal: "portal:menos",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "{$loser} are not out yet, though another loss eliminates them. They play {$loser_next} next.",
+                "pt-BR": "A derrota não elimina {o|a $loser}, mas perder de novo tira o time da disputa. O próximo jogo é contra {o|a $loser_next}.",
+            },
+        ),
+        "excerpt:menos_last_chance_6": (
+            portal: "portal:menos",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "Despite the loss, {$loser} stay in the competition, with one more defeat ending their run. They meet {$loser_next} next.",
+                "pt-BR": "Mesmo com a derrota, {o|a $loser} segue na competição e sai se perder de novo. O próximo adversário é {o|a $loser_next}.",
+            },
+        ),
+        "excerpt:menos_last_chance_7": (
+            portal: "portal:menos",
+            part: Next,
+            when: [LoserLastChance],
+            text: {
+                "en": "This defeat does not eliminate {$loser}, though another slip knocks them out. They face {$loser_next} in their next match.",
+                "pt-BR": "{O|A $loser} não foi {$loser: eliminado|eliminada} com a derrota, mas deixa a disputa se tropeçar de novo. O time enfrenta {o|a $loser_next} na sequência.",
+            },
+        ),
     },
 )

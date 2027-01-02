@@ -101,6 +101,8 @@ pub(crate) enum Part {
     Summary,
     Result,
     Detail,
+    WinnerSays,
+    LoserSays,
     Next,
 }
 
@@ -108,6 +110,49 @@ pub(crate) enum Part {
 pub(crate) enum Side {
     Won,
     Lost,
+}
+
+/// In `quotes`: what someone says about a match, after a `WinnerSays` or `LoserSays`
+/// excerpt of any portal.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct Quote {
+    /// Who says it.
+    pub(crate) by: Voice,
+    /// What they are like. Leave it out if anyone can say it.
+    pub(crate) nature: Option<Nature>,
+    /// The facts that it needs. Leave it out if it fits any match.
+    pub(crate) when: Option<Vec<WrittenFact>>,
+    /// The facts that it doesn't go with.
+    pub(crate) unless: Option<Vec<WrittenFact>>,
+    /// The exact words in each language, without quotation marks. `{$speaker}` is
+    /// the one who talks.
+    pub(crate) text: Pairs<Checked<Locale>, String>,
+}
+
+/// `Player` is the one that the facts are about, and `Teammate` plays with them.
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub(crate) enum Voice {
+    Winner,
+    Loser,
+    Teammate,
+    Player,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub(crate) enum Nature {
+    Ambitious,
+    EasyGoing,
+    Loyal,
+    Restless,
+    HotHeaded,
+    Calm,
+    HardWorking,
+    LaidBack,
+    Proud,
+    Modest,
+    TeamPlayer,
+    Reserved,
 }
 
 /// In `stories`: satire, which is about nothing that happened.

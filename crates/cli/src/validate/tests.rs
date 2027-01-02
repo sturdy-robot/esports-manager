@@ -7,7 +7,7 @@ use app::{BadNews, BadPicture, BadStage, Grammar, Key, Problem, Reason, Rule, Si
 use super::{bad, reason};
 use crate::{Language, Texts};
 
-const RULES: [Rule; 29] = [
+const RULES: [Rule; 30] = [
     Rule::Name { most: 40 },
     Rule::About { most: 160 },
     Rule::Headline { most: 100 },
@@ -19,6 +19,7 @@ const RULES: [Rule; 29] = [
     Rule::StoryId,
     Rule::StorylineId,
     Rule::ExcerptId,
+    Rule::QuoteId,
     Rule::Amount,
     Rule::Tag,
     Rule::Skill { least: 1, most: 99 },
@@ -84,7 +85,7 @@ fn bad_stages() -> [BadStage; 10] {
     ]
 }
 
-fn bad_news() -> [BadNews; 10] {
+fn bad_news() -> [BadNews; 11] {
     let text = || "x".to_owned();
     [
         BadNews::OtherPortal {
@@ -95,6 +96,7 @@ fn bad_news() -> [BadNews; 10] {
         BadNews::FactsWithoutMatch,
         BadNews::TwoSubjects,
         BadNews::DetailForAny,
+        BadNews::UnknownSpeaker,
         BadNews::SameFact(text()),
         BadNews::NeverTogether(text(), text()),
         BadNews::MissingNames {

@@ -161,7 +161,7 @@ excerpts: {
 },
 ```
 
-- `part` is `Title`, `Summary`, `Result`, `Detail` or `Next`, which closes the article with what comes next.
+- `part` is `Title`, `Summary`, `Result`, `Detail`, `WinnerSays`, `LoserSays` or `Next`. `WinnerSays` and `LoserSays` come before a [quote](#quotes), and `Next` closes the article with what comes next.
 - `storyline` names the [storyline](storylines.md) it tells. Otherwise `when` lists the facts it needs, and without either it fits any match. A `Detail` always has one of them.
 - `unless` lists the facts that it doesn't go with.
 - `side` is `Won` or `Lost`, for a match in which a team of the portal's region played one from another region and won, or lost. Without it, the excerpt takes no side.
@@ -170,11 +170,39 @@ excerpts: {
 - A name between `{$` and `}` is filled in by the game: `winner`, `loser`, `score` and `league`. It can also use the place, record and next opponent of each team. An excerpt about a streak can use `streak`, and one about a player or a game has the names and numbers of its fact, such as the player's nickname, role and kills.
 - **Words between braces with `/` are alternatives, such as `{beat/get past/see off}`.** The game picks one for each article and keeps it, so one title can read in several ways. Each language can have its own number of them.
 - A `Result` has to name `winner`, `loser` and `score`.
+- A `WinnerSays` or `LoserSays` has to name `speaker`, and can use `speaker_role`. It has at most 160 characters. One that names `player` is only for a quote about someone else.
 - Team names in a paragraph become links with the team's logo.
 - After a name that ends with `!`, `?` or `.`, the game leaves out a full stop.
 - A portal only has excerpts if it writes `Results`.
 - **A portal with excerpts has at least one title, one summary and one result that fit any match,** so it can always write about one. They have no `storyline`, `when`, `unless` or `harsh`, and name only `winner`, `loser`, `score` and `league`.
 - **All excerpts of a portal have at least one language in common,** so an article never mixes two.
+
+### Quotes
+
+What people say about a match. Every portal can use them, after one of its own excerpts.
+
+```ron
+quotes: {
+  "quote:mate_best_1": (
+    by: Teammate,
+    when: [Best],
+    text: {
+      "en": "Playing with {$player} makes my job so much easier.",
+      "pt-BR": "Jogar com {$player} deixa tudo bem mais fácil.",
+    },
+  ),
+  "quote:humble_1": (
+    by: Winner,
+    nature: Modest,
+    text: {...},
+  ),
+},
+```
+
+- `by` is `Winner` or `Loser`, for anyone of that team, or `Player` or `Teammate`. `Player` is the one that the facts are about, so those two need a fact about a player, and the other two can't have one.
+- `nature` is how the person has to be: `Ambitious`, `EasyGoing`, `Loyal`, `Restless`, `HotHeaded`, `Calm`, `HardWorking`, `LaidBack`, `Proud`, `Modest`, `TeamPlayer` or `Reserved`. Without it, anyone can say it.
+- `when` and `unless` list facts, as in an excerpt.
+- The text has no quotation marks, and at most 300 characters. It can name what its facts have, and `speaker`, for words that follow the gender of the one who talks.
 
 ### Stories
 
@@ -452,6 +480,12 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a scene with `when: [Upsett]`
 - **When** the game reads the package
 - **Then** the problem has the file, the line and every fact that there is
+
+### PKGE-039: A quote by nobody in particular
+
+- **Given** a quote by a `Teammate` without a fact about a player
+- **When** the game reads the package
+- **Then** the problem says that it needs one
 
 ## Open questions
 

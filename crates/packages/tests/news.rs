@@ -9,7 +9,9 @@
 mod disk;
 
 use app::{BadNews, BadPicture, NewsFact, Place, Problem, Reason, Rule, Svg};
-use domain::{Colour, Gap, NewsKind, Place as Part, RegionSide, Size, Subject, WordGender};
+use domain::{
+    Colour, Description, Gap, NewsKind, Place as Part, RegionSide, Size, Subject, Voice, WordGender,
+};
 
 use disk::{Disk, TEAM, fact, locale, needs_base, one, pixels};
 
@@ -53,6 +55,21 @@ const NEWS: &str = r#"(
       text: {"en": "{$player} finished {$kda}."},
     ),
     "excerpt:next": (portal: "portal:menos", part: Next, text: {"en": "{$winner_next} next."}),
+    "excerpt:won": (portal: "portal:menos", part: WinnerSays, text: {"en": "{$speaker}:"}),
+    "excerpt:lost": (
+      portal: "portal:menos",
+      part: LoserSays,
+      text: {"en": "{$speaker_role} {$speaker} on {$player}:"},
+    ),
+  },
+  quotes: {
+    "quote:star": (
+      by: Teammate,
+      nature: Modest,
+      when: [Best],
+      unless: [WonAlone],
+      text: {"en": "{$player} carried us."},
+    ),
   },
   stories: {"story:duck": (
     portal: "portal:menos",
@@ -116,7 +133,8 @@ fn a_package_says_what_the_news_is_made_of() {
 fn a_package_has_excerpts() {
     let news = with(NEWS).load(&["base"]).unwrap().news;
     let excerpt = |id: &str| &news.excerpts[&format!("excerpt:{id}").parse().unwrap()];
-    let places = ["title", "summary", "result", "again", "next"].map(|id| excerpt(id).rule.place);
+    let places = ["title", "summary", "result", "again", "won", "lost", "next"]
+        .map(|id| excerpt(id).rule.place);
     assert_eq!(places, Part::ALL);
 
     let result = excerpt("result");
@@ -137,6 +155,98 @@ fn a_package_has_excerpts() {
     let news = with(&lost).load(&["base"]).unwrap().news;
     let star = &news.excerpts[&"excerpt:star".parse().unwrap()].rule;
     assert_eq!(star.side, Some(RegionSide::Lost));
+}
+
+// spec: PKGE-039
+#[test]
+fn a_package_says_what_people_can_say() {
+    let quote = |text: &str| {
+        let quotes = with(text).load(&["base"]).unwrap().news.quotes;
+        quotes.into_values().next().unwrap()
+    };
+    let star = quote(NEWS);
+    assert_eq!(star.rule.voice, Voice::Teammate);
+    assert_eq!(star.rule.nature, Some(Description::Modest));
+    assert_eq!(star.rule.when, [fact("Best", None)]);
+    assert_eq!(star.rule.unless, [fact("WonAlone", None)]);
+    let text = star.texts.get(&locale("en")).unwrap();
+    assert_eq!(text.to_string(), "{$player} carried us.");
+
+    for nature in Description::ALL {
+        let written = NEWS.replace("nature: Modest", &format!("nature: {nature:?}"));
+        assert_eq!(quote(&written).rule.nature, Some(nature));
+    }
+    let any = |by: &str| {
+        let plain = NEWS.replace("by: Teammate", &format!("by: {by}"));
+        let plain = plain.replace("      nature: Modest,\n      when: [Best],\n", "");
+        quote(&plain.replace("{$player} carried us.", "{$speaker} is happy.")).rule
+    };
+    assert_eq!(
+        (any("Winner").voice, any("Winner").nature),
+        (Voice::Winner, None)
+    );
+    assert_eq!(
+        (any("Loser").voice, any("Loser").when),
+        (Voice::Loser, vec![])
+    );
+    let own = quote(&NEWS.replace("by: Teammate", "by: Player"));
+    assert_eq!(own.rule.voice, Voice::Player);
+}
+
+// spec: PKGE-039
+#[test]
+fn a_quote_has_a_speaker() {
+    let speaker = wrong("by: Teammate", "by: Winner");
+    assert_eq!(speaker.field.as_deref(), Some("by"));
+    assert_eq!(speaker.reason, Reason::News(BadNews::UnknownSpeaker));
+
+    let facts = wrong(
+        "by: Teammate,\n      nature: Modest,\n      when: [Best]",
+        "by: Winner,\n      when: [Sweep, LastGame]",
+    );
+    assert_eq!(facts.field.as_deref(), Some("when"));
+    assert!(matches!(
+        facts.reason,
+        Reason::News(BadNews::NeverTogether(..))
+    ));
+    let known = |facts: &[NewsFact], more: &[Gap]| {
+        let gaps = NewsFact::gaps_of(facts)
+            .into_iter()
+            .chain(more.iter().copied());
+        gaps.map(|gap| gap.to_string()).collect::<Vec<_>>()
+    };
+    let gap = wrong("{$player} carried us.", "As a {$speaker_role}, no.");
+    let star = [fact("Best", None)];
+    let (found, known_to_star) = ("{$speaker_role}".to_owned(), known(&star, &[Gap::SPEAKER]));
+    assert_eq!(
+        gap.reason,
+        Reason::UnknownOption {
+            found,
+            known: known_to_star
+        }
+    );
+
+    let long = "a".repeat(301);
+    let problem = wrong("{$player} carried us.", &long);
+    let rule = Rule::Paragraph { most: 300 };
+    assert_eq!(
+        problem.reason,
+        Reason::NotAllowed {
+            rule,
+            found: long.clone()
+        }
+    );
+    assert!(
+        with(&NEWS.replace("{$player} carried us.", &long[1..]))
+            .load(&["base"])
+            .is_ok()
+    );
+
+    // Nobody knows who talks without these words.
+    let nobody = wrong("{\"en\": \"{$speaker}:\"}", "{\"en\": \"Someone:\"}");
+    let (names, language) = (vec!["{$speaker}".to_owned()], "en".to_owned());
+    let reason = BadNews::MissingNames { names, language };
+    assert_eq!(nobody.reason, Reason::News(reason));
 }
 
 // spec: STRY-006
@@ -470,12 +580,12 @@ fn a_portal_only_writes_its_kinds_of_news() {
         })
     };
     let story = wrong("[Results, Satire]", "[Results]");
-    assert_eq!(story.place, Some(at(40, 13)));
+    assert_eq!(story.place, Some(at(55, 13)));
     assert_eq!(story.field.as_deref(), Some("portal"));
     assert_eq!(story.reason, other("Satire", "Results"));
 
     let problems = with(&NEWS.replace("[Results, Satire]", "[Satire]")).problems(&["base"]);
-    assert_eq!(problems.len(), 6);
+    assert_eq!(problems.len(), 8);
     let reason = other("Results", "Satire");
     assert!(problems.iter().all(|problem| problem.reason == reason));
 }

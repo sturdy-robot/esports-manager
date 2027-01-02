@@ -3,12 +3,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 mod pictures;
+mod quotes;
 mod words;
 
 use domain::{
     Colour, Excerpt, ExcerptId, Keyed, Locale, Name, NewsKind, Person, Place, PlayerId, Portal,
-    PortalId, Pronouns, Rule, Scene, SceneId, Story, StoryId, StoryText, Subject, Template,
-    WordGender,
+    PortalId, Pronouns, Quote, QuoteId, QuoteRule, Rule, Scene, SceneId, Story, StoryId, StoryText,
+    Subject, Template, Voice, WordGender,
 };
 
 use super::{ArticlePage, ArticleResult, ArticleSide, NewsArchive, Word, article, articles};
@@ -17,7 +18,7 @@ use crate::test_world::played_cup::{self, TEAMS};
 use crate::test_world::{content, cup, player};
 use crate::{
     AboutMatch, Article, ArticleContent, BrokenSave, KeptArticle, MatchArticle, NewsFact, Svg,
-    UsedExcerpt, Value,
+    UsedExcerpt, UsedQuote, Value,
 };
 
 impl NewsArchive for OneTeam {
@@ -42,6 +43,10 @@ impl NewsArchive for OneTeam {
 
     fn excerpt(&mut self, id: &ExcerptId) -> Result<Keyed<Template, Locale>, BrokenSave> {
         Ok(self.archive.0.excerpts[id].texts.clone())
+    }
+
+    fn quote(&mut self, id: &QuoteId) -> Result<Keyed<Template, Locale>, BrokenSave> {
+        Ok(self.archive.0.quotes[id].texts.clone())
     }
 
     fn player(&mut self, id: &PlayerId) -> Result<Person, BrokenSave> {
@@ -178,6 +183,7 @@ fn used(name: &str, values: &[(&str, Value)]) -> UsedExcerpt {
         id: format!("excerpt:{name}").parse().unwrap(),
         pick: 1,
         values: values.map(|(gap, value)| (gap.to_owned(), value)).collect(),
+        said: None,
     }
 }
 
@@ -285,7 +291,7 @@ fn everyone_in_an_article_has_a_link() {
     let words: Vec<(&str, &str)> = page
         .body
         .iter()
-        .flatten()
+        .flat_map(|one| &one.words)
         .map(|word| match word {
             Word::Text(text) => ("", &**text),
             Word::Team(team) => ("team", &*team.id),

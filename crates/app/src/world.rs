@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 
 use domain::{
     Background, BackgroundId, Excerpt, ExcerptId, Id, Kind, Name, Personality, PlayerId, Portal,
-    PortalId, Region, RegionId, Scene, SceneId, StartDates, Story, StoryId, Storyline, StorylineId,
-    Team, TeamId, Tournament, TournamentId,
+    PortalId, Quote, QuoteId, Region, RegionId, Scene, SceneId, StartDates, Story, StoryId,
+    Storyline, StorylineId, Team, TeamId, Tournament, TournamentId,
 };
 
 use crate::{Image, NewsFact, Problem, Version};
@@ -83,6 +83,8 @@ pub struct News {
     /// writes about results, and so is its storyline. Each of those portals can
     /// write about any match.
     pub excerpts: BTreeMap<ExcerptId, Excerpt<NewsFact>>,
+    /// What people can say about a match.
+    pub quotes: BTreeMap<QuoteId, Quote<NewsFact>>,
     /// Every satirical story. Its portal is there and writes satire.
     pub stories: BTreeMap<StoryId, Story>,
 }

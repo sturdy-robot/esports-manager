@@ -10,7 +10,7 @@ use app::{BrokenSave, KeptArticle, News, NewsArchive, NewsChoices, NewsFact, Svg
 use diesel::prelude::*;
 use domain::{
     Available, Excerpt, ExcerptId, Gap, Keyed, Locale, Name, Person, PlayerId, Portal, PortalId,
-    SceneId, Story, StoryId, Storyline, StorylineId, Template,
+    QuoteId, SceneId, Story, StoryId, Storyline, StorylineId, Template,
 };
 
 use crate::article_rows::count;
@@ -20,7 +20,7 @@ use crate::schema::{
     excerpt_texts, excerpts, portals, scenes, stories, story_paragraphs, story_texts, storylines,
     storylines_before,
 };
-use crate::{SaveError, SaveFile, articles, read};
+use crate::{SaveError, SaveFile, articles, quotes, read};
 
 pub(crate) fn begin(connection: &mut SqliteConnection, news: &News) -> Result<(), SaveError> {
     let News {
@@ -29,6 +29,7 @@ pub(crate) fn begin(connection: &mut SqliteConnection, news: &News) -> Result<()
         scenes: drawings,
         storylines: told,
         excerpts: pieces,
+        quotes: said,
         stories: satire,
     } = news;
     for (id, portal) in all {
@@ -57,6 +58,7 @@ pub(crate) fn begin(connection: &mut SqliteConnection, news: &News) -> Result<()
     for (id, one) in pieces {
         excerpt(connection, id, one)?;
     }
+    quotes::begin(connection, said)?;
     for (id, one) in satire {
         story(connection, id, one)?;
     }
@@ -175,6 +177,7 @@ pub(crate) fn choices(connection: &mut SqliteConnection) -> Result<NewsChoices, 
         storylines,
         told: articles::told(connection)?,
         excerpts: available(connection)?,
+        quotes: quotes::available(connection)?,
         satire,
         scenes,
         last_article: count(last, "number", "the last article")?,
@@ -184,14 +187,10 @@ pub(crate) fn choices(connection: &mut SqliteConnection) -> Result<NewsChoices, 
 fn available(
     connection: &mut SqliteConnection,
 ) -> Result<BTreeMap<ExcerptId, Available<NewsFact>>, SaveError> {
-    let mut gaps: BTreeMap<String, BTreeSet<Gap>> = BTreeMap::new();
-    let texts: Vec<(String, String)> = excerpt_texts::table
+    let texts = excerpt_texts::table
         .select((excerpt_texts::excerpt, excerpt_texts::words))
         .load(connection)?;
-    for (of, words) in texts {
-        let template = template(&words, &of)?;
-        gaps.entry(of).or_default().extend(template.gaps());
-    }
+    let mut gaps = all_gaps(texts)?;
     let last_use = articles::last_excerpts(connection)?;
     let rows: Vec<ExcerptRow> = excerpts::table
         .select(ExcerptRow::as_select())
@@ -207,6 +206,18 @@ fn available(
             Ok((id, available))
         })
         .collect()
+}
+
+/// What the game has to fill in for each thing, in any of its languages.
+pub(crate) fn all_gaps(
+    texts: Vec<(String, String)>,
+) -> Result<BTreeMap<String, BTreeSet<Gap>>, SaveError> {
+    let mut gaps: BTreeMap<String, BTreeSet<Gap>> = BTreeMap::new();
+    for (of, words) in texts {
+        let template = template(&words, &of)?;
+        gaps.entry(of).or_default().extend(template.gaps());
+    }
+    Ok(gaps)
 }
 
 fn read_story(connection: &mut SqliteConnection, of: &StoryId) -> Result<Story, SaveError> {
@@ -251,15 +262,22 @@ fn read_excerpt(
         .order(excerpt_texts::place)
         .select((excerpt_texts::language, excerpt_texts::words))
         .load(connection)?;
+    texts(&rows, ("excerpt", &of))
+}
+
+/// The words in each language. Without any, the save has no such thing.
+pub(crate) fn texts(
+    rows: &[(String, String)],
+    (what, of): (&'static str, &str),
+) -> Result<Keyed<Template, Locale>, SaveError> {
     let texts = rows
         .iter()
         .map(|(code, words)| {
-            let language = Locale::new(code).ok_or_else(|| bad(code, "language", &of))?;
-            Ok((language, template(words, &of)?))
+            let language = Locale::new(code).ok_or_else(|| bad(code, "language", of))?;
+            Ok((language, template(words, of)?))
         })
         .collect::<Result<Vec<_>, SaveError>>()?;
-    // Without any text, the save has no such excerpt.
-    Keyed::new(texts).map_err(|_| bad(&of, "excerpt", &of))
+    Keyed::new(texts).map_err(|_| bad(of, what, of))
 }
 
 fn read_portal(
@@ -297,6 +315,10 @@ impl NewsArchive for SaveFile {
 
     fn excerpt(&mut self, id: &ExcerptId) -> Result<Keyed<Template, Locale>, BrokenSave> {
         Ok(read_excerpt(&mut self.connection, id)?)
+    }
+
+    fn quote(&mut self, id: &QuoteId) -> Result<Keyed<Template, Locale>, BrokenSave> {
+        Ok(quotes::read(&mut self.connection, id)?)
     }
 
     fn player(&mut self, id: &PlayerId) -> Result<Person, BrokenSave> {

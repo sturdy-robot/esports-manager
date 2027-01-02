@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import { useLocalization } from "@fluent/react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { ArticleCard, ArticlePage, Word } from "../../bindings";
 import { ArticlePicture, Scene } from "../../components/news/ArticlePicture";
 import { Byline } from "../../components/news/Byline";
@@ -12,6 +12,7 @@ import { Card } from "../../components/ui/Card";
 import { Crest } from "../../components/ui/Crest";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PlayerPicture } from "../../components/ui/PlayerPicture";
+import { Quote } from "../../components/ui/Quote";
 import { EmptyState, ErrorState, LoadingState } from "../../components/ui/States";
 import { useArticle } from "../../hooks/useNews";
 import { useArticlePictures } from "../../hooks/usePictures";
@@ -75,18 +76,32 @@ interface BodyProps extends Pick<ArticlePage, "body"> {
 
 function Body({ number, body }: BodyProps) {
   const withPictures = useArticlePictures(number);
-  return paragraphs(body).map(({ key, words }) => (
-    <p key={key} className="break-words leading-relaxed">
-      {words.map((word, place) => (
-        <Piece key={`${key}-${place.toString()}`} word={word} withPictures={withPictures} />
-      ))}
-    </p>
+  return paragraphs(body).map(({ key, words, quote }) => (
+    <Fragment key={key}>
+      <p className="break-words leading-relaxed">
+        {words.map((word, place) => (
+          <Piece key={`${key}-${place.toString()}`} word={word} withPictures={withPictures} />
+        ))}
+      </p>
+      {quote && <Quote text={quote.map(plain).join("")} />}
+    </Fragment>
   ));
 }
 
 /** The text of an article never changes order, so a place names a paragraph. */
 function paragraphs(body: ArticlePage["body"]) {
-  return body.map((words, place) => ({ key: place.toString(), words }));
+  return body.map((paragraph, place) => ({ key: place.toString(), ...paragraph }));
+}
+
+/** People say a name without its picture or link. */
+function plain(word: Word) {
+  if ("text" in word) {
+    return word.text;
+  }
+  if ("player" in word) {
+    return word.player.nickname;
+  }
+  return "team" in word ? word.team.name : word.tournament.name;
 }
 
 interface PieceProps {

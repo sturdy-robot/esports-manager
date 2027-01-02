@@ -174,6 +174,7 @@ impl<'a> Draft<'a> {
             scenes,
             storylines,
             excerpts,
+            quotes,
             stories,
         }) = whole.read(&mut self.problems)
         else {
@@ -205,6 +206,7 @@ impl<'a> Draft<'a> {
             scenes,
             storylines,
             excerpts,
+            quotes,
             stories,
         };
         self.news.add(news, &mut reader, pictures);

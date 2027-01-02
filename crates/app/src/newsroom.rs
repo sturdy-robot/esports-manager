@@ -5,15 +5,18 @@
 //! What the portals write each day.
 
 mod desk;
+mod filler;
 mod scoop;
+mod speakers;
 mod stage;
 mod stars;
 
 use std::collections::BTreeMap;
 
 use domain::{
-    Available, Chance, Date, Effect, ExcerptId, PlayerId, PortalId, RegionId, Scene, SceneId,
-    StoryId, Storyline, StorylineId, TeamId, Told, Tone, TournamentId, has_satire,
+    Available, AvailableQuote, Chance, Date, Effect, ExcerptId, PlayerId, PortalId, QuoteId,
+    RegionId, Scene, SceneId, StoryId, Storyline, StorylineId, TeamId, Told, Tone, TournamentId,
+    Words, has_satire,
 };
 
 use moba::RoleId;
@@ -84,6 +87,18 @@ pub struct UsedExcerpt {
     /// tournament aren't here, because the article has them. The player that it is
     /// about always is.
     pub values: BTreeMap<String, Value>,
+    /// What someone says after it. They are the `speaker` of the values, which also
+    /// have what the quote names.
+    pub said: Option<UsedQuote>,
+}
+
+/// A quote in an article.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UsedQuote {
+    /// Which one.
+    pub id: QuoteId,
+    /// Chooses between words that say the same.
+    pub pick: u32,
 }
 
 /// What a gap of a text stands for.
@@ -134,6 +149,8 @@ pub struct NewsChoices {
     pub told: BTreeMap<(StorylineId, TeamId), Told>,
     /// When each excerpt fits.
     pub excerpts: BTreeMap<ExcerptId, Available<NewsFact>>,
+    /// What people can say, and when.
+    pub quotes: BTreeMap<QuoteId, AvailableQuote<NewsFact>>,
     /// Who tells each satirical story.
     pub satire: BTreeMap<StoryId, (PortalId, Option<u32>)>,
     /// What each drawing is for.
@@ -280,6 +297,13 @@ fn tone(
 }
 
 impl NewsChoices {
+    fn words(&self) -> Words<'_, NewsFact> {
+        Words {
+            excerpts: &self.excerpts,
+            quotes: &self.quotes,
+        }
+    }
+
     /// Remembers what a new article used, so the next one takes something else.
     pub(crate) fn note(&mut self, article: &Article) {
         self.last_article += 1;
@@ -298,6 +322,12 @@ impl NewsChoices {
                 let used = |id: &ExcerptId| article.excerpts.iter().any(|one| one.id == *id);
                 let excerpts = self.excerpts.iter_mut();
                 for (_, one) in excerpts.filter(|(id, _)| used(id)) {
+                    one.last_used = Some(number);
+                }
+                let said = article.excerpts.iter().filter_map(|one| one.said.as_ref());
+                let is_said = |id: &QuoteId| said.clone().any(|one| one.id == *id);
+                let quotes = self.quotes.iter_mut();
+                for (_, one) in quotes.filter(|(id, _)| is_said(id)) {
                     one.last_used = Some(number);
                 }
                 for UsedStoryline { id, team, run } in &article.storylines {

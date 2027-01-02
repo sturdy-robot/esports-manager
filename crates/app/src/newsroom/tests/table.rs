@@ -223,8 +223,8 @@ fn a_bracket_sends_teams_on_and_out() {
 // spec: STRY-009
 #[test]
 fn a_bracket_tells_what_a_result_leads_to() {
-    let on = |number, new: &[DueMatch], name: &str| {
-        let mut save = played_cup::save(second_chance(TEAMS), &[]);
+    let in_cup = |cup, number, new: &[DueMatch], name: &str| {
+        let mut save = played_cup::save(cup, &[]);
         save.news = choices();
         let fact = NewsFact::named(name, None).unwrap();
         save.news.storylines.clear();
@@ -236,6 +236,7 @@ fn a_bracket_tells_what_a_result_leads_to() {
         let articles = about_matches(&mut save, today(), &[played], new).unwrap();
         names(&articles[0])[0] == "special"
     };
+    let on = |number, new: &[DueMatch], name: &str| in_cup(second_chance(TEAMS), number, new, name);
     let next = |number, teams: (&str, &str)| {
         let mut due = result(teams.0, teams.1, (1, 0), 500).due;
         due.id.stage = key("final");
@@ -254,6 +255,9 @@ fn a_bracket_tells_what_a_result_leads_to() {
     let third = |name| on(3, &[], name);
     assert!(third("Final") && third("LoserOut"));
     assert!(!third("WinnerPlaysOn") && !third("WinnerWaits") && !third("LoserLastChance"));
+    // Someone who can lose twice has no last chance after the first defeat.
+    let twice = |number| in_cup(third_chance(TEAMS), number, &[], "LoserLastChance");
+    assert!(!twice(1) && twice(2));
 }
 
 #[test]

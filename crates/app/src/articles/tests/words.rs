@@ -38,7 +38,11 @@ fn words_follow_how_people_refer_to_a_player() {
         let bia = save.content.players.get_mut(&"player:bia".parse().unwrap());
         bia.unwrap().person.pronouns = pronouns;
         let page = article(&mut save, 1, "pt-BR").unwrap().unwrap();
-        page.body[1].iter().map(Word::text).collect::<String>()
+        page.body[1]
+            .words
+            .iter()
+            .map(Word::text)
+            .collect::<String>()
     };
     assert_eq!(with(Pronouns::She), "A atiradora Bia fez 9/2/5.");
     assert_eq!(with(Pronouns::He), "O atirador Bia fez 9/2/5.");

@@ -44,8 +44,8 @@ mod world;
 
 pub use about::{About, about};
 pub use articles::{
-    ArticleCard, ArticleList, ArticlePage, ArticlePlayer, ArticleResult, ArticleSide, NewsArchive,
-    PortalSummary, Word, article, article_pictures, articles,
+    ArticleCard, ArticleList, ArticlePage, ArticleParagraph, ArticlePlayer, ArticleResult,
+    ArticleSide, NewsArchive, PortalSummary, Word, article, article_pictures, articles,
 };
 pub use bracket::{
     BracketFact, BracketMatchView, BracketOutcome, BracketSide, BracketSource, BracketView,
@@ -62,7 +62,7 @@ pub use inbox::{Inbox, Message, MessageEnding, MessagePlayer, inbox};
 pub use news_fact::NewsFact;
 pub use newsroom::{
     AboutMatch, Article, ArticleContent, KeptArticle, MatchArticle, NewsChoices, UsedExcerpt,
-    UsedStoryline, Value,
+    UsedQuote, UsedStoryline, Value,
 };
 pub use offer::{
     BackgroundOffer, Effect, EffectOffer, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer,

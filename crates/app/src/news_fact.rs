@@ -76,12 +76,23 @@ impl NewsFact {
         gaps
     }
 
+    /// Everything that the words before a quote can name.
+    #[must_use]
+    pub fn gaps_before_quote(facts: &[Self]) -> Vec<Gap> {
+        let mut gaps = Self::gaps_of(facts);
+        gaps.extend([Gap::SPEAKER, Gap::SPEAKER_ROLE]);
+        if !gaps.contains(&Gap::PLAYER) {
+            gaps.push(Gap::PLAYER);
+        }
+        gaps
+    }
+
     /// Everything that any text can name.
     #[must_use]
     pub fn every_gap() -> Vec<Gap> {
         let named = |name| Self::named(name, None).or_else(|_| Self::named(name, Some(1)));
         let all: Vec<Self> = Self::names().filter_map(|name| named(name).ok()).collect();
-        Self::gaps_of(&all)
+        Self::gaps_before_quote(&all)
     }
 }
 
@@ -227,8 +238,20 @@ mod tests {
         let player = names(&["GreatDay"]);
         assert!(player.contains("player") && player.contains("kda"));
         assert!(names(&["Comeback"]).contains("gold"));
+        for facts in [&[][..], &[fact("GreatDay")]] {
+            let gaps = NewsFact::gaps_before_quote(facts);
+            let of_player = gaps.iter().filter(|gap| **gap == Gap::PLAYER);
+            assert_eq!(of_player.count(), 1, "{facts:?}");
+        }
         let every: BTreeSet<&str> = NewsFact::every_gap().into_iter().map(Gap::as_str).collect();
-        for name in ["streak", "kda", "gold", "minutes", "player_team"] {
+        for name in [
+            "streak",
+            "kda",
+            "gold",
+            "minutes",
+            "player_team",
+            "speaker_role",
+        ] {
             assert!(every.contains(name), "{name}");
         }
     }

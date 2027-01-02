@@ -7,16 +7,14 @@
 use std::collections::BTreeSet;
 
 use domain::{
-    Candidate, Date, Draft, ExcerptId, Fit, Gap, NewsKind, Party, PlayerId, PortalId, RegionId,
-    Storyline, StorylineId, Subject, Tone, compose, satire, scene_for, who, worth_telling,
+    Candidate, Date, Draft, Fit, NewsKind, Party, PlayerId, PortalId, RegionId, Storyline,
+    StorylineId, Subject, TeamId, Tone, compose, satire, scene_for, who, worth_telling,
 };
-use rand::RngExt;
 use rand_chacha::ChaCha8Rng;
 
-use super::scoop::{MatchScoop, is_in_article};
-use super::{
-    Article, ArticleContent, MatchArticle, NewsChoices, UsedExcerpt, UsedStoryline, Value, Won,
-};
+use super::filler::Filler;
+use super::scoop::MatchScoop;
+use super::{Article, ArticleContent, MatchArticle, NewsChoices, UsedStoryline, Won};
 use crate::news_fact::NewsFact;
 use crate::{BrokenSave, Save};
 
@@ -59,13 +57,6 @@ impl Desk {
     /// Writes about a match, if a portal has words for it.
     pub(super) fn write(&mut self, result: &Won<'_>, scoop: &MatchScoop<'_>, tone: Tone) {
         let choices = &self.choices;
-        let team_of = |storyline: &Storyline<NewsFact>, player: Option<&PlayerId>| {
-            let party = player.and_then(|player| scoop.party_of(player));
-            match party.unwrap_or_else(|| storyline.party()) {
-                Party::Winner => result.winner.clone(),
-                Party::Loser => result.loser.clone(),
-            }
-        };
         let fits = |facts: &[NewsFact]| {
             let subject = who(facts, scoop, &BTreeSet::new())?;
             let run = facts.iter().find_map(|fact| scoop.run(*fact));
@@ -73,7 +64,7 @@ impl Desk {
         };
         let told =
             |id: &StorylineId, storyline: &Storyline<NewsFact>, player: &Option<PlayerId>| {
-                let team = team_of(storyline, player.as_ref());
+                let team = team_of(storyline, player.as_ref(), (result, scoop));
                 choices.told.get(&(id.clone(), team)).copied()
             };
         let worth = worth_telling(&choices.storylines, fits, told, &mut self.random);
@@ -84,12 +75,12 @@ impl Desk {
                 Some(((*id).clone(), storyline.facts().to_vec()))
             })
             .collect();
-        let Some(draft) = compose(&choices.excerpts, &lines, scoop, tone, &mut self.random) else {
+        let Some(draft) = compose(choices.words(), &lines, scoop, tone, &mut self.random) else {
             return;
         };
         let is_told = |of: &StorylineId| {
-            let used = draft.excerpts.iter();
-            let mut rules = used.filter_map(|(id, _)| Some(&choices.excerpts.get(id)?.rule));
+            let used = draft.passages.iter();
+            let mut rules = used.filter_map(|one| Some(&choices.excerpts.get(&one.excerpt)?.rule));
             rules.any(|rule| matches!(&rule.subject, Subject::Storyline(id) if id == of))
         };
         // The lead is the first one that the portal can tell.
@@ -99,7 +90,7 @@ impl Desk {
             let storyline = choices.storylines.get(id)?;
             Some(UsedStoryline {
                 id: (*id).clone(),
-                team: team_of(storyline, fit.subject.as_ref()),
+                team: team_of(storyline, fit.subject.as_ref(), (result, scoop)),
                 run: fit.run.and_then(|run| u32::try_from(run).ok()),
             })
         });
@@ -107,54 +98,23 @@ impl Desk {
         let Draft {
             portal,
             about,
-            excerpts,
+            passages,
             ..
         } = draft;
-        let excerpts = self.fill(excerpts, &lines, scoop);
+        let filler = Filler {
+            choices,
+            lines: &lines,
+            scoop,
+        };
+        let random = &mut self.random;
+        let excerpts = passages.into_iter();
+        let excerpts = excerpts.filter_map(|one| filler.passage(one, random));
         let content = ArticleContent::Match(MatchArticle {
             about: result.about(),
-            excerpts,
+            excerpts: excerpts.collect(),
             storylines,
         });
         self.print(portal, content, NewsKind::Results, &about);
-    }
-
-    /// Writes down what each gap stands for today.
-    fn fill(
-        &mut self,
-        excerpts: Vec<(ExcerptId, Option<PlayerId>)>,
-        lines: &[(StorylineId, Vec<NewsFact>)],
-        scoop: &MatchScoop<'_>,
-    ) -> Vec<UsedExcerpt> {
-        let Self {
-            choices, random, ..
-        } = self;
-        let fill = |(id, player): (ExcerptId, Option<PlayerId>)| {
-            let one = choices.excerpts.get(&id)?;
-            let facts = match &one.rule.subject {
-                Subject::Any => &[],
-                Subject::Facts(facts) => facts.as_slice(),
-                Subject::Storyline(of) => {
-                    let mut lines = lines.iter();
-                    lines.find(|(id, _)| id == of)?.1.as_slice()
-                }
-            };
-            let own = one.gaps.iter().filter(|gap| !is_in_article(**gap));
-            let values = own.filter_map(|gap| {
-                let value = scoop.value(*gap, facts, player.as_ref())?;
-                Some((gap.as_str().to_owned(), value))
-            });
-            let about = player.clone().map(|player| {
-                let gap = Gap::PLAYER.as_str().to_owned();
-                (gap, Value::Player(player))
-            });
-            Some(UsedExcerpt {
-                values: values.chain(about).collect(),
-                pick: random.random(),
-                id,
-            })
-        };
-        excerpts.into_iter().filter_map(fill).collect()
     }
 
     /// Writes satire, if the world has any.
@@ -195,5 +155,18 @@ impl Desk {
         };
         self.choices.note(&article);
         self.articles.push(article);
+    }
+}
+
+/// The team that a storyline is about, which can be the one of its player.
+fn team_of(
+    storyline: &Storyline<NewsFact>,
+    player: Option<&PlayerId>,
+    (result, scoop): (&Won<'_>, &MatchScoop<'_>),
+) -> TeamId {
+    let party = player.and_then(|player| scoop.party_of(player));
+    match party.unwrap_or_else(|| storyline.party()) {
+        Party::Winner => result.winner.clone(),
+        Party::Loser => result.loser.clone(),
     }
 }

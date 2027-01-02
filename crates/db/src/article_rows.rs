@@ -6,13 +6,15 @@
 
 use std::collections::BTreeMap;
 
-use app::{AboutMatch, Article, ArticleContent, UsedExcerpt, UsedStoryline, Value};
+use app::{AboutMatch, Article, ArticleContent, UsedExcerpt, UsedQuote, UsedStoryline, Value};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 
 use crate::SaveError;
 use crate::rows::{bad, id};
-use crate::schema::{article_excerpts, article_storylines, article_values, articles};
+use crate::schema::{
+    article_excerpts, article_quotes, article_storylines, article_values, articles,
+};
 
 #[derive(Queryable, Selectable, Insertable)]
 #[diesel(table_name = articles, check_for_backend(Sqlite))]
@@ -133,15 +135,53 @@ impl UsedRow {
         }
     }
 
-    pub(crate) fn read(&self, values: &[ValueRow], of: &str) -> Result<UsedExcerpt, SaveError> {
+    /// `values` and `said` have those of the whole article.
+    pub(crate) fn read(
+        &self,
+        (values, said): (&[ValueRow], &[SaidRow]),
+        of: &str,
+    ) -> Result<UsedExcerpt, SaveError> {
+        let said = said.iter().find(|said| said.place == self.place);
         let own = values.iter().filter(|value| value.place == self.place);
         let values = own.map(|row| Ok((row.gap.clone(), row.read(of)?)));
         Ok(UsedExcerpt {
             id: id(&self.excerpt, "excerpt", of)?,
-            pick: u32::try_from(self.pick).map_err(|_| bad(&self.pick, "pick", of))?,
+            pick: pick(self.pick, of)?,
             values: values.collect::<Result<BTreeMap<_, _>, SaveError>>()?,
+            said: said.map(|said| said.read(of)).transpose()?,
         })
     }
+}
+
+#[derive(Queryable, Selectable, Insertable)]
+#[diesel(table_name = article_quotes, check_for_backend(Sqlite))]
+pub(crate) struct SaidRow {
+    article: i32,
+    place: i32,
+    quote: String,
+    pick: i64,
+}
+
+impl SaidRow {
+    pub(crate) fn new(article: i32, place: i32, said: &UsedQuote) -> Self {
+        Self {
+            article,
+            place,
+            quote: said.id.to_string(),
+            pick: said.pick.into(),
+        }
+    }
+
+    fn read(&self, of: &str) -> Result<UsedQuote, SaveError> {
+        Ok(UsedQuote {
+            id: id(&self.quote, "quote", of)?,
+            pick: pick(self.pick, of)?,
+        })
+    }
+}
+
+fn pick(number: i64, of: &str) -> Result<u32, SaveError> {
+    u32::try_from(number).map_err(|_| bad(&number, "pick", of))
 }
 
 #[derive(Queryable, Selectable, Insertable)]

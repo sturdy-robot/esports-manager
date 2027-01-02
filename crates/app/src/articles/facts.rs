@@ -140,13 +140,7 @@ pub(super) fn values(
     save: &mut impl NewsArchive,
     values: &BTreeMap<String, Value>,
 ) -> Result<BTreeMap<String, Filled>, BrokenSave> {
-    let mut pronouns = Pronouns::default();
-    for value in values.values() {
-        if let Value::Player(id) = value {
-            pronouns = save.player(id)?.pronouns;
-        }
-    }
-    let mut fill = |value: &Value| {
+    let mut fill = |gap: &str, value: &Value| {
         Ok(match value {
             Value::Team(id) => {
                 let ((summary, genders), _) = team(save, id)?;
@@ -160,7 +154,18 @@ pub(super) fn values(
                 };
                 Filled::Player(player, person.pronouns)
             }
-            Value::Role(role) => Filled::Role(role.clone(), pronouns),
+            Value::Role(role) => {
+                let of = if gap == Gap::SPEAKER_ROLE.as_str() {
+                    Gap::SPEAKER
+                } else {
+                    Gap::PLAYER
+                };
+                let pronouns = match values.get(of.as_str()) {
+                    Some(Value::Player(id)) => save.player(id)?.pronouns,
+                    _ => Pronouns::default(),
+                };
+                Filled::Role(role.clone(), pronouns)
+            }
             Value::Number(number) => Filled::Number(*number),
             Value::Place(place) => Filled::Place(*place),
             Value::Text(text) => Filled::Text(text.clone()),
@@ -168,7 +173,7 @@ pub(super) fn values(
     };
     let filled = values
         .iter()
-        .map(|(gap, value)| Ok((gap.clone(), fill(value)?)));
+        .map(|(gap, value)| Ok((gap.clone(), fill(gap, value)?)));
     filled.collect()
 }
 

@@ -129,6 +129,24 @@ pub(crate) fn play_in(teams: [&str; 3]) -> Tournament {
 
 /// The one that loses the first match can still win the title.
 pub(crate) fn second_chance(teams: [&str; 3]) -> Tournament {
+    chances(
+        teams,
+        Side::Winner(key("second")),
+        Side::Loser(key("second")),
+    )
+}
+
+/// The one that loses the first match can even lose the second one.
+pub(crate) fn third_chance(teams: [&str; 3]) -> Tournament {
+    chances(
+        teams,
+        Side::Loser(key("second")),
+        Side::Winner(key("second")),
+    )
+}
+
+/// Who comes from the second match to the third, and who doesn't.
+fn chances(teams: [&str; 3], goes_on: Side, is_out: Side) -> Tournament {
     let (won, lost) = (
         |text| Side::Winner(key(text)),
         |text| Side::Loser(key(text)),
@@ -136,9 +154,9 @@ pub(crate) fn second_chance(teams: [&str; 3]) -> Tournament {
     let matches = vec![
         ("first", "2027-03-13", seed(1), seed(2)),
         ("second", "2027-03-20", lost("first"), seed(3)),
-        ("third", "2027-03-27", won("first"), won("second")),
+        ("third", "2027-03-27", won("first"), goes_on),
     ];
-    let ranking = vec![won("third"), lost("third"), lost("second")];
+    let ranking = vec![won("third"), lost("third"), is_out];
     let stages = vec![stage(
         "Final",
         Entrants::Everyone,

@@ -23,6 +23,9 @@ const team = (name: string): TeamSummary => ({
 
 const CUP = { id: "tournament:cup", name: "Cup", full_name: null, logo: LOGO };
 
+const PAVIO = { id: "player:pavio", nickname: "Pavio" };
+const BRASA = { id: "player:brasa", nickname: "Brasa" };
+
 /** An even one is satire, which has no match. A higher number is newer. */
 function card(number: number, language: string): ArticleCard {
   const isSatire = number % 2 === 0;
@@ -84,15 +87,29 @@ export function answerArticle(
   return {
     card: card(number, language),
     body: [
-      [
-        { team: team("Capivaras") },
-        { text: " beat " },
-        { team: team("Boitatá") },
-        { text: " 2–1 in " },
-        { tournament: CUP },
-        { text: "." },
-      ],
-      [{ player: { id: "player:pavio", nickname: "Pavio" } }, { text: " finished 9/2/5." }],
+      {
+        words: [
+          { team: team("Capivaras") },
+          { text: " beat " },
+          { team: team("Boitatá") },
+          { text: " 2–1 in " },
+          { tournament: CUP },
+          { text: "." },
+        ],
+        quote: null,
+      },
+      { words: [{ player: PAVIO }, { text: " finished 9/2/5." }], quote: null },
+      {
+        words: [{ text: "After the match, " }, { player: BRASA }, { text: " spoke:" }],
+        quote: [
+          { player: PAVIO },
+          { text: " won it for " },
+          { team: team("Capivaras") },
+          { text: ". The " },
+          { tournament: CUP },
+          { text: " is ours." },
+        ],
+      },
     ],
     more: more.slice(0, 3),
   };

@@ -7,8 +7,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use domain::{
-    Gap, Match, Party, PlayerDay, PlayerId, PortalId, RegionId, RegionSide, Scoop, Score,
-    Situation, TeamForm, TeamId,
+    Description, Gap, Mark, Match, Party, PlayerDay, PlayerId, PortalId, RegionId, RegionSide,
+    Scoop, Score, Situation, TablePlace, TeamForm, TeamId,
 };
 use moba::{Figure, GameFact, GameRecord, Games, PlayerRecord, role_words};
 
@@ -28,6 +28,8 @@ pub(super) struct MatchScoop<'a> {
     /// Everyone who played. The best winner and the worst loser come first.
     players: Vec<PlayerId>,
     days: BTreeMap<PlayerId, PlayerDay>,
+    /// What people notice about everyone who played.
+    pub(super) natures: BTreeMap<PlayerId, Vec<Description>>,
     /// What everyone who played does in their team.
     roles: BTreeMap<PlayerId, Value>,
     /// What the table and the calendar say about both teams, by the gap's name.
@@ -60,17 +62,9 @@ impl<'a> MatchScoop<'a> {
         }
         let mut form = |team: &TeamId| {
             let places = stage.as_ref().map(|stage| stage.places(team));
-            let (before, now) = places.unwrap_or_default();
             let results = last_results(save, team, earlier)?;
-            Ok::<_, BrokenSave>((
-                TeamForm {
-                    won: run(&results, team, true),
-                    lost: run(&results, team, false),
-                    before,
-                    now,
-                },
-                results,
-            ))
+            let form = form_of(team, &results, places.unwrap_or_default());
+            Ok::<_, BrokenSave>((form, results))
         };
         let (winner, mut between) = form(won.winner)?;
         let (loser, _) = form(won.loser)?;
@@ -92,10 +86,12 @@ impl<'a> MatchScoop<'a> {
                 .map_or_default(|stage| stage.stakes(won.winner)),
         };
         let roles = [roles(save, won.winner)?, roles(save, won.loser)?];
+        let natures = natures(save, &players)?;
         let mut region = |team: &TeamId| Ok::<_, BrokenSave>(save.team(team)?.0.region);
         Ok(Self {
             situation,
             games,
+            natures,
             players,
             days,
             roles: roles.into_iter().flatten().collect(),
@@ -118,6 +114,11 @@ impl<'a> MatchScoop<'a> {
         } else {
             Party::Loser
         })
+    }
+
+    /// How someone played.
+    pub(super) fn mark_of(&self, player: &PlayerId) -> Option<Mark> {
+        Some(self.days.get(player)?.mark)
     }
 
     /// How long the run of a fact is, if it is about one that can go on.
@@ -221,6 +222,18 @@ impl Scoop<NewsFact> for MatchScoop<'_> {
     }
 }
 
+/// What people notice about each of these.
+fn natures(
+    save: &mut dyn Save,
+    players: &[PlayerId],
+) -> Result<BTreeMap<PlayerId, Vec<Description>>, BrokenSave> {
+    let natures = players.iter().map(|player| {
+        let personality = save.personality(player)?;
+        Ok((player.clone(), personality.descriptions()))
+    });
+    natures.collect()
+}
+
 /// The role of each player of a team, or its name if no text has words for it.
 fn roles(save: &mut dyn Save, team: &TeamId) -> Result<Vec<(PlayerId, Value)>, BrokenSave> {
     let GenreContent::Moba(squad) = save.players_of(team)?;
@@ -233,6 +246,20 @@ fn roles(save: &mut dyn Save, team: &TeamId) -> Result<Vec<(PlayerId, Value)>, B
         Some((id.clone(), value))
     };
     Ok(squad.players.iter().filter_map(role).collect())
+}
+
+/// How a team was doing before the match, and its places before and after it.
+fn form_of(
+    team: &TeamId,
+    results: &[(Match, Score)],
+    (before, now): (Option<TablePlace>, Option<TablePlace>),
+) -> TeamForm {
+    TeamForm {
+        won: run(results, team, true),
+        lost: run(results, team, false),
+        before,
+        now,
+    }
 }
 
 /// How many matches in a row a team has won, or lost. The newest comes first.

@@ -6,10 +6,12 @@
 
 mod choice;
 mod compose;
+mod draft;
 mod excerpt;
 mod fact;
 mod listed;
 mod player_fact;
+mod quote;
 mod story;
 mod storyline;
 mod template;
@@ -17,13 +19,15 @@ mod template;
 use std::collections::BTreeSet;
 
 pub use choice::{Candidate, Tone, has_satire, satire, scene_for};
-pub use compose::{Available, Draft, Scoop, compose, who};
+pub use compose::{Scoop, compose, who};
+pub use draft::{Available, Draft, Passage, Words};
 pub use excerpt::{
     Excerpt, ExcerptId, ExcerptKind, Place, RegionSide, Rule, Subject, shared_language,
 };
 pub use fact::{AfterLoss, AfterWin, Situation, Stakes, TablePlace, TeamFact, TeamForm};
 pub use listed::{BadFact, Fact, Form, Listed, Party, Theme, is_same_kind};
 pub use player_fact::{PlayerDay, PlayerFact};
+pub use quote::{AvailableQuote, Quote, QuoteId, QuoteKind, QuoteRule, Said, Speakers, Voice};
 pub use story::{Headline, Paragraph, Story, StoryText};
 pub use storyline::{
     BadStoryline, Fit, Size, Storyline, StorylineId, StorylineKind, Told, check_together,
