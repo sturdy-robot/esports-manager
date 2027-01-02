@@ -5,6 +5,7 @@
 import { useLocalization } from "@fluent/react";
 import type { MatchToday } from "../../bindings";
 import { LineUp } from "../../components/LineUp";
+import { matchRoundText } from "../../components/league/roundText";
 import { MoveNotice } from "../../components/MoveNotice";
 import { OwnLineUp } from "../../components/OwnLineUp";
 import { TeamForm } from "../../components/TeamForm";
@@ -30,7 +31,10 @@ export function BeforeMatch({ today: { game, rivals }, onPlay, ...theme }: Befor
       match={game}
       canLeave
       title={l10n.getString("match-today-at", { hour: game.hour })}
-      detail={l10n.getString("match-best-of", { games: game.best_of })}
+      detail={l10n.getString("match-round-of", {
+        round: matchRoundText(l10n, game.round),
+        part: l10n.getString("match-best-of", { games: game.best_of }),
+      })}
       about={(side) => <TeamForm side={side} />}
       footer={
         <>

@@ -616,6 +616,8 @@ bracket-round =
         [last_place] Última vaga
        *[number] { $number }ª rodada
     }
+# Separa duas partidas com o mesmo nome, como "Semifinal A"
+bracket-one-of = { $match }{"\u00A0"}{ $letter }
 bracket-winner =
     { $round ->
         [final] Quem vencer a final

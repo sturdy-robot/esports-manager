@@ -88,7 +88,7 @@ function MatchRow({ match, page }: MatchRowProps) {
       )}
       <Team team={page.teams[second]} isWinner={Boolean(score && score[1] > score[0])} />
       {is_deciding && (
-        <span className="col-span-3 text-center text-label text-muted">
+        <span className="col-span-3 pb-1.5 text-center text-label text-muted">
           {l10n.getString("match-deciding")}
         </span>
       )}

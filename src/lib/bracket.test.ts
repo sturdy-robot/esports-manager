@@ -4,10 +4,10 @@
 
 import { describe, expect, it } from "vitest";
 import { playoffs } from "../test/bracket";
-import { draw, lastDay, matchesOn, widthOf } from "./bracket";
+import { draw, lastDay, letterOf, matchesOn } from "./bracket";
 
 const matches = playoffs({ today: "2027-02-21", isPlayed: false });
-const drawing = draw(matches);
+const drawing = draw(matches, 90) ?? expect.fail();
 const spot = (index: number) => drawing.spots[index] ?? expect.fail();
 
 describe("a drawn bracket", () => {
@@ -34,7 +34,7 @@ describe("a drawn bracket", () => {
   it("names both parts, and only when there are two", () => {
     expect(drawing.parts.map(({ part }) => part)).toEqual(["upper", "lower"]);
     const upper = matches.filter(({ part }) => part === "upper");
-    expect(draw(upper).parts).toEqual([]);
+    expect(draw(upper, 90)?.parts).toEqual([]);
   });
 
   it("has a line for each winner that plays on", () => {
@@ -44,8 +44,23 @@ describe("a drawn bracket", () => {
   });
 });
 
-it("needs room for its columns", () => {
-  expect(widthOf(matches.slice(0, 2))).toBe(10.75);
+it("gets narrower in a smaller window, until it doesn't fit", () => {
+  expect(draw(matches, 64)).toMatchObject({ width: 64, column: 65.25 / 6 - 1.25 });
+  expect(draw(matches, 61.75)?.column).toBe(9.25);
+  expect(draw(matches, 61.7)).toBeUndefined();
+  expect(draw(matches.slice(0, 2), 9.25)?.column).toBe(9.25);
+});
+
+it("has a letter for each match with the same name", () => {
+  const letters = matches.map((_, index) => letterOf(matches, index));
+  expect(letters.slice(0, 4)).toEqual(["A", "B", "A", "B"]);
+  expect(letters.slice(4)).toEqual([...Array(6)].map(() => undefined));
+  const first = matches[0] ?? expect.fail();
+  const many = [...Array(32)].map(() => ({ ...first }));
+  const all = many.map((_, index) => letterOf(many, index));
+  expect([all[25], all[26], all[31]]).toEqual(["Z", "AA", "AF"]);
+  expect(new Set(all).size).toBe(32);
+  expect(letterOf(matches, 99)).toBeUndefined();
 });
 
 it("gives the matches of a day whose teams are known", () => {

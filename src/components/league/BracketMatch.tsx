@@ -7,7 +7,7 @@ import type { BracketMatchView, BracketSide, TournamentPage } from "../../bindin
 import { gameDay } from "../../lib/dates";
 import { Crest } from "../ui/Crest";
 import { MARKED } from "../ui/marked";
-import { roundText, sourceText } from "./roundText";
+import { nameText, sourceText } from "./roundText";
 
 interface BracketMatchProps {
   readonly match: BracketMatchView;
@@ -17,11 +17,14 @@ interface BracketMatchProps {
 }
 
 /** What a match is called, and when it is. */
-export function MatchName({ match: { round, day }, page }: Omit<BracketMatchProps, "matches">) {
+export function MatchName({ match, page, matches }: BracketMatchProps) {
   const { l10n } = useLocalization();
+  const { day } = match;
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-      <p className="min-w-0 break-words font-semibold text-label">{roundText(l10n, round)}</p>
+      <p className="min-w-0 break-words font-semibold text-label">
+        {nameText(l10n, matches, match)}
+      </p>
       <p className="text-label text-muted">
         {day === page.today
           ? l10n.getString("bracket-today")

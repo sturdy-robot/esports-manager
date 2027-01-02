@@ -4,6 +4,7 @@
 
 import type { ReactLocalization } from "@fluent/react";
 import type { BracketMatchView, BracketSource, MatchRound, RoundName } from "../../bindings";
+import { letterOf } from "../../lib/bracket";
 import { ordinal } from "../../lib/ordinal";
 
 const nth = (l10n: ReactLocalization, place: number) =>
@@ -22,6 +23,25 @@ function roundVars(l10n: ReactLocalization, round: RoundName) {
 /** What people call a match of a bracket, such as "Upper final". */
 export function roundText(l10n: ReactLocalization, round: RoundName): string {
   return l10n.getString("bracket-round", roundVars(l10n, round));
+}
+
+/** What people call this match of a bracket. Two semifinals are A and B. */
+export function nameText(
+  l10n: ReactLocalization,
+  matches: readonly BracketMatchView[],
+  match: BracketMatchView,
+): string {
+  return withLetter(l10n, roundText(l10n, match.round), matches, matches.indexOf(match));
+}
+
+function withLetter(
+  l10n: ReactLocalization,
+  text: string,
+  matches: readonly BracketMatchView[],
+  index: number,
+): string {
+  const letter = letterOf(matches, index);
+  return letter ? l10n.getString("bracket-one-of", { match: text, letter }) : text;
 }
 
 /** What people call a match of any stage. */
@@ -60,9 +80,11 @@ export function sourceText(
         return "";
       }
       const vars = roundVars(l10n, round);
-      return source.kind === "winner"
-        ? l10n.getString("bracket-winner", vars)
-        : l10n.getString("bracket-loser", vars);
+      const text =
+        source.kind === "winner"
+          ? l10n.getString("bracket-winner", vars)
+          : l10n.getString("bracket-loser", vars);
+      return withLetter(l10n, text, matches, source.of);
     }
   }
 }

@@ -106,10 +106,42 @@ test("a playoff match has its name, and its result says what comes next", async 
   await expect(card(page, "Next match")).toContainText(/Semifinal.*Playoffs/);
   await expect(page.getByRole("banner")).toContainText(/Playoffs.*Lagoon League/);
   await button(page, "Play match").click();
+  await expect(page.getByRole("banner")).toContainText(/Semifinal.*Best of .5/);
   await button(page, "Play").click();
   await expect(title(page, /You lost/)).toBeVisible();
   await expect(card(page, "What changed")).toContainText(/Lower round .2.* is next.*21 February/);
   await expect(card(page, /^Playoffs/).getByRole("listitem")).toHaveCount(3);
+});
+
+// spec: COMP-015
+test("a tie needs one more game on the same day", async ({ page }) => {
+  await page.goto("/?day=tie#/home");
+  await button(page, "Play match").click();
+  await expect(page.getByRole("banner")).toContainText(/Match day .6.*Best of .1/);
+  await button(page, "Play").click();
+
+  // The first result stays until the user has seen it.
+  await expect(title(page, /You won!/)).toBeFocused();
+  await expect(card(page, "What changed")).toContainText(
+    /One more game today.*level with .Capivara Esports/,
+  );
+  await expectGood(page);
+  await button(page, "Back to Home").click();
+
+  await expect(card(page, "Next match")).toContainText(/Deciding game.*Capivara Esports/);
+  await button(page, "Play match").click();
+  await expect(title(page, /Jacaré Esports.*against.*Capivara Esports/)).toBeFocused();
+  await expect(page.getByRole("banner")).toContainText("Deciding game");
+  await button(page, "Play").click();
+
+  await expect(title(page, /You won!/)).toBeFocused();
+  await expect(card(page, "What changed")).not.toContainText("One more game");
+  const deciding = card(page, /^Match day/)
+    .getByRole("listitem")
+    .last();
+  await expect(deciding).toHaveText(/Jacaré Esports.*1.*0.*Capivara Esports.*Deciding game/);
+  await button(page, "Back to Home").click();
+  await expect(button(page, "Continue")).toBeVisible();
 });
 
 // spec: COMP-018

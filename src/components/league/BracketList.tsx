@@ -66,7 +66,7 @@ function Matches({ shown, matches, page }: MatchesProps) {
     <ol className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] gap-4">
       {entries.map(([index, match]) => (
         <li key={index} className="flex min-w-0 flex-col gap-0.5">
-          <MatchName match={match} page={page} />
+          <MatchName match={match} page={page} matches={matches} />
           <MatchTeams match={match} page={page} matches={matches} />
         </li>
       ))}

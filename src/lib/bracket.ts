@@ -2,10 +2,12 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import type { BracketMatchView, MatchView, PartName } from "../bindings";
+import type { BracketMatchView, MatchView, PartName, RoundName } from "../bindings";
 
 /** Everything here is in rem, so it grows with the user's text. */
 const COLUMN = 10.75;
+/** Narrower than this, most names of teams need two lines. */
+const NARROWEST = 9.25;
 const GAP = 1.25;
 const ROW = 8;
 /** The name of a match, over its teams. */
@@ -24,6 +26,8 @@ interface Spot {
 
 export interface Drawing {
   readonly width: number;
+  /** How wide each match is. */
+  readonly column: number;
   readonly height: number;
   readonly spots: readonly Spot[];
   /** Where each part with a title begins. */
@@ -43,9 +47,14 @@ const mean = (numbers: readonly number[]) =>
 
 /**
  * Draws a bracket from the start to the end. Each match is halfway between those
- * that its teams come from.
+ * that its teams come from. Gives nothing when there isn't the room for it.
  */
-export function draw(matches: readonly BracketMatchView[]): Drawing {
+export function draw(matches: readonly BracketMatchView[], room: number): Drawing | undefined {
+  const columns = Math.max(...matches.map((match) => match.column));
+  const column = Math.min(COLUMN, (room + GAP) / columns - GAP);
+  if (column < NARROWEST) {
+    return;
+  }
   const tops = new Map<number, number>();
   const parts: { part: PartName; top: number }[] = [];
   const hasTitles = matches.some(({ part }) => part === "lower");
@@ -79,7 +88,7 @@ export function draw(matches: readonly BracketMatchView[]): Drawing {
 
   const spots = matches.map((match, index) => ({
     match,
-    start: (match.column - 1) * (COLUMN + GAP),
+    start: (match.column - 1) * (column + GAP),
     top: tops.get(index) ?? mean(feeders(match).map((of) => tops.get(of) ?? 0)),
   }));
   const lines = spots.flatMap(({ match, start, top }) =>
@@ -87,18 +96,31 @@ export function draw(matches: readonly BracketMatchView[]): Drawing {
       const from = spots[of];
       return from
         ? [
-            `M${from.start + COLUMN} ${from.top + MIDDLE}H${start - GAP / 2}V${top + MIDDLE}H${start}`,
+            `M${from.start + column} ${from.top + MIDDLE}H${start - GAP / 2}V${top + MIDDLE}H${start}`,
           ]
         : [];
     }),
   );
-  return { width: widthOf(matches), height: bottom, spots, parts, lines };
+  const width = columns * (column + GAP) - GAP;
+  return { width, column, height: bottom, spots, parts, lines };
 }
 
-/** How many rem a bracket needs to be drawn. */
-export function widthOf(matches: readonly BracketMatchView[]): number {
-  const columns = Math.max(...matches.map(({ column }) => column));
-  return columns * (COLUMN + GAP) - GAP;
+const isSame = (one: RoundName, other: RoundName) =>
+  one.kind === other.kind &&
+  ("number" in one ? one.number : 0) === ("number" in other ? other.number : 0);
+
+/** Tells apart the matches with the same name, such as A and B for two semifinals. */
+export function letterOf(matches: readonly BracketMatchView[], index: number): string | undefined {
+  const wanted = matches[index];
+  const same = matches.filter(
+    ({ round }) => wanted && round.kind !== "places" && isSame(round, wanted.round),
+  );
+  const place = wanted ? same.indexOf(wanted) : -1;
+  if (same.length < 2 || place < 0) {
+    return;
+  }
+  const letter = String.fromCharCode(65 + (place % 26));
+  return place < 26 ? letter : `A${letter}`;
 }
 
 /** The matches of a bracket on one day whose teams are known, as a match day has them. */
