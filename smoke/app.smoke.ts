@@ -165,6 +165,19 @@ async function checkTournaments(app: WebdriverIO.Browser, team: string): Promise
     throw new Error(`the league has ${teams} teams and ${days} match days`);
   }
   console.log(`the league has ${teams} teams and ${days} match days`);
+  await checkBracket(app);
+}
+
+/** spec: COMP-017. The names of its matches come from the shape in the world. */
+async function checkBracket(app: WebdriverIO.Browser): Promise<void> {
+  await app.$("[role=tablist]").$("button*=Playoffs").click();
+  await app.$("h2=How it works").waitForDisplayed();
+  const matches = await app.$$("[role=tabpanel] ol > li").length;
+  const final = await app.$("//*[@role='tabpanel']//p[contains(., 'final')]").isExisting();
+  if (matches < 2 || !final) {
+    throw new Error(`the playoffs have ${matches} matches, with a final: ${final}`);
+  }
+  console.log(`the playoffs have ${matches} matches`);
 }
 
 /** The day on Home, which is its title. */
