@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+use std::collections::BTreeMap;
+
 use domain::{Team, TeamId};
 use serde::Serialize;
 use specta::Type;
@@ -53,6 +55,26 @@ impl TeamSummary {
             name: team.name.to_string(),
             logo: logo.map(|Svg(text)| text.clone()),
         }
+    }
+}
+
+/// The teams that a page names. It reads each one once.
+#[derive(Debug, Default)]
+pub(crate) struct KnownTeams(BTreeMap<TeamId, TeamSummary>);
+
+impl KnownTeams {
+    pub(crate) fn summary(
+        &mut self,
+        save: &mut impl Save,
+        id: &TeamId,
+    ) -> Result<TeamSummary, BrokenSave> {
+        if let Some(known) = self.0.get(id) {
+            return Ok(known.clone());
+        }
+        let (team, logo) = save.team(id)?;
+        let summary = TeamSummary::new(id, &team, logo.as_ref());
+        self.0.insert(id.clone(), summary.clone());
+        Ok(summary)
     }
 }
 

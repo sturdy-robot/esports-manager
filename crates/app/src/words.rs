@@ -90,6 +90,57 @@ word! {
 }
 
 word! {
+    /// How a player did in a match, compared with what their role expects. The
+    /// worst comes first.
+    Mark {
+        /// Everything went wrong.
+        Terrible,
+        /// Less than expected.
+        Bad,
+        /// As expected.
+        Good,
+        /// More than expected.
+        Awesome,
+        /// One of the best of the day.
+        Excellent,
+        /// It hardly ever happens.
+        Perfect,
+    }
+}
+
+word! {
+    /// How well a player has played lately, from the worst.
+    PlayerForm {
+        /// Nearly everything goes wrong.
+        Cold,
+        /// Less than expected.
+        Poor,
+        /// As expected.
+        Steady,
+        /// More than expected.
+        Good,
+        /// Nearly everything goes right.
+        Hot,
+    }
+}
+
+word! {
+    /// How well a player speaks a language, from a few words.
+    LanguageLevel {
+        /// A few words.
+        VeryBasic,
+        /// Enough for short calls.
+        Basic,
+        /// Enough for most conversations.
+        Good,
+        /// Everything, with little effort.
+        Fluent,
+        /// Their first language.
+        Native,
+    }
+}
+
+word! {
     /// How much a player trusts the user, from the least to the most.
     TrustStep {
         /// Not at all.

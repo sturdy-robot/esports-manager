@@ -13,7 +13,7 @@ mod tamper;
 
 use std::path::Path;
 
-use app::{Careers, GameRecords, MatchId, Now, PlayedMatch, Save, Step, Timeline};
+use app::{Careers, GameRecords, GenreContent, MatchId, Now, PlayedMatch, Save, Step, Timeline};
 use db::Saves;
 use domain::{BestOf, Key, Mark, Score};
 use moba::{Attempt, BadCall, GameRecord, Lead, PlayerRecord, TeamRecord};
@@ -162,6 +162,44 @@ fn a_season_has_the_games_of_each_match() {
     assert_eq!(read("tournament:league", 1), expected);
     assert_eq!(read("tournament:league", 2), []);
     assert_eq!(read("tournament:event", 1), []);
+}
+
+#[test]
+fn a_player_has_every_match_they_took_part_in() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = career(home.path());
+    let of = |id: &str| {
+        let all = saves.ask(|save| save.matches_of(&id.parse().unwrap()));
+        let all = all.unwrap().unwrap().into_iter();
+        all.map(|(id, game, score)| (id.number, game.date.to_string(), score.games()))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(of("player:a"), []);
+    let second = MatchId {
+        number: 2,
+        ..first_match()
+    };
+    keep_at(&saves, second, &games());
+    // Only the later match had a game with this player.
+    keep(&saves, &games()[..1]);
+    let days = saves.ask(|save| save.last_results(&"team:us".parse().unwrap(), 9));
+    let day = days.unwrap().unwrap()[0].0.date.to_string();
+    assert_eq!(of("player:a"), [(2, day, (2, 1))]);
+}
+
+#[test]
+fn one_player_is_the_same_as_in_their_team() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = career(home.path());
+    let GenreContent::Moba(world) = world().genre;
+    for (id, player) in &world.players {
+        let read = saves.ask(|save| save.find_player(id)).unwrap().unwrap();
+        let GenreContent::Moba(content) = read.unwrap();
+        assert_eq!(content.roles, world.roles);
+        assert_eq!(content.players, [(id.clone(), player.clone())].into());
+    }
+    let nobody = saves.ask(|save| save.find_player(&"player:nobody".parse().unwrap()));
+    assert_eq!(nobody, Ok(Some(None)));
 }
 
 #[test]

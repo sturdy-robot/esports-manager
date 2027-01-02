@@ -142,6 +142,24 @@ impl Save for OneTeam {
         Ok(GenreContent::Moba(self.content.clone()))
     }
 
+    fn find_player(&mut self, id: &PlayerId) -> Result<Option<GenreContent>, BrokenSave> {
+        let known = self.content.players.contains_key(id);
+        Ok(known.then(|| GenreContent::Moba(self.content.clone())))
+    }
+
+    fn matches_of(&mut self, id: &PlayerId) -> Result<Vec<(MatchId, Match, Score)>, BrokenSave> {
+        let took_part = |GameRecords::Moba(games): &GameRecords| {
+            let teams = games.iter().flat_map(|game| [&game.teams.0, &game.teams.1]);
+            let mut players = teams.flat_map(|team| &team.players);
+            players.any(|one| one.player == *id)
+        };
+        // The newest games are last, and the newest result is first.
+        let played = self.games.iter().rev().zip(&self.results);
+        let own = played.filter(|((_, games), _)| took_part(games));
+        let all = own.map(|((of, _), (game, score))| (of.clone(), game.clone(), *score));
+        Ok(all.collect())
+    }
+
     fn pictures_of(&mut self, team: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave> {
         let is_ours = *team == self.now.team;
         let pictures = if is_ours {
@@ -250,6 +268,14 @@ impl Save for Broken {
     }
 
     fn players_of(&mut self, _: &TeamId) -> Result<GenreContent, BrokenSave> {
+        Err(broken())
+    }
+
+    fn find_player(&mut self, _: &PlayerId) -> Result<Option<GenreContent>, BrokenSave> {
+        Err(broken())
+    }
+
+    fn matches_of(&mut self, _: &PlayerId) -> Result<Vec<(MatchId, Match, Score)>, BrokenSave> {
         Err(broken())
     }
 

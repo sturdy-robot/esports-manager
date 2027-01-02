@@ -24,7 +24,9 @@ use crate::schema::{
     background_effects, backgrounds, career, coach, coach_picture, moba_players, moba_roles,
     player_languages, player_pictures, players, stamp, teams,
 };
-use crate::{SaveError, SaveFile, Stamp, feelings, games, news, talks, taunts, tournament_read};
+use crate::{
+    SaveError, SaveFile, Stamp, feelings, games, news, player_read, talks, taunts, tournament_read,
+};
 
 impl Save for SaveFile {
     fn now(&mut self) -> Result<Now, BrokenSave> {
@@ -49,6 +51,20 @@ impl Save for SaveFile {
             roles: roles(&mut self.connection)?,
             players: players_of(&mut self.connection, team)?,
         }))
+    }
+
+    fn find_player(&mut self, id: &PlayerId) -> Result<Option<GenreContent>, BrokenSave> {
+        let Some(player) = player_read::player(&mut self.connection, id)? else {
+            return Ok(None);
+        };
+        Ok(Some(GenreContent::Moba(moba::Content {
+            roles: roles(&mut self.connection)?,
+            players: [(id.clone(), player)].into(),
+        })))
+    }
+
+    fn matches_of(&mut self, id: &PlayerId) -> Result<Vec<(MatchId, Match, Score)>, BrokenSave> {
+        Ok(player_read::matches_of(&mut self.connection, id)?)
     }
 
     fn pictures_of(&mut self, team: &TeamId) -> Result<BTreeMap<PlayerId, Image>, BrokenSave> {
@@ -220,17 +236,25 @@ fn players_of(
     rows.iter()
         .map(|(row, moba)| {
             let spoken = languages.remove(&row.id).unwrap_or_default();
-            let (id, person, team) = row.read(spoken)?;
-            let (role, skills) = moba.read()?;
-            let player = Player {
-                person,
-                team,
-                role,
-                skills,
-            };
-            Ok((id, player))
+            player_of(row, moba, spoken)
         })
         .collect()
+}
+
+pub(crate) fn player_of(
+    row: &PlayerRow,
+    moba: &MobaPlayerRow,
+    spoken: BTreeMap<Language, LanguageLevel>,
+) -> Result<(PlayerId, Player), SaveError> {
+    let (id, person, team) = row.read(spoken)?;
+    let (role, skills) = moba.read()?;
+    let player = Player {
+        person,
+        team,
+        role,
+        skills,
+    };
+    Ok((id, player))
 }
 
 fn pictures_of(

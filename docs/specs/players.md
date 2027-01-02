@@ -91,7 +91,7 @@ What a player is good at, who they are, how they feel today, and how that change
 - After each match, each player who took part gets one of six marks: terrible, bad, good, awesome, excellent or perfect.
 - The mark compares what the player did with what their role is expected to do. A player can do well in a lost match.
 - "Perfect" is rare. The limits between marks are package data, tuned with the measuring tool.
-- Form follows the marks of recent matches.
+- Form follows the average mark of the last five matches. Terrible is cold, bad is poor, good is steady, awesome is good, and excellent or perfect is hot. Before their first match, a player has no form.
 
 ### Champions and roles
 
@@ -125,6 +125,9 @@ What a player is good at, who they are, how they feel today, and how that change
 - A player's number always has the same place in its range, so looking again reveals nothing. Ranges stay between 1 and 99.
 - **A team's OVR** is the average of its starters, rounded. For another team it is a range too.
 - Potential is always an estimate, even for the user's own players.
+- Morale, trust and talks are only on the pages of the user's own players. The matches and the form of every player are public.
+- **The player's page says how much each skill counts** in their role: a lot, some, a little or not at all. It compares the skill's weight with the highest weight of that role, in thirds.
+- The best skills on the page follow the numbers that the user sees, so their order says nothing more about a range.
 
 ### Careers
 

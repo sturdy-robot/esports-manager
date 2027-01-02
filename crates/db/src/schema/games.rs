@@ -35,3 +35,6 @@ diesel::table! {
         mark -> Text,
     }
 }
+
+diesel::joinable!(moba_game_players -> moba_games (game));
+diesel::allow_tables_to_appear_in_same_query!(moba_games, moba_game_players);
