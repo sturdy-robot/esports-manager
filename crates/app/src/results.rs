@@ -104,6 +104,10 @@ pub(crate) struct DayOfMatches {
     pub(crate) new: Vec<DueMatch>,
 }
 
+/// No tie needs more deciding games than this. A damaged save could ask for them
+/// forever.
+const MOST_ROUNDS: u8 = 100;
+
 /// Plays every match of a day that isn't over yet, and the deciding games that
 /// follow. A deciding game of `team` waits for the user.
 pub(crate) fn play_day(
@@ -115,7 +119,10 @@ pub(crate) fn play_day(
     let mut all = DayOfMatches::default();
     let mut calendar = Calendar::open(save)?;
     let mut due = save.due_on(day)?;
-    while !due.is_empty() {
+    for _ in 0..MOST_ROUNDS {
+        if due.is_empty() {
+            return Ok(all);
+        }
         let results = play_all(save, due, feelings)?;
         let new = calendar.after(save, &results)?;
         all.results.extend(results);
@@ -124,7 +131,9 @@ pub(crate) fn play_day(
         due = new.iter().filter(is_next).cloned().collect();
         all.new.extend(new);
     }
-    Ok(all)
+    Err(BrokenSave {
+        detail: format!("the matches of {day} never end"),
+    })
 }
 
 /// Plays these matches.
