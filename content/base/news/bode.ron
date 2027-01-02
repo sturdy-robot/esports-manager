@@ -656,8 +656,8 @@
             part: TauntTitle,
             when: [JustWonTitle, AboutTeam],
             text: {
-                "en": "With the title won by {$speaker_team}, {$speaker} takes a shot at {$target_team}",
-                "pt-BR": "Com a conquista de {$speaker_team}, {$speaker} cutuca {$target_team}",
+                "en": "With the title won, {$speaker} takes a shot at {$target_team}",
+                "pt-BR": "Com o título garantido, {$speaker} cutuca {$target_team}",
             },
         ),
         "excerpt:bode_taunt_after_summary_player_1": (
