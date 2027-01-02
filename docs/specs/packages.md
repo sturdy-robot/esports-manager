@@ -76,7 +76,7 @@ How the files of a world are laid out, and what the game says when one of them i
 
 ## Moddable data
 
-This version reads regions, teams, players, roles, backgrounds, tournaments, portals, scenes, storylines, excerpts and stories. Points, teams from other tournaments and next season's teams come with the events that need them. Champions, mastery tiers and translations come next, each with the screen that uses it.
+This version reads regions, teams, players, roles, backgrounds, tournaments, portals, scenes, storylines, excerpts and stories. Points, teams from other tournaments and next season's teams come with the events that need them. [Champions](#champions), the [map](#map), [patches](#patches), [strategies](#strategies) and translations come next, each with what uses it.
 
 - **Region:** its name. New Game groups the teams by region.
 - **Team:** name, a tag of two to four capital letters or digits, its region, a main colour such as `"#e5203a"`, and a logo if it has one. News scenes use the colour, and a team without one gets grey. `gender` says how texts refer to the name in each language that needs it. See [below](#words-that-follow-a-name). A square logo looks best. It must read well at 24 pixels, on dark and on light.
@@ -132,7 +132,145 @@ tournaments: {
 
 - Splits, stages and matches are in the order of the file, and a stage can only take teams from an earlier one.
 - A source in another tournament names it: `Places(tournament: "tournament:cbloko", split: "cup", from: 1, to: 1)`. Without `stage`, it means the final places of the split.
+- A tournament can have its own [draft rules](draft.md#format): `draft: (bans: 5, fearless: true, first_selection: true)`. Without them, the rules are those of 2026.
 - Promotion is a list for the next season: `next_season: [Places(split: "split_2", from: 1, to: 7), Places(tournament: "tournament:desafinante", split: "split_2", from: 1, to: 1)]`.
+
+### Champions
+
+The [draft spec](draft.md#champions) says what a champion is. Every champion has a class, which says what its champions are good at, from 1 to 5.
+
+```ron
+classes: {
+  "class:tank": (
+    name: {"en": "Tank", "pt-BR": "Tanque"},
+    icon: Shield,
+    strengths: (damage: 1, toughness: 5, engage: 5, poke: 1, peel: 4, mobility: 2, waveclear: 2),
+    beats: ["class:assassin"],
+  ),
+}
+```
+
+```ron
+champions: {
+  "champion:pedregulho": (
+    name: {"en": "Boulder", "pt-BR": "Pedregulho"},
+    picture: "champions/pedregulho.webp",
+    class: "class:tank",
+    roles: ["role:top", "role:support"],
+    ovr: 82,
+    early: 2, mid: 4, late: 3,
+    // Only what differs from its class.
+    strengths: (mobility: 4),
+  ),
+}
+```
+
+- `beats` lists the classes that this one is good against.
+- `early`, `mid` and `late` go from 1 to 5.
+- `strengths` has only what differs from the class.
+- A package doesn't write a champion's tier, because it comes from the OVR. It doesn't write matchups either, because they come from the strengths and the classes.
+
+A player's file says which champions the player already knows, in [tiers](players.md#champions-and-roles). Everything else is Novice.
+
+```ron
+champions: {
+  "champion:pedregulho": Signature,
+  "champion:lamparina": Expert,
+},
+```
+
+The boost of each tier in percent, the experience it needs, and the lowest OVR of each champion tier are data too. Everything below C is D.
+
+```ron
+mastery: (
+  // The boost in percent, and the experience each tier needs.
+  tiers: [(Novice, 0, 0), (Practiced, 4, 100), (Proficient, 9, 300), (Expert, 15, 700), (Master, 22, 1500), (Signature, 30, 3100)],
+),
+champion_tiers: (s: 88, a: 84, b: 80, c: 75),
+```
+
+### Map
+
+A world has one base map, the one on the day a career starts. [Patches](#patches) change it from then on. A mod for an older season replaces it.
+
+```ron
+map: (
+  lanes: 3,
+  towers_per_lane: 3,
+  waves: (first: "0:30", every: "0:30"),
+  jungle: (first: "0:55", again_after: "2:15", gold: 100),
+  objectives: {
+    "objective:dragon": (
+      name: {"en": "Dragon", "pt-BR": "Dragão"},
+      place: BottomRiver,
+      first: "5:00", again_after: "5:00",
+      gives: [Gold(25), Strength(percent: 2)],
+      // After the fourth one of a team.
+      at: {4: [Strength(percent: 8)]},
+    ),
+    "objective:baron": (
+      name: {"en": "Baron", "pt-BR": "Barão"},
+      place: TopRiver,
+      first: "20:00", again_after: "6:00",
+      gives: [Gold(300), Siege(for: "3:00")],
+    ),
+  },
+  sides: (stronger: Blue, equal_teams_win: 52),
+),
+```
+
+- `first` and `again_after` are times in a game. An objective can also have `until: "19:30"`, for one that leaves before another arrives in the same place.
+- `gives` is what a team gets each time. Gold and experience are for each of its players. `at` adds something once a team has taken that many.
+- What something gives comes from a fixed list: gold, experience, strength, or help with taking towers. A package can combine them. A new kind needs new code.
+- `sides` has the side with the advantage, and how many games out of 100 it wins between equal teams.
+- A map without `"objective:baron"` is a game without Baron. No rule of the game depends on a certain objective.
+
+### Patches
+
+The [patch spec](patches.md#patches-from-a-package) has the rules. A patch has a date, and only what changes.
+
+```ron
+patches: {
+  "patch:27_9": (
+    name: "27.9",
+    date: "2027-05-05",
+    map: (
+      objectives: {
+        "objective:beetles": Add(
+          name: {"en": "Beetles", "pt-BR": "Besouros"},
+          place: TopRiver,
+          first: "6:00", until: "14:00",
+          gives: [Siege(for: "1:00")],
+        ),
+        "objective:dragon": Change(first: "5:30"),
+        "objective:baron": Remove,
+      },
+      sides: (equal_teams_win: 53),
+    ),
+    champions: {"champion:pedregulho": -3},
+  ),
+},
+```
+
+- `Add` has everything that an objective of the base map has. `Change` has only what is different, and `Remove` takes the objective out.
+- A champion's number is added to its OVR.
+
+### Strategies
+
+```ron
+strategies: {
+  "strategy:early_lanes": (
+    name: {"en": "Win the early lanes", "pt-BR": "Ganhar as rotas cedo"},
+    // From -2 to 2, compared with a team without a plan.
+    choices: (fights: 1, objectives: -1, towers: 1, farming: 0, help: {"role:top": 1}),
+    suits: ["class:fighter", "class:assassin"],
+    strongest: Early,
+  ),
+}
+```
+
+- `choices` says what players tend to do. `help` names the roles that get more or less of it.
+- `suits` lists the classes that it works best with, and `strongest` is `Early`, `Mid` or `Late`.
 
 ### Excerpts
 
@@ -562,6 +700,30 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a portal whose only text with `JustWon` is an `Opening`
 - **When** the game reads the world
 - **Then** the problem names each part that is missing for after a win
+
+### PKGE-044: A champion that differs from its class
+
+- **Given** a tank with `strengths: (mobility: 4)`, and a class with a mobility of 2
+- **When** the game reads the package
+- **Then** the champion's mobility is 4, and its other strengths are those of the class
+
+### PKGE-045: A strength outside its limits
+
+- **Given** a class with a toughness of 6, or a strategy with fights at 3
+- **When** the game reads the package
+- **Then** the problem has the file, the line and the limits
+
+### PKGE-046: A patch for an objective that isn't there
+
+- **Given** a patch that changes or removes an objective that the map doesn't have on that day, or adds one that it has
+- **When** the game reads the world
+- **Then** the problem names the patch and the objective
+
+### PKGE-047: A player who knows a champion
+
+- **Given** a player whose file says `"champion:pedregulho": Signature` and nothing about other champions
+- **When** a career starts
+- **Then** the player is at Signature with that champion and at Novice with every other
 
 ## Open questions
 
