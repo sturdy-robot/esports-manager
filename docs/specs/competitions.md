@@ -65,7 +65,8 @@ The leagues, the international events and the year they fit into. The [research]
 - **Nothing says where a place leads.** The game works it out from those lists, and shows it in the table. Writing it twice would let the two disagree.
 - A split uses the teams of its tournament, unless it has its own list. This is how a league can drop teams during a year.
 - **A league can give points for the places in each split,** as older seasons did. "The best team on points that isn't in yet" is a source too.
-- In one list, a team can't have two places.
+- **A split that fills another tournament has to end before that one starts.** The draw comes out when the last of its teams is known. Two tournaments can't wait for each other.
+- In one list, a team can't have two places. So a list can't take the champions of two splits of one league, because the same team could win both. Points solve this.
 - **Promotion and relegation work the same way.** The list of next season's teams can take places 1 to 7 of this league and the champion of the one below. A promotion series is a bracket with teams from both. Without a list, the same teams play again.
 - Every team of a league has exactly one place next season, in some league, or the package says that it leaves.
 - These real rules are left out at first: the higher seed choosing its opponent, results carried from one stage to the next, draws for groups, and places won abroad that move others.

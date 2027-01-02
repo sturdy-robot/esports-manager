@@ -33,18 +33,18 @@ impl Mistake {
     }
 }
 
-pub(crate) fn read<'a, T: Deserialize<'a>>(text: &'a str) -> Result<T, Mistake> {
+pub(crate) fn read<'a, T: Deserialize<'a>>(text: &'a str) -> Result<T, Box<Mistake>> {
     // Modders write `team: "x"` and not `team: Some("x")` (ADR 0003).
     let options = Options::default().with_default_extension(Extensions::IMPLICIT_SOME);
     let mut reader = Deserializer::from_str_with_options(text, &options)
-        .map_err(|error| Mistake::new(None, error))?;
+        .map_err(|error| Box::new(Mistake::new(None, error)))?;
     let value = serde_path_to_error::deserialize(&mut reader).map_err(|error| {
         let field = field(&error.path().to_string());
-        Mistake::new(field, reader.span_error(error.into_inner()))
+        Box::new(Mistake::new(field, reader.span_error(error.into_inner())))
     })?;
     reader
         .end()
-        .map_err(|error| Mistake::new(None, reader.span_error(error)))?;
+        .map_err(|error| Box::new(Mistake::new(None, reader.span_error(error))))?;
     Ok(value)
 }
 

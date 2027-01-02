@@ -87,7 +87,7 @@ impl TournamentSummary {
 
 impl SplitSummary {
     pub(crate) fn new(key: &Key, split: &Split) -> Option<Self> {
-        let (starts, ends) = days(split)?;
+        let (starts, ends) = split.stages.days()?;
         Some(Self {
             key: key.to_string(),
             name: split.name.to_string(),
@@ -121,7 +121,7 @@ fn line(id: &TournamentId, kept: KeptTournament, now: &Now) -> Option<Tournament
     let teams = tournament.teams.as_slice();
     Some(TournamentLine {
         region: region.map(|region| region.name.to_string()),
-        teams: number(teams.len()),
+        teams: number(split.stages.team_count()),
         is_yours: teams.contains(&now.team),
         now: moment(split, now.today)?,
         split: SplitSummary::new(key, split)?,
@@ -134,22 +134,14 @@ pub(crate) fn number(count: usize) -> u32 {
     u32::try_from(count).unwrap_or(u32::MAX)
 }
 
-/// The first and the last day with a match.
-fn days(split: &Split) -> Option<(Date, Date)> {
-    let spans = || {
-        let stages = split.stages.all().iter();
-        stages.filter_map(|(key, _)| split.stages.span(key))
-    };
-    let starts = spans().map(|span| span.starts).min()?;
-    let ends = spans().map(|span| span.ends).max()?;
-    Some((starts, ends))
-}
-
 /// The split in progress or the next one, or the last one after the season.
 pub(crate) fn split_on(tournament: &Tournament, today: Date) -> Option<(&Key, &Split)> {
     let splits = || tournament.splits.iter();
     splits()
-        .find(|(_, split)| days(split).is_some_and(|(_, ends)| ends >= today))
+        .find(|(_, split)| {
+            let days = split.stages.days();
+            days.is_some_and(|(_, ends)| ends >= today)
+        })
         .or_else(|| splits().last())
 }
 
@@ -168,7 +160,7 @@ pub(crate) fn stage_on(split: &Split, today: Date) -> Option<(&Key, &Stage)> {
 }
 
 fn moment(split: &Split, today: Date) -> Option<Moment> {
-    let (starts, ends) = days(split)?;
+    let (starts, ends) = split.stages.days()?;
     if today < starts {
         let day = starts.to_string();
         return Some(Moment::Starts { day });

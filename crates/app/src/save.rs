@@ -8,7 +8,7 @@ pub(crate) mod fake;
 use std::collections::{BTreeMap, BTreeSet};
 
 use domain::{
-    Date, Effect, Key, Match, Morale, Personality, PlayerId, Region, Score, Team, TeamId,
+    Date, Effect, Key, Match, Morale, Personality, PlayerId, Region, Score, Seasons, Team, TeamId,
     Tournament, TournamentId, Trust,
 };
 use serde::Serialize;
@@ -27,6 +27,23 @@ pub trait Save {
     ///
     /// Returns an error if the save is damaged, as every method here does.
     fn now(&mut self) -> Result<Now, BrokenSave>;
+
+    /// When each season of the career begins.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn seasons(&mut self) -> Result<Seasons, BrokenSave>;
+
+    /// The season it is now. The first one is 1.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn season(&mut self) -> Result<u16, BrokenSave> {
+        let today = self.now()?.today;
+        Ok(self.seasons()?.on(today))
+    }
 
     /// What decides everything random in the career.
     ///
@@ -121,22 +138,35 @@ pub trait Save {
         season: u16,
     ) -> Result<Vec<GameRecords>, BrokenSave>;
 
-    /// Every tournament.
+    /// Every tournament, with the teams and the days of this season.
     ///
     /// # Errors
     ///
     /// See [`Save::now`].
     fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave>;
 
-    /// One tournament, or nothing if the save doesn't have it.
+    /// One tournament, with the teams and the days of this season, or nothing if
+    /// the save doesn't have it.
     ///
     /// # Errors
     ///
     /// See [`Save::now`].
     fn tournament(&mut self, id: &TournamentId) -> Result<Option<KeptTournament>, BrokenSave>;
 
-    /// The matches of a split in this season whose teams are known. They are in
-    /// the order of the stages, and then of each stage's own.
+    /// The matches of a split in one season whose teams are known. They are in the
+    /// order of the stages, and then of each stage's own.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn season_matches(
+        &mut self,
+        tournament: &TournamentId,
+        split: &Key,
+        season: u16,
+    ) -> Result<Vec<KeptMatch>, BrokenSave>;
+
+    /// The same for this season.
     ///
     /// # Errors
     ///
@@ -145,7 +175,10 @@ pub trait Save {
         &mut self,
         tournament: &TournamentId,
         split: &Key,
-    ) -> Result<Vec<KeptMatch>, BrokenSave>;
+    ) -> Result<Vec<KeptMatch>, BrokenSave> {
+        let season = self.season()?;
+        self.season_matches(tournament, split, season)
+    }
 
     /// The matches of one day, in every tournament, that nobody has played yet.
     ///

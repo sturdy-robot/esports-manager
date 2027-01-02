@@ -130,9 +130,10 @@ tournaments: {
 }
 ```
 
-- Splits, stages and matches are in the order of the file, and a stage can only take teams from an earlier one.
-- A source in another tournament names it: `Places(tournament: "tournament:cbloko", split: "cup", from: 1, to: 1)`. Without `stage`, it means the final places of the split.
-- Promotion is a list for the next season: `next_season: [Places(split: "split_2", from: 1, to: 7), Places(tournament: "tournament:desafinante", split: "split_2", from: 1, to: 1)]`.
+- Splits, stages and matches are in the order of the file. In its own split, a stage can only take teams from an earlier one.
+- A source in another tournament names it: `Places(tournament: "tournament:cbloko", split: "cup", from: 1, to: 1)`. Without `stage`, it means the final places of the split. A source with only a `split` is in the same tournament.
+- An event that gets all its teams from others has none of its own: `teams: []`.
+- Promotion is a list for the next season: `next_season: [Places(split: "split_2", from: 1, to: 7), Places(tournament: "tournament:desafinante", split: "split_2", from: 1, to: 1)]`. It has as many places as the tournament has teams, and each source names its split.
 
 ### Excerpts
 

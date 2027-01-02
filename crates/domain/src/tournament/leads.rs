@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use super::{Entrants, Places, Play, Side, Stage, Stages};
+use super::{Origin, Places, Play, Side, Stage, Stages};
 use crate::Key;
 
 /// Where a place of a stage leads.
@@ -22,20 +22,21 @@ impl Stages {
     #[must_use]
     pub fn lead(&self, from: &Key, place: usize) -> Option<Lead<'_>> {
         self.all().iter().find_map(|(key, stage)| {
-            let seed = seed(sources(stage), from, place)?;
+            let seed = seed(stage.sources(), from, place)?;
             Some(Lead { key, stage, seed })
         })
     }
 
-    /// The stage and the place that a seed comes from, or nothing if every team
-    /// plays in this stage.
+    /// The stage and the place that a seed comes from, or nothing if it comes from
+    /// outside the split.
     #[must_use]
     pub fn source(&self, stage: &Key, seed: usize) -> Option<(&Key, usize)> {
         let mut before = 0;
-        for places in sources(self.all().get(stage)?) {
-            let until = before + width(places);
+        for places in self.all().get(stage)?.sources() {
+            let until = before + places.width();
             if (before + 1..=until).contains(&seed) {
-                return Some((&places.stage, places.from.get() + seed - before - 1));
+                let stage = own_stage(places)?;
+                return Some((stage, places.from.get() + seed - before - 1));
             }
             before = until;
         }
@@ -45,8 +46,9 @@ impl Stages {
     /// How many teams go on from a stage to a later one.
     #[must_use]
     pub fn go_on(&self, from: &Key) -> usize {
-        let all = self.all().iter().flat_map(|(_, stage)| sources(stage));
-        all.filter(|places| places.stage == *from).map(width).sum()
+        let all = self.all().iter().flat_map(|(_, stage)| stage.sources());
+        let own = all.filter(|places| own_stage(places) == Some(from));
+        own.map(Places::width).sum()
     }
 }
 
@@ -70,25 +72,22 @@ const fn is_seed(side: &Side) -> bool {
     matches!(side, Side::Seed(_))
 }
 
-fn sources(stage: &Stage) -> &[Places] {
-    match &stage.entrants {
-        Entrants::Everyone => &[],
-        Entrants::From(sources) => sources,
+/// The stage of the same split that has these places.
+const fn own_stage(places: &Places) -> Option<&Key> {
+    match &places.of {
+        Origin::Stage(stage) => Some(stage),
+        Origin::Split(_) => None,
     }
-}
-
-fn width(places: &Places) -> usize {
-    places.to.get() + 1 - places.from.get()
 }
 
 fn seed(sources: &[Places], from: &Key, place: usize) -> Option<usize> {
     let mut before = 0;
     for places in sources {
         let has_it = (places.from.get()..=places.to.get()).contains(&place);
-        if places.stage == *from && has_it {
+        if own_stage(places) == Some(from) && has_it {
             return Some(before + place + 1 - places.from.get());
         }
-        before += width(places);
+        before += places.width();
     }
     None
 }
@@ -99,8 +98,8 @@ mod tests {
 
     use crate::tournament::bracket::tests::key;
     use crate::{
-        BestOf, Bracket, BracketMatch, Count, Entrants, Keyed, Name, Places, Play, RoundRobin,
-        Side, Stage, Stages, Weekdays,
+        BestOf, Bracket, BracketMatch, Count, Entrants, Keyed, Name, Origin, Places, Play,
+        RoundRobin, Side, Stage, Stages, Weekdays,
     };
 
     fn count(number: i64) -> Count {
@@ -109,7 +108,7 @@ mod tests {
 
     fn stage(from: &[(&str, i64, i64)], play: Play) -> Stage {
         let places = from.iter().map(|(stage, from, to)| Places {
-            stage: key(stage),
+            of: Origin::Stage(key(stage)),
             from: count(*from),
             to: count(*to),
         });

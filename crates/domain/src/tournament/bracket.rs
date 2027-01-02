@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 use jiff::civil::Date;
@@ -107,9 +107,34 @@ impl<'a> BracketState<'a> {
 }
 
 impl Bracket {
-    /// The day of each match, if the bracket works for this many teams. Every seed, winner and loser must lead to exactly one match or final place, so
-    /// no team gets lost.
+    /// The day of each match, if the bracket works for this many teams.
     pub(super) fn days(&self, teams: usize) -> Result<Vec<Date>, BadStage> {
+        self.follow(teams).map_err(|reason| {
+            let room = self.seeds();
+            let is_seed = matches!(
+                reason,
+                BadStage::NoSuchSide(Side::Seed(_)) | BadStage::SideUnused(Side::Seed(_))
+            );
+            // Then no seed is wrong by itself.
+            if is_seed && room != teams {
+                return BadStage::Room { room, found: teams };
+            }
+            reason
+        })
+    }
+
+    /// How many teams there is room for.
+    fn seeds(&self) -> usize {
+        let games = self.matches.iter();
+        let sides = games.flat_map(|(_, game)| [&game.sides.0, &game.sides.1]);
+        let all = sides.chain(&self.ranking);
+        let seeds: BTreeSet<&Side> = all.filter(|side| matches!(side, Side::Seed(_))).collect();
+        seeds.len()
+    }
+
+    /// The day of each match. Every seed, winner and loser must lead to exactly one
+    /// match or final place, so no team gets lost.
+    fn follow(&self, teams: usize) -> Result<Vec<Date>, BadStage> {
         // Each side that is still free, and the day it is known if a match decides it.
         let seeds = (1..).map_while(Count::new).take(teams);
         let mut free: BTreeMap<Side, Option<Date>> =
@@ -235,6 +260,15 @@ pub(super) mod tests {
         wrong[1] = winner("second");
         let twice = with_bracket(games(), wrong);
         assert_eq!(twice, BadStage::SideTwice(winner("second")));
+    }
+
+    // spec: COMP-002
+    #[test]
+    fn a_bracket_has_room_for_its_teams() {
+        for found in [3, 5] {
+            let days = play_in(games(), ranking()).days(found);
+            assert_eq!(days, Err(BadStage::Room { room: 4, found }));
+        }
     }
 
     #[test]

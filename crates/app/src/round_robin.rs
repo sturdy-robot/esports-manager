@@ -159,13 +159,15 @@ fn table(
         .collect()
 }
 
-/// The teams that play in a stage.
+/// The teams that play in a stage. Those of other tournaments come last.
 fn playing(everyone: &[TeamId], matches: &[&KeptMatch]) -> Vec<TeamId> {
-    let plays = |team: &&TeamId| {
+    let plays = |team: &TeamId| {
         let mut teams = matches.iter().map(|one| &one.game.teams);
-        teams.any(|(first, second)| first == *team || second == *team)
+        teams.any(|(first, second)| first == team || second == team)
     };
-    everyone.iter().filter(plays).cloned().collect()
+    let mut teams = draw::with_arrivals(everyone, matches.iter().copied());
+    teams.retain(plays);
+    teams
 }
 
 /// Every place of the group leads to the same stage, or to none.

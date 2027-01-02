@@ -85,7 +85,8 @@ impl PlayerDay {
             PlayerFact::WinnerTalked => self.has_won && self.before == BeforeMatch::Talked,
             PlayerFact::LoserTalked => !self.has_won && self.before == BeforeMatch::Talked,
             PlayerFact::AnsweredBack => self.has_won && self.before == BeforeMatch::Challenged,
-            // The game has no transfers, past seasons or substitutes yet.
+            // The game has no transfers or substitutes, and keeps nobody's past
+            // before the career yet.
             PlayerFact::IsRookie
             | PlayerFact::IsDebut
             | PlayerFact::IsBack

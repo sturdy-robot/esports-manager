@@ -401,6 +401,10 @@ const WRONG: &[(&str, &str)] = &[
         "`soon` can't be the day of the career",
     ),
     (
+        "UPDATE career SET first_season = 'soon'",
+        "`soon` can't be the day of the first season",
+    ),
+    (
         "UPDATE career SET team = 'us'",
         "`us` can't be the team of the career",
     ),
@@ -449,12 +453,40 @@ const WRONG: &[(&str, &str)] = &[
         "`swiss` can't be the kind of tournament:league/winter/finals",
     ),
     (
-        "UPDATE stage_sources SET source = 'Regular'",
+        "UPDATE stage_sources SET source_stage = 'Regular'",
         "`Regular` can't be the key of tournament:league/winter/playoffs",
     ),
     (
-        "UPDATE stage_sources SET source = 'nowhere'",
+        "UPDATE stage_sources SET source_stage = 'nowhere'",
         "`playoffs` can't be the stage of tournament:league/winter",
+    ),
+    (
+        "UPDATE stage_sources SET source_tournament = 'league', source_split = 'winter'",
+        "`league` can't be the tournament of tournament:league/winter/playoffs",
+    ),
+    (
+        "UPDATE stage_sources SET source_tournament = 'tournament:event', source_split = 'The Winter'",
+        "`The Winter` can't be the key of tournament:league/winter/playoffs",
+    ),
+    (
+        "PRAGMA ignore_check_constraints = ON; UPDATE stage_sources SET source_stage = NULL",
+        "`nothing` can't be the source of teams of tournament:league/winter/playoffs",
+    ),
+    (
+        "UPDATE next_season_sources SET source_tournament = 'league'",
+        "`league` can't be the tournament of tournament:league",
+    ),
+    (
+        "UPDATE next_season_sources SET source_stage = 'The Finals' WHERE place = 2",
+        "`The Finals` can't be the key of tournament:league",
+    ),
+    (
+        "UPDATE next_season_sources SET best = 0",
+        "`0` can't be the best place of tournament:league",
+    ),
+    (
+        "UPDATE next_season_sources SET worst = 65",
+        "`65` can't be the worst place of tournament:league",
     ),
     (
         "UPDATE stage_sources SET best = 0",

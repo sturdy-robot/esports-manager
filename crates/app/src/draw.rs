@@ -7,17 +7,14 @@
 use std::collections::BTreeMap;
 
 use domain::{
-    BestOf, Bracket, BracketState, Date, Decision, Key, Match, Play, Played, RoundRobin, Split,
-    Stages, Standing, TeamId, Tournament, TournamentId, decide, decided_standings,
+    BestOf, Bracket, BracketState, Date, Decision, Elsewhere, FIRST_SEASON, Key, Match, Play,
+    Played, Pool, RoundRobin, Split, Stages, Standing, TeamId, Tournament, TournamentId, decide,
+    decided_standings,
 };
 use rand::seq::SliceRandom;
 
 use crate::random::stream;
-use crate::results::DayResult;
-use crate::{BrokenSave, DueMatch, KeptMatch, KeptTournament, MatchId, Save, World};
-
-/// The first season of a career. The next one is 2.
-pub const FIRST_SEASON: u16 = 1;
+use crate::{DueMatch, KeptMatch, MatchId, World};
 
 /// The matches that everyone knows when a career begins.
 ///
@@ -31,96 +28,25 @@ pub fn first_draws(world: &World, seed: u64) -> Vec<DueMatch> {
             let year = Year {
                 id,
                 tournament,
+                season: FIRST_SEASON,
                 seed,
             };
-            year.new_matches(&BTreeMap::new())
+            year.new_matches(&BTreeMap::new(), &Elsewhere::new())
         })
         .collect()
 }
 
 /// The matches of a tournament in this season, by split.
-type Matches = BTreeMap<Key, Vec<KeptMatch>>;
-
-/// The tournaments that had a match today.
-pub(crate) struct Calendar {
-    seed: u64,
-    open: BTreeMap<TournamentId, (Tournament, Matches)>,
-}
-
-impl Calendar {
-    pub(crate) fn open(save: &mut dyn Save) -> Result<Self, BrokenSave> {
-        Ok(Self {
-            seed: save.seed()?,
-            open: BTreeMap::new(),
-        })
-    }
-
-    /// Reads the season of a tournament, if the save has it. A match without its
-    /// tournament leads nowhere.
-    fn read(&mut self, save: &mut dyn Save, id: &TournamentId) -> Result<(), BrokenSave> {
-        if self.open.contains_key(id) {
-            return Ok(());
-        }
-        let Some(KeptTournament { tournament, .. }) = save.tournament(id)? else {
-            return Ok(());
-        };
-        let mut matches = Matches::new();
-        for (split, _) in tournament.splits.iter() {
-            matches.insert(split.clone(), save.matches(id, split)?);
-        }
-        self.open.insert(id.clone(), (tournament, matches));
-        Ok(())
-    }
-
-    /// Writes down a result of today, which the save doesn't have yet.
-    fn note(&mut self, DayResult { due, score, .. }: &DayResult) {
-        let id = &due.id;
-        let season = self.open.get_mut(&id.tournament);
-        let split = season.and_then(|(_, matches)| matches.get_mut(&id.split));
-        let mut matches = split.into_iter().flatten();
-        let one = matches.find(|one| one.stage == id.stage && one.number == id.number);
-        if let Some(one) = one {
-            one.score = Some(*score);
-        }
-    }
-
-    /// The matches that these results make known. None of them was known before.
-    pub(crate) fn after(
-        &mut self,
-        save: &mut dyn Save,
-        results: &[DayResult],
-    ) -> Result<Vec<DueMatch>, BrokenSave> {
-        for one in results {
-            self.read(save, &one.due.id.tournament)?;
-            self.note(one);
-        }
-        let mut all = Vec::new();
-        for (id, (tournament, matches)) in &mut self.open {
-            let year = Year {
-                id,
-                tournament,
-                seed: self.seed,
-            };
-            for due in year.new_matches(matches) {
-                let split = matches.entry(due.id.split.clone()).or_default();
-                split.push(KeptMatch {
-                    stage: due.id.stage.clone(),
-                    number: due.id.number,
-                    game: due.game.clone(),
-                    score: None,
-                });
-                all.push(due);
-            }
-        }
-        Ok(all)
-    }
-}
+pub(crate) type Matches = BTreeMap<Key, Vec<KeptMatch>>;
 
 /// One season of a tournament.
-struct Year<'a> {
-    id: &'a TournamentId,
-    tournament: &'a Tournament,
-    seed: u64,
+pub(crate) struct Year<'a> {
+    pub(crate) id: &'a TournamentId,
+    /// With the teams and the days of this season.
+    pub(crate) tournament: &'a Tournament,
+    /// The season of the career. The first one is 1.
+    pub(crate) season: u16,
+    pub(crate) seed: u64,
 }
 
 impl Year<'_> {
@@ -128,11 +54,15 @@ impl Year<'_> {
     ///
     /// Nobody knows the calendar of a split until the one before it ends, and a
     /// stage waits for its teams.
-    fn new_matches(&self, kept: &Matches) -> Vec<DueMatch> {
+    pub(crate) fn new_matches(&self, kept: &Matches, elsewhere: &Elsewhere) -> Vec<DueMatch> {
+        let pool = Pool {
+            everyone: self.tournament.teams.as_slice(),
+            elsewhere,
+        };
         let mut all = Vec::new();
         for (key, split) in self.tournament.splits.iter() {
             let kept = kept.get(key).map_or(&[][..], Vec::as_slice);
-            let (new, is_over) = self.split(key, split, kept);
+            let (new, is_over) = self.split((key, split), pool, kept);
             all.extend(new);
             if !is_over {
                 break;
@@ -142,19 +72,23 @@ impl Year<'_> {
     }
 
     /// The new matches of a split, and whether it is over.
-    fn split(&self, key: &Key, split: &Split, kept: &[KeptMatch]) -> (Vec<DueMatch>, bool) {
-        let everyone = self.tournament.teams.as_slice();
-        let places = final_places(&split.stages, everyone, kept);
+    fn split(
+        &self,
+        (key, split): (&Key, &Split),
+        pool: Pool<'_>,
+        kept: &[KeptMatch],
+    ) -> (Vec<DueMatch>, bool) {
+        let places = final_places(&split.stages, pool, kept);
         let mut all = Vec::new();
         for (stage_key, stage) in split.stages.all().iter() {
             if places.contains_key(stage_key) {
                 continue;
             }
-            let Some(teams) = split.stages.entrants(stage_key, everyone, &places) else {
+            let Some(teams) = split.stages.entrants(stage_key, pool, &places) else {
                 continue;
             };
             let own = of_stage(kept, stage_key);
-            let name = format!("{}/{key}/{stage_key}/{FIRST_SEASON}", self.id);
+            let name = format!("{}/{key}/{stage_key}/{}", self.id, self.season);
             let next = match &stage.play {
                 Play::RoundRobin(round_robin) => self.round_robin(round_robin, teams, &own, &name),
                 Play::Bracket(bracket) => next_in_bracket(bracket, &teams, &own),
@@ -164,7 +98,7 @@ impl Year<'_> {
                     tournament: self.id.clone(),
                     split: key.clone(),
                     stage: stage_key.clone(),
-                    season: FIRST_SEASON,
+                    season: self.season,
                     number,
                 };
                 DueMatch { id, game }
@@ -207,12 +141,12 @@ pub(crate) fn of_stage<'a>(kept: &'a [KeptMatch], stage: &Key) -> Vec<&'a KeptMa
 /// The final places of each stage that is over.
 pub(crate) fn final_places(
     stages: &Stages,
-    everyone: &[TeamId],
+    pool: Pool<'_>,
     kept: &[KeptMatch],
 ) -> BTreeMap<Key, Vec<TeamId>> {
     let mut places = BTreeMap::new();
     for (key, stage) in stages.all().iter() {
-        let Some(teams) = stages.entrants(key, everyone, &places) else {
+        let Some(teams) = stages.entrants(key, pool, &places) else {
             continue;
         };
         let own = of_stage(kept, key);
@@ -268,12 +202,31 @@ pub(crate) fn results(bracket: &Bracket, own: &[&KeptMatch]) -> BTreeMap<Key, (T
     numbered.filter_map(result).collect()
 }
 
+/// Every team of a tournament, and then those that came from others to play these
+/// matches.
+pub(crate) fn with_arrivals<'a>(
+    everyone: &[TeamId],
+    matches: impl IntoIterator<Item = &'a KeptMatch>,
+) -> Vec<TeamId> {
+    let mut all = everyone.to_vec();
+    for one in matches {
+        let (first, second) = &one.game.teams;
+        for team in [first, second] {
+            if !all.contains(team) {
+                all.push(team.clone());
+            }
+        }
+    }
+    all
+}
+
 /// The table of a round robin. `own` are its matches, in order.
 pub(crate) fn table(
     round_robin: &RoundRobin,
     teams: &[TeamId],
     own: &[&KeptMatch],
 ) -> Vec<Standing> {
+    let teams = &with_arrivals(teams, own.iter().copied());
     let (regular, deciding) = parts(round_robin, teams, own);
     let over = |matches: &[&KeptMatch]| {
         matches
@@ -309,10 +262,13 @@ fn result(one: &KeptMatch) -> Option<Played> {
 
 /// Whether one of these matches is for the team, on this day.
 pub(crate) fn plays(due: &[DueMatch], team: &TeamId, day: Date) -> bool {
-    due.iter().any(|DueMatch { game, .. }| {
-        let (first, second) = &game.teams;
-        game.date == day && [first, second].contains(&team)
-    })
+    let mut games = due.iter().map(|due| &due.game);
+    games.any(|game| game.date == day && is_in(game, team))
+}
+
+pub(crate) fn is_in(game: &Match, team: &TeamId) -> bool {
+    let (first, second) = &game.teams;
+    [first, second].contains(&team)
 }
 
 #[cfg(test)]

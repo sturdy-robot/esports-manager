@@ -9,6 +9,7 @@
 mod about;
 mod articles;
 mod bracket;
+mod calendar;
 mod career;
 mod characters;
 mod draw;
@@ -56,8 +57,9 @@ pub use bracket::{
 pub use career::{Career, OwnLeague, TeamSummary, career};
 pub use characters::first_characters;
 /// Part of [`Reason`], for those that explain it.
-pub use domain::{BadStage, Key, Side};
-pub use draw::{FIRST_SEASON, first_draws};
+pub use domain::{BadStage, Key, Origin, Side, SplitPart};
+pub use domain::{FIRST_SEASON, Seasons};
+pub use draw::first_draws;
 pub use go_on::{go_on, play_match};
 pub use image::{Image, ImageFormat, Pictures, offered_pictures, squad_pictures};
 pub use inbox::{Inbox, Message, MessageEnding, MessagePlayer, inbox};

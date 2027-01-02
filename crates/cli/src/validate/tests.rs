@@ -2,7 +2,10 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use app::{BadNews, BadPicture, BadStage, Grammar, Key, Problem, Reason, Rule, Side, ValueType};
+use app::{
+    BadNews, BadPicture, BadStage, Grammar, Key, Origin, Problem, Reason, Rule, Side, SplitPart,
+    ValueType,
+};
 
 use super::{bad, reason};
 use crate::{Language, Texts};
@@ -59,23 +62,34 @@ fn bad_pictures() -> [BadPicture; 7] {
     ]
 }
 
-fn bad_stages() -> [BadStage; 10] {
+fn bad_stages() -> [BadStage; 15] {
     let key = Key::new("x").unwrap();
+    let of = Origin::Stage(key.clone());
+    let part = SplitPart {
+        tournament: "tournament:x".parse().unwrap(),
+        split: key.clone(),
+        stage: None,
+    };
     let side = Side::Winner(key.clone());
     [
         BadStage::TeamCount { found: 1, most: 64 },
         BadStage::NoSuchStage(key.clone()),
         BadStage::NoSuchPlaces {
-            stage: key.clone(),
+            of: of.clone(),
             most: 8,
         },
+        BadStage::Room { room: 4, found: 3 },
+        BadStage::NoSuchSplit(part.clone()),
+        BadStage::Backwards(part.clone()),
+        BadStage::Circle(part.clone()),
+        BadStage::SameTeam(Box::new([of.clone(), part.into()])),
         BadStage::PlaceTwice {
-            stage: key.clone(),
+            of: of.clone(),
             place: 3,
         },
         BadStage::StartsOnFreeDay,
         BadStage::TooEarly {
-            stage: key.clone(),
+            of,
             ends: "2027-02-06".parse().unwrap(),
         },
         BadStage::NoSuchSide(side.clone()),
@@ -83,6 +97,11 @@ fn bad_stages() -> [BadStage; 10] {
         BadStage::SideUnused(side),
         BadStage::MatchTooEarly(key),
     ]
+}
+
+fn outside_season() -> Reason {
+    let [first, last] = ["2027-01-04", "2028-01-02"].map(|day| day.parse().unwrap());
+    Reason::OutsideSeason { first, last }
 }
 
 fn bad_news() -> [BadNews; 13] {
@@ -168,6 +187,7 @@ fn reasons() -> Vec<Reason> {
         Reason::NoBackground,
     ];
     all.extend(bad_stages().map(Reason::Stage));
+    all.push(outside_season());
     all.extend(bad_pictures().map(Reason::Picture));
     all.extend(bad_news().map(Reason::News));
     all.extend(grammar.map(Reason::Grammar));

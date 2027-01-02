@@ -8,8 +8,9 @@ use app::{DueMatch, KeptMatch, KeptTournament, MatchId};
 use diesel::SqliteConnection;
 use diesel::prelude::*;
 use domain::{
-    Bracket, Date, Entrants, Key, Keyed, Match, Places, Play, Region, RoundRobin, Score, Side,
-    Split, Stage, Stages, TeamId, TeamList, Tournament, TournamentId, Weekday, Weekdays,
+    Bracket, Date, Entrants, Key, Keyed, Match, Places, Play, Region, RoundRobin, Score, Seasons,
+    Side, Split, SplitPart, Stage, Stages, TeamId, TeamList, Tournament, TournamentId, Weekday,
+    Weekdays,
 };
 
 use crate::SaveError;
@@ -17,17 +18,20 @@ use crate::bracket_rows::{BracketMatchRow, BracketPlaceRow};
 use crate::genders;
 use crate::rows::{bad, id, name};
 use crate::schema::{
-    bracket_matches, bracket_places, matches, regions, round_robin_days, round_robins, splits,
-    stage_sources, stages, tournament_teams, tournaments,
+    bracket_matches, bracket_places, matches, next_season_sources, regions, round_robin_days,
+    round_robins, splits, stage_sources, stages, tournament_teams, tournaments,
 };
+use crate::source_rows::{NextSeasonRow, SourceRow};
 use crate::tournament_rows::{
-    MatchRow, NumberRow, RoundRobinRow, SourceRow, SplitRow, StageKind, StageRow, Title,
-    TournamentRow, WeekdayRow, date, key,
+    MatchRow, NumberRow, RoundRobinRow, SplitRow, StageKind, StageRow, Title, TournamentRow,
+    WeekdayRow, date, key,
 };
 
-/// Every tournament.
+/// Every tournament in one season.
 pub(crate) fn tournaments(
     connection: &mut SqliteConnection,
+    seasons: Seasons,
+    season: u16,
 ) -> Result<BTreeMap<TournamentId, KeptTournament>, SaveError> {
     let ids: Vec<String> = tournaments::table
         .select(tournaments::id)
@@ -35,7 +39,7 @@ pub(crate) fn tournaments(
     let mut all = BTreeMap::new();
     for text in &ids {
         let id = id(text, "tournament", "the save")?;
-        if let Some(kept) = tournament(connection, &id)? {
+        if let Some(kept) = tournament(connection, &id, seasons, season)? {
             all.insert(id, kept);
         }
     }
@@ -177,10 +181,13 @@ pub(crate) fn next_match_day(
     first.map(|text| date(&text, &id)).transpose()
 }
 
-/// One tournament, or nothing if the save doesn't have it.
+/// One tournament with the teams and the days of a season, or nothing if the save
+/// doesn't have it.
 pub(crate) fn tournament(
     connection: &mut SqliteConnection,
     id: &TournamentId,
+    seasons: Seasons,
+    season: u16,
 ) -> Result<Option<KeptTournament>, SaveError> {
     let of = id.to_string();
     let row: Option<(TournamentRow, Option<String>)> = tournaments::table
@@ -199,7 +206,7 @@ pub(crate) fn tournament(
         region,
         logo,
     } = row.read()?;
-    let teams = teams(connection, &of)?;
+    let teams = teams(connection, &of, season)?;
     let rows: Vec<SplitRow> = splits::table
         .filter(splits::tournament.eq(&of))
         .order(splits::place)
@@ -216,9 +223,10 @@ pub(crate) fn tournament(
         region,
         teams,
         splits: keyed(splits, "splits", &of)?,
+        next_season: next_season(connection, &of)?,
     };
     Ok(Some(KeptTournament {
-        tournament,
+        tournament: tournament.moved(seasons.weeks_to(season)),
         region: region_name.transpose()?.map(|name| Region { name }),
         logo,
     }))
@@ -229,9 +237,31 @@ fn keyed<T>(things: Vec<(Key, T)>, what: &'static str, of: &str) -> Result<Keyed
     Keyed::new(things).map_err(|_| bad("nothing", what, of))
 }
 
-fn teams(connection: &mut SqliteConnection, tournament: &str) -> Result<TeamList, SaveError> {
+/// Where the teams of the next season come from, unless the same ones play again.
+fn next_season(
+    connection: &mut SqliteConnection,
+    tournament: &str,
+) -> Result<Option<Vec<Places<SplitPart>>>, SaveError> {
+    let rows: Vec<NextSeasonRow> = next_season_sources::table
+        .filter(next_season_sources::tournament.eq(tournament))
+        .order(next_season_sources::place)
+        .select(NextSeasonRow::as_select())
+        .load(connection)?;
+    let sources: Vec<_> = rows
+        .iter()
+        .map(NextSeasonRow::read)
+        .collect::<Result<_, _>>()?;
+    Ok((!sources.is_empty()).then_some(sources))
+}
+
+fn teams(
+    connection: &mut SqliteConnection,
+    tournament: &str,
+    season: u16,
+) -> Result<TeamList, SaveError> {
     let rows: Vec<String> = tournament_teams::table
         .filter(tournament_teams::tournament.eq(tournament))
+        .filter(tournament_teams::season.eq(i32::from(season)))
         .order(tournament_teams::place)
         .select(tournament_teams::team)
         .load(connection)?;

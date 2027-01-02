@@ -2,23 +2,25 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use app::{DueMatch, MatchId, Svg};
+use app::{DueMatch, FIRST_SEASON, MatchId, Svg};
 use diesel::prelude::*;
 use diesel::{SqliteConnection, insert_into};
 use domain::{
-    Bracket, Entrants, Key, Play, RoundRobin, Score, Split, Stage, Tournament, TournamentId,
+    Bracket, Entrants, Key, Play, RoundRobin, Score, Split, Stage, TeamList, Tournament,
+    TournamentId,
 };
 
 use crate::SaveError;
 use crate::bracket_rows::{BracketMatchRow, BracketPlaceRow};
 use crate::genders;
 use crate::schema::{
-    bracket_matches, bracket_places, matches, round_robin_days, round_robins, splits,
-    stage_sources, stages, tournament_teams, tournaments,
+    bracket_matches, bracket_places, matches, next_season_sources, round_robin_days, round_robins,
+    splits, stage_sources, stages, tournament_teams, tournaments,
 };
+use crate::source_rows::{NextSeasonRow, SourceRow};
 use crate::tournament_rows::{
-    NewMatchRow, NewSplitRow, NewStageRow, RoundRobinRow, SourceRow, TournamentRow,
-    TournamentTeamRow, WeekdayRow,
+    NewMatchRow, NewSplitRow, NewStageRow, RoundRobinRow, TournamentRow, TournamentTeamRow,
+    WeekdayRow,
 };
 
 pub(crate) fn tournament(
@@ -31,10 +33,34 @@ pub(crate) fn tournament(
         .values(TournamentRow::new(id, tournament, logo))
         .execute(connection)?;
     genders::write(connection, &id.to_string(), &tournament.genders)?;
+    teams(connection, id, FIRST_SEASON, &tournament.teams)?;
+    let next = tournament.next_season.iter().flatten();
+    let next: Vec<NextSeasonRow> = (1..)
+        .zip(next)
+        .map(|(place, places)| NextSeasonRow::new(id, place, places))
+        .collect();
+    insert_into(next_season_sources::table)
+        .values(next)
+        .execute(connection)?;
+    for (place, (key, split)) in (1..).zip(tournament.splits.iter()) {
+        let row = NewSplitRow::new(id, place, key, split);
+        stages_of(connection, row, split)?;
+    }
+    Ok(())
+}
+
+/// Who plays in a season of a tournament.
+fn teams(
+    connection: &mut SqliteConnection,
+    tournament: &TournamentId,
+    season: u16,
+    teams: &TeamList,
+) -> Result<(), SaveError> {
     let teams: Vec<TournamentTeamRow> = (1..)
-        .zip(tournament.teams.as_slice())
+        .zip(teams.as_slice())
         .map(|(place, team)| TournamentTeamRow {
-            tournament: id.to_string(),
+            tournament: tournament.to_string(),
+            season: season.into(),
             place,
             team: team.to_string(),
         })
@@ -42,10 +68,6 @@ pub(crate) fn tournament(
     insert_into(tournament_teams::table)
         .values(teams)
         .execute(connection)?;
-    for (place, (key, split)) in (1..).zip(tournament.splits.iter()) {
-        let row = NewSplitRow::new(id, place, key, split);
-        stages_of(connection, row, split)?;
-    }
     Ok(())
 }
 

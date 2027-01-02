@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-use domain::BadStage;
+use domain::{BadStage, Date};
 
 use crate::Version;
 
@@ -99,6 +99,14 @@ pub enum Reason {
     BadWeekdays,
     /// A stage of a tournament can't be played.
     Stage(BadStage),
+    /// A stage has matches before or after the first season. The next season would
+    /// begin before they are over.
+    OutsideSeason {
+        /// The first day of the season.
+        first: Date,
+        /// Its last day.
+        last: Date,
+    },
     /// Something is wrong with a picture.
     Picture(BadPicture),
     /// Something is wrong with a story or a scene.

@@ -7,15 +7,22 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use domain::{
-    Date, Effect, Key, Match, Morale, Name, Personality, PlayerId, Score, Tag, Team, TeamId,
-    TournamentId, Trait, Trust,
+    Date, Effect, Key, Match, Morale, Name, Personality, PlayerId, Score, Seasons, Tag, Team,
+    TeamId, TeamList, Tournament, TournamentId, Trait, Trust,
 };
 
 use super::{BrokenSave, KeptMatch, KeptTournament, Now, Save};
 use crate::{
-    DueMatch, GameRecords, GenreContent, Image, KeptArticle, KeptTalk, KeptTaunt, MatchId, News,
-    NewsChoices, Svg,
+    DueMatch, FIRST_SEASON, GameRecords, GenreContent, Image, KeptArticle, KeptTalk, KeptTaunt,
+    MatchId, News, NewsChoices, Svg,
 };
+
+/// The first season of every test, as in the base world.
+const FIRST_DAY: &str = "2027-01-04";
+
+fn seasons() -> Seasons {
+    Seasons::new(FIRST_DAY.parse().unwrap())
+}
 
 /// Ambition, loyalty, temper, work ethic, ego and sociability.
 pub(crate) fn personality(values: [i64; 6]) -> Personality {
@@ -55,9 +62,15 @@ pub(crate) struct OneTeam {
     /// The results of every team. The newest comes first.
     pub(crate) results: Vec<(Match, Score)>,
     pub(crate) games: Vec<(MatchId, GameRecords)>,
+    /// With the teams and the days of the first season.
     pub(crate) tournaments: BTreeMap<TournamentId, KeptTournament>,
-    /// The matches of every split.
+    /// The teams of later seasons.
+    pub(crate) teams: BTreeMap<(TournamentId, u16), TeamList>,
+    /// The matches of every split in the first season. Two tournaments of a test
+    /// have different splits.
     pub(crate) matches: BTreeMap<Key, Vec<KeptMatch>>,
+    /// The matches of later seasons.
+    pub(crate) later: BTreeMap<(TournamentId, Key, u16), Vec<KeptMatch>>,
     /// What nobody has played yet. None, until a test adds some.
     pub(crate) due: Vec<DueMatch>,
     /// Who provoked whom. The oldest comes first.
@@ -69,6 +82,20 @@ pub(crate) struct OneTeam {
 }
 
 impl OneTeam {
+    /// A tournament as it is in this season.
+    fn in_season(&self, id: &TournamentId, kept: &KeptTournament) -> KeptTournament {
+        let (seasons, tournament) = (seasons(), kept.tournament.clone());
+        let season = seasons.on(self.now.today);
+        let teams = self.teams.get(&(id.clone(), season));
+        KeptTournament {
+            tournament: Tournament {
+                teams: teams.unwrap_or(&tournament.teams).clone(),
+                ..tournament.moved(seasons.weeks_to(season))
+            },
+            ..kept.clone()
+        }
+    }
+
     pub(crate) fn on(self, today: &str) -> Self {
         let today = today.parse().unwrap();
         let now = Now { today, ..self.now };
@@ -107,7 +134,9 @@ impl OneTeam {
             results: Vec::new(),
             games: Vec::new(),
             tournaments: BTreeMap::new(),
+            teams: BTreeMap::new(),
             matches: BTreeMap::new(),
+            later: BTreeMap::new(),
             due: Vec::new(),
             taunts: Vec::new(),
             news: NewsChoices::default(),
@@ -119,6 +148,10 @@ impl OneTeam {
 impl Save for OneTeam {
     fn now(&mut self) -> Result<Now, BrokenSave> {
         Ok(self.now.clone())
+    }
+
+    fn seasons(&mut self) -> Result<Seasons, BrokenSave> {
+        Ok(seasons())
     }
 
     fn seed(&mut self) -> Result<u64, BrokenSave> {
@@ -191,15 +224,29 @@ impl Save for OneTeam {
     }
 
     fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {
-        Ok(self.tournaments.clone())
+        let all = self.tournaments.iter();
+        Ok(all
+            .map(|(id, kept)| (id.clone(), self.in_season(id, kept)))
+            .collect())
     }
 
     fn tournament(&mut self, id: &TournamentId) -> Result<Option<KeptTournament>, BrokenSave> {
-        Ok(self.tournaments.get(id).cloned())
+        let kept = self.tournaments.get(id);
+        Ok(kept.map(|kept| self.in_season(id, kept)))
     }
 
-    fn matches(&mut self, _: &TournamentId, split: &Key) -> Result<Vec<KeptMatch>, BrokenSave> {
-        Ok(self.matches.get(split).cloned().unwrap_or_default())
+    fn season_matches(
+        &mut self,
+        id: &TournamentId,
+        split: &Key,
+        season: u16,
+    ) -> Result<Vec<KeptMatch>, BrokenSave> {
+        let matches = if season == FIRST_SEASON {
+            self.matches.get(split)
+        } else {
+            self.later.get(&(id.clone(), split.clone(), season))
+        };
+        Ok(matches.cloned().unwrap_or_default())
     }
 
     fn due_on(&mut self, day: Date) -> Result<Vec<DueMatch>, BrokenSave> {
@@ -234,6 +281,10 @@ pub(crate) fn broken() -> BrokenSave {
 
 impl Save for Broken {
     fn now(&mut self) -> Result<Now, BrokenSave> {
+        Err(broken())
+    }
+
+    fn seasons(&mut self) -> Result<Seasons, BrokenSave> {
         Err(broken())
     }
 
@@ -293,7 +344,12 @@ impl Save for Broken {
         Err(broken())
     }
 
-    fn matches(&mut self, _: &TournamentId, _: &Key) -> Result<Vec<KeptMatch>, BrokenSave> {
+    fn season_matches(
+        &mut self,
+        _: &TournamentId,
+        _: &Key,
+        _: u16,
+    ) -> Result<Vec<KeptMatch>, BrokenSave> {
         Err(broken())
     }
 

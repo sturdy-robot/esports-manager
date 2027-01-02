@@ -23,6 +23,7 @@ mod read;
 mod rows;
 mod saves;
 mod schema;
+mod source_rows;
 mod summary;
 mod talks;
 mod taunts;

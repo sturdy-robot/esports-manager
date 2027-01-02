@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use app::{Now, SaveName};
+use app::{Now, SaveName, Seasons};
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 use domain::{About, Background, BackgroundId, Coach, Country, Effect};
@@ -181,15 +181,17 @@ impl StampRow {
 #[diesel(table_name = career, check_for_backend(Sqlite))]
 pub(crate) struct CareerRow {
     id: i32,
+    first_season: String,
     today: String,
     team: String,
 }
 
 impl CareerRow {
-    pub(crate) fn new(now: &Now) -> Self {
+    pub(crate) fn new(seasons: Seasons, now: &Now) -> Self {
         let Now { today, team } = now;
         Self {
             id: 1,
+            first_season: seasons.first().to_string(),
             today: today.to_string(),
             team: team.to_string(),
         }
@@ -202,5 +204,10 @@ impl CareerRow {
             today: today.map_err(|_| bad(&self.today, "day", of))?,
             team: id(&self.team, "team", of)?,
         })
+    }
+    pub(crate) fn seasons(&self) -> Result<Seasons, SaveError> {
+        let first = self.first_season.parse();
+        let first = first.map_err(|_| bad(&self.first_season, "day", "the first season"))?;
+        Ok(Seasons::new(first))
     }
 }

@@ -8,8 +8,8 @@ use std::collections::BTreeMap;
 
 use app::{Problem, Reason, Svg};
 use domain::{
-    Bracket, BracketMatch, Entrants, Key, Keyed, NotKeyed, Places, Play, RoundRobin, Side, Split,
-    Stage, Stages, TeamList, Tournament, Weekday, Weekdays,
+    Bracket, BracketMatch, Entrants, Key, Keyed, NotKeyed, Origin, Places, Play, RoundRobin, Side,
+    Split, SplitPart, Stage, Stages, TeamList, Tournament, TournamentId, Weekday, Weekdays,
 };
 
 use crate::checked::{Checked, Pairs};
@@ -20,6 +20,7 @@ use crate::raw::{Things, tournament as written};
 
 /// A tournament, and its logo if it has one.
 pub(crate) fn read(
+    id: Option<&TournamentId>,
     piece: Piece<'_>,
     pictures: &Pictures,
     problems: &mut Vec<Problem>,
@@ -32,7 +33,10 @@ pub(crate) fn read(
         region,
         teams,
         splits,
+        next_season,
     } = piece.read(problems)?;
+    // A tournament with a bad id is never used, but it can have other problems.
+    let id = id.cloned().or_else(|| "tournament:none".parse().ok())?;
     let logo = convert::logo(logo, pictures)
         .map_err(|reason| problems.push(piece.problem(reason)))
         .ok();
@@ -45,8 +49,13 @@ pub(crate) fn read(
         })
         .ok();
     let splits = keyed(piece, "splits", splits, problems, |split, problems| {
-        read_split(split, count, problems)
+        read_split(split, (&id, count), problems)
     });
+    let next_season = next_season
+        .map(|sources| sources.into_iter().map(|one| elsewhere(one, &id)).collect())
+        .transpose()
+        .map_err(|reason| problems.push(piece.problem_in("next_season", reason)))
+        .ok();
     let tournament = Tournament {
         name,
         full_name: full_name.map(|Checked(name)| name),
@@ -54,18 +63,23 @@ pub(crate) fn read(
         region: region.map(|Checked(region)| region),
         teams: teams?,
         splits: splits?.0,
+        next_season: next_season?,
     };
     Some((tournament, logo?))
 }
 
-fn read_split(piece: Piece<'_>, teams: usize, problems: &mut Vec<Problem>) -> Option<Split> {
+fn read_split(
+    piece: Piece<'_>,
+    (own, teams): (&TournamentId, usize),
+    problems: &mut Vec<Problem>,
+) -> Option<Split> {
     let written::Split {
         name: Checked(name),
         stages,
     } = piece.read(problems)?;
     let (stages, pieces) = keyed(piece, "stages", stages, problems, |stage, problems| {
         let written = stage.read(problems)?;
-        read_stage(written)
+        read_stage(written, own)
             .map_err(|(field, reason)| problems.push(stage.problem_in(field, reason)))
             .ok()
     })?;
@@ -121,7 +135,7 @@ fn not_keyed(reason: NotKeyed) -> Reason {
 }
 
 /// A problem names the field that has it, as `serde_path_to_error` would.
-fn read_stage(stage: written::Stage) -> Result<Stage, (&'static str, Reason)> {
+fn read_stage(stage: written::Stage, own: &TournamentId) -> Result<Stage, (&'static str, Reason)> {
     Ok(match stage {
         written::Stage::RoundRobin {
             name: Checked(name),
@@ -133,7 +147,7 @@ fn read_stage(stage: written::Stage) -> Result<Stage, (&'static str, Reason)> {
             best_of: Checked(best_of),
         } => Stage {
             name,
-            entrants: entrants(teams),
+            entrants: entrants(teams, own).map_err(|reason| ("RoundRobin.teams", reason))?,
             play: Play::RoundRobin(RoundRobin {
                 starts,
                 days: Weekdays::new(days.into_iter().map(weekday).collect())
@@ -155,7 +169,7 @@ fn read_stage(stage: written::Stage) -> Result<Stage, (&'static str, Reason)> {
                 .collect();
             Stage {
                 name,
-                entrants: entrants(teams),
+                entrants: entrants(teams, own).map_err(|reason| ("Bracket.teams", reason))?,
                 play: Play::Bracket(Bracket {
                     matches: Keyed::new(matches)
                         .map_err(|reason| ("Bracket.matches", not_keyed(reason)))?,
@@ -166,19 +180,82 @@ fn read_stage(stage: written::Stage) -> Result<Stage, (&'static str, Reason)> {
     })
 }
 
-fn entrants(sources: Option<Vec<written::Source>>) -> Entrants {
-    sources.map_or(Entrants::Everyone, |sources| {
-        Entrants::From(sources.into_iter().map(places).collect())
+fn entrants(sources: Option<Vec<written::Source>>, own: &TournamentId) -> Result<Entrants, Reason> {
+    let Some(sources) = sources else {
+        return Ok(Entrants::Everyone);
+    };
+    let sources = sources.into_iter().map(|source| places(source, own));
+    Ok(Entrants::From(sources.collect::<Result<_, _>>()?))
+}
+
+/// Without a split or a tournament, the places are in the same split.
+fn places(
+    written::Source::Places {
+        tournament,
+        split,
+        stage,
+        from: Checked(from),
+        to: Checked(to),
+    }: written::Source,
+    own: &TournamentId,
+) -> Result<Places, Reason> {
+    let of = if tournament.is_none() && split.is_none() {
+        let Checked(stage) = stage.ok_or_else(|| missing("stage"))?;
+        Origin::Stage(stage)
+    } else {
+        part(tournament, split, stage, own)?.into()
+    };
+    Ok(Places { of, from, to })
+}
+
+/// Places in any split, for the next season.
+fn elsewhere(
+    written::Source::Places {
+        tournament,
+        split,
+        stage,
+        from: Checked(from),
+        to: Checked(to),
+    }: written::Source,
+    own: &TournamentId,
+) -> Result<Places<SplitPart>, Reason> {
+    let of = part(tournament, split, stage, own)?;
+    Ok(Places { of, from, to })
+}
+
+fn part(
+    tournament: Option<Checked<TournamentId>>,
+    split: Option<Checked<Key>>,
+    stage: Option<Checked<Key>>,
+    own: &TournamentId,
+) -> Result<SplitPart, Reason> {
+    let Checked(split) = split.ok_or_else(|| missing("split"))?;
+    Ok(SplitPart {
+        tournament: tournament.map_or_else(|| own.clone(), |Checked(id)| id),
+        split,
+        stage: stage.map(|Checked(stage)| stage),
     })
 }
 
-fn places(source: written::Source) -> Places {
-    let written::Source::Places {
-        stage: Checked(stage),
-        from: Checked(from),
-        to: Checked(to),
-    } = source;
-    Places { stage, from, to }
+fn missing(field: &str) -> Reason {
+    Reason::MissingField(field.to_owned())
+}
+
+/// Where a stage is in the text of its tournament.
+pub(crate) fn stage_in<'a>(piece: Piece<'a>, split: &Key, stage: &Key) -> Option<Piece<'a>> {
+    let written = piece.read::<written::Tournament<'_>>(&mut Vec::new())?;
+    let split = find(piece, written.splits, split)?;
+    let written = split.read::<written::Split<'_>>(&mut Vec::new())?;
+    find(split, written.stages, stage)
+}
+
+fn find<'a>(whole: Piece<'a>, Pairs(things): Things<'a>, key: &Key) -> Option<Piece<'a>> {
+    let mut things = things.into_iter();
+    let (_, thing) = things.find(|(name, _)| {
+        let name = whole.part(name).read::<Checked<Key>>(&mut Vec::new());
+        name.is_some_and(|Checked(name)| name == *key)
+    })?;
+    Some(whole.part(thing))
 }
 
 fn bracket_match(game: written::BracketMatch) -> BracketMatch {

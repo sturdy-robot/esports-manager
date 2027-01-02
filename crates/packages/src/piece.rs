@@ -51,11 +51,12 @@ impl<'a> Piece<'a> {
     pub(crate) fn read<T: Deserialize<'a>>(self, problems: &mut Vec<Problem>) -> Option<T> {
         match parse::read(self.text) {
             Ok(value) => Some(value),
-            Err(Mistake {
-                place,
-                field,
-                reason,
-            }) => {
+            Err(mistake) => {
+                let Mistake {
+                    place,
+                    field,
+                    reason,
+                } = *mistake;
                 problems.push(Problem {
                     file: self.file.path.clone(),
                     place: Some(self.in_file(place)),

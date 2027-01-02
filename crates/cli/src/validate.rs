@@ -8,7 +8,7 @@ use app::{BadNews, BadPicture, Grammar, Problem, Reason, Rule, ValueType, WorldS
 use packages::Folders;
 
 use crate::Output;
-use crate::stage_texts::bad_stage;
+use crate::stage_texts::{bad_stage, outside_season};
 use crate::texts::{TextError, Texts};
 
 pub(crate) fn validate(texts: &Texts, folders: Vec<PathBuf>) -> Result<Output, TextError> {
@@ -127,6 +127,7 @@ fn reason(texts: &Texts, reason: &Reason) -> Result<String, TextError> {
         Reason::Empty => texts.text("problem-empty", &[]),
         Reason::BadWeekdays => texts.text("problem-weekdays", &[]),
         Reason::Stage(reason) => bad_stage(texts, reason),
+        Reason::OutsideSeason { first, last } => outside_season(texts, (first, last)),
         Reason::Picture(problem) => bad_picture(texts, problem),
         Reason::News(problem) => bad_news(texts, problem),
         Reason::NoWeights => texts.text("problem-no-weights", &[]),

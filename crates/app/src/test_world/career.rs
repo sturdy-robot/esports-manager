@@ -7,12 +7,13 @@
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
-use domain::{BestOf, Match};
+use domain::{BestOf, Match, Tournament};
 
 use super::{content, key, player, world};
 use crate::save::fake::OneTeam;
 use crate::{
-    DueMatch, KeptMatch, KeptTalk, MatchId, NotMoved, NotSaved, Plan, PlayedMatch, Step, Timeline,
+    DueMatch, FIRST_SEASON, KeptMatch, KeptTalk, KeptTournament, MatchId, NotMoved, NotSaved, Plan,
+    PlayedMatch, Step, Timeline, World, first_draws, go_on, play_match,
 };
 
 /// A career whose steps a test can look at.
@@ -45,18 +46,11 @@ impl Career {
             return Ok(());
         }
         save.now.today = step.today;
-        save.due.extend(step.new_matches.clone());
         for one in &step.new_matches {
-            let split = save.matches.entry(one.id.split.clone()).or_default();
-            split.push(KeptMatch {
-                stage: one.id.stage.clone(),
-                number: one.id.number,
-                game: one.game.clone(),
-                score: None,
-            });
+            know(save, one);
         }
         for PlayedMatch { id, score, games } in &step.results {
-            let kept = save.matches.get_mut(&id.split).into_iter().flatten();
+            let kept = split_of(save, id).iter_mut();
             let mut kept = kept.filter(|one| one.stage == id.stage && one.number == id.number);
             if let Some(kept) = kept.next() {
                 kept.score = Some(*score);
@@ -93,6 +87,82 @@ impl Career {
         self.steps.borrow_mut().push(step);
         Ok(())
     }
+}
+
+/// The matches of the same split and season.
+fn split_of<'a>(save: &'a mut OneTeam, id: &MatchId) -> &'a mut Vec<KeptMatch> {
+    if id.season == FIRST_SEASON {
+        return save.matches.entry(id.split.clone()).or_default();
+    }
+    let split = (id.tournament.clone(), id.split.clone(), id.season);
+    save.later.entry(split).or_default()
+}
+
+/// A career with these tournaments, in which the teams are as good as each other.
+pub(crate) fn whole<const COUNT: usize>(
+    tournaments: [(&str, Tournament); COUNT],
+    seed: u64,
+) -> Career {
+    let tournaments = tournaments.map(|(id, one)| (id.parse().unwrap(), one));
+    let world = World {
+        tournaments: tournaments.into(),
+        ..world()
+    };
+    let equal = |id, team| (id, player("Ana", "2006-03-14", team, 75));
+    let content = content([
+        equal("player:ana", "team:us"),
+        equal("player:bia", "team:weak"),
+        equal("player:caio", "team:strong"),
+    ]);
+    let career = Career {
+        space: 10_000,
+        ..career(&[])
+    };
+    {
+        let mut save = career.save.borrow_mut();
+        save.content = content;
+        save.seed = seed;
+        save.now.today = "2027-01-14".parse().unwrap();
+        for one in first_draws(&world, seed) {
+            know(&mut save, &one);
+        }
+        let kept = world.tournaments.into_iter().map(|(id, tournament)| {
+            let (region, logo) = (None, None);
+            let kept = KeptTournament {
+                tournament,
+                region,
+                logo,
+            };
+            (id, kept)
+        });
+        save.tournaments = kept.collect();
+    }
+    career
+}
+
+/// Plays until this day.
+pub(crate) fn play_until(career: &Career, day: &str) {
+    // The user doesn't answer anyone.
+    let left: Vec<u32> = (1..1000).collect();
+    for _ in 0..2000 {
+        if career.today().as_str() >= day {
+            return;
+        }
+        go_on(career, &left).unwrap();
+        play_match(career).unwrap();
+    }
+    panic!("it stopped on {}", career.today());
+}
+
+/// Nobody has played it yet.
+fn know(save: &mut OneTeam, one: &DueMatch) {
+    split_of(save, &one.id).push(KeptMatch {
+        stage: one.id.stage.clone(),
+        number: one.id.number,
+        game: one.game.clone(),
+        score: None,
+    });
+    save.due.push(one.clone());
 }
 
 /// A match is written as `2027-02-13 us them`. It starts on a Wednesday.
