@@ -114,7 +114,7 @@ const WORDS: [(&str, &str, &str); 4] = [
     (
         "player",
         "{$player} had {$kda}.",
-        "{O|A $player} fez {$kda}.",
+        "{$player: O|A} {$role} {$player} fez {$kda}.",
     ),
 ];
 
@@ -191,6 +191,7 @@ fn one(number: u32) -> KeptArticle {
     let player = [
         ("player", Value::Player("player:bia".parse().unwrap())),
         ("kda", Value::Text("9/2/5".to_owned())),
+        ("role", Value::Role("role:bot".parse().unwrap())),
     ];
     let (portal, scene, content) = if number % 2 == 1 {
         let article = MatchArticle {
@@ -343,9 +344,9 @@ fn words_follow_how_people_refer_to_a_player() {
         let page = article(&mut save, 1, "pt-BR").unwrap().unwrap();
         page.body[1].iter().map(Word::text).collect::<String>()
     };
-    assert_eq!(with(Pronouns::She), "A Bia fez 9/2/5.");
-    assert_eq!(with(Pronouns::He), "O Bia fez 9/2/5.");
-    assert_eq!(with(Pronouns::They), "O Bia fez 9/2/5.");
+    assert_eq!(with(Pronouns::She), "A atiradora Bia fez 9/2/5.");
+    assert_eq!(with(Pronouns::He), "O atirador Bia fez 9/2/5.");
+    assert_eq!(with(Pronouns::They), "O atirador Bia fez 9/2/5.");
 }
 
 #[test]

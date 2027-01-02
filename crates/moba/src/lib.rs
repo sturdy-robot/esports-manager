@@ -22,6 +22,6 @@ pub use game::Strength;
 pub use game_fact::{Figure, GameFact, Games};
 pub use player::Player;
 pub use record::{Attempt, BadCall, GameRecord, Lead, PlayerRecord, TeamRecord};
-pub use role::{Role, RoleId, RoleKind, Weights};
+pub use role::{Role, RoleId, RoleKind, Weights, role_words};
 pub use skills::Skills;
 pub use stand_in::Series;

@@ -16,6 +16,8 @@ use domain::{
     StoryId, Storyline, StorylineId, TeamId, Told, Tone, TournamentId, has_satire,
 };
 
+use moba::RoleId;
+
 use self::desk::Desk;
 use self::scoop::MatchScoop;
 use crate::news_fact::NewsFact;
@@ -78,7 +80,8 @@ pub struct UsedExcerpt {
     /// Chooses between words that say the same.
     pub pick: u32,
     /// What each gap stands for, by its name. The teams, the score and the
-    /// tournament aren't here, because the article has them.
+    /// tournament aren't here, because the article has them. The player that it is
+    /// about always is.
     pub values: BTreeMap<String, Value>,
 }
 
@@ -89,6 +92,8 @@ pub enum Value {
     Team(TeamId),
     /// A player.
     Player(PlayerId),
+    /// One of the roles that a text has words for.
+    Role(RoleId),
     /// Something to count.
     Number(u32),
     /// A place in a table, from 1.
