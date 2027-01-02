@@ -25,7 +25,12 @@ fn with_quote(quote: &[(&str, &str)]) -> OneTeam {
         unless: Vec::new(),
     };
     let id: QuoteId = "quote:best".parse().unwrap();
-    news.quotes = [(id.clone(), Quote { rule, texts })].into();
+    let quote = Quote {
+        rule,
+        texts,
+        short: None,
+    };
+    news.quotes = [(id.clone(), quote)].into();
     let ArticleContent::Match(article) = &mut kept[0].article.content else {
         panic!("{kept:?}");
     };
@@ -42,7 +47,7 @@ fn with_quote(quote: &[(&str, &str)]) -> OneTeam {
     save
 }
 
-fn plain(words: &[Word]) -> String {
+pub(super) fn plain(words: &[Word]) -> String {
     words.iter().map(Word::text).collect()
 }
 

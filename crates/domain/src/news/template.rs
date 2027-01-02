@@ -35,6 +35,30 @@ impl Gap {
     pub const SPEAKER: Self = Self::name("speaker");
     /// The role of that person.
     pub const SPEAKER_ROLE: Self = Self::plain("speaker_role");
+    /// The team of that person.
+    pub const SPEAKER_TEAM: Self = Self::name("speaker_team");
+    /// The rival that they talk about.
+    pub const TARGET: Self = Self::name("target");
+    /// The role of the rival.
+    pub const TARGET_ROLE: Self = Self::plain("target_role");
+    /// The team of the rival.
+    pub const TARGET_TEAM: Self = Self::name("target_team");
+    /// A few of their words, for a title.
+    pub const SAID: Self = Self::plain("said");
+    /// The day of the week of the match.
+    pub const WEEKDAY: Self = Self::name("weekday");
+    /// How the last match between the two teams ended.
+    pub const LAST_SCORE: Self = Self::plain("last_score");
+
+    /// What any text before a match can name.
+    pub const BEFORE_MATCH: [Self; 6] = [
+        Self::SPEAKER,
+        Self::SPEAKER_ROLE,
+        Self::SPEAKER_TEAM,
+        Self::TARGET_TEAM,
+        Self::LEAGUE,
+        Self::WEEKDAY,
+    ];
 
     /// What a text about any match can name, because the article has it.
     pub const IN_ARTICLE: [Self; 4] = [Self::WINNER, Self::LOSER, Self::SCORE, Self::LEAGUE];

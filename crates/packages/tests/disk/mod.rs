@@ -152,3 +152,9 @@ pub(crate) fn player_with(good: &str, bad: &str) -> Problem {
         )
         .problem()
 }
+
+/// A text with one part changed, which has to be in it once.
+pub(crate) fn changed(text: &str, good: &str, bad: &str) -> String {
+    assert_eq!(text.matches(good).count(), 1, "{good}");
+    text.replace(good, bad)
+}

@@ -75,6 +75,7 @@ diesel::table! {
         place -> Integer,
         language -> Text,
         words -> Text,
+        short -> Nullable<Text>,
     }
 }
 
@@ -117,8 +118,26 @@ diesel::table! {
         won -> Nullable<Integer>,
         lost -> Nullable<Integer>,
         winner_second -> Nullable<Integer>,
+        taunt -> Nullable<Integer>,
     }
 }
+
+diesel::table! {
+    taunts (id) {
+        id -> Integer,
+        of_match -> Integer,
+        talker -> Text,
+        talker_team -> Text,
+        rival -> Text,
+        rival_team -> Text,
+        about_team -> Bool,
+        talker_second -> Bool,
+        reaction -> Text,
+    }
+}
+
+diesel::joinable!(articles -> taunts (taunt));
+diesel::allow_tables_to_appear_in_same_query!(articles, taunts);
 
 diesel::table! {
     article_storylines (article, place) {

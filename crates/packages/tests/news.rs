@@ -13,7 +13,7 @@ use domain::{
     Colour, Description, Gap, NewsKind, Place as Part, RegionSide, Size, Subject, Voice, WordGender,
 };
 
-use disk::{Disk, TEAM, fact, locale, needs_base, one, pixels};
+use disk::{Disk, TEAM, changed, fact, locale, needs_base, one, pixels};
 
 const FILE: &str = "base/news.ron";
 
@@ -91,8 +91,7 @@ fn with(news: &str) -> Disk {
 
 /// What is wrong after changing one part of a good file.
 fn wrong(good: &str, bad: &str) -> Problem {
-    assert_eq!(NEWS.matches(good).count(), 1, "{good}");
-    with(&NEWS.replace(good, bad)).problem()
+    with(&changed(NEWS, good, bad)).problem()
 }
 
 const fn at(line: usize, column: usize) -> Place {
@@ -135,7 +134,7 @@ fn a_package_has_excerpts() {
     let excerpt = |id: &str| &news.excerpts[&format!("excerpt:{id}").parse().unwrap()];
     let places = ["title", "summary", "result", "again", "won", "lost", "next"]
         .map(|id| excerpt(id).rule.place);
-    assert_eq!(places, Part::ALL);
+    assert_eq!(places, Part::ALL[..7]);
 
     let result = excerpt("result");
     assert_eq!(result.rule.portal, "portal:menos".parse().unwrap());
@@ -281,6 +280,9 @@ fn every_word_of_the_format_is_read() {
     for name in NewsFact::names() {
         let plain = NewsFact::named(name, None).map(|fact| (name.to_owned(), fact));
         let (written, fact) = plain.unwrap_or_else(|_| (format!("{name}(7)"), fact(name, Some(7))));
+        if fact.is_before_match() {
+            continue;
+        }
         let text = NEWS.replace("when: [Upset]", &format!("when: [{written}]"));
         let news = with(&text).load(&["base"]).unwrap().news;
         let (scene, _) = &news.scenes[&"scene:upset".parse().unwrap()];

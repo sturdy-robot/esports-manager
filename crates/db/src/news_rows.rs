@@ -230,6 +230,12 @@ const fn part_text(place: Place) -> &'static str {
         Place::WinnerSays => "winner_says",
         Place::LoserSays => "loser_says",
         Place::Next => "next",
+        Place::TauntTitle => "taunt_title",
+        Place::TauntSummary => "taunt_summary",
+        Place::Opening => "opening",
+        Place::TalkerSays => "talker_says",
+        Place::TargetSays => "target_says",
+        Place::Record => "record",
     }
 }
 

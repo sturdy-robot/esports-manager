@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Chance, Date, Morale, Outcome, PlayerId, Trust};
+use domain::{Chance, Date, Morale, Outcome, PlayerId, Reaction, Trust};
 use moba::LineUp;
 use rand::Rng;
 
@@ -94,6 +94,17 @@ impl Feelings {
             let after = |morale: Morale| morale.after_loss(chance.against(), random);
             self.morale.change(member.id, after);
         }
+    }
+
+    /// What it changes when a rival provokes a player.
+    pub(crate) fn after_taunt(
+        &mut self,
+        player: &PlayerId,
+        reaction: Reaction,
+        random: &mut impl Rng,
+    ) {
+        let after = |morale| reaction.morale(morale, random);
+        self.morale.change(player, after);
     }
 
     /// What a talk with the coach changes.

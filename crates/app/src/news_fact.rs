@@ -4,7 +4,9 @@
 
 use std::str::FromStr;
 
-use domain::{BadFact, Fact, Gap, Listed, Party, PlayerFact, TeamFact, Theme};
+use domain::{
+    BadFact, Fact, Gap, Listed, Party, Place, PlayerFact, TauntFact, TeamFact, Theme, Voice,
+};
 use moba::GameFact;
 
 /// Something that an article needs to be true about a match. The teams and the
@@ -17,6 +19,8 @@ pub enum NewsFact {
     Player(PlayerFact),
     /// About the games of a MOBA.
     Moba(GameFact),
+    /// About a player who provokes a rival before a match.
+    Taunt(TauntFact),
 }
 
 impl NewsFact {
@@ -33,7 +37,8 @@ impl NewsFact {
         let team = TeamFact::named(name, number).map(Self::Team);
         let player = PlayerFact::named(name, number).map(Self::Player);
         let game = GameFact::named(name, number).map(Self::Moba);
-        or_else(or_else(team, player), game)
+        let taunt = TauntFact::named(name, number).map(Self::Taunt);
+        or_else(or_else(or_else(team, player), game), taunt)
     }
 
     /// The name of every fact.
@@ -41,7 +46,8 @@ impl NewsFact {
         let teams = TeamFact::ALL.iter().map(|(name, _)| *name);
         let players = PlayerFact::ALL.iter().map(|(name, _)| *name);
         let games = GameFact::ALL.iter().map(|(name, _)| *name);
-        teams.chain(players).chain(games)
+        let taunts = TauntFact::ALL.iter().map(|(name, _)| *name);
+        teams.chain(players).chain(games).chain(taunts)
     }
 
     /// Its name in files.
@@ -51,6 +57,7 @@ impl NewsFact {
             Self::Team(fact) => fact.name(),
             Self::Player(fact) => fact.name(),
             Self::Moba(fact) => fact.name(),
+            Self::Taunt(fact) => fact.name(),
         }
     }
 
@@ -61,7 +68,54 @@ impl NewsFact {
             Self::Team(fact) => fact.number(),
             Self::Player(fact) => fact.number(),
             Self::Moba(fact) => fact.number(),
+            Self::Taunt(fact) => fact.number(),
         }
+    }
+
+    /// Whether it is about what comes before a match, and not about its result.
+    #[must_use]
+    pub const fn is_before_match(&self) -> bool {
+        matches!(self, Self::Taunt(_))
+    }
+
+    /// Everything that a text in this part of an article can name.
+    #[must_use]
+    pub fn gaps_in(place: Place, facts: &[Self]) -> Vec<Gap> {
+        if !place.is_before_match() {
+            return if place.introduces() {
+                Self::gaps_before_quote(facts)
+            } else {
+                Self::gaps_of(facts)
+            };
+        }
+        let mut gaps = Self::gaps_before_match(facts, place == Place::TargetSays);
+        if place == Place::TauntTitle {
+            gaps.push(Gap::SAID);
+        }
+        gaps
+    }
+
+    /// Everything that someone can name in a quote.
+    #[must_use]
+    pub fn gaps_said(voice: Voice, facts: &[Self]) -> Vec<Gap> {
+        if voice.is_before_match() {
+            return Self::gaps_before_match(facts, voice == Voice::Target);
+        }
+        let mut gaps = Self::gaps_of(facts);
+        gaps.push(Gap::SPEAKER);
+        gaps
+    }
+
+    /// Someone who answers always talks about the player who provoked them.
+    fn gaps_before_match(facts: &[Self], is_answer: bool) -> Vec<Gap> {
+        let own = facts.iter().flat_map(Fact::gaps).copied();
+        let mut gaps: Vec<Gap> = Gap::BEFORE_MATCH.into_iter().chain(own).collect();
+        for gap in [Gap::TARGET, Gap::TARGET_ROLE] {
+            if is_answer && !gaps.contains(&gap) {
+                gaps.push(gap);
+            }
+        }
+        gaps
     }
 
     /// Everything that a text about these facts can name.
@@ -92,7 +146,11 @@ impl NewsFact {
     pub fn every_gap() -> Vec<Gap> {
         let named = |name| Self::named(name, None).or_else(|_| Self::named(name, Some(1)));
         let all: Vec<Self> = Self::names().filter_map(|name| named(name).ok()).collect();
-        Self::gaps_before_quote(&all)
+        let mut gaps = Self::gaps_before_quote(&all);
+        gaps.extend(Self::gaps_in(Place::TauntTitle, &all));
+        gaps.sort_unstable();
+        gaps.dedup();
+        gaps
     }
 }
 
@@ -128,7 +186,8 @@ impl Fact for NewsFact {
             (Self::Team(one), Self::Team(other)) => one.is_like(other),
             (Self::Player(one), Self::Player(other)) => one.is_like(other),
             (Self::Moba(one), Self::Moba(other)) => one.is_like(other),
-            (Self::Team(_) | Self::Player(_) | Self::Moba(_), _) => false,
+            (Self::Taunt(one), Self::Taunt(other)) => one.is_like(other),
+            (Self::Team(_) | Self::Player(_) | Self::Moba(_) | Self::Taunt(_), _) => false,
         }
     }
 
@@ -137,6 +196,9 @@ impl Fact for NewsFact {
             (Self::Team(one), Self::Team(other)) => one.excludes(other),
             (Self::Player(one), Self::Player(other)) => one.excludes(other),
             (Self::Moba(one), Self::Moba(other)) => one.excludes(other),
+            (Self::Taunt(one), Self::Taunt(other)) => one.excludes(other),
+            // Before a match, nobody knows how it ends.
+            (Self::Taunt(_), _) => true,
             (Self::Team(_) | Self::Player(_) | Self::Moba(_), _) => false,
         }
     }
@@ -146,6 +208,7 @@ impl Fact for NewsFact {
             Self::Team(fact) => fact.theme(),
             Self::Player(fact) => fact.theme(),
             Self::Moba(fact) => fact.theme(),
+            Self::Taunt(fact) => fact.theme(),
         }
     }
 
@@ -154,6 +217,7 @@ impl Fact for NewsFact {
             Self::Team(fact) => fact.party(),
             Self::Player(fact) => fact.party(),
             Self::Moba(fact) => fact.party(),
+            Self::Taunt(fact) => fact.party(),
         }
     }
 
@@ -162,6 +226,7 @@ impl Fact for NewsFact {
             Self::Team(fact) => fact.gaps(),
             Self::Player(fact) => fact.gaps(),
             Self::Moba(fact) => fact.gaps(),
+            Self::Taunt(fact) => fact.gaps(),
         }
     }
 }

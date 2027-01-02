@@ -116,6 +116,8 @@ impl<'a, F: Fact, S: Scoop<F> + Speakers> Desk<'a, F, S> {
             Voice::Loser => party == Some(Party::Loser),
             Voice::Teammate => is_teammate(),
             Voice::Player => is_them,
+            // They speak before a match.
+            Voice::Talker | Voice::Target => false,
         };
         let has_nature = |nature| self.scoop.is(player, nature);
         suits && self.scoop.is_asked(player) && rule.nature.is_none_or(has_nature)

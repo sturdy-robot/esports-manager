@@ -19,6 +19,7 @@ const isCompact = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const PAGES = [
   ["the news", "/#/news", "News"],
   ["an article about a match", "/#/news/19", "Capivaras win match 19"],
+  ["trash talk", "/#/news/11", /^Brasa calls out Pavio/],
   ["a satirical article", "/#/news/20", /^Bush number 20/],
   ["news before the first match", "/?news=none#/news", "News"],
   ["news that can't open", "/?news=broken#/news", "News"],
@@ -84,6 +85,21 @@ test("an article opens from the list, and leads to others", async ({ page }) => 
   await expect(title(page, "Capivaras win match 17")).toBeFocused();
 });
 
+// spec: NEWS-028
+test("trash talk shows both players", async ({ page }) => {
+  await page.goto("/#/news/11");
+  await expect(title(page, /^Brasa calls out Pavio/)).toBeVisible();
+  const article = main(page).getByRole("article");
+  // The scene and a picture of each one. Brasa only has a silhouette.
+  const scene = article.locator("[aria-hidden=true]").first();
+  await expect(scene.locator("img")).toHaveCount(2);
+  await expect(scene.locator("svg")).toHaveCount(1);
+  await expect(scene).not.toContainText("–");
+  await page.goto("/#/news");
+  const small = main(page).getByRole("article").filter({ hasText: "Brasa calls out" });
+  await expect(small.locator("img").first()).toBeVisible();
+});
+
 // spec: NEWS-015
 test("an article follows the language", async ({ page }) => {
   await page.goto("/#/news/19");
@@ -121,14 +137,21 @@ const WORLD = [
   "Boitatá",
   "Cup",
 ];
-const ADDRESSES = ["#/news", "#/news/19", "?news=none#/news", "?news=broken#/news", "#/more"];
+const ADDRESSES = [
+  "#/news",
+  "#/news/19",
+  "#/news/11",
+  "?news=none#/news",
+  "?news=broken#/news",
+  "#/more",
+];
 
 test("translates everything and fits longer text", async ({ page }) => {
   for (const address of ADDRESSES) {
     await openIn(page, "Pseudo", address);
     await expectNothingClipped(page);
   }
-  for (const address of ADDRESSES.slice(2)) {
+  for (const address of ADDRESSES.slice(3)) {
     await openIn(page, "Pseudo", address);
     await expectAllTranslated(page, WORLD);
   }

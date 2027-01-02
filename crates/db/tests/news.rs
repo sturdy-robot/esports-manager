@@ -16,12 +16,12 @@ use std::fs;
 use std::path::Path;
 
 use app::{
-    AboutMatch, Article, ArticleContent, BrokenSave, Careers, GenreContent, KeptArticle,
-    MatchArticle, NewsArchive, NewsChoices, NewsFact, NotMoved, Save, Step, Timeline, UsedExcerpt,
-    UsedQuote, UsedStoryline, Value,
+    AboutMatch, AboutTaunt, Article, ArticleContent, BrokenSave, Careers, GenreContent,
+    KeptArticle, MatchArticle, MatchId, NewsArchive, NewsChoices, NewsFact, NotMoved, Save, Step,
+    TauntArticle, Timeline, UsedExcerpt, UsedQuote, UsedStoryline, Value,
 };
 use db::Saves;
-use domain::{Available, AvailableQuote, Colour, Excerpt, Gap, Told};
+use domain::{Available, AvailableQuote, Colour, Excerpt, Gap, Key, Reaction, Told, Weekday};
 use small::{coach, drawn, now, world};
 use stamp::stamp;
 use tamper::tamper;
@@ -97,6 +97,57 @@ fn about(storylines: &[(&str, Option<u32>)]) -> Article {
                     run,
                 })
                 .collect(),
+        }),
+    }
+}
+
+/// A player provokes a rival before a match of the league.
+#[cfg(test)]
+fn taunt(day: &str, reaction: Reaction) -> Article {
+    let [player, rival] = ["player:a", "player:c"].map(|id| id.parse().unwrap());
+    let values = |values: Vec<(&str, Value)>| {
+        let values = values.into_iter();
+        values.map(|(gap, value)| (gap.to_owned(), value)).collect()
+    };
+    let speaker = ("speaker", Value::Player("player:a".parse().unwrap()));
+    let said = ("said", Value::Said("quote:provokes".parse().unwrap()));
+    let used = |id: &str, values| UsedExcerpt {
+        id: id.parse().unwrap(),
+        pick: 1,
+        values,
+        said: None,
+    };
+    let sunday = ("weekday", Value::Weekday(Weekday::Sunday));
+    Article {
+        day: day.parse().unwrap(),
+        portal: "portal:all".parse().unwrap(),
+        scene: Some("scene:interviews".parse().unwrap()),
+        content: ArticleContent::Taunt(TauntArticle {
+            about: AboutTaunt {
+                next: MatchId {
+                    tournament: "tournament:league".parse().unwrap(),
+                    split: Key::new("winter").unwrap(),
+                    stage: Key::new("regular").unwrap(),
+                    season: 1,
+                    number: 2,
+                },
+                talker: (player, "team:us".parse().unwrap()),
+                rival: (rival, "team:them".parse().unwrap()),
+                is_about_team: reaction == Reaction::Motivated,
+                is_talker_second: reaction == Reaction::Hurt,
+                reaction,
+            },
+            excerpts: vec![
+                used("excerpt:taunt_title", values(vec![speaker.clone(), said])),
+                used("excerpt:taunt_summary", values(vec![sunday])),
+                UsedExcerpt {
+                    said: Some(UsedQuote {
+                        id: "quote:provokes".parse().unwrap(),
+                        pick: 3,
+                    }),
+                    ..used("excerpt:talks", values(vec![speaker]))
+                },
+            ],
         }),
     }
 }
@@ -281,6 +332,64 @@ fn a_save_keeps_its_articles() {
     assert_eq!(told("storyline:win"), None);
 }
 
+// spec: PRES-009
+#[test]
+fn a_save_keeps_who_provoked_whom() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = career(home.path());
+    let days = ["2027-01-10", "2027-01-12", "2027-01-14"];
+    let written: Vec<Article> = days
+        .into_iter()
+        .zip(Reaction::ALL)
+        .map(|(day, reaction)| taunt(day, reaction))
+        .collect();
+    write(&saves, written.clone()).unwrap();
+    drop(saves);
+    let saves = career(home.path());
+    let kept = saves.ask(|save| save.articles(None, 9)).unwrap().unwrap();
+    let kept: Vec<Article> = kept.into_iter().rev().map(|one| one.article).collect();
+    assert_eq!(kept, written);
+
+    let since = |day: &str| {
+        let day = day.parse().unwrap();
+        saves.ask(|save| save.taunts(day)).unwrap().unwrap()
+    };
+    let about = written.iter().map(|one| {
+        let ArticleContent::Taunt(article) = &one.content else {
+            panic!("{one:?}");
+        };
+        (one.day, article.about.clone())
+    });
+    let about: Vec<_> = about.collect();
+    assert_eq!(since("2027-01-10"), about);
+    assert_eq!(since("2027-01-11"), about[1..]);
+    assert_eq!(since("2027-01-15"), []);
+
+    let choices = saves.ask(Save::news_choices).unwrap().unwrap();
+    let quote = &choices.quotes[&"quote:provokes".parse().unwrap()];
+    assert_eq!(quote.last_used, Some(3));
+    let short = saves.ask(|save| save.short_quote(&"quote:provokes".parse().unwrap()));
+    let short = short.unwrap().unwrap();
+    let short: Vec<String> = short.iter().map(|(_, words)| words.to_string()).collect();
+    assert_eq!(short, ["happy pt-BR", "happy en"]);
+}
+
+#[test]
+fn a_provocation_needs_a_match() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = career(home.path());
+    let mut article = taunt("2027-01-10", Reaction::Hurt);
+    let ArticleContent::Taunt(content) = &mut article.content else {
+        panic!("{article:?}");
+    };
+    content.about.next.number = 99;
+    assert!(write(&saves, vec![article]).is_err());
+    assert_eq!(
+        saves.ask(|save| save.articles(None, 9)).unwrap().unwrap(),
+        []
+    );
+}
+
 #[test]
 fn an_article_about_nothing_is_not_kept() {
     let home = tempfile::tempdir().unwrap();
@@ -310,7 +419,11 @@ fn each_is_named(cases: &[(&str, &str, Ask)]) {
     for (change, value, ask) in cases {
         let home = tempfile::tempdir().unwrap();
         let saves = career(home.path());
-        write(&saves, vec![about(&[("storyline:run", Some(3))])]).unwrap();
+        let articles = vec![
+            about(&[("storyline:run", Some(3))]),
+            taunt("2027-01-10", Reaction::Hurt),
+        ];
+        write(&saves, articles).unwrap();
         for file in fs::read_dir(home.path()).unwrap() {
             let file = file.unwrap().path();
             if file.extension().is_some_and(|end| end == "sqlite") {
@@ -326,9 +439,27 @@ fn each_is_named(cases: &[(&str, &str, Ask)]) {
 fn damaged_articles_are_named() {
     let articles: Ask = |save| save.articles(None, 9).map(drop);
     let choices: Ask = |save| save.news_choices().map(drop);
+    let taunts: Ask = |save| save.taunts("2026-01-01".parse().unwrap()).map(drop);
     each_is_named(&[
+        ("UPDATE taunts SET reaction = 'shrug'", "shrug", articles),
+        ("UPDATE taunts SET reaction = 'shrug'", "shrug", taunts),
+        ("UPDATE articles SET day = 'soon'", "soon", taunts),
+        (
+            "UPDATE article_values SET value = '8' WHERE kind = 'weekday'",
+            "8",
+            articles,
+        ),
+        (
+            "UPDATE article_values SET value = 'z' WHERE kind = 'weekday'",
+            "z",
+            articles,
+        ),
         ("UPDATE articles SET day = 'soon'", "soon", articles),
-        ("UPDATE articles SET won = 999", "999", articles),
+        (
+            "UPDATE articles SET won = 999 WHERE won IS NOT NULL",
+            "999",
+            articles,
+        ),
         ("UPDATE article_storylines SET run = -5", "-5", articles),
         ("UPDATE article_storylines SET run = -5", "-5", choices),
         ("UPDATE article_excerpts SET pick = -1", "-1", articles),
@@ -382,7 +513,17 @@ fn damaged_words_are_named() {
     let story: Ask = |save| save.story(&"story:joke".parse().unwrap()).map(drop);
     let excerpt: Ask = |save| save.excerpt(&"excerpt:title".parse().unwrap()).map(drop);
     let quote: Ask = |save| save.quote(&"quote:any".parse().unwrap()).map(drop);
+    let short: Ask = |save| {
+        let quote = "quote:provokes".parse().unwrap();
+        save.short_quote(&quote).map(drop)
+    };
     each_is_named(&[
+        ("UPDATE quote_texts SET short = ' x'", " x", short),
+        (
+            "UPDATE quote_texts SET short = NULL",
+            "quote:provokes",
+            short,
+        ),
         ("UPDATE quote_texts SET words = '{$who}'", "{$who}", choices),
         (
             "UPDATE quote_texts SET language = 'X' WHERE place = 1",

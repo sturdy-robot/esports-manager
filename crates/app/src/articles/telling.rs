@@ -6,9 +6,9 @@
 
 use domain::{Gap, Keyed, Locale, Part, Pick, Story, Template, shared_language, takes_an};
 
-use super::facts::{self, Facts, Filled};
+use super::facts::{self, Facts, Filled, Shown};
 use super::{ArticleCard, ArticleParagraph, NewsArchive, PortalSummary, Word};
-use crate::{Article, ArticleContent, BrokenSave, KeptArticle, MatchArticle, Svg, UsedQuote};
+use crate::{Article, ArticleContent, BrokenSave, KeptArticle, Svg, UsedExcerpt, UsedQuote};
 
 /// The colours of a drawing for satire, which has no teams.
 const SATIRE: [&str; 2] = ["#b4cf4a", "#e8b66b"];
@@ -31,7 +31,14 @@ impl Telling {
         let wanted = Locale::new(language).unwrap_or_else(Locale::english);
         match &article.content {
             ArticleContent::Satire(story) => Ok(Self::satire(&save.story(story)?, &wanted)),
-            ArticleContent::Match(article) => Self::of_match(save, article, &wanted),
+            ArticleContent::Match(article) => {
+                let facts = Facts::of_match(save, &article.about)?;
+                Self::of_excerpts(save, (facts, &article.excerpts), &wanted)
+            }
+            ArticleContent::Taunt(article) => {
+                let facts = Facts::of_taunt(save, &article.about)?;
+                Self::of_excerpts(save, (facts, &article.excerpts), &wanted)
+            }
         }
     }
 
@@ -51,14 +58,13 @@ impl Telling {
         }
     }
 
-    fn of_match(
+    fn of_excerpts(
         save: &mut impl NewsArchive,
-        article: &MatchArticle,
+        (facts, all): (Facts, &[UsedExcerpt]),
         wanted: &Locale,
     ) -> Result<Self, BrokenSave> {
-        let facts = Facts::read(save, &article.about)?;
         let mut excerpts = Vec::new();
-        for used in &article.excerpts {
+        for used in all {
             let values = facts::values(save, &used.values)?;
             let said = used.said.as_ref().map(|UsedQuote { id, pick }| {
                 let texts = save.quote(id)?;
@@ -67,9 +73,14 @@ impl Telling {
             let words = (save.excerpt(&used.id)?, Pick(used.pick));
             excerpts.push((words, said.transpose()?, values));
         }
-        let languages: Vec<Vec<&Locale>> = excerpts
-            .iter()
-            .map(|((texts, _), ..)| texts.iter().map(|(language, _)| language).collect())
+        // Trash talk is nothing without its quotes.
+        let needs_quotes = matches!(facts.shown, Shown::Rivals(_));
+        let texts = excerpts.iter().flat_map(|(excerpt, said, _)| {
+            let said = said.as_ref().filter(|_| needs_quotes);
+            [excerpt].into_iter().chain(said)
+        });
+        let languages: Vec<Vec<&Locale>> = texts
+            .map(|(texts, _)| texts.iter().map(|(language, _)| language).collect())
             .collect();
         let language = shared_language(&languages, wanted).unwrap_or(wanted);
         // The title and the summary come before the paragraphs.
@@ -110,6 +121,11 @@ impl Telling {
         let scene = article.scene.as_ref();
         let drawing = scene.map(|scene| save.drawing(scene)).transpose()?;
         let about = self.about.as_ref();
+        let (result, rivals) = match about.map(|facts| &facts.shown) {
+            Some(Shown::Result(result)) => (Some(result.clone()), None),
+            Some(Shown::Rivals(rivals)) => (None, Some(rivals.clone())),
+            None => (None, None),
+        };
         Ok(ArticleCard {
             number: *number,
             day: article.day.to_string(),
@@ -120,8 +136,9 @@ impl Telling {
             headline: plain(&self.title),
             summary: plain(&self.summary),
             drawing: drawing.map(|drawing| self.paint(&drawing)),
-            is_mirrored: about.is_some_and(|facts| facts.is_winner_second),
-            result: about.map(Facts::result),
+            is_mirrored: about.is_some_and(|facts| facts.is_mirrored),
+            result,
+            rivals,
         })
     }
 

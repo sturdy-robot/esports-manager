@@ -153,6 +153,10 @@ fn bad_news(texts: &Texts, problem: &BadNews) -> Result<String, TextError> {
         BadNews::TwoSubjects => texts.text("problem-two-subjects", &[]),
         BadNews::DetailForAny => texts.text("problem-detail-for-any", &[]),
         BadNews::UnknownSpeaker => texts.text("problem-unknown-speaker", &[]),
+        BadNews::OtherMoment(fact) => {
+            texts.text("problem-other-moment", &[("fact", fact.as_str().into())])
+        }
+        BadNews::NotInQuote => texts.text("problem-not-in-quote", &[]),
         BadNews::SameFact(fact) => {
             texts.text("problem-same-fact", &[("fact", fact.as_str().into())])
         }

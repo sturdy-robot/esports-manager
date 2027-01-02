@@ -33,6 +33,7 @@ mod settings;
 mod squad;
 mod start;
 mod talks;
+mod taunts;
 #[cfg(test)]
 mod test_world;
 mod timeline;
@@ -44,8 +45,9 @@ mod world;
 
 pub use about::{About, about};
 pub use articles::{
-    ArticleCard, ArticleList, ArticlePage, ArticleParagraph, ArticlePlayer, ArticleResult,
-    ArticleSide, NewsArchive, PortalSummary, Word, article, article_pictures, articles,
+    ArticleCard, ArticleFace, ArticleList, ArticlePage, ArticleParagraph, ArticlePlayer,
+    ArticleResult, ArticleRivals, ArticleSide, NewsArchive, PortalSummary, Word, article,
+    article_pictures, articles,
 };
 pub use bracket::{
     BracketFact, BracketMatchView, BracketOutcome, BracketSide, BracketSource, BracketView,
@@ -61,8 +63,8 @@ pub use image::{Image, ImageFormat, Pictures, offered_pictures, squad_pictures};
 pub use inbox::{Inbox, Message, MessageEnding, MessagePlayer, inbox};
 pub use news_fact::NewsFact;
 pub use newsroom::{
-    AboutMatch, Article, ArticleContent, KeptArticle, MatchArticle, NewsChoices, UsedExcerpt,
-    UsedQuote, UsedStoryline, Value,
+    AboutMatch, Article, ArticleContent, KeptArticle, MatchArticle, NewsChoices, TauntArticle,
+    UsedExcerpt, UsedQuote, UsedStoryline, Value,
 };
 pub use offer::{
     BackgroundOffer, Effect, EffectOffer, HiddenOvr, NoWorld, Offer, OvrRange, PackageOffer,
@@ -92,6 +94,7 @@ pub use settings::{
 pub use squad::{MoraleStep, RoleSummary, Squad, SquadPlayer, squad};
 pub use start::{Careers, Choices, NotStarted, Pronouns, Start, start};
 pub use talks::{Ending, KeptTalk, Talk, answer};
+pub use taunts::AboutTaunt;
 pub use timeline::{NotMoved, Plan, Step, Timeline};
 pub use tournament_page::{StageView, TournamentPage, tournament_page};
 pub use tournaments::{Moment, SplitSummary, TournamentLine, TournamentSummary, tournaments};

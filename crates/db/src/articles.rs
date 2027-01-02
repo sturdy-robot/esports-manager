@@ -6,51 +6,63 @@
 
 use std::collections::BTreeMap;
 
-use app::{Article, ArticleContent, KeptArticle, MatchArticle, UsedStoryline};
+use app::{
+    Article, ArticleContent, KeptArticle, MatchArticle, TauntArticle, UsedExcerpt, UsedStoryline,
+};
 use diesel::dsl::max;
 use diesel::prelude::*;
 use domain::{PortalId, StorylineId, TeamId, Told};
 
-use crate::SaveError;
 use crate::article_rows::{ArticleRow, SaidRow, ToldRow, UsedRow, ValueRow, count};
 use crate::rows::{bad, id};
 use crate::schema::{
     article_excerpts, article_quotes, article_storylines, article_values, articles,
 };
 use crate::tournament_rows::date;
+use crate::{SaveError, taunts};
 
 pub(crate) fn add(connection: &mut SqliteConnection, article: &Article) -> Result<(), SaveError> {
     let number = last_number(connection)? + 1;
-    diesel::insert_into(articles::table)
-        .values(ArticleRow::new(number, article))
-        .execute(connection)?;
-    let ArticleContent::Match(article) = &article.content else {
-        return Ok(());
+    let taunt = match &article.content {
+        ArticleContent::Taunt(article) => Some(taunts::add(connection, &article.about)?),
+        ArticleContent::Satire(_) | ArticleContent::Match(_) => None,
     };
-    let MatchArticle {
-        about: _,
-        excerpts,
-        storylines,
-    } = article;
+    diesel::insert_into(articles::table)
+        .values(ArticleRow::new(number, article, taunt))
+        .execute(connection)?;
+    let (excerpts, storylines) = match &article.content {
+        ArticleContent::Satire(_) => return Ok(()),
+        ArticleContent::Taunt(article) => (&article.excerpts, &[][..]),
+        ArticleContent::Match(article) => (&article.excerpts, &article.storylines[..]),
+    };
     for (place, told) in (1..).zip(storylines) {
         diesel::insert_into(article_storylines::table)
             .values(ToldRow::new(number, place, told))
             .execute(connection)?;
     }
     for (place, used) in (1..).zip(excerpts) {
-        diesel::insert_into(article_excerpts::table)
-            .values(UsedRow::new(number, place, used))
+        add_excerpt(connection, (number, place), used)?;
+    }
+    Ok(())
+}
+
+fn add_excerpt(
+    connection: &mut SqliteConnection,
+    (number, place): (i32, i32),
+    used: &UsedExcerpt,
+) -> Result<(), SaveError> {
+    diesel::insert_into(article_excerpts::table)
+        .values(UsedRow::new(number, place, used))
+        .execute(connection)?;
+    if let Some(said) = &used.said {
+        diesel::insert_into(article_quotes::table)
+            .values(SaidRow::new(number, place, said))
             .execute(connection)?;
-        if let Some(said) = &used.said {
-            diesel::insert_into(article_quotes::table)
-                .values(SaidRow::new(number, place, said))
-                .execute(connection)?;
-        }
-        for (gap, value) in &used.values {
-            diesel::insert_into(article_values::table)
-                .values(ValueRow::new(number, place, gap, value))
-                .execute(connection)?;
-        }
+    }
+    for (gap, value) in &used.values {
+        diesel::insert_into(article_values::table)
+            .values(ValueRow::new(number, place, gap, value))
+            .execute(connection)?;
     }
     Ok(())
 }
@@ -177,29 +189,20 @@ pub(crate) fn one(
 fn read(connection: &mut SqliteConnection, row: &ArticleRow) -> Result<KeptArticle, SaveError> {
     let of = format!("article {}", row.number);
     let content = if let Some(about) = row.about(&of)? {
-        let used: Vec<UsedRow> = article_excerpts::table
-            .filter(article_excerpts::article.eq(row.number))
-            .order(article_excerpts::place)
-            .select(UsedRow::as_select())
-            .load(connection)?;
-        let values: Vec<ValueRow> = article_values::table
-            .filter(article_values::article.eq(row.number))
-            .select(ValueRow::as_select())
-            .load(connection)?;
-        let said: Vec<SaidRow> = article_quotes::table
-            .filter(article_quotes::article.eq(row.number))
-            .select(SaidRow::as_select())
-            .load(connection)?;
         let told: Vec<ToldRow> = article_storylines::table
             .filter(article_storylines::article.eq(row.number))
             .order(article_storylines::place)
             .select(ToldRow::as_select())
             .load(connection)?;
-        let excerpts = used.iter().map(|used| used.read((&values, &said), &of));
         ArticleContent::Match(MatchArticle {
             about,
-            excerpts: excerpts.collect::<Result<_, _>>()?,
+            excerpts: excerpts_of(connection, row.number, &of)?,
             storylines: told.iter().map(ToldRow::read).collect::<Result<_, _>>()?,
+        })
+    } else if let Some(taunt) = row.taunt {
+        ArticleContent::Taunt(TauntArticle {
+            about: taunts::one(connection, taunt, &of)?,
+            excerpts: excerpts_of(connection, row.number, &of)?,
         })
     } else {
         let story = row.story.as_deref().unwrap_or_default();
@@ -215,4 +218,27 @@ fn read(connection: &mut SqliteConnection, row: &ArticleRow) -> Result<KeptArtic
             content,
         },
     })
+}
+
+/// The pieces of an article, in order.
+fn excerpts_of(
+    connection: &mut SqliteConnection,
+    article: i32,
+    of: &str,
+) -> Result<Vec<UsedExcerpt>, SaveError> {
+    let used: Vec<UsedRow> = article_excerpts::table
+        .filter(article_excerpts::article.eq(article))
+        .order(article_excerpts::place)
+        .select(UsedRow::as_select())
+        .load(connection)?;
+    let values: Vec<ValueRow> = article_values::table
+        .filter(article_values::article.eq(article))
+        .select(ValueRow::as_select())
+        .load(connection)?;
+    let said: Vec<SaidRow> = article_quotes::table
+        .filter(article_quotes::article.eq(article))
+        .select(SaidRow::as_select())
+        .load(connection)?;
+    let excerpts = used.iter().map(|used| used.read((&values, &said), of));
+    excerpts.collect()
 }

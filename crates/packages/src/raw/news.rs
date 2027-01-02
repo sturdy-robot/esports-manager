@@ -104,6 +104,12 @@ pub(crate) enum Part {
     WinnerSays,
     LoserSays,
     Next,
+    TauntTitle,
+    TauntSummary,
+    Opening,
+    TalkerSays,
+    TargetSays,
+    Record,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]
@@ -128,15 +134,21 @@ pub(crate) struct Quote {
     /// The exact words in each language, without quotation marks. `{$speaker}` is
     /// the one who talks.
     pub(crate) text: Pairs<Checked<Locale>, String>,
+    /// A few of those words in each language, for a title. Only a quote by `Talker`
+    /// has them.
+    pub(crate) short: Option<Pairs<Checked<Locale>, String>>,
 }
 
 /// `Player` is the one that the facts are about, and `Teammate` plays with them.
+/// Before a match, `Talker` provokes a rival, and `Target` is the rival who answers.
 #[derive(Debug, Clone, Copy, Deserialize)]
 pub(crate) enum Voice {
     Winner,
     Loser,
     Teammate,
     Player,
+    Talker,
+    Target,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize)]

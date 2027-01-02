@@ -5,8 +5,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use app::{
-    BrokenSave, CoachPicture, DueMatch, FIRST_SEASON, GameRecords, GenreContent, Image, KeptMatch,
-    KeptTalk, KeptTournament, MatchId, NewsChoices, Now, Save, Svg,
+    AboutTaunt, BrokenSave, CoachPicture, DueMatch, FIRST_SEASON, GameRecords, GenreContent, Image,
+    KeptMatch, KeptTalk, KeptTournament, MatchId, NewsChoices, Now, Save, Svg,
 };
 use diesel::prelude::*;
 use domain::{
@@ -24,7 +24,7 @@ use crate::schema::{
     background_effects, backgrounds, career, coach, coach_picture, moba_players, moba_roles,
     player_languages, player_pictures, players, stamp, teams,
 };
-use crate::{SaveError, SaveFile, Stamp, feelings, games, news, talks, tournament_read};
+use crate::{SaveError, SaveFile, Stamp, feelings, games, news, talks, taunts, tournament_read};
 
 impl Save for SaveFile {
     fn now(&mut self) -> Result<Now, BrokenSave> {
@@ -120,6 +120,10 @@ impl Save for SaveFile {
 
     fn next_match_day(&mut self, team: &TeamId) -> Result<Option<Date>, BrokenSave> {
         Ok(tournament_read::next_match_day(&mut self.connection, team)?)
+    }
+
+    fn taunts(&mut self, since: Date) -> Result<Vec<(Date, AboutTaunt)>, BrokenSave> {
+        Ok(taunts::since(&mut self.connection, since)?)
     }
 
     fn news_choices(&mut self) -> Result<NewsChoices, BrokenSave> {

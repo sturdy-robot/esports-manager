@@ -25,6 +25,7 @@ mod saves;
 mod schema;
 mod summary;
 mod talks;
+mod taunts;
 mod timeline;
 mod tournament_read;
 mod tournament_rows;

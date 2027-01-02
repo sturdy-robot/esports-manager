@@ -5,7 +5,7 @@
 //! What a bracket looks like.
 
 use domain::{
-    Bracket, BracketMatch, BracketPart, BracketState, Date, Key, Placed, Round, Score, Side,
+    Bracket, BracketMatch, BracketPart, BracketState, Date, Key, Placed, Play, Round, Score, Side,
     Stages, TeamId,
 };
 use serde::Serialize;
@@ -182,6 +182,25 @@ const FIRST_HOUR: u8 = 13;
 const HOURS_APART: u8 = 3;
 /// A day with many matches plays the last ones at the same time.
 const LAST_HOUR: u8 = 22;
+
+/// Whether a match of this stage decides the title. Only one of a bracket can.
+pub(crate) fn decides_title(stages: &Stages, key: &Key, number: u16) -> bool {
+    let Some(Play::Bracket(bracket)) = stages.all().get(key).map(|stage| &stage.play) else {
+        return false;
+    };
+    let stage = Stage {
+        bracket,
+        stages,
+        key,
+        teams: None,
+        matches: &[],
+    };
+    let index = usize::from(number).checked_sub(1);
+    let one = index.and_then(|index| bracket.matches.iter().nth(index));
+    one.is_some_and(|(key, _)| {
+        stage.outcome(&Side::Winner(key.clone())) == BracketOutcome::Champion
+    })
+}
 
 impl Stage<'_> {
     pub(crate) fn view(&self) -> BracketView {

@@ -9,7 +9,7 @@ use domain::{
 
 use super::{
     BracketFact, BracketMatchView, BracketOutcome, BracketSource, BracketView, PartName, RoundName,
-    Stage,
+    Stage, decides_title,
 };
 use crate::KeptMatch;
 use crate::draw::{final_places, of_stage};
@@ -302,4 +302,15 @@ fn playoffs_have_an_upper_and_a_lower_part() {
         stage: "Regular".to_owned(),
     };
     assert_eq!(view.facts, [BracketFact::TwoLosses, skips]);
+}
+
+#[test]
+fn only_the_last_match_of_the_playoffs_decides_the_title() {
+    let stages = league();
+    let keys = stages.all().iter().map(|(key, _)| key.clone());
+    let all = keys.flat_map(|key| (0..40).map(move |number| (key.clone(), number)));
+    let titles: Vec<_> = all
+        .filter(|(key, number)| decides_title(&stages, key, *number))
+        .collect();
+    assert_eq!(titles, [(key("playoffs"), 10)]);
 }

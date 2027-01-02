@@ -10,23 +10,26 @@ mod scoop;
 mod speakers;
 mod stage;
 mod stars;
+mod taunt;
 
 use std::collections::BTreeMap;
 
 use domain::{
     Available, AvailableQuote, Chance, Date, Effect, ExcerptId, PlayerId, PortalId, QuoteId,
     RegionId, Scene, SceneId, StoryId, Storyline, StorylineId, TeamId, Told, Tone, TournamentId,
-    Words, has_satire,
+    Weekday, Words, has_satire,
 };
 
 use moba::RoleId;
 
 use self::desk::Desk;
 use self::scoop::MatchScoop;
+pub(crate) use self::stage::at;
+pub(crate) use self::taunt::about_taunt;
 use crate::news_fact::NewsFact;
 use crate::random::stream;
 use crate::results::DayResult;
-use crate::{BrokenSave, DueMatch, FIRST_SEASON, Save};
+use crate::{AboutTaunt, BrokenSave, DueMatch, FIRST_SEASON, Save};
 
 /// Something that a portal wrote.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -48,6 +51,17 @@ pub enum ArticleContent {
     Satire(StoryId),
     /// Excerpts about a match.
     Match(MatchArticle),
+    /// Excerpts about a player who provokes a rival.
+    Taunt(TauntArticle),
+}
+
+/// An article about a player who provokes a rival.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TauntArticle {
+    /// What happened.
+    pub about: AboutTaunt,
+    /// Its title, its summary and its paragraphs, in this order.
+    pub excerpts: Vec<UsedExcerpt>,
 }
 
 /// An article about a match.
@@ -114,6 +128,10 @@ pub enum Value {
     Number(u32),
     /// A place in a table, from 1.
     Place(u32),
+    /// A day of the week.
+    Weekday(Weekday),
+    /// The few words of a quote that a title has.
+    Said(QuoteId),
     /// Something that is the same in every language, such as `5–2`.
     Text(String),
 }
@@ -318,18 +336,9 @@ impl NewsChoices {
                     *last_used = Some(number);
                 }
             }
+            ArticleContent::Taunt(article) => self.note_words(&article.excerpts, number),
             ArticleContent::Match(article) => {
-                let used = |id: &ExcerptId| article.excerpts.iter().any(|one| one.id == *id);
-                let excerpts = self.excerpts.iter_mut();
-                for (_, one) in excerpts.filter(|(id, _)| used(id)) {
-                    one.last_used = Some(number);
-                }
-                let said = article.excerpts.iter().filter_map(|one| one.said.as_ref());
-                let is_said = |id: &QuoteId| said.clone().any(|one| one.id == *id);
-                let quotes = self.quotes.iter_mut();
-                for (_, one) in quotes.filter(|(id, _)| is_said(id)) {
-                    one.last_used = Some(number);
-                }
+                self.note_words(&article.excerpts, number);
                 for UsedStoryline { id, team, run } in &article.storylines {
                     let told = Told {
                         article: number,
@@ -337,6 +346,18 @@ impl NewsChoices {
                     };
                     self.told.insert((id.clone(), team.clone()), told);
                 }
+            }
+        }
+    }
+
+    fn note_words(&mut self, all: &[UsedExcerpt], number: u32) {
+        for used in all {
+            if let Some(one) = self.excerpts.get_mut(&used.id) {
+                one.last_used = Some(number);
+            }
+            let said = used.said.as_ref();
+            if let Some(one) = said.and_then(|said| self.quotes.get_mut(&said.id)) {
+                one.last_used = Some(number);
             }
         }
     }

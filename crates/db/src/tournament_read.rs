@@ -98,18 +98,41 @@ pub(crate) fn due_on(
     rows.iter()
         .map(|(tournament, split, stage, number, row)| {
             let of = format!("{tournament}/{split}");
-            let (season, number) = number.read(&of)?;
-            let id = MatchId {
-                tournament: id(tournament, "tournament", "a match")?,
-                split: key(split, &of)?,
-                stage: key(stage, &of)?,
-                season,
-                number,
-            };
+            let id = match_id((tournament, split, stage), number)?;
             let (game, _) = row.read(&of)?;
             Ok(DueMatch { id, game })
         })
         .collect()
+}
+
+/// Which match is in this row.
+pub(crate) fn match_at(connection: &mut SqliteConnection, row: i32) -> Result<MatchId, SaveError> {
+    let (tournament, split, stage, number): (String, String, String, NumberRow) = matches::table
+        .find(row)
+        .inner_join(stages::table.inner_join(splits::table))
+        .select((
+            splits::tournament,
+            splits::key,
+            stages::key,
+            NumberRow::as_select(),
+        ))
+        .first(connection)?;
+    match_id((&tournament, &split, &stage), &number)
+}
+
+fn match_id(
+    (tournament, split, stage): (&str, &str, &str),
+    number: &NumberRow,
+) -> Result<MatchId, SaveError> {
+    let of = format!("{tournament}/{split}");
+    let (season, number) = number.read(&of)?;
+    Ok(MatchId {
+        tournament: id(tournament, "tournament", "a match")?,
+        split: key(split, &of)?,
+        stage: key(stage, &of)?,
+        season,
+        number,
+    })
 }
 
 /// The last matches that a team played. The newest comes first.

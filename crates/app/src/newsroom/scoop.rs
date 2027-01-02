@@ -125,7 +125,7 @@ impl<'a> MatchScoop<'a> {
     pub(super) const fn run(&self, fact: NewsFact) -> Option<usize> {
         match fact {
             NewsFact::Team(fact) => self.situation.run(fact),
-            NewsFact::Player(_) | NewsFact::Moba(_) => None,
+            NewsFact::Player(_) | NewsFact::Moba(_) | NewsFact::Taunt(_) => None,
         }
     }
 
@@ -140,7 +140,7 @@ impl<'a> MatchScoop<'a> {
         if gap == Gap::STREAK {
             let streak = facts.iter().find_map(|fact| match fact {
                 NewsFact::Team(fact) => self.situation.streak(*fact),
-                NewsFact::Player(_) | NewsFact::Moba(_) => None,
+                NewsFact::Player(_) | NewsFact::Moba(_) | NewsFact::Taunt(_) => None,
             });
             return streak.map(|streak| Value::Number(number(streak)));
         }
@@ -164,7 +164,7 @@ impl<'a> MatchScoop<'a> {
             .iter()
             .filter_map(|fact| match fact {
                 NewsFact::Moba(fact) => Some(*fact),
-                NewsFact::Team(_) | NewsFact::Player(_) => None,
+                NewsFact::Team(_) | NewsFact::Player(_) | NewsFact::Taunt(_) => None,
             })
             .collect();
         Some(match self.games.tell(gap, &facts, player)? {
@@ -202,6 +202,8 @@ impl Scoop<NewsFact> for MatchScoop<'_> {
                 .and_then(|player| self.days.get(player))
                 .is_some_and(|day| day.has(*fact)),
             NewsFact::Moba(fact) => self.games.has(*fact, player),
+            // The match is over.
+            NewsFact::Taunt(_) => false,
         }
     }
 
@@ -235,7 +237,10 @@ fn natures(
 }
 
 /// The role of each player of a team, or its name if no text has words for it.
-fn roles(save: &mut dyn Save, team: &TeamId) -> Result<Vec<(PlayerId, Value)>, BrokenSave> {
+pub(super) fn roles(
+    save: &mut dyn Save,
+    team: &TeamId,
+) -> Result<Vec<(PlayerId, Value)>, BrokenSave> {
     let GenreContent::Moba(squad) = save.players_of(team)?;
     let role = |(id, player): (&PlayerId, &moba::Player)| {
         let value = if role_words(&player.role, "en").is_some() {

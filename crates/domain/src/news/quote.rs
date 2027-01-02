@@ -6,7 +6,7 @@
 
 use std::collections::BTreeSet;
 
-use crate::{Description, Id, Keyed, Kind, Locale, PlayerId};
+use crate::{Description, Id, Keyed, Kind, Line, Locale, PlayerId};
 
 use super::listed::{Fact, Party, Theme};
 use super::{Gap, Template};
@@ -22,6 +22,9 @@ impl Kind for QuoteKind {
 /// Names a quote, such as `quote:won_final_2`.
 pub type QuoteId = Id<QuoteKind>;
 
+/// A few words of a quote, which have to fit in a title.
+pub type ShortQuote = Line<60>;
+
 /// Who says something, as the match sees them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Voice {
@@ -33,6 +36,28 @@ pub enum Voice {
     Teammate,
     /// The player that the facts are about.
     Player,
+    /// Someone who provokes a rival before a match.
+    Talker,
+    /// The rival, who answers.
+    Target,
+}
+
+impl Voice {
+    /// Every one of them.
+    pub const ALL: [Self; 6] = [
+        Self::Winner,
+        Self::Loser,
+        Self::Teammate,
+        Self::Player,
+        Self::Talker,
+        Self::Target,
+    ];
+
+    /// Whether they speak before a match, and not about its result.
+    #[must_use]
+    pub const fn is_before_match(self) -> bool {
+        matches!(self, Self::Talker | Self::Target)
+    }
 }
 
 /// When someone can say something.
@@ -55,6 +80,8 @@ pub struct Quote<F> {
     pub rule: QuoteRule<F>,
     /// The exact words. The first language comes first.
     pub texts: Keyed<Template, Locale>,
+    /// The few of those words that a title has. Only a talker's quote has them.
+    pub short: Option<Keyed<ShortQuote, Locale>>,
 }
 
 /// A quote that an article can have.

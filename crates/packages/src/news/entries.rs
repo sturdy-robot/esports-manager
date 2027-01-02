@@ -9,7 +9,8 @@ use std::collections::BTreeMap;
 use app::{BadNews, News, NewsFact, Problem, Reason, Svg};
 use domain::{
     Excerpt, ExcerptKind, Gap, NewsKind, Place, Portal, PortalId, PortalKind, Quote, QuoteKind,
-    Scene, SceneKind, Story, StoryKind, Storyline, StorylineKind, Subject, shared_language,
+    Rule, Scene, SceneKind, Story, StoryKind, Storyline, StorylineKind, Subject, TauntFact,
+    shared_language,
 };
 
 use super::{excerpt, quote};
@@ -91,7 +92,7 @@ impl<'a> NewsEntries<'a> {
     pub(crate) fn check(&self) -> Vec<Problem> {
         let excerpts = self.excerpts.values();
         let excerpts =
-            excerpts.map(|Entry { value, piece }| (&value.rule.portal, NewsKind::Results, *piece));
+            excerpts.map(|Entry { value, piece }| (&value.rule.portal, kind_of(value), *piece));
         let stories = self.stories.values();
         let stories =
             stories.map(|Entry { value, piece }| (&value.portal, NewsKind::Satire, *piece));
@@ -138,11 +139,19 @@ impl<'a> NewsEntries<'a> {
             let Some(Entry { piece, .. }) = self.portals.get(id) else {
                 continue;
             };
-            let has = |place: &Place| {
+            let needed = [
+                (false, &Place::NEEDED[..]),
+                (true, &Place::NEEDED_BEFORE_MATCH[..]),
+            ];
+            let writes = |is_before: bool| {
                 let mut own = own.iter();
-                own.any(|one| one.rule.place == *place && is_for_every_match(one))
+                own.any(|one| one.rule.place.is_before_match() == is_before)
             };
-            let missing = Place::NEEDED.into_iter().filter(|place| !has(place));
+            let needed = needed
+                .into_iter()
+                .filter(|(is_before, _)| writes(*is_before));
+            let missing = needed.flat_map(|(_, places)| places);
+            let missing = missing.filter(|place| !always_fits(&own, **place));
             problems.extend(
                 missing
                     .map(|place| BadNews::NoPart {
@@ -187,5 +196,31 @@ impl<'a> NewsEntries<'a> {
 /// gaps for each of them.
 fn is_for_every_match(excerpt: &Excerpt<NewsFact>) -> bool {
     let mut gaps = excerpt.texts.iter().flat_map(|(_, text)| text.gaps());
-    excerpt.rule.is_for_any() && gaps.all(|gap| Gap::IN_ARTICLE.contains(&gap))
+    let is_before = excerpt.rule.place.is_before_match();
+    excerpt.rule.is_for_any() && (is_before || gaps.all(|gap| Gap::IN_ARTICLE.contains(&gap)))
+}
+
+/// Whether one of these fits this place in every article. Before a match, one about
+/// a player and one about a team are enough.
+fn always_fits(own: &[&Excerpt<NewsFact>], place: Place) -> bool {
+    let own = || own.iter().filter(|one| one.rule.place == place);
+    let is_only_about = |fact: TauntFact| {
+        own().any(|one| {
+            let Rule {
+                subject, unless, ..
+            } = &one.rule;
+            *subject == Subject::Facts(vec![NewsFact::Taunt(fact)]) && unless.is_empty()
+        })
+    };
+    own().any(|one| is_for_every_match(one))
+        || (is_only_about(TauntFact::AboutPlayer) && is_only_about(TauntFact::AboutTeam))
+}
+
+/// What kind of news an excerpt is for.
+const fn kind_of(excerpt: &Excerpt<NewsFact>) -> NewsKind {
+    if excerpt.rule.place.is_before_match() {
+        NewsKind::Interviews
+    } else {
+        NewsKind::Results
+    }
 }

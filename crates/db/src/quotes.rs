@@ -10,12 +10,13 @@ use app::NewsFact;
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 use domain::{
-    AvailableQuote, Description, Keyed, Locale, Quote, QuoteId, QuoteRule, Template, Voice,
+    AvailableQuote, Description, Keyed, Locale, Quote, QuoteId, QuoteRule, ShortQuote, Template,
+    Voice,
 };
 
-use crate::news::{all_gaps, texts};
+use crate::news::{all_gaps, in_each_language, texts};
 use crate::news_rows::{facts, facts_text, named};
-use crate::rows::id;
+use crate::rows::{bad, id};
 use crate::schema::{quote_texts, quotes};
 use crate::{SaveError, articles};
 
@@ -48,12 +49,11 @@ impl QuoteRow {
 
     fn read(&self) -> Result<(QuoteId, QuoteRule<NewsFact>), SaveError> {
         let of = &self.id;
-        let voices = [Voice::Winner, Voice::Loser, Voice::Teammate, Voice::Player];
         let nature = self.nature.as_ref();
         let nature =
             nature.map(|nature| named(Description::ALL, nature_text, (nature, "nature", of)));
         let rule = QuoteRule {
-            voice: named(voices, voice_text, (&self.voice, "voice", of))?,
+            voice: named(Voice::ALL, voice_text, (&self.voice, "voice", of))?,
             nature: nature.transpose()?,
             when: facts(&self.facts, of)?,
             unless: facts(&self.unless, of)?,
@@ -66,17 +66,19 @@ pub(crate) fn begin(
     connection: &mut SqliteConnection,
     all: &BTreeMap<QuoteId, Quote<NewsFact>>,
 ) -> Result<(), SaveError> {
-    for (id, Quote { rule, texts }) in all {
+    for (id, Quote { rule, texts, short }) in all {
         diesel::insert_into(quotes::table)
             .values(QuoteRow::new(id, rule))
             .execute(connection)?;
         for (place, (language, words)) in (1..).zip(texts.iter()) {
+            let short = short.as_ref().and_then(|short| short.get(language));
             diesel::insert_into(quote_texts::table)
                 .values((
                     quote_texts::quote.eq(id.to_string()),
                     quote_texts::place.eq::<i32>(place),
                     quote_texts::language.eq(language.to_string()),
                     quote_texts::words.eq(words.to_string()),
+                    quote_texts::short.eq(short.map(ToString::to_string)),
                 ))
                 .execute(connection)?;
         }
@@ -123,12 +125,31 @@ pub(crate) fn read(
     texts(&rows, ("quote", &of))
 }
 
+/// The few words of a quote for a title in every language.
+pub(crate) fn read_short(
+    connection: &mut SqliteConnection,
+    of: &QuoteId,
+) -> Result<Keyed<ShortQuote, Locale>, SaveError> {
+    let of = of.to_string();
+    let rows: Vec<(String, String)> = quote_texts::table
+        .filter(quote_texts::quote.eq(&of))
+        .filter(quote_texts::short.is_not_null())
+        .order(quote_texts::place)
+        .select((quote_texts::language, quote_texts::short.assume_not_null()))
+        .load(connection)?;
+    in_each_language(&rows, ("short quote", &of), |words| {
+        ShortQuote::new(words).ok_or_else(|| bad(words, "short quote", &of))
+    })
+}
+
 const fn voice_text(voice: Voice) -> &'static str {
     match voice {
         Voice::Winner => "winner",
         Voice::Loser => "loser",
         Voice::Teammate => "teammate",
         Voice::Player => "player",
+        Voice::Talker => "talker",
+        Voice::Target => "target",
     }
 }
 

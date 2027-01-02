@@ -2,8 +2,10 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-import type { ArticleCard } from "../../bindings";
+import type { ArticleCard, ArticleRivals } from "../../bindings";
+import { useArticlePictures } from "../../hooks/usePictures";
 import { Crest } from "../ui/Crest";
+import { PlayerPicture } from "../ui/PlayerPicture";
 
 const SIZES = {
   /** At the top of the news page. */
@@ -15,16 +17,16 @@ const SIZES = {
 } as const;
 
 interface ArticlePictureProps {
-  readonly article: Pick<ArticleCard, "drawing" | "is_mirrored" | "result">;
+  readonly article: Pick<ArticleCard, "number" | "drawing" | "is_mirrored" | "result" | "rivals">;
   readonly size: keyof typeof SIZES;
 }
 
 /**
- * The scene of an article, with the logos and the score over it. Screen readers
- * skip it, so the article says who won in its own words too.
+ * The scene of an article, with the logos and the score over it, or the pictures of
+ * two rivals. Screen readers skip it, so the article says the same in its own words.
  */
 export function ArticlePicture({ article, size }: ArticlePictureProps) {
-  const { drawing, result } = article;
+  const { drawing, result, rivals } = article;
   const { frame, score, logo } = SIZES[size];
   return (
     <div
@@ -43,6 +45,25 @@ export function ArticlePicture({ article, size }: ArticlePictureProps) {
           <Crest logo={result.second.team.logo} size={logo} />
         </div>
       )}
+      {rivals && <Rivals number={article.number} rivals={rivals} size={logo} />}
+    </div>
+  );
+}
+
+interface RivalsProps {
+  readonly number: number;
+  readonly rivals: ArticleRivals;
+  readonly size: "lead" | "story";
+}
+
+/** On the side that each one's team has in their match. */
+function Rivals({ number, rivals: { first, second }, size }: RivalsProps) {
+  const withPictures = useArticlePictures(number);
+  return (
+    <div className="relative flex items-center gap-[min(2rem,8cqw)]">
+      {withPictures([first.player, second.player]).map(({ id, picture }) => (
+        <PlayerPicture key={id} id={id} picture={picture} size={size} />
+      ))}
     </div>
   );
 }

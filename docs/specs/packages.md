@@ -161,7 +161,7 @@ excerpts: {
 },
 ```
 
-- `part` is `Title`, `Summary`, `Result`, `Detail`, `WinnerSays`, `LoserSays` or `Next`. `WinnerSays` and `LoserSays` come before a [quote](#quotes), and `Next` closes the article with what comes next.
+- `part` is `Title`, `Summary`, `Result`, `Detail`, `WinnerSays`, `LoserSays` or `Next`, or one of those for [trash talk](#trash-talk). `WinnerSays` and `LoserSays` come before a [quote](#quotes), and `Next` closes the article with what comes next.
 - `storyline` names the [storyline](storylines.md) it tells. Otherwise `when` lists the facts it needs, and without either it fits any match. A `Detail` always has one of them.
 - `unless` lists the facts that it doesn't go with.
 - `side` is `Won` or `Lost`, for a match in which a team of the portal's region played one from another region and won, or lost. Without it, the excerpt takes no side.
@@ -173,7 +173,7 @@ excerpts: {
 - A `WinnerSays` or `LoserSays` has to name `speaker`, and can use `speaker_role`. It has at most 160 characters. One that names `player` is only for a quote about someone else.
 - Team names in a paragraph become links with the team's logo.
 - After a name that ends with `!`, `?` or `.`, the game leaves out a full stop.
-- A portal only has excerpts if it writes `Results`.
+- A portal only has these excerpts if it writes `Results`.
 - **A portal with excerpts has at least one title, one summary and one result that fit any match,** so it can always write about one. They have no `storyline`, `when`, `unless` or `harsh`, and name only `winner`, `loser`, `score` and `league`.
 - **All excerpts of a portal have at least one language in common,** so an article never mixes two.
 
@@ -203,6 +203,56 @@ quotes: {
 - `nature` is how the person has to be: `Ambitious`, `EasyGoing`, `Loyal`, `Restless`, `HotHeaded`, `Calm`, `HardWorking`, `LaidBack`, `Proud`, `Modest`, `TeamPlayer` or `Reserved`. Without it, anyone can say it.
 - `when` and `unless` list facts, as in an excerpt.
 - The text has no quotation marks, and at most 300 characters. It can name what its facts have, and `speaker`, for words that follow the gender of the one who talks.
+
+### Trash talk
+
+An article about a player who [provokes a rival](press.md#trash-talk) before a match has parts and quotes of its own.
+
+```ron
+excerpts: {
+  "excerpt:bode_taunt_title_1": (
+    portal: "portal:bode",
+    part: TauntTitle,
+    when: [AboutPlayer],
+    text: {
+      "en": "{$speaker} calls out {$target} before they play: {$said}",
+      "pt-BR": "{$speaker} manda recado para {$target}: {$said}",
+    },
+  ),
+},
+quotes: {
+  "quote:taunt_team_1": (
+    by: Talker,
+    when: [AboutTeam],
+    text: {
+      "en": "{$target_team} are overrated. I really think we're the much better team.",
+      "pt-BR": "A gente não tem medo {do|da $target_team}. A gente joga melhor e vai ganhar.",
+    },
+    short: {
+      "en": "I really think we're the much better team",
+      "pt-BR": "A gente joga melhor e vai ganhar",
+    },
+  ),
+},
+```
+
+- **`part`** is one of these:
+
+  | Part | What it is | At most |
+  |---|---|---|
+  | `TauntTitle` | The title | 100 characters |
+  | `TauntSummary` | The summary | 160 |
+  | `Opening` | Who plays whom, and when. It has to name `speaker_team` and `target_team` | 500 |
+  | `TalkerSays` | The words before the quote. They have to name `speaker` | 160 |
+  | `Record` | What happened between the two teams before | 500 |
+  | `TargetSays` | The words before the rival's answer. They have to name `speaker` | 160 |
+
+- A quote is `by: Talker`, who provokes the rival, or `by: Target`, the rival who answers.
+- They use only the [facts about trash talk](storylines.md#facts-about-trash-talk), and have no `storyline`. Other texts can't use those facts.
+- **They can name** `speaker`, `speaker_role`, `speaker_team`, `target_team`, `league` and `weekday`, the day of the match. In `TargetSays` and a quote `by: Target`, the speaker is the rival, and the target is the one who provoked them.
+- With `AboutPlayer`, and in an answer, a text can also name `target` and `target_role`. With `TalkerWonLast` or `TalkerLostLast` it can name `last_score`, and with one of the runs `streak`.
+- **`short` is a few words of the quote for a title,** at most 60 characters, in every language of the quote. They have to be in it exactly like that, outside any braces. A quote `by: Talker` needs them, and no other has them. A `TauntTitle` names them with `said`, and the game adds the quotation marks.
+- A portal with any of these parts writes `Interviews`. It has at least one `TauntTitle`, `TauntSummary`, `Opening` and `TalkerSays` that always fit, or one for `AboutPlayer` and one for `AboutTeam`.
 
 ### Stories
 
@@ -487,6 +537,24 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a quote by a `Teammate` without a fact about a player
 - **When** the game reads the package
 - **Then** the problem says that it needs one
+
+### PKGE-040: A result in trash talk
+
+- **Given** a `TauntTitle` with `when: [Upset]`, or a `Title` with `when: [AboutTeam]`
+- **When** the game reads the package
+- **Then** the problem names the fact that doesn't go there
+
+### PKGE-041: A few words that nobody said
+
+- **Given** a quote by a `Talker` whose `short` isn't in its `text`
+- **When** the game reads the package
+- **Then** the problem has the file, the line and the quote
+
+### PKGE-042: A portal that can't write about every provocation
+
+- **Given** a portal whose only `TauntTitle` is for `AboutPlayer`
+- **When** the game reads the world
+- **Then** the problem names the portal and the part
 
 ## Open questions
 

@@ -14,7 +14,9 @@ use domain::{
 use serde::Serialize;
 use specta::Type;
 
-use crate::{DueMatch, GameRecords, GenreContent, Image, KeptTalk, MatchId, NewsChoices, Svg};
+use crate::{
+    AboutTaunt, DueMatch, GameRecords, GenreContent, Image, KeptTalk, MatchId, NewsChoices, Svg,
+};
 
 /// A career that the game keeps, such as in a file. Each method reads only what
 /// it returns, so a long career opens as fast as a new one.
@@ -158,6 +160,14 @@ pub trait Save {
     ///
     /// See [`Save::now`].
     fn next_match_day(&mut self, team: &TeamId) -> Result<Option<Date>, BrokenSave>;
+
+    /// Everyone who provoked a rival since this day, and when. The first one comes
+    /// first.
+    ///
+    /// # Errors
+    ///
+    /// See [`Save::now`].
+    fn taunts(&mut self, since: Date) -> Result<Vec<(Date, AboutTaunt)>, BrokenSave>;
 
     /// The stories and scenes of the career, and when the news used each one.
     ///

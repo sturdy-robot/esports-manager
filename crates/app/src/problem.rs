@@ -143,6 +143,12 @@ pub enum BadNews {
     /// A quote needs facts about a player exactly when its speaker is that player or
     /// a teammate.
     UnknownSpeaker,
+    /// A fact about a result is in a text that comes before the match, or the other
+    /// way round.
+    OtherMoment(String),
+    /// The few words of a quote for a title are missing, aren't in the quote, or
+    /// nobody needs them.
+    NotInQuote,
     /// A portal can't write about every match, because nothing fits any match.
     NoPart {
         /// The portal.

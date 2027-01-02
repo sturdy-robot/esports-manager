@@ -13,8 +13,8 @@ use domain::{
 
 use super::{BrokenSave, KeptMatch, KeptTournament, Now, Save};
 use crate::{
-    DueMatch, GameRecords, GenreContent, Image, KeptArticle, KeptTalk, MatchId, News, NewsChoices,
-    Svg,
+    AboutTaunt, DueMatch, GameRecords, GenreContent, Image, KeptArticle, KeptTalk, MatchId, News,
+    NewsChoices, Svg,
 };
 
 /// Ambition, loyalty, temper, work ethic, ego and sociability.
@@ -60,6 +60,8 @@ pub(crate) struct OneTeam {
     pub(crate) matches: BTreeMap<Key, Vec<KeptMatch>>,
     /// What nobody has played yet. None, until a test adds some.
     pub(crate) due: Vec<DueMatch>,
+    /// Who provoked whom. The oldest comes first.
+    pub(crate) taunts: Vec<(Date, AboutTaunt)>,
     /// Nothing, until a test adds some.
     pub(crate) news: NewsChoices,
     /// What the news is made of, and what it wrote. The oldest comes first.
@@ -107,6 +109,7 @@ impl OneTeam {
             tournaments: BTreeMap::new(),
             matches: BTreeMap::new(),
             due: Vec::new(),
+            taunts: Vec::new(),
             news: NewsChoices::default(),
             archive: (News::default(), Vec::new()),
         }
@@ -209,6 +212,12 @@ impl Save for OneTeam {
         let own = games.filter(|game| [&game.teams.0, &game.teams.1].contains(&team));
         Ok(own.map(|game| game.date).min())
     }
+
+    fn taunts(&mut self, since: Date) -> Result<Vec<(Date, AboutTaunt)>, BrokenSave> {
+        let recent = self.taunts.iter().filter(|(day, _)| *day >= since);
+        Ok(recent.cloned().collect())
+    }
+
     fn news_choices(&mut self) -> Result<NewsChoices, BrokenSave> {
         Ok(self.news.clone())
     }
@@ -295,6 +304,10 @@ impl Save for Broken {
     fn next_match_day(&mut self, _: &TeamId) -> Result<Option<Date>, BrokenSave> {
         Err(broken())
     }
+    fn taunts(&mut self, _: Date) -> Result<Vec<(Date, AboutTaunt)>, BrokenSave> {
+        Err(broken())
+    }
+
     fn news_choices(&mut self) -> Result<NewsChoices, BrokenSave> {
         Err(broken())
     }

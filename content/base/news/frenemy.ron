@@ -1,0 +1,528 @@
+// SPDX-FileCopyrightText: 2026 Sturdy Robot <admin@esportsmanager.net>
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+(
+    excerpts: {
+        "excerpt:frenemy_taunt_title_player_1": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutPlayer],
+            text: {
+                "en": "{$speaker} on meeting {$target}: {$said}",
+                "pt-BR": "{$speaker} sobre jogar contra {$target}: {$said}",
+            },
+        ),
+        "excerpt:frenemy_taunt_title_player_2": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutPlayer],
+            text: {
+                "en": "{$speaker} speaks about {$target} before the match: {$said}",
+                "pt-BR": "{$speaker} fala sobre {$target} antes da partida: {$said}",
+            },
+        ),
+        "excerpt:frenemy_taunt_title_player_3": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutPlayer],
+            text: {
+                "en": "Ahead of playing {$target}, {$speaker} says: {$said}",
+                "pt-BR": "Antes de enfrentar {$target}, {$speaker} diz: {$said}",
+            },
+        ),
+        "excerpt:frenemy_taunt_title_player_4": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutPlayer],
+            text: {
+                "en": "{$speaker} talks about {$target} before the match: {$said}",
+                "pt-BR": "{$speaker} comenta sobre {$target}: {$said}",
+            },
+        ),
+        "excerpt:frenemy_taunt_title_player_5": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutPlayer],
+            text: {
+                "en": "{$speaker} provokes {$target} ahead of the match",
+                "pt-BR": "Antes do jogo, {$speaker} provoca {$target}",
+            },
+        ),
+        "excerpt:frenemy_taunt_title_team_1": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutTeam],
+            text: {
+                "en": "{$speaker} on facing {$target_team}: {$said}",
+                "pt-BR": "{$speaker} sobre enfrentar {$target_team}: {$said}",
+            },
+        ),
+        "excerpt:frenemy_taunt_title_team_2": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutTeam],
+            text: {
+                "en": "{$speaker} speaks about {$target_team} before the match: {$said}",
+                "pt-BR": "{$speaker} fala sobre {$target_team} antes do jogo: {$said}",
+            },
+        ),
+        "excerpt:frenemy_taunt_title_team_3": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutTeam],
+            text: {
+                "en": "Ahead of meeting {$target_team}, {$speaker} says: {$said}",
+                "pt-BR": "Antes de jogar contra {$target_team}, {$speaker} diz: {$said}",
+            },
+        ),
+        "excerpt:frenemy_taunt_title_team_4": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutTeam],
+            text: {
+                "en": "{$speaker} talks about {$target_team} before the match: {$said}",
+                "pt-BR": "{$speaker} comenta sobre {$target_team}: {$said}",
+            },
+        ),
+        "excerpt:frenemy_taunt_title_team_5": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutTeam],
+            text: {
+                "en": "{$speaker} provokes {$target_team} ahead of the match",
+                "pt-BR": "Antes da partida, {$speaker} provoca {$target_team}",
+            },
+        ),
+        "excerpt:frenemy_taunt_title_finals_1": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutTeam, TalkerWonFinals(2), BeforeFinal],
+            text: {
+                "en": "{$speaker} before the final after beating {$target_team} in the last {$streak}: {$said}",
+                "pt-BR": "{$speaker} fala da final após vencer {$target_team} nas últimas {$streak}: {$said}",
+            },
+        ),
+        "excerpt:frenemy_taunt_title_finals_2": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutTeam, TalkerWonFinals(2), BeforeFinal],
+            text: {
+                "en": "After beating {$target_team} in the last {$streak} finals, {$speaker} says: {$said}",
+                "pt-BR": "Após vencer {$target_team} nas últimas {$streak} finais, {$speaker} diz: {$said}",
+            },
+        ),
+        "excerpt:frenemy_taunt_title_finals_3": (
+            portal: "portal:frenemy",
+            part: TauntTitle,
+            when: [AboutTeam, TalkerWonFinals(2), BeforeFinal],
+            text: {
+                "en": "Before the final, {$speaker} provokes {$target_team}, beaten in the last {$streak}",
+                "pt-BR": "Antes da final, {$speaker} provoca {$target_team}, que perdeu as últimas {$streak}",
+            },
+        ),
+        "excerpt:frenemy_taunt_summary_player_1": (
+            portal: "portal:frenemy",
+            part: TauntSummary,
+            when: [AboutPlayer],
+            text: {
+                "en": "{$speaker_team} {$speaker_role} {$speaker} spoke about {$target} ahead of the match.",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $speaker_team}, falou sobre {$target} antes da partida.",
+            },
+        ),
+        "excerpt:frenemy_taunt_summary_player_2": (
+            portal: "portal:frenemy",
+            part: TauntSummary,
+            when: [AboutPlayer],
+            text: {
+                "en": "Before they meet, {$speaker} talked about {$target_team} {$target_role} {$target}.",
+                "pt-BR": "Antes da partida, {$speaker} comentou sobre {$target: o|a} {$target_role} {$target}, {do|da $target_team}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_summary_player_3": (
+            portal: "portal:frenemy",
+            part: TauntSummary,
+            when: [AboutPlayer],
+            text: {
+                "en": "{$speaker} commented on {$target} before {$speaker_team} play {$target_team}.",
+                "pt-BR": "{$speaker}, {do|da $speaker_team}, falou de {$target} antes do jogo entre as equipes.",
+            },
+        ),
+        "excerpt:frenemy_taunt_summary_player_4": (
+            portal: "portal:frenemy",
+            part: TauntSummary,
+            when: [AboutPlayer],
+            text: {
+                "en": "In an interview before the match, {$speaker} spoke about facing {$target}.",
+                "pt-BR": "Em entrevista antes do jogo, {$speaker} falou sobre enfrentar {$target}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_summary_team_1": (
+            portal: "portal:frenemy",
+            part: TauntSummary,
+            when: [AboutTeam],
+            text: {
+                "en": "{$speaker_team} {$speaker_role} {$speaker} spoke about {$target_team} before the match.",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $speaker_team}, falou sobre {o|a $target_team} antes da partida.",
+            },
+        ),
+        "excerpt:frenemy_taunt_summary_team_2": (
+            portal: "portal:frenemy",
+            part: TauntSummary,
+            when: [AboutTeam],
+            text: {
+                "en": "Ahead of the match, {$speaker} commented on facing {$target_team}.",
+                "pt-BR": "Antes do jogo, {$speaker} comentou sobre enfrentar {o|a $target_team}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_summary_team_3": (
+            portal: "portal:frenemy",
+            part: TauntSummary,
+            when: [AboutTeam],
+            text: {
+                "en": "In an interview before they play, {$speaker} talked about {$target_team}.",
+                "pt-BR": "Em entrevista antes da partida, {$speaker}, {do|da $speaker_team}, falou sobre {o|a $target_team}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_summary_team_4": (
+            portal: "portal:frenemy",
+            part: TauntSummary,
+            when: [AboutTeam],
+            text: {
+                "en": "{$speaker} talked about {$target_team} before {$speaker_team} meet them.",
+                "pt-BR": "{$speaker} falou sobre {o|a $target_team} antes da partida entre as equipes.",
+            },
+        ),
+        "excerpt:frenemy_taunt_opening_1": (
+            portal: "portal:frenemy",
+            part: Opening,
+            text: {
+                "en": "{$speaker_team} face {$target_team} on {$weekday} in {$league}.",
+                "pt-BR": "{O|A $speaker_team} enfrenta {o|a $target_team} {no|na $weekday}, {no|na $league}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_opening_2": (
+            portal: "portal:frenemy",
+            part: Opening,
+            text: {
+                "en": "{$speaker_team} and {$target_team} play on {$weekday} in {$league}.",
+                "pt-BR": "{O|A $speaker_team} e {o|a $target_team} se enfrentam {no|na $weekday} {no|na $league}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_opening_3": (
+            portal: "portal:frenemy",
+            part: Opening,
+            text: {
+                "en": "In {$league}, {$speaker_team} and {$target_team} meet on {$weekday}.",
+                "pt-BR": "A partida entre {o|a $speaker_team} e {o|a $target_team} {no|na $league} é {no|na $weekday}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_opening_4": (
+            portal: "portal:frenemy",
+            part: Opening,
+            text: {
+                "en": "{$target_team} face {$speaker_team} on {$weekday} in {$league}.",
+                "pt-BR": "{O|A $target_team} joga contra {o|a $speaker_team} {no|na $weekday}, em jogo {do|da $league}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_opening_5": (
+            portal: "portal:frenemy",
+            part: Opening,
+            text: {
+                "en": "The {$league} match between {$speaker_team} and {$target_team} is on {$weekday}.",
+                "pt-BR": "{O|A $speaker_team} joga contra {o|a $target_team} {no|na $weekday} {no|na $league}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_opening_6": (
+            portal: "portal:frenemy",
+            part: Opening,
+            text: {
+                "en": "On {$weekday}, {$target_team} play {$speaker_team} in {$league}.",
+                "pt-BR": "O jogo {do|da $league} entre {o|a $speaker_team} e {o|a $target_team} acontece {no|na $weekday}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_opening_final_1": (
+            portal: "portal:frenemy",
+            part: Opening,
+            when: [BeforeFinal],
+            text: {
+                "en": "{$speaker_team} face {$target_team} on {$weekday} in the final of {$league}.",
+                "pt-BR": "{O|A $speaker_team} enfrenta {o|a $target_team} {no|na $weekday} na final {do|da $league}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_opening_final_2": (
+            portal: "portal:frenemy",
+            part: Opening,
+            when: [BeforeFinal],
+            text: {
+                "en": "The {$league} final between {$speaker_team} and {$target_team} is on {$weekday}.",
+                "pt-BR": "{O|A $speaker_team} e {o|a $target_team} jogam a final {do|da $league} {no|na $weekday}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_opening_final_3": (
+            portal: "portal:frenemy",
+            part: Opening,
+            when: [BeforeFinal],
+            text: {
+                "en": "In the {$league} final, {$speaker_team} and {$target_team} play on {$weekday}.",
+                "pt-BR": "A final {do|da $league} coloca {o|a $speaker_team} contra {o|a $target_team} {no|na $weekday}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_before_player_1": (
+            portal: "portal:frenemy",
+            part: TalkerSays,
+            when: [AboutPlayer],
+            text: {
+                "en": "{$speaker_team} {$speaker_role} {$speaker} was asked about {$target}:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $speaker_team}, falou sobre {$target}:",
+            },
+        ),
+        "excerpt:frenemy_taunt_before_player_2": (
+            portal: "portal:frenemy",
+            part: TalkerSays,
+            when: [AboutPlayer],
+            text: {
+                "en": "Asked about {$target_team} {$target_role} {$target}, {$speaker} said:",
+                "pt-BR": "Quando a pergunta foi sobre {$target}, {$speaker}, {do|da $speaker_team}, respondeu:",
+            },
+        ),
+        "excerpt:frenemy_taunt_before_player_3": (
+            portal: "portal:frenemy",
+            part: TalkerSays,
+            when: [AboutPlayer],
+            text: {
+                "en": "Before the match, {$speaker_team} {$speaker_role} {$speaker} spoke about {$target}:",
+                "pt-BR": "Antes da partida, {$speaker: o|a} {$speaker_role} {$speaker} comentou sobre {$target}:",
+            },
+        ),
+        "excerpt:frenemy_taunt_before_player_4": (
+            portal: "portal:frenemy",
+            part: TalkerSays,
+            when: [AboutPlayer],
+            text: {
+                "en": "On facing {$target}, {$speaker_team} {$speaker_role} {$speaker} said:",
+                "pt-BR": "Sobre enfrentar {$target}, {do|da $target_team}, {$speaker} disse:",
+            },
+        ),
+        "excerpt:frenemy_taunt_before_player_5": (
+            portal: "portal:frenemy",
+            part: TalkerSays,
+            when: [AboutPlayer],
+            text: {
+                "en": "{$speaker} commented on {$target} ahead of the match:",
+                "pt-BR": "{$speaker}, {do|da $speaker_team}, falou sobre {$target: o|a} {$target_role} {$target}:",
+            },
+        ),
+        "excerpt:frenemy_taunt_before_team_1": (
+            portal: "portal:frenemy",
+            part: TalkerSays,
+            when: [AboutTeam],
+            text: {
+                "en": "{$speaker_team} {$speaker_role} {$speaker} was asked about {$target_team}:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $speaker_team}, falou sobre {o|a $target_team}:",
+            },
+        ),
+        "excerpt:frenemy_taunt_before_team_2": (
+            portal: "portal:frenemy",
+            part: TalkerSays,
+            when: [AboutTeam],
+            text: {
+                "en": "Asked about {$target_team}, {$speaker} said:",
+                "pt-BR": "Quando a pergunta foi sobre {o|a $target_team}, {$speaker} respondeu:",
+            },
+        ),
+        "excerpt:frenemy_taunt_before_team_3": (
+            portal: "portal:frenemy",
+            part: TalkerSays,
+            when: [AboutTeam],
+            text: {
+                "en": "Before the match, {$speaker_team} {$speaker_role} {$speaker} spoke about {$target_team}:",
+                "pt-BR": "Antes do jogo, {$speaker: o|a} {$speaker_role} {$speaker} comentou sobre {o|a $target_team}:",
+            },
+        ),
+        "excerpt:frenemy_taunt_before_team_4": (
+            portal: "portal:frenemy",
+            part: TalkerSays,
+            when: [AboutTeam],
+            text: {
+                "en": "On facing {$target_team}, {$speaker_team} {$speaker_role} {$speaker} said:",
+                "pt-BR": "Sobre enfrentar {o|a $target_team}, {$speaker}, {do|da $speaker_team}, disse:",
+            },
+        ),
+        "excerpt:frenemy_taunt_before_team_5": (
+            portal: "portal:frenemy",
+            part: TalkerSays,
+            when: [AboutTeam],
+            text: {
+                "en": "{$speaker} commented on {$target_team} ahead of the match:",
+                "pt-BR": "Ao falar {do|da $target_team} antes da partida, {$speaker} disse:",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_won_1": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerWonLast],
+            text: {
+                "en": "{$speaker_team} won their last match against {$target_team} {$last_score}.",
+                "pt-BR": "{O|A $speaker_team} venceu o último jogo contra {o|a $target_team} por {$last_score}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_won_2": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerWonLast],
+            text: {
+                "en": "The last time they met, {$speaker_team} beat {$target_team} {$last_score}.",
+                "pt-BR": "Na última vez em que se enfrentaram, {o|a $speaker_team} superou {o|a $target_team} por {$last_score}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_won_3": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerWonLast],
+            text: {
+                "en": "{$target_team} fell {$last_score} to {$speaker_team} the last time they faced each other.",
+                "pt-BR": "{O|A $target_team} saiu com a derrota por {$last_score} no último jogo contra {o|a $speaker_team}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_lost_1": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerLostLast],
+            text: {
+                "en": "{$target_team} won their last match against {$speaker_team} {$last_score}.",
+                "pt-BR": "{O|A $target_team} venceu a última partida contra {o|a $speaker_team} por {$last_score}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_lost_2": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerLostLast],
+            text: {
+                "en": "In their most recent match, {$target_team} defeated {$speaker_team} {$last_score}.",
+                "pt-BR": "Na última partida entre as equipes, {o|a $target_team} superou {o|a $speaker_team} por {$last_score}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_lost_3": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerLostLast],
+            text: {
+                "en": "{$speaker_team} lost {$last_score} the last time they played {$target_team}.",
+                "pt-BR": "{O|A $speaker_team} perdeu a última partida para {o|a $target_team} por {$last_score}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_lost_4": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerLostLast],
+            text: {
+                "en": "The last match between the sides ended {$last_score} for {$target_team} over {$speaker_team}.",
+                "pt-BR": "Quando se enfrentaram pela última vez, {o|a $target_team} venceu {o|a $speaker_team} por {$last_score}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_run_1": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerWon(3)],
+            text: {
+                "en": "{$speaker_team} have won the last {$streak} matches against {$target_team}.",
+                "pt-BR": "{O|A $speaker_team} venceu as últimas {$streak} partidas contra {o|a $target_team}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_run_2": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerWon(3)],
+            text: {
+                "en": "Over their last {$streak} matches, {$speaker_team} have beaten {$target_team} every time.",
+                "pt-BR": "Nas últimas {$streak} partidas entre os times, {o|a $speaker_team} superou {o|a $target_team}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_run_3": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerWon(3)],
+            text: {
+                "en": "{$target_team} have lost {$streak} in a row to {$speaker_team}.",
+                "pt-BR": "{O|A $target_team} soma {$streak} derrotas seguidas contra {o|a $speaker_team}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_run_4": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerWon(3)],
+            text: {
+                "en": "{$speaker_team} enter this match having won their last {$streak} against {$target_team}.",
+                "pt-BR": "{O|A $speaker_team} ganhou os últimos {$streak} jogos diante {do|da $target_team}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_finals_1": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerWonFinals(2)],
+            text: {
+                "en": "{$speaker_team} have won the last {$streak} finals against {$target_team}.",
+                "pt-BR": "{O|A $speaker_team} venceu as últimas {$streak} finais contra {o|a $target_team}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_finals_2": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerWonFinals(2)],
+            text: {
+                "en": "In their last {$streak} finals, {$speaker_team} defeated {$target_team} every time.",
+                "pt-BR": "Nas últimas {$streak} finais em que se enfrentaram, {o|a $speaker_team} superou {o|a $target_team}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_record_finals_3": (
+            portal: "portal:frenemy",
+            part: Record,
+            when: [TalkerWonFinals(2)],
+            text: {
+                "en": "{$target_team} have come up short against {$speaker_team} in their last {$streak} finals.",
+                "pt-BR": "{O|A $speaker_team} ganhou as últimas {$streak} finais diante {do|da $target_team}.",
+            },
+        ),
+        "excerpt:frenemy_taunt_answer_1": (
+            portal: "portal:frenemy",
+            part: TargetSays,
+            text: {
+                "en": "{$speaker_team} {$speaker_role} {$speaker} replied to {$target}:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $speaker_team}, respondeu à provocação de {$target}:",
+            },
+        ),
+        "excerpt:frenemy_taunt_answer_2": (
+            portal: "portal:frenemy",
+            part: TargetSays,
+            text: {
+                "en": "Asked about what {$target} said, {$speaker_team} {$speaker_role} {$speaker} answered:",
+                "pt-BR": "Sobre o que {$target} disse, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $speaker_team}, respondeu:",
+            },
+        ),
+        "excerpt:frenemy_taunt_answer_3": (
+            portal: "portal:frenemy",
+            part: TargetSays,
+            text: {
+                "en": "{$speaker_team} {$speaker_role} {$speaker} talked about {$target}'s comments:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $speaker_team}, respondeu a {$target}:",
+            },
+        ),
+        "excerpt:frenemy_taunt_answer_4": (
+            portal: "portal:frenemy",
+            part: TargetSays,
+            text: {
+                "en": "Following {$target}'s remarks, {$speaker_team} {$speaker_role} {$speaker} responded:",
+                "pt-BR": "Depois da fala de {$target}, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $speaker_team}, falou:",
+            },
+        ),
+        "excerpt:frenemy_taunt_answer_5": (
+            portal: "portal:frenemy",
+            part: TargetSays,
+            text: {
+                "en": "{$speaker}, {$speaker_role} for {$speaker_team}, responded to {$target}'s provocation:",
+                "pt-BR": "Quando a pergunta foi sobre {$target}, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $speaker_team}, disse:",
+            },
+        ),
+    },
+)

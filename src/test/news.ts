@@ -26,8 +26,33 @@ const CUP = { id: "tournament:cup", name: "Cup", full_name: null, logo: LOGO };
 const PAVIO = { id: "player:pavio", nickname: "Pavio" };
 const BRASA = { id: "player:brasa", nickname: "Brasa" };
 
+/** The article in which Brasa provokes Pavio. */
+const TAUNT = 11;
+
 /** An even one is satire, which has no match. A higher number is newer. */
 function card(number: number, language: string): ArticleCard {
+  const own = matchOrSatire(number, language);
+  if (number !== TAUNT) {
+    return own;
+  }
+  const isPortuguese = language === "pt-BR";
+  return {
+    ...own,
+    portal: { name: "Bode Esports", logo: LOGO },
+    headline: isPortuguese
+      ? "Brasa manda recado para Pavio: “Eu não perco essa disputa”"
+      : "Brasa calls out Pavio before they play: “I know I'm better”",
+    summary: isPortuguese ? "Os dois jogam no sábado." : "The two play on Saturday.",
+    is_mirrored: false,
+    result: null,
+    rivals: {
+      first: { player: PAVIO, team: team("Boitatá") },
+      second: { player: BRASA, team: team("Capivaras") },
+    },
+  };
+}
+
+function matchOrSatire(number: number, language: string): ArticleCard {
   const isSatire = number % 2 === 0;
   const isPortuguese = language === "pt-BR";
   const headlines = isPortuguese
@@ -82,7 +107,8 @@ export function answerArticle(
   if (number > NEWEST) {
     return null;
   }
-  const isSame = (other: ArticleCard) => other.number % 2 === number % 2;
+  const { portal } = card(number, language);
+  const isSame = (other: ArticleCard) => other.portal.name === portal.name;
   const more = newest(language).filter((other) => isSame(other) && other.number !== number);
   return {
     card: card(number, language),
