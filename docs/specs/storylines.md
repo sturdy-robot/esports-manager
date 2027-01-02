@@ -105,7 +105,7 @@ They are about what comes before a match, so they go only with each other, in an
 | `LoserTalked` | The same, and lost |
 | `AnsweredBack` | A rival had provoked the player, or the whole team, before this match, and the player's team won |
 
-All the player facts of one storyline are about the same player. Its texts call them `player`, whoever it is. With the last three, `target` is the other one of the two, and `said` the words that started it.
+All the player facts of one storyline are about the same player. Its texts call them `player`, whoever it is. With the last three, `target` is the other one of the two, and `said` the words that started it. When the words were about the whole team, `target` is the player in the same role.
 
 ### Facts to come
 
