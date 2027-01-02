@@ -2,23 +2,33 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! What the news is made of: portals, scenes and stories.
+//! What the news is made of: portals, scenes, storylines, excerpts and satire.
 
 mod choice;
+mod compose;
+mod excerpt;
 mod fact;
+mod listed;
+mod player_fact;
 mod story;
 mod storyline;
 mod template;
 
 use std::collections::BTreeSet;
 
-pub use choice::{Candidate, MatchFacts, Tone, has_satire, satire, scene_for, story_about};
+pub use choice::{Candidate, Tone, has_satire, satire, scene_for};
+pub use compose::{Available, Draft, Scoop, compose, who};
+pub use excerpt::{
+    Excerpt, ExcerptId, ExcerptKind, Place, RegionSide, Rule, Subject, shared_language,
+};
 pub use fact::{Situation, Stakes, TablePlace, TeamFact, TeamForm};
+pub use listed::{BadFact, Fact, Form, Listed, Party, Theme, is_same_kind};
+pub use player_fact::{PlayerDay, PlayerFact};
 pub use story::{Headline, Paragraph, Story, StoryText};
 pub use storyline::{
-    BadStoryline, Fact, Fit, Size, Storyline, StorylineId, StorylineKind, Told, worth_telling,
+    BadStoryline, Fit, Size, Storyline, StorylineId, StorylineKind, Told, worth_telling,
 };
-pub use template::{Fill, Part, Template};
+pub use template::{Gap, Part, Pick, Template};
 
 use crate::{Id, Kind, Name};
 
@@ -99,128 +109,21 @@ impl NewsKind {
     ];
 }
 
-/// What can happen in a match. The rarest comes first.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum MatchEvent {
-    /// The winner had a small chance.
-    Upset,
-    /// The winner has won several matches in a row.
-    WinningStreak,
-    /// The loser has lost several matches in a row.
-    LosingStreak,
-    /// The winner is first in the table now.
-    Leader,
-    /// The last possible game decided it.
-    Close,
-    /// The loser didn't win a game.
-    Sweep,
-    /// Someone won.
-    Win,
-}
-
-impl MatchEvent {
-    /// Every event, in order.
-    pub const ALL: [Self; 7] = [
-        Self::Upset,
-        Self::WinningStreak,
-        Self::LosingStreak,
-        Self::Leader,
-        Self::Close,
-        Self::Sweep,
-        Self::Win,
-    ];
-}
-
-/// The drawing behind an article.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Scene {
-    /// It suits any news of a kind.
-    Of(NewsKind),
-    /// It is only for one thing that happens in a match.
-    When(MatchEvent),
-}
-
-impl Scene {
+/// When a drawing suits an article.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Scene<F> {
     /// The kind of news it is for.
-    #[must_use]
-    pub const fn kind(self) -> NewsKind {
-        match self {
-            Self::Of(kind) => kind,
-            Self::When(_) => NewsKind::Results,
-        }
-    }
-}
-
-/// What makes a story fit.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Occasion {
-    /// It is about a match.
-    Match {
-        /// What has to happen in it.
-        event: MatchEvent,
-        /// Whether it is hard on the loser.
-        is_harsh: bool,
-    },
-    /// It is satire, and needs nothing to happen.
-    Anytime,
-}
-
-impl Occasion {
-    /// The kind of news it makes.
-    #[must_use]
-    pub const fn kind(self) -> NewsKind {
-        match self {
-            Self::Match { .. } => NewsKind::Results,
-            Self::Anytime => NewsKind::Satire,
-        }
-    }
-
-    /// What its texts can name.
-    #[must_use]
-    pub const fn fills(self) -> &'static [Fill] {
-        const MATCH: &[Fill] = &[Fill::Winner, Fill::Loser, Fill::Score, Fill::League];
-        match self {
-            Self::Match {
-                event: MatchEvent::WinningStreak | MatchEvent::LosingStreak,
-                ..
-            } => &Fill::ALL,
-            Self::Match { .. } => MATCH,
-            Self::Anytime => &[],
-        }
-    }
+    pub kind: NewsKind,
+    /// The only facts it is for. Without any, it suits all news of the kind.
+    pub when: Vec<F>,
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Fill, MatchEvent, NewsKind, Occasion, Scene};
+    use super::NewsKind;
 
     #[test]
-    fn the_lists_have_their_order() {
+    fn the_list_of_kinds_has_its_order() {
         assert!(NewsKind::ALL.is_sorted());
-        assert!(MatchEvent::ALL.is_sorted());
-    }
-
-    #[test]
-    fn a_scene_knows_its_kind() {
-        assert_eq!(Scene::Of(NewsKind::Satire).kind(), NewsKind::Satire);
-        assert_eq!(Scene::When(MatchEvent::Upset).kind(), NewsKind::Results);
-    }
-
-    #[test]
-    fn a_story_names_only_what_its_occasion_has() {
-        let about = |event| Occasion::Match {
-            event,
-            is_harsh: false,
-        };
-        let has_streak = |event| about(event).fills().contains(&Fill::Streak);
-        let with = MatchEvent::ALL
-            .into_iter()
-            .filter(|event| has_streak(*event));
-        let streaks = [MatchEvent::WinningStreak, MatchEvent::LosingStreak];
-        assert_eq!(with.collect::<Vec<_>>(), streaks);
-        assert_eq!(about(MatchEvent::Win).fills().len(), 4);
-        assert_eq!(about(MatchEvent::Win).kind(), NewsKind::Results);
-        assert_eq!(Occasion::Anytime.fills(), []);
-        assert_eq!(Occasion::Anytime.kind(), NewsKind::Satire);
     }
 }

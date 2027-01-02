@@ -11,6 +11,8 @@ use rand::{Rng, RngExt};
 
 use crate::{Id, Kind};
 
+use super::listed::{Fact, Party};
+
 /// A storyline about a run comes back when the run is this much longer.
 const LONGER: usize = 3;
 
@@ -24,16 +26,6 @@ impl Kind for StorylineKind {
 
 /// Names a storyline, such as `storyline:unbeaten_falls`.
 pub type StorylineId = Id<StorylineKind>;
-
-/// Something that can be true about a match.
-pub trait Fact: Clone {
-    /// Whether both say the same thing, perhaps with another number.
-    fn is_like(&self, other: &Self) -> bool;
-
-    /// Whether the other one can never be true together with this one. One of the
-    /// two directions is enough.
-    fn excludes(&self, other: &Self) -> bool;
-}
 
 /// How much fans talk about a storyline.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -79,14 +71,16 @@ impl<F: Fact> Storyline<F> {
         if facts.is_empty() {
             return Err(BadStoryline::NoFacts);
         }
-        for (index, one) in facts.iter().enumerate() {
-            for other in facts.iter().skip(index + 1) {
-                if one.is_like(other) {
-                    return Err(BadStoryline::Twice(one.clone()));
-                }
-                if one.excludes(other) || other.excludes(one) {
-                    return Err(BadStoryline::Never(one.clone(), other.clone()));
-                }
+        let pairs = facts.iter().enumerate().flat_map(|(index, one)| {
+            let others = facts.iter().skip(index + 1);
+            others.map(move |other| (*one, *other))
+        });
+        for (one, other) in pairs {
+            if one.is_like(&other) {
+                return Err(BadStoryline::Twice(one));
+            }
+            if one.excludes(&other) || other.excludes(&one) {
+                return Err(BadStoryline::Never(one, other));
             }
         }
         Ok(Self {
@@ -106,6 +100,18 @@ impl<F: Fact> Storyline<F> {
     #[must_use]
     pub fn facts(&self) -> &[F] {
         &self.facts
+    }
+
+    /// The storylines that it takes the place of.
+    #[must_use]
+    pub const fn before(&self) -> &BTreeSet<StorylineId> {
+        &self.before
+    }
+
+    /// Which team it is about, by its first fact.
+    #[must_use]
+    pub fn party(&self) -> Party {
+        self.facts.first().map_or(Party::Winner, Fact::party)
     }
 }
 
