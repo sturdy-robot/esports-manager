@@ -297,7 +297,7 @@ impl OwnGame<'_> {
     /// Whether this team won, if it is over.
     fn has_won(&self, team: &str) -> Option<bool> {
         let (first, second) = self.score?;
-        Some((first > second) == (self.teams.0 == team))
+        Some(first.cmp(&second).is_gt() == (self.teams.0 == team))
     }
 
     /// What comes next for this team.

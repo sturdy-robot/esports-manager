@@ -205,6 +205,46 @@ fn a_play_in_says_what_each_match_is_for() {
     assert_eq!(view.facts, facts);
 }
 
+#[test]
+fn one_win_is_nothing_special() {
+    let day = "2027-02-07";
+    let play = bracket(
+        vec![
+            ("one", day, seed(1), seed(4)),
+            ("other", day, seed(2), seed(3)),
+        ],
+        vec![won("one"), won("other"), lost("one"), lost("other")],
+    );
+    let stages = vec![
+        stage("Qualifier", Entrants::Everyone, play),
+        stage(
+            "Playoffs",
+            Entrants::From(vec![places("qualifier", 1, 2)]),
+            bracket(
+                vec![("final", "2027-02-20", seed(1), seed(2))],
+                vec![won("final"), lost("final")],
+            ),
+        ),
+    ];
+    let stages = Stages::new(4, Keyed::new(stages).unwrap()).unwrap();
+    let key = key("qualifier");
+    let Play::Bracket(bracket) = &stages.all().get(&key).unwrap().play else {
+        panic!("it is a table");
+    };
+    let stage = Stage {
+        bracket,
+        stages: &stages,
+        key: &key,
+        teams: None,
+        matches: &[],
+    };
+    let gives = BracketFact::GivesPlaces {
+        count: 2,
+        stage: "Playoffs".to_owned(),
+    };
+    assert_eq!(stage.view().facts, [gives]);
+}
+
 // spec: COMP-016
 #[test]
 fn results_bring_teams_into_a_bracket() {

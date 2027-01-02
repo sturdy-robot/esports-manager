@@ -201,6 +201,17 @@ mod tests {
         assert!(days.iter().all(|day| day.pairs.len() == 4));
     }
 
+    #[test]
+    fn the_number_of_matches_is_known_before_the_draw() {
+        for (teams, times, expected) in [(0, 1, 0), (1, 2, 0), (2, 1, 1), (8, 1, 28), (5, 3, 30)] {
+            let round_robin = round_robin(4, times);
+            assert_eq!(round_robin.match_count(teams), expected);
+            let days = round_robin.match_days(teams);
+            let drawn: usize = days.iter().map(|day| day.pairs.len()).sum();
+            assert_eq!(drawn, expected, "{teams} teams");
+        }
+    }
+
     // spec: COMP-011
     #[test]
     fn nobody_plays_twice_in_a_day_and_everyone_meets() {
