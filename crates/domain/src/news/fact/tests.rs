@@ -3,18 +3,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use super::{Situation, Stakes, TablePlace, TeamFact, TeamForm};
+use crate::news::listed::{BadFact, Fact, Listed, Party, Theme};
+use crate::news::template::Gap;
 use crate::{BestOf, Chance, Count};
 
 fn count(number: i64) -> Count {
     Count::new(number).unwrap()
 }
 
-fn at(place: usize, played: usize) -> Option<TablePlace> {
-    Some(TablePlace {
+const fn at(place: usize, played: usize) -> TablePlace {
+    TablePlace {
         place,
         of: 8,
         played,
-    })
+    }
 }
 
 fn match_of(games: i64) -> Situation {
@@ -103,6 +105,12 @@ fn runs_count_this_match_only_when_it_goes_on() {
     assert!(ended.has(had_lost(5)) && !ended.has(had_lost(6)));
     // It is over, so it can't be news again.
     assert_eq!(ended.run(had_won(6)), None);
+    let streaks = [had_won(6), had_lost(5), TeamFact::Upset];
+    assert_eq!(
+        streaks.map(|fact| ended.streak(fact)),
+        [Some(6), Some(5), None]
+    );
+    assert_eq!(one.streak(between(1)), Some(4));
 }
 
 #[test]
@@ -110,16 +118,16 @@ fn a_place_counts_after_three_matches() {
     let mut one = match_of(1);
     let top = |number| TeamFact::WinnerInTop(count(number));
     let last = |number| TeamFact::LoserInLast(count(number));
-    one.winner.before = at(2, 3);
-    one.loser.before = at(7, 3);
+    one.winner.before = Some(at(2, 3));
+    one.loser.before = Some(at(7, 3));
     assert!(one.has(top(2)) && !one.has(top(1)));
     assert!(one.has(last(2)) && !one.has(last(1)));
-    one.winner.before = at(2, 2);
-    one.loser.before = at(7, 2);
+    one.winner.before = Some(at(2, 2));
+    one.loser.before = Some(at(7, 2));
     assert!(!one.has(top(2)) && !one.has(last(2)));
 
-    one.winner.before = at(8, 6);
-    one.loser.before = at(1, 6);
+    one.winner.before = Some(at(8, 6));
+    one.loser.before = Some(at(1, 6));
     assert!(one.has(TeamFact::WinnerInLast(count(1))));
     assert!(one.has(TeamFact::LoserInTop(count(1))));
 }
@@ -127,14 +135,14 @@ fn a_place_counts_after_three_matches() {
 #[test]
 fn the_table_after_the_day_has_a_leader_and_a_last_team() {
     let mut one = match_of(1);
-    one.winner.now = at(1, 3);
-    one.loser.now = at(8, 3);
+    one.winner.now = Some(at(1, 3));
+    one.loser.now = Some(at(8, 3));
     assert!(one.has(TeamFact::WinnerFirst) && one.has(TeamFact::LoserLast));
-    one.winner.now = at(1, 2);
-    one.loser.now = at(8, 2);
+    one.winner.now = Some(at(1, 2));
+    one.loser.now = Some(at(8, 2));
     assert!(!one.has(TeamFact::WinnerFirst) && !one.has(TeamFact::LoserLast));
-    one.winner.now = at(2, 3);
-    one.loser.now = at(7, 3);
+    one.winner.now = Some(at(2, 3));
+    one.loser.now = Some(at(7, 3));
     assert!(!one.has(TeamFact::WinnerFirst) && !one.has(TeamFact::LoserLast));
 }
 
@@ -142,8 +150,8 @@ fn the_table_after_the_day_has_a_leader_and_a_last_team() {
 fn rivals_are_next_to_each_other() {
     let with = |winner, loser| {
         let mut one = match_of(1);
-        one.winner.before = winner;
-        one.loser.before = loser;
+        one.winner.before = Some(winner);
+        one.loser.before = Some(loser);
         one.has(TeamFact::Rivals)
     };
     assert!(with(at(4, 3), at(5, 3)) && with(at(5, 3), at(4, 3)));
@@ -198,4 +206,50 @@ fn a_revenge_needs_a_defeat() {
     let mut one = match_of(1);
     one.loser_won_last = true;
     assert!(one.has(TeamFact::LoserWonLast));
+}
+
+// spec: PKGE-038
+#[test]
+fn a_fact_has_a_name_in_files() {
+    for (name, _) in TeamFact::ALL {
+        let plain = TeamFact::named(name, None);
+        let counted = TeamFact::named(name, Some(4));
+        let (fact, number) = match (plain, counted) {
+            (Ok(fact), Err(BadFact::NoNumber)) => (fact, None),
+            (Err(BadFact::Count), Ok(fact)) => (fact, Some(4)),
+            other => panic!("{name}: {other:?}"),
+        };
+        assert_eq!((fact.name(), fact.number()), (*name, number));
+    }
+    let won = |number| TeamFact::named("WinnerWon", Some(number));
+    assert_eq!([won(0), won(65)], [Err(BadFact::Count); 2]);
+    assert_eq!(TeamFact::named("Winner", None), Err(BadFact::Unknown));
+}
+
+#[test]
+fn a_fact_knows_what_it_is_about() {
+    let about = |name| {
+        let fact = TeamFact::named(name, None).or_else(|_| TeamFact::named(name, Some(2)));
+        let fact = fact.unwrap();
+        (fact.theme(), fact.party(), fact.gaps() == [Gap::STREAK])
+    };
+    let (the_match, table) = (Theme::Match, Theme::Table);
+    for name in ["Upset", "Sweep", "Final", "WinnerIn", "LoserWonLast"] {
+        assert_eq!(about(name), (the_match, Party::Winner, false), "{name}");
+    }
+    for name in ["LoserOut", "LoserLed", "LostFinals", "LoserWasChampion"] {
+        assert_eq!(about(name), (the_match, Party::Loser, false), "{name}");
+    }
+    for name in ["WinnerWon", "WinnerHadLost", "WinnerWonLast"] {
+        assert_eq!(about(name), (the_match, Party::Winner, true), "{name}");
+    }
+    for name in ["LoserLost", "LoserHadWon"] {
+        assert_eq!(about(name), (the_match, Party::Loser, true), "{name}");
+    }
+    for name in ["WinnerInTop", "WinnerInLast", "WinnerFirst", "Rivals"] {
+        assert_eq!(about(name), (table, Party::Winner, false), "{name}");
+    }
+    for name in ["LoserInTop", "LoserInLast", "LoserLast"] {
+        assert_eq!(about(name), (table, Party::Loser, false), "{name}");
+    }
 }

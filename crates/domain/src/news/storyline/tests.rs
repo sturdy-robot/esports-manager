@@ -6,6 +6,7 @@ use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
 
 use super::{BadStoryline, Fit, Size, Storyline, StorylineId, Told, worth_telling};
+use crate::news::listed::Party;
 use crate::{Count, TeamFact};
 
 fn count(number: i64) -> Count {
@@ -21,8 +22,8 @@ fn storyline(size: Size, facts: &[TeamFact], before: &[&str]) -> Storyline<TeamF
     Storyline::new(size, facts.to_vec(), before).unwrap()
 }
 
-fn told(article: u32, run: Option<usize>) -> Option<Told> {
-    Some(Told { article, run })
+const fn told(article: u32, run: Option<usize>) -> Told {
+    Told { article, run }
 }
 
 type Known = (StorylineId, Storyline<TeamFact>, Option<Told>);
@@ -67,13 +68,13 @@ fn of_the_same_size_the_one_told_longest_ago_leads() {
         (
             id("late"),
             storyline(Size::Big, &[upset], &[]),
-            told(9, None),
+            Some(told(9, None)),
         ),
         (id("never"), storyline(Size::Big, &[rivals], &[]), None),
         (
             id("early"),
             storyline(Size::Big, &[first], &[]),
-            told(2, None),
+            Some(told(2, None)),
         ),
     ];
     assert_eq!(chosen(&all, &FACTS, None, 1), "never early late");
@@ -127,7 +128,7 @@ fn a_run_comes_back_when_it_is_three_longer() {
     let all = [(
         id("run"),
         storyline(Size::Big, &[won], &[]),
-        told(4, Some(6)),
+        Some(told(4, Some(6))),
     )];
     let is_told = |run| !chosen(&all, &[won], Some(run), 1).is_empty();
     assert_eq!([7, 8, 9, 10].map(is_told), [false, false, true, true]);
@@ -159,4 +160,7 @@ fn facts_that_exclude_each_other_make_no_storyline() {
     assert_eq!(new(&[TeamFact::LastGame, TeamFact::LoserLed(three)]), Ok(2));
     let huge = storyline(Size::Huge, &[TeamFact::Final], &[]);
     assert_eq!(huge.size(), Size::Huge);
+    assert_eq!((huge.before().len(), huge.party()), (0, Party::Winner));
+    let fell = storyline(Size::Big, &[TeamFact::LoserOut], &["other"]);
+    assert_eq!((fell.before().len(), fell.party()), (1, Party::Loser));
 }

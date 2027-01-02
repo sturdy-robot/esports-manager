@@ -2,77 +2,21 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! What happened in a match, and which story and scene fit it best.
+//! Which satire and which scene come next.
 
 use rand::{Rng, RngExt};
 
-use crate::{BestOf, Chance};
-
-use super::{MatchEvent, Occasion, Scene};
-
-/// A win is an upset below this chance.
-const UPSET: u32 = 350;
-
-/// This many matches in a row are a streak.
-const STREAK: u32 = 3;
-
-/// What the news knows about a match that someone won.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct MatchFacts {
-    /// The chance that the winner had.
-    pub chance: Chance,
-    /// How long the match could be.
-    pub best_of: BestOf,
-    /// The games that the winner lost.
-    pub lost_games: u8,
-    /// How many matches in a row the winner has won, with this one.
-    pub winner_streak: u32,
-    /// How many matches in a row the loser has lost, with this one.
-    pub loser_streak: u32,
-    /// Whether the winner is first in the table now.
-    pub is_leader: bool,
-}
-
-impl MatchFacts {
-    /// Whether this happened in the match.
-    #[must_use]
-    pub fn has(&self, event: MatchEvent) -> bool {
-        // In a match of one game, every win would be both.
-        let is_long = self.best_of.games() > 1;
-        match event {
-            MatchEvent::Upset => self.chance < Chance::out_of_1000(UPSET),
-            MatchEvent::WinningStreak => self.winner_streak >= STREAK,
-            MatchEvent::LosingStreak => self.loser_streak >= STREAK,
-            MatchEvent::Leader => self.is_leader,
-            MatchEvent::Close => is_long && self.lost_games == self.best_of.games() / 2,
-            MatchEvent::Sweep => is_long && self.lost_games == 0,
-            MatchEvent::Win => true,
-        }
-    }
-
-    /// How long the streak of a story is, if it is about one.
-    #[must_use]
-    pub const fn streak(&self, event: MatchEvent) -> Option<u32> {
-        match event {
-            MatchEvent::WinningStreak => Some(self.winner_streak),
-            MatchEvent::LosingStreak => Some(self.loser_streak),
-            MatchEvent::Upset
-            | MatchEvent::Leader
-            | MatchEvent::Close
-            | MatchEvent::Sweep
-            | MatchEvent::Win => None,
-        }
-    }
-}
+use super::listed::Fact;
+use super::{NewsKind, Scene};
 
 /// How the news treats the team that lost.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Tone {
-    /// It never tells a harsh story.
+    /// It is never harsh.
     Kind,
-    /// A harsh story is like any other.
+    /// Something harsh is like anything else.
     Any,
-    /// It tells a harsh one if it can.
+    /// It is harsh if it can be.
     Harsh,
 }
 
@@ -87,59 +31,29 @@ pub struct Candidate<K, T> {
     pub last_used: Option<u32>,
 }
 
-/// Chooses a story about a match. Of those about the rarest thing that happened,
-/// it takes the one that was used longest ago.
-pub fn story_about<K>(
-    stories: impl IntoIterator<Item = Candidate<K, Occasion>>,
-    facts: &MatchFacts,
-    tone: Tone,
-    random: &mut impl Rng,
-) -> Option<(K, MatchEvent)> {
-    let fitting = stories.into_iter().filter_map(|story| {
-        let Candidate {
-            id,
-            thing: Occasion::Match { event, is_harsh },
-            last_used,
-        } = story
-        else {
-            return None;
-        };
-        let suits = match tone {
-            Tone::Kind => !is_harsh,
-            Tone::Any | Tone::Harsh => true,
-        };
-        let is_wanted = tone == Tone::Harsh && is_harsh;
-        (suits && facts.has(event)).then_some(((!is_wanted, event), last_used, (id, event)))
-    });
-    first_by(fitting, random)
-}
-
 /// Chooses a satirical story, the one that was used longest ago.
 pub fn satire<K>(
-    stories: impl IntoIterator<Item = Candidate<K, Occasion>>,
+    stories: impl IntoIterator<Item = Candidate<K, ()>>,
     random: &mut impl Rng,
 ) -> Option<K> {
-    let satire = stories
-        .into_iter()
-        .filter(|story| story.thing == Occasion::Anytime)
-        .map(|story| ((), story.last_used, story.id));
-    first_by(satire, random)
+    let stories = stories.into_iter();
+    first_by(stories.map(|story| ((), story.last_used, story.id)), random)
 }
 
-/// Chooses a scene for a story. One that is only for its event comes before the
-/// others, and then the one that was used longest ago.
-pub fn scene_for<K>(
-    scenes: impl IntoIterator<Item = Candidate<K, Scene>>,
-    story: Occasion,
+/// Chooses a scene for news of a kind that is about these facts. One that is only
+/// for such facts comes first, and then the one that was used longest ago.
+pub fn scene_for<'a, K, F: Fact + 'a>(
+    scenes: impl IntoIterator<Item = Candidate<K, &'a Scene<F>>>,
+    kind: NewsKind,
+    about: &[F],
     random: &mut impl Rng,
 ) -> Option<K> {
     let fitting = scenes.into_iter().filter_map(|scene| {
-        let rank = match (scene.thing, story) {
-            (Scene::When(only), Occasion::Match { event, .. }) if only == event => 0,
-            (Scene::Of(kind), _) if kind == story.kind() => 1,
-            (Scene::When(_) | Scene::Of(_), _) => return None,
-        };
-        Some((rank, scene.last_used, scene.id))
+        let Scene { kind: own, when } = scene.thing;
+        let fits = when
+            .iter()
+            .all(|fact| about.iter().any(|one| one.is_like(fact)));
+        (*own == kind && fits).then_some((when.is_empty(), scene.last_used, scene.id))
     });
     first_by(fitting, random)
 }

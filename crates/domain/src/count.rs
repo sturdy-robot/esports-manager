@@ -11,6 +11,8 @@ impl Count {
     pub const LEAST: u8 = 1;
     /// The highest one.
     pub const MOST: u8 = 64;
+    /// A single thing, or the first place.
+    pub const ONE: Self = Self(1);
 
     /// Makes a count, or nothing if the number is out of range.
     #[must_use]

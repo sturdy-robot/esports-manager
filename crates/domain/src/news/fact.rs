@@ -4,11 +4,10 @@
 
 //! What can be true about the teams of a match that someone won.
 
-use std::mem::discriminant;
-
 use crate::{BestOf, Chance, Count};
 
-use super::storyline::Fact;
+use super::listed::{Fact, Form, Listed, Party, Theme, is_same_kind};
+use super::template::Gap;
 
 /// A win is an upset below this chance.
 const UPSET: u32 = 350;
@@ -194,41 +193,33 @@ impl Situation {
     /// How long the run of a fact is now, if it is about one that can go on.
     #[must_use]
     pub const fn run(&self, fact: TeamFact) -> Option<usize> {
-        match fact {
-            TeamFact::WinnerWon(_) => Some(self.winner.won + 1),
-            TeamFact::LoserLost(_) => Some(self.loser.lost + 1),
-            TeamFact::WinnerWonLast(_) => Some(self.winner_won_last + 1),
-            TeamFact::Upset
-            | TeamFact::LoserHadWon(_)
-            | TeamFact::WinnerHadLost(_)
-            | TeamFact::WinnerInTop(_)
-            | TeamFact::LoserInTop(_)
-            | TeamFact::WinnerInLast(_)
-            | TeamFact::LoserInLast(_)
-            | TeamFact::WinnerFirst
-            | TeamFact::LoserLast
-            | TeamFact::LoserWonLast
-            | TeamFact::Rivals
-            | TeamFact::Final
-            | TeamFact::LoserOut
-            | TeamFact::WinnerIn
-            | TeamFact::LoserWasChampion
-            | TeamFact::FirstTitle
-            | TeamFact::TitleAgain
-            | TeamFact::LostFinals(_)
-            | TeamFact::Abroad
-            | TeamFact::WeakerRegionWon
-            | TeamFact::LoserWasBestAtHome
-            | TeamFact::Sweep
-            | TeamFact::LastGame
-            | TeamFact::LoserLed(_) => None,
+        if let TeamFact::WinnerWon(_) = fact {
+            Some(self.winner.won + 1)
+        } else if let TeamFact::LoserLost(_) = fact {
+            Some(self.loser.lost + 1)
+        } else if let TeamFact::WinnerWonLast(_) = fact {
+            Some(self.winner_won_last + 1)
+        } else {
+            None
+        }
+    }
+
+    /// The number of matches that a text about this fact calls a streak.
+    #[must_use]
+    pub const fn streak(&self, fact: TeamFact) -> Option<usize> {
+        if let TeamFact::LoserHadWon(_) = fact {
+            Some(self.loser.won)
+        } else if let TeamFact::WinnerHadLost(_) = fact {
+            Some(self.winner.lost)
+        } else {
+            self.run(fact)
         }
     }
 }
 
 impl Fact for TeamFact {
     fn is_like(&self, other: &Self) -> bool {
-        discriminant(self) == discriminant(other)
+        is_same_kind(self, other)
     }
 
     fn excludes(&self, other: &Self) -> bool {
@@ -240,6 +231,104 @@ impl Fact for TeamFact {
                 | (Self::LoserWonLast, Self::WinnerWonLast(_))
                 | (Self::FirstTitle, Self::TitleAgain)
         )
+    }
+
+    fn theme(&self) -> Theme {
+        let is_table = matches!(
+            self,
+            Self::WinnerInTop(_)
+                | Self::LoserInTop(_)
+                | Self::WinnerInLast(_)
+                | Self::LoserInLast(_)
+                | Self::WinnerFirst
+                | Self::LoserLast
+                | Self::Rivals
+        );
+        if is_table { Theme::Table } else { Theme::Match }
+    }
+
+    fn party(&self) -> Party {
+        let is_loser = matches!(
+            self,
+            Self::LoserLost(_)
+                | Self::LoserHadWon(_)
+                | Self::LoserInTop(_)
+                | Self::LoserInLast(_)
+                | Self::LoserLast
+                | Self::LoserOut
+                | Self::LoserWasChampion
+                | Self::LostFinals(_)
+                | Self::LoserWasBestAtHome
+                | Self::LoserLed(_)
+        );
+        if is_loser {
+            Party::Loser
+        } else {
+            Party::Winner
+        }
+    }
+
+    fn gaps(&self) -> &'static [Gap] {
+        let has_streak = matches!(
+            self,
+            Self::WinnerWon(_)
+                | Self::LoserLost(_)
+                | Self::LoserHadWon(_)
+                | Self::WinnerHadLost(_)
+                | Self::WinnerWonLast(_)
+        );
+        if has_streak { &[Gap::STREAK] } else { &[] }
+    }
+}
+
+impl Listed for TeamFact {
+    const ALL: &'static [(&'static str, Form<Self>)] = &[
+        ("Upset", Form::Plain(Self::Upset)),
+        ("WinnerWon", Form::Count(Self::WinnerWon)),
+        ("LoserLost", Form::Count(Self::LoserLost)),
+        ("LoserHadWon", Form::Count(Self::LoserHadWon)),
+        ("WinnerHadLost", Form::Count(Self::WinnerHadLost)),
+        ("WinnerInTop", Form::Count(Self::WinnerInTop)),
+        ("LoserInTop", Form::Count(Self::LoserInTop)),
+        ("WinnerInLast", Form::Count(Self::WinnerInLast)),
+        ("LoserInLast", Form::Count(Self::LoserInLast)),
+        ("WinnerFirst", Form::Plain(Self::WinnerFirst)),
+        ("LoserLast", Form::Plain(Self::LoserLast)),
+        ("LoserWonLast", Form::Plain(Self::LoserWonLast)),
+        ("WinnerWonLast", Form::Count(Self::WinnerWonLast)),
+        ("Rivals", Form::Plain(Self::Rivals)),
+        ("Final", Form::Plain(Self::Final)),
+        ("LoserOut", Form::Plain(Self::LoserOut)),
+        ("WinnerIn", Form::Plain(Self::WinnerIn)),
+        ("LoserWasChampion", Form::Plain(Self::LoserWasChampion)),
+        ("FirstTitle", Form::Plain(Self::FirstTitle)),
+        ("TitleAgain", Form::Plain(Self::TitleAgain)),
+        ("LostFinals", Form::Count(Self::LostFinals)),
+        ("Abroad", Form::Plain(Self::Abroad)),
+        ("WeakerRegionWon", Form::Plain(Self::WeakerRegionWon)),
+        ("LoserWasBestAtHome", Form::Plain(Self::LoserWasBestAtHome)),
+        ("Sweep", Form::Plain(Self::Sweep)),
+        ("LastGame", Form::Plain(Self::LastGame)),
+        ("LoserLed", Form::Count(Self::LoserLed)),
+    ];
+
+    fn number(&self) -> Option<u32> {
+        if let Self::WinnerWon(count)
+        | Self::LoserLost(count)
+        | Self::LoserHadWon(count)
+        | Self::WinnerHadLost(count)
+        | Self::WinnerInTop(count)
+        | Self::LoserInTop(count)
+        | Self::WinnerInLast(count)
+        | Self::LoserInLast(count)
+        | Self::WinnerWonLast(count)
+        | Self::LostFinals(count)
+        | Self::LoserLed(count) = self
+        {
+            u32::try_from(count.get()).ok()
+        } else {
+            None
+        }
     }
 }
 

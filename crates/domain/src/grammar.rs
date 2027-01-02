@@ -74,6 +74,18 @@ impl Forms {
         })
     }
 
+    /// How many characters the longest form has.
+    #[must_use]
+    pub fn longest(&self) -> usize {
+        let forms = [
+            Some(&self.masculine),
+            Some(&self.feminine),
+            self.neuter.as_ref(),
+        ];
+        let lengths = forms.into_iter().flatten().map(|form| form.chars().count());
+        lengths.max().unwrap_or(0)
+    }
+
     /// The form for a gender. Without a neuter form, that is the masculine one.
     #[must_use]
     pub fn of(&self, gender: WordGender) -> &str {

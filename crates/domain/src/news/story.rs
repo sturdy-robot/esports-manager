@@ -2,9 +2,11 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+//! A satirical article, which is one whole story.
+
 use crate::{Keyed, Line, Locale};
 
-use super::{Occasion, PortalId, Template};
+use super::{PortalId, Template, shared_language};
 
 /// The longest headline.
 pub type Headline = Line<100>;
@@ -12,13 +14,11 @@ pub type Headline = Line<100>;
 /// The longest paragraph of an article.
 pub type Paragraph = Line<500>;
 
-/// Something that a portal tells when its occasion comes.
+/// Something that never happened.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Story {
     /// Who tells it.
     pub portal: PortalId,
-    /// When it fits.
-    pub when: Occasion,
     /// Its words, in each language that it has. The first one comes first.
     pub texts: Keyed<StoryText, Locale>,
 }
@@ -44,19 +44,15 @@ impl Story {
     /// that is English, and without that, the first language it has.
     #[must_use]
     pub fn language_for<'a>(&'a self, wanted: &'a Locale) -> &'a Locale {
-        let languages = || self.texts.iter().map(|(language, _)| language);
-        languages()
-            .find(|language| *language == wanted)
-            .or_else(|| languages().find(|language| **language == Locale::english()))
-            .or_else(|| languages().next())
-            // A story always has a language.
-            .unwrap_or(wanted)
+        let languages = self.texts.iter().map(|(language, _)| language).collect();
+        // A story always has a language.
+        shared_language(&[languages], wanted).unwrap_or(wanted)
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{Occasion, Story, StoryText, Template};
+    use super::{Story, StoryText, Template};
     use crate::{Keyed, Locale};
 
     fn locale(code: &str) -> Locale {
@@ -72,7 +68,6 @@ mod tests {
         let texts = codes.iter().map(|code| (locale(code), text()));
         Story {
             portal: "portal:menos".parse().unwrap(),
-            when: Occasion::Anytime,
             texts: Keyed::new(texts.collect()).unwrap(),
         }
     }
