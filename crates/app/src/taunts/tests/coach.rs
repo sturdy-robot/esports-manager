@@ -224,6 +224,12 @@ fn after_a_defeat_there_is_time_until_the_next_match() {
     career.save.borrow_mut().matches = known;
     assert_eq!(is_open(), Some((Side::Target, NextMeeting::Perhaps)));
     career.save.borrow_mut().matches.clear();
+    // Many teams play on two days in a row.
+    let mut again = career.save.borrow().results[0].clone();
+    again.0.date = "2027-02-10".parse().unwrap();
+    career.save.borrow_mut().results.insert(0, again);
+    assert_eq!(is_open(), None);
+    career.save.borrow_mut().results.remove(0);
     go_on(&career, &[]).unwrap();
     assert_eq!(career.today(), "2027-02-20");
     assert_eq!(is_open(), Some((Side::Target, NextMeeting::NotThisSplit)));

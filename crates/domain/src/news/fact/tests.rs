@@ -279,6 +279,7 @@ fn a_fact_knows_what_it_is_about() {
         let fact = TeamFact::named(name, None).or_else(|_| TeamFact::named(name, Some(2)));
         let fact = fact.unwrap();
         assert!(!fact.is_about_words(), "{name}");
+        assert!(!fact.is_after_win(), "{name}");
         (fact.theme(), fact.party(), fact.gaps() == [Gap::STREAK])
     };
     let (the_match, table) = (Theme::Match, Theme::Table);
