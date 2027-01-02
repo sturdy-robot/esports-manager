@@ -40,7 +40,7 @@ How the world tells the user what happened. Things that need an answer never mix
 | Comma Esports | World news, patches, and results without jokes |
 | Diário da Moita | Satire |
 
-- **Every article has a picture:** a drawn scene, with the logos and the score, one logo or a person's picture on top. The scene takes the main colours of the teams in the story, so the same one looks different each time. The teams and the score are in the order of the match, as everywhere else in the game. The words start with the winner's score.
+- **Every article has a picture:** a drawn scene, with the logos and the score, one logo or a person's picture on top. An article in which a player [provokes a rival](press.md#trash-talk) has the pictures of both. The scene takes the main colours of the teams in the story, so the same one looks different each time. The teams and the score are in the order of the match, as everywhere else in the game. The words start with the winner's score.
 - Each scene is for one kind of news: results, transfers, rumours, patches, awards, interviews, satire, or the community. A scene can also be for one event, such as a comeback, and the game prefers it when that happens.
 - Between scenes that fit equally, the game takes the one it used longest ago. An article keeps its scene for good.
 
@@ -261,3 +261,9 @@ The [design language](../design/README.md#inbox) has the pictures of the inbox a
 - **Given** an article with three paragraphs after the result, and a winner whose next opponent is known
 - **When** the user reads it
 - **Then** its last paragraph names that opponent, unless an earlier one already did
+
+### NEWS-029: Trash talk shows both players
+
+- **Given** an article about a player who provoked a rival
+- **When** the user reads it
+- **Then** the pictures of both are on its scene, in the order of their match
