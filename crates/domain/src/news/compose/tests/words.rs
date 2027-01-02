@@ -89,3 +89,18 @@ fn both_rivals_can_speak_about_what_was_said() {
     // An article about something else keeps to its side.
     assert_eq!(found(&[]), ["i_won back target"]);
 }
+
+#[test]
+fn a_quote_about_the_lead_comes_before_one_about_words() {
+    let mut quotes = Quotes::new();
+    quote(&mut quotes, "ended", Voice::Winner, "LoserHadWonAgainst");
+    quote(&mut quotes, "back", Voice::Player, "AnsweredBack");
+    let mut site = site();
+    add(&mut site, "a", "t_run", Place::Title, "=run");
+    let one = after_trash_talk("LoserHadWonAgainst");
+    for seed in 0..8 {
+        let lines = [("run", "LoserHadWonAgainst")];
+        let said = said_after(seed, &site, &quotes, &lines, &one);
+        assert!(said.starts_with("i_won ended"), "{said}");
+    }
+}
