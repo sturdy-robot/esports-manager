@@ -5,13 +5,14 @@
 use std::cmp::Ordering;
 use std::fmt::{self, Display, Formatter};
 
-use domain::{Chance, Date, Key, Match, PlayerId, Score, TeamId, TournamentId};
+use domain::{Chance, Date, Key, Match, Mood, PlayerId, Score, TeamId, TournamentId};
 
-use moba::{GameRecord, LineUp, Series, Strength};
+use moba::{GameRecord, Series, Strength};
 
 use crate::draw::{Calendar, plays};
 use crate::feelings::Feelings;
 use crate::random::stream;
+use crate::taunts::Provoked;
 use crate::{BrokenSave, GenreContent, Save};
 
 /// Names a match of a career for good.
@@ -138,8 +139,8 @@ pub(crate) fn play_day(
 
 /// Plays these matches.
 ///
-/// A result depends only on the seed, the match, the line-ups and the morale with
-/// which the day began. So the order of a day's matches doesn't matter.
+/// A result depends only on the seed, the match, the line-ups, the morale with
+/// which the day began, and what was said before the match. So the order of a day's matches doesn't matter.
 fn play_all(
     save: &mut dyn Save,
     due: Vec<DueMatch>,
@@ -149,14 +150,22 @@ fn play_all(
     let mut results = Vec::new();
     for due in due {
         let DueMatch { id, game } = &due;
+        let provoked = Provoked::before(save, game.date)?;
         let (first, second) = &game.teams;
         let (GenreContent::Moba(first_squad), GenreContent::Moba(second_squad)) =
             (save.players_of(first)?, save.players_of(second)?);
+        let teams = (first, second);
         let (first, second) = (
             first_squad.best_line_up(first),
             second_squad.best_line_up(second),
         );
-        let chance = strength(&first, feelings).chance_against(strength(&second, feelings));
+        let mut motivated = provoked.motivated(id, (teams.0, &first));
+        motivated.extend(provoked.motivated(id, (teams.1, &second)));
+        let mood = |player: &PlayerId| Mood {
+            morale: feelings.this_morning(player),
+            is_motivated: motivated.contains(player),
+        };
+        let chance = Strength::new(&first, mood).chance_against(Strength::new(&second, mood));
         let mut random = stream(seed, &format!("result:{id}"));
         let mut first_wins = Vec::new();
         let score = Score::play(game.best_of, || {
@@ -171,9 +180,8 @@ fn play_all(
             chance,
             first_wins: &first_wins,
         };
-        let morale = |player: &PlayerId| feelings.this_morning(player);
         let mut random = stream(seed, &format!("record:{id}"));
-        let games = GameRecords::Moba(series.records(morale, &mut random));
+        let games = GameRecords::Moba(series.records(mood, &mut random));
         // Another stream, so how the players feel never changes the games.
         let mut moods = stream(seed, &format!("morale:{id}"));
         let (won, lost) = score.games();
@@ -191,10 +199,6 @@ fn play_all(
         });
     }
     Ok(results)
-}
-
-fn strength(line_up: &LineUp<'_>, feelings: &Feelings) -> Strength {
-    Strength::new(line_up, |player| feelings.this_morning(player))
 }
 
 /// Whether the team still has to play on this day.

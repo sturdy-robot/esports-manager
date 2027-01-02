@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+mod motivation;
 mod record;
 mod rest;
 mod words;

@@ -9,7 +9,7 @@
 
 mod performer;
 
-use domain::{BestOf, Chance, Morale, PlayerId};
+use domain::{BestOf, Chance, Mood, PlayerId};
 use rand::{Rng, RngExt};
 
 use crate::record::{Attempt, BadCall, GameRecord, Lead, TeamRecord};
@@ -47,7 +47,7 @@ impl Series<'_> {
     /// Says how each game went.
     pub fn records(
         &self,
-        morale: impl Fn(&PlayerId) -> Morale,
+        mood: impl Fn(&PlayerId) -> Mood,
         random: &mut impl Rng,
     ) -> Vec<GameRecord> {
         let (first, second) = self.teams;
@@ -60,8 +60,8 @@ impl Series<'_> {
                 decides_all: decides_all(number, self.best_of),
             };
             let players = (
-                perform(first, &tilted.0, moment(has_first_won), &morale, random),
-                perform(second, &tilted.1, moment(!has_first_won), &morale, random),
+                perform(first, &tilted.0, moment(has_first_won), &mood, random),
+                perform(second, &tilted.1, moment(!has_first_won), &mood, random),
             );
             tilted = (
                 upset(first, has_first_won, random),
@@ -170,13 +170,13 @@ fn perform<'a>(
     line_up: &LineUp<'a>,
     tilted: &[bool],
     moment: Moment,
-    morale: &impl Fn(&PlayerId) -> Morale,
+    mood: &impl Fn(&PlayerId) -> Mood,
     random: &mut impl Rng,
 ) -> Vec<Performer<'a>> {
     let members = line_up.starters.iter().zip(tilted);
     members
         .map(|(member, is_tilted)| {
-            let points = morale(member.id).step().ovr();
+            let points = mood(member.id).ovr();
             Performer::new(member, points, *is_tilted, moment, random)
         })
         .collect()

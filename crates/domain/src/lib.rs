@@ -20,6 +20,7 @@ mod keyed;
 mod line;
 mod locale;
 mod mark;
+mod mood;
 mod morale;
 mod news;
 mod person;
@@ -51,6 +52,7 @@ pub use keyed::{Key, Keyed, NotKeyed};
 pub use line::{About, Line, Name};
 pub use locale::Locale;
 pub use mark::Mark;
+pub use mood::Mood;
 pub use morale::{Morale, MoraleStep};
 pub use news::{
     AfterLoss, AfterWin, Available, AvailableQuote, BadFact, BadStoryline, Candidate, Draft,
