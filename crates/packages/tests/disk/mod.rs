@@ -111,6 +111,10 @@ impl Disk {
         self
     }
 
+    pub(crate) fn folder(&self, name: &str) -> PathBuf {
+        self.0.path().join(name)
+    }
+
     pub(crate) fn load(&self, packages: &[&str]) -> Result<World, Vec<Problem>> {
         let folders = packages.iter().map(|name| self.0.path().join(name));
         let loaded = Folders(folders.collect()).load();

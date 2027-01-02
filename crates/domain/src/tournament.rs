@@ -4,20 +4,26 @@
 
 //! Leagues and events, and who plays whom on which day.
 
+mod bad_stage;
 mod bracket;
 mod deciding;
 mod leads;
+mod links;
 mod round_robin;
 mod shape;
+mod source;
 mod stages;
 mod standings;
 
+pub use bad_stage::BadStage;
 pub use bracket::{Bracket, BracketMatch, BracketState, Side};
 pub use deciding::{Decision, decide, decided_standings};
 pub use leads::Lead;
+pub use links::{BadLink, Links};
 pub use round_robin::{MatchDay, RoundRobin, Weekdays};
 pub use shape::{BracketPart, Placed, Round, Way};
-pub use stages::{BadStage, Entrants, Places, Play, Span, Stage, Stages};
+pub use source::{Elsewhere, Origin, Places, Pool, SplitPart};
+pub use stages::{Entrants, Play, Span, Stage, Stages};
 pub use standings::{Played, Score, Standing, standings};
 
 use jiff::civil::Date;
@@ -46,10 +52,33 @@ pub struct Tournament {
     pub genders: WordGenders,
     /// Where it is played, if it belongs to one region.
     pub region: Option<RegionId>,
-    /// The teams of its first season.
+    /// The teams of this season. An event whose teams all come from other
+    /// tournaments has none.
     pub teams: TeamList,
     /// The parts of its year, in order.
     pub splits: Keyed<Split>,
+    /// Where the teams of the next season come from, in order. Without it, the
+    /// same ones play again.
+    pub next_season: Option<Vec<Places<SplitPart>>>,
+}
+
+impl Tournament {
+    /// The same tournament, this many weeks later.
+    #[must_use]
+    pub fn moved(self, weeks: i32) -> Self {
+        let splits = self.splits.map(|split| Split {
+            stages: split.stages.moved(weeks),
+            ..split
+        });
+        Self { splits, ..self }
+    }
+
+    /// Every split that it takes teams from during the season.
+    pub fn outside(&self) -> impl Iterator<Item = &SplitPart> {
+        self.splits
+            .iter()
+            .flat_map(|(_, split)| split.stages.outside())
+    }
 }
 
 /// A part of a tournament's year, with a winner of its own.

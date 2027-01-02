@@ -8,15 +8,14 @@ use app::Svg;
 use diesel::prelude::*;
 use diesel::sqlite::Sqlite;
 use domain::{
-    BestOf, Count, Date, Key, Match, Name, Places, Play, RegionId, RoundRobin, Score, Split, Stage,
+    BestOf, Count, Date, Key, Match, Name, Play, RegionId, RoundRobin, Score, Split, Stage,
     Tournament, TournamentId, Weekday, Weekdays,
 };
 
 use crate::SaveError;
 use crate::rows::{bad, id, name};
 use crate::schema::{
-    matches, round_robin_days, round_robins, splits, stage_sources, stages, tournament_teams,
-    tournaments,
+    matches, round_robin_days, round_robins, splits, stages, tournament_teams, tournaments,
 };
 
 pub(crate) fn key(text: &str, of: &str) -> Result<Key, SaveError> {
@@ -42,7 +41,7 @@ fn score(best_of: BestOf, (first, second): (i32, i32), of: &str) -> Result<Score
         .ok_or_else(|| bad(&format!("{first}-{second}"), "score of a match", of))
 }
 
-fn number(count: Count) -> i32 {
+pub(crate) fn number(count: Count) -> i32 {
     // A count is never more than 64.
     i32::try_from(count.get()).unwrap_or(i32::MAX)
 }
@@ -66,8 +65,8 @@ pub(crate) struct Title {
 }
 
 impl TournamentRow {
-    /// The genders, the teams and the splits are not here, because each has its
-    /// own row.
+    /// The genders, the teams, the splits and the sources of the next season are
+    /// not here, because each has its own row.
     pub(crate) fn new(id: &TournamentId, tournament: &Tournament, logo: Option<&Svg>) -> Self {
         let Tournament {
             name,
@@ -76,6 +75,7 @@ impl TournamentRow {
             region,
             teams: _,
             splits: _,
+            next_season: _,
         } = tournament;
         Self {
             id: id.to_string(),
@@ -103,6 +103,7 @@ impl TournamentRow {
 #[diesel(table_name = tournament_teams)]
 pub(crate) struct TournamentTeamRow {
     pub(crate) tournament: String,
+    pub(crate) season: i32,
     pub(crate) place: i32,
     pub(crate) team: String,
 }
@@ -193,41 +194,6 @@ impl StageRow {
             BRACKET => Ok(StageKind::Bracket),
             kind => Err(bad(kind, "kind", of)),
         }
-    }
-}
-
-#[derive(Queryable, Selectable, Insertable)]
-#[diesel(table_name = stage_sources, check_for_backend(Sqlite))]
-pub(crate) struct SourceRow {
-    stage: i32,
-    place: i32,
-    source: String,
-    best: i32,
-    worst: i32,
-}
-
-impl SourceRow {
-    pub(crate) fn new(stage: i32, place: i32, places: &Places) -> Self {
-        let Places {
-            stage: source,
-            from,
-            to,
-        } = places;
-        Self {
-            stage,
-            place,
-            source: source.to_string(),
-            best: number(*from),
-            worst: number(*to),
-        }
-    }
-
-    pub(crate) fn read(&self, of: &str) -> Result<Places, SaveError> {
-        Ok(Places {
-            stage: key(&self.source, of)?,
-            from: count(self.best, "best place", of)?,
-            to: count(self.worst, "worst place", of)?,
-        })
     }
 }
 

@@ -14,7 +14,10 @@ mod tamper;
 use std::io;
 use std::path::Path;
 
-use app::{Careers, NotMoved, Now, Save, SaveName, Step, Timeline, go_on, play_match};
+use app::{
+    Careers, KeptMatch, MatchId, NewSeason, NotMoved, Now, Save, SaveName, Step, Timeline, go_on,
+    play_match,
+};
 use db::{Saves, Stamp};
 use domain::Name;
 use small::{coach, drawn, now, world};
@@ -274,4 +277,63 @@ fn a_damaged_match_is_named() {
         let problem = saves.ask(|save| save.due_on(day)).unwrap_err();
         assert!(problem.detail.contains(detail), "{}", problem.detail);
     }
+}
+
+// spec: COMP-009
+#[test]
+fn a_save_keeps_every_season() {
+    let home = tempfile::tempdir().unwrap();
+    let saves = career(home.path(), "2028-01-02");
+    let league = "tournament:league".parse().unwrap();
+    let event = "tournament:event".parse().unwrap();
+    let winter = domain::Key::new("winter").unwrap();
+    let read = || {
+        let all = saves.ask(|save| {
+            let (now, first) = (save.tournament(&league)?, save.season()?);
+            let all = save.tournaments()?.remove(&league);
+            assert_eq!(all, now);
+            Ok((now.unwrap().tournament, first))
+        });
+        all.unwrap().unwrap()
+    };
+    let (first, season) = read();
+    assert_eq!(season, 1);
+    let mut teams = first.teams.as_slice().to_vec();
+    teams.reverse();
+    let teams = domain::TeamList::new(teams).unwrap();
+    let mut game = app::first_draws(&world(), 7)
+        .into_iter()
+        .find(|one| one.id.tournament == league)
+        .unwrap();
+    game.id = MatchId {
+        season: 2,
+        ..game.id
+    };
+    let mut steps = vec![Step {
+        new_season: Some(NewSeason {
+            number: 2,
+            teams: [(league.clone(), teams.clone()), (event, teams.clone())].into(),
+        }),
+        new_matches: vec![game.clone()],
+        ..Step::on("2028-01-03".parse().unwrap())
+    }];
+    saves.advance(&mut |_| Ok(steps.pop())).unwrap();
+    let (second, season) = read();
+    assert_eq!(season, 2);
+    assert_eq!(second.teams, teams);
+    let expected = domain::Tournament {
+        teams,
+        ..first.moved(52)
+    };
+    assert_eq!(second, expected);
+    let kept = KeptMatch {
+        stage: game.id.stage,
+        number: game.id.number,
+        game: game.game,
+        score: None,
+    };
+    let now = saves.ask(|save| save.matches(&league, &winter));
+    assert_eq!(now.unwrap().unwrap(), [kept]);
+    let before = saves.ask(|save| save.season_matches(&league, &winter, 1));
+    assert_eq!(before.unwrap().unwrap().len(), 4);
 }

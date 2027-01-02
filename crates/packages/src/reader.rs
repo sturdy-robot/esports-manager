@@ -58,9 +58,23 @@ impl<'a> Reader<'a, '_> {
     /// For things that are too big to read in one go.
     pub(crate) fn add_parts<K, T>(
         &mut self,
-        Pairs(things): raw::Things<'a>,
+        things: raw::Things<'a>,
         entries: &mut Entries<'a, K, T>,
         read: impl Fn(Piece<'a>, &mut Vec<Problem>) -> Option<T>,
+    ) where
+        K: Kind + Ord,
+        Id<K>: Check,
+    {
+        self.add_named(things, entries, |_, piece, problems| read(piece, problems));
+    }
+
+    /// The same for things that have to know their id. It is not there if it is
+    /// wrong, and then nobody will use the thing.
+    pub(crate) fn add_named<K, T>(
+        &mut self,
+        Pairs(things): raw::Things<'a>,
+        entries: &mut Entries<'a, K, T>,
+        read: impl Fn(Option<&Id<K>>, Piece<'a>, &mut Vec<Problem>) -> Option<T>,
     ) where
         K: Kind + Ord,
         Id<K>: Check,
@@ -68,7 +82,7 @@ impl<'a> Reader<'a, '_> {
         for (id, thing) in things {
             let id = self.add_id(self.whole.part(id));
             let piece = self.whole.part(thing);
-            let value = read(piece, self.problems);
+            let value = read(id.as_ref(), piece, self.problems);
             // Whatever isn't there already has its own problem.
             entries.extend(
                 id.zip(value)

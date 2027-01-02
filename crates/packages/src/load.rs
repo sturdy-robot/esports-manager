@@ -23,7 +23,7 @@ use crate::news::entries::{Lists, NewsEntries};
 use crate::picture::Pictures;
 use crate::piece::Piece;
 use crate::reader::{Entries, Entry, Reader, Seen, values};
-use crate::{convert, raw, tournament};
+use crate::{convert, links, raw, tournament};
 
 /// The only version of the format so far.
 const FORMAT: u32 = 1;
@@ -194,8 +194,8 @@ impl<'a> Draft<'a> {
             Ok(convert::background(background))
         });
         reader.add(teams, &mut self.teams, |team| convert::team(team, pictures));
-        reader.add_parts(tournaments, &mut self.tournaments, |piece, problems| {
-            tournament::read(piece, pictures, problems)
+        reader.add_named(tournaments, &mut self.tournaments, |id, piece, problems| {
+            tournament::read(id, piece, pictures, problems)
         });
         reader.add(roles, &mut self.roles, convert::role);
         reader.add(players, &mut self.players, |player| {
@@ -234,7 +234,9 @@ impl<'a> Draft<'a> {
                 let region = region.map(|region| (*piece, "region", region.to_string()));
                 let teams = value.0.teams.as_slice().iter();
                 let teams = teams.map(move |team| (*piece, "teams", team.to_string()));
-                region.into_iter().chain(teams)
+                let others = links::others(&value.0);
+                let others = others.map(move |other| (*piece, "tournament", other.to_string()));
+                region.into_iter().chain(teams).chain(others)
             });
         let missing = teams
             .chain(players)
@@ -253,6 +255,13 @@ impl<'a> Draft<'a> {
         self.problems.extend(self.news.check());
         if self.problems.is_empty() && !self.has_hidden_ids {
             self.problems.extend(self.news.check_portals());
+        }
+    }
+
+    /// Reports tournaments that don't fit together, or don't fit into a season.
+    fn check_links(&mut self) {
+        if self.problems.is_empty() && !self.has_hidden_ids {
+            self.problems = links::check(&self.tournaments, self.start);
         }
     }
 
@@ -276,6 +285,7 @@ impl<'a> Draft<'a> {
 
     fn finish(mut self) -> Result<World, Vec<Problem>> {
         self.check_references();
+        self.check_links();
         self.check_news();
         self.check_new_game();
         // Without dates there is always a problem.

@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 use domain::{
-    BestOf, Count, Entrants, Keyed, Match, Places, Play, RoundRobin, Score, Side, Stages, TeamId,
-    Weekday, Weekdays,
+    BestOf, Count, Elsewhere, Entrants, Keyed, Match, Origin, Places, Play, Pool, RoundRobin,
+    Score, Side, Stages, TeamId, Weekday, Weekdays,
 };
 
 use super::{
@@ -29,7 +29,7 @@ fn lost(game: &str) -> Side {
 
 fn places(stage: &str, from: i64, to: i64) -> Places {
     Places {
-        stage: key(stage),
+        of: Origin::Stage(key(stage)),
         from: Count::new(from).unwrap(),
         to: Count::new(to).unwrap(),
     }
@@ -131,12 +131,16 @@ fn view(name: &str, matches: &[KeptMatch]) -> BracketView {
     let Play::Bracket(bracket) = &stages.all().get(&key).unwrap().play else {
         panic!("{name} is a table");
     };
-    let places = final_places(&stages, &everyone, matches);
+    let pool = Pool {
+        everyone: &everyone,
+        elsewhere: &Elsewhere::new(),
+    };
+    let places = final_places(&stages, pool, matches);
     let stage = Stage {
         bracket,
         stages: &stages,
         key: &key,
-        teams: stages.entrants(&key, &everyone, &places),
+        teams: stages.entrants(&key, pool, &places),
         matches: &of_stage(matches, &key),
     };
     stage.view()

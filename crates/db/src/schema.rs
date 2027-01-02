@@ -60,10 +60,23 @@ diesel::table! {
 }
 
 diesel::table! {
-    tournament_teams (tournament, place) {
+    tournament_teams (tournament, season, place) {
         tournament -> Text,
+        season -> Integer,
         place -> Integer,
         team -> Text,
+    }
+}
+
+diesel::table! {
+    next_season_sources (tournament, place) {
+        tournament -> Text,
+        place -> Integer,
+        source_tournament -> Text,
+        source_split -> Text,
+        source_stage -> Nullable<Text>,
+        best -> Integer,
+        worst -> Integer,
     }
 }
 
@@ -92,7 +105,9 @@ diesel::table! {
     stage_sources (stage, place) {
         stage -> Integer,
         place -> Integer,
-        source -> Text,
+        source_tournament -> Nullable<Text>,
+        source_split -> Nullable<Text>,
+        source_stage -> Nullable<Text>,
         best -> Integer,
         worst -> Integer,
     }
@@ -198,6 +213,7 @@ diesel::table! {
 diesel::table! {
     career (id) {
         id -> Integer,
+        first_season -> Text,
         today -> Text,
         team -> Text,
     }

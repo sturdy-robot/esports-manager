@@ -6,6 +6,7 @@
 
 use domain::{Date, Weekday};
 
+use crate::calendar::next_season;
 use crate::draw::plays;
 use crate::feelings::Feelings;
 use crate::newsroom;
@@ -99,13 +100,22 @@ fn next_day(save: &mut dyn Save) -> Result<Option<Step>, BrokenSave> {
     if plays(&day.new, &team, today) {
         return Ok(Some(after_matches(save, today, day, feelings)?));
     }
-    let DayOfMatches { results, new } = day;
+    let DayOfMatches { results, mut new } = day;
     let endings = leave_unanswered(save, today, &mut feelings)?;
     let mut articles = newsroom::at_night(save, today, &results, &new)?;
     articles.extend(taunts::at_night(save, today, &results, &mut feelings)?);
     feelings.sleep(tomorrow);
+    let seasons = save.seasons()?;
+    let new_season = if seasons.on(tomorrow) > seasons.on(today) {
+        let (season, known) = next_season(save, &results)?;
+        new.extend(known);
+        Some(season)
+    } else {
+        None
+    };
     Ok(Some(Step {
         articles,
+        new_season,
         new_matches: new,
         results: results.into_iter().map(Into::into).collect(),
         asked: who_asks(save, today, tomorrow)?,

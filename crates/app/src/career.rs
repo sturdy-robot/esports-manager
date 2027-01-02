@@ -6,7 +6,7 @@ use domain::{Team, TeamId};
 use serde::Serialize;
 use specta::Type;
 
-use crate::own_match::own_page;
+use crate::own_page::own_page;
 use crate::results::plays_on;
 use crate::{BrokenSave, Now, Save, Svg, TournamentSummary};
 

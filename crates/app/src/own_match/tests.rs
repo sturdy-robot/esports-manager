@@ -11,8 +11,8 @@ use super::{
 };
 use crate::save::fake::{Broken, OneTeam, broken};
 use crate::test_world::played_cup::{Game, TEAMS, save};
-use crate::test_world::{content, cup, key, knockout, league, player};
-use crate::{Image, ImageFormat, KeptMatch, OvrRange, RoundName, career};
+use crate::test_world::{content, cup, event, key, knockout, league, player};
+use crate::{Image, ImageFormat, KeptMatch, KeptTournament, OvrRange, RoundName, career};
 
 /// On the day of the second match, before or after it.
 const fn games(score: Option<(u8, u8)>) -> [Game<'static>; 4] {
@@ -151,8 +151,8 @@ fn a_league_has_a_region_and_the_users_team() {
     for (id, kept) in [("tournament:a", event), ("tournament:b", other)] {
         save.tournaments.insert(id.parse().unwrap(), kept);
     }
-    let game = next_match(&mut save).unwrap().unwrap();
-    assert_eq!(game.tournament.name, "Cup");
+    let league = career(&mut save).unwrap().league.unwrap();
+    assert_eq!(league.tournament.name, "Cup");
 }
 
 #[test]
@@ -281,4 +281,53 @@ fn a_deciding_game_is_the_second_match_of_its_day() {
         (last.best_of, last.hour, last.us.won, last.us.lost),
         (1, 14, 1, 1)
     );
+}
+
+/// The user's team is in no table of an event, only in its final.
+#[test]
+fn a_match_of_an_event_is_the_users_next_one() {
+    let open = event("Open", "2027-02-20", &[("cup/one/all", 1, 2)]);
+    let league = &games(Some((0, 1)))[..3];
+    let mut save = save(cup(TEAMS), league).on("2027-02-20");
+    let one = |score: Option<(u8, u8)>| KeptMatch {
+        stage: key("first"),
+        number: 1,
+        game: Match {
+            date: "2027-02-20".parse().unwrap(),
+            best_of: BestOf::new(5).unwrap(),
+            teams: ("team:strong".parse().unwrap(), "team:us".parse().unwrap()),
+        },
+        score: score.and_then(|(one, other)| Score::new(BestOf::new(5).unwrap(), one, other)),
+    };
+    let kept = KeptTournament {
+        tournament: open,
+        region: None,
+        logo: None,
+    };
+    save.tournaments
+        .insert("tournament:open".parse().unwrap(), kept);
+    save.matches.insert(key("open"), vec![one(None)]);
+    let next = next_match(&mut save).unwrap().unwrap();
+    assert_eq!(
+        (&*next.tournament.id, &*next.day),
+        ("tournament:open", "2027-02-20")
+    );
+    assert_eq!(
+        sides(&next),
+        [("team:us", None, 0, 0), ("team:strong", None, 0, 0)]
+    );
+
+    save.matches.insert(key("open"), vec![one(Some((1, 3)))]);
+    let today = first_today(&mut save);
+    assert_eq!(today.game.score, Some((3, 1)));
+    let expected = [("team:us", None, 1, 0), ("team:strong", None, 0, 1)];
+    assert_eq!(sides(&today.game), expected);
+    assert_eq!(today.game.us.last, [true]);
+    assert_eq!(
+        (today.place_before, today.after),
+        (None, Some(AfterMatch::Champion))
+    );
+    // Home still shows the table of the league.
+    let league = career(&mut save).unwrap().league.unwrap();
+    assert_eq!(league.tournament.id, "tournament:cup");
 }

@@ -6,11 +6,11 @@ use std::collections::BTreeSet;
 
 use domain::{Score, TeamId, Tournament};
 
-use super::first_draws;
+use super::{first_draws, table};
 use crate::save::fake::OneTeam;
-use crate::test_world::career::{Career, career};
-use crate::test_world::{content, cup, key, knockout, league, player, world};
-use crate::{DueMatch, KeptMatch, KeptTournament, Step, World, go_on, play_match};
+use crate::test_world::career::{Career, career, play_until, whole};
+use crate::test_world::{cup, key, knockout, league, world};
+use crate::{DueMatch, KeptMatch, Step, World, play_match};
 
 const TEAMS: [&str; 3] = ["team:empty", "team:strong", "team:weak"];
 
@@ -63,59 +63,9 @@ fn every_save_and_every_stage_has_its_own_draw() {
     assert!(together.count() < 15);
 }
 
-/// A career with a tournament of its own, in which the teams are as good as
-/// each other.
+/// A career with only this tournament.
 fn season(tournament: Tournament, seed: u64) -> Career {
-    let career = career(&[]);
-    {
-        let mut save = career.save.borrow_mut();
-        let id = "tournament:cup".parse().unwrap();
-        let world = World {
-            tournaments: [(id, tournament.clone())].into(),
-            ..world()
-        };
-        let (ana, bia, caio) = ("player:ana", "player:bia", "player:caio");
-        let equal = |id, team| (id, player("Ana", "2006-03-14", team, 75));
-        save.content = content([
-            equal(ana, "team:us"),
-            equal(bia, "team:weak"),
-            equal(caio, "team:strong"),
-        ]);
-        save.seed = seed;
-        save.now.today = "2027-01-14".parse().unwrap();
-        save.due = first_draws(&world, seed);
-        let known = save.due.iter().map(|one| KeptMatch {
-            stage: one.id.stage.clone(),
-            number: one.id.number,
-            game: one.game.clone(),
-            score: None,
-        });
-        save.matches = [(key("one"), known.collect())].into();
-        let kept = KeptTournament {
-            tournament,
-            region: None,
-            logo: None,
-        };
-        save.tournaments = [("tournament:cup".parse().unwrap(), kept)].into();
-    }
-    Career {
-        space: 1000,
-        ..career
-    }
-}
-
-/// Plays until this day.
-fn play_until(career: &Career, day: &str) {
-    // The user doesn't answer anyone.
-    let left: Vec<u32> = (1..200).collect();
-    for _ in 0..400 {
-        if career.today().as_str() >= day {
-            return;
-        }
-        go_on(career, &left).unwrap();
-        play_match(career).unwrap();
-    }
-    panic!("it stopped on {}", career.today());
+    whole([("tournament:cup", tournament)], seed)
 }
 
 fn stage(save: &OneTeam, split: &str, stage: &str) -> Vec<KeptMatch> {
@@ -254,4 +204,57 @@ fn a_match_without_its_tournament_leads_nowhere() {
     let career = career(&["2027-02-10 us weak"]);
     play_match(&career).unwrap();
     assert_eq!(career.steps.borrow()[0].new_matches, []);
+}
+
+#[test]
+fn a_table_has_the_teams_that_came_from_elsewhere() {
+    let career = season(league(US, 1, 1), 1);
+    play_until(&career, "2027-02-10");
+    let all = stage(&career.save.borrow(), "one", "all");
+    let own: Vec<&KeptMatch> = all.iter().collect();
+    let cup = league(US, 1, 1);
+    let (_, split) = cup.splits.iter().next().unwrap();
+    let domain::Play::RoundRobin(round_robin) = &split.stages.all().get(&key("all")).unwrap().play
+    else {
+        panic!("it is a bracket");
+    };
+    // An event has no teams of its own.
+    let found = table(round_robin, &[], &own);
+    assert_eq!(found.len(), 3);
+    let first = table(round_robin, cup.teams.as_slice(), &own);
+    let order = |table: &[domain::Standing]| {
+        let teams = table.iter().map(|line| line.team.clone());
+        teams.collect::<Vec<_>>()
+    };
+    assert_eq!(order(&found)[0], order(&first)[0]);
+}
+
+// spec: COMP-012
+// A save that exists keeps its fixtures when the game gets new rules.
+#[test]
+fn the_draws_of_the_first_season_never_change() {
+    let career = season(cup(US), 7);
+    play_until(&career, "2027-10-01");
+    let save = career.save.borrow();
+    let drawn = ["one", "two"].map(|split| {
+        let all = stage(&save, split, "all");
+        let game = |one: &KeptMatch| {
+            let (first, second) = &one.game.teams;
+            format!("{} {first} {second}", one.game.date)
+        };
+        all.iter().take(3).map(game).collect::<Vec<_>>()
+    });
+    let expected = [
+        [
+            "2027-01-16 team:us team:strong",
+            "2027-01-23 team:strong team:weak",
+            "2027-01-30 team:weak team:us",
+        ],
+        [
+            "2027-07-17 team:strong team:us",
+            "2027-07-24 team:us team:weak",
+            "2027-07-31 team:weak team:strong",
+        ],
+    ];
+    assert_eq!(drawn, expected);
 }

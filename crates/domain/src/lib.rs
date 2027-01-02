@@ -25,6 +25,7 @@ mod morale;
 mod news;
 mod person;
 mod personality;
+mod season;
 mod skill;
 mod start;
 mod talk;
@@ -67,6 +68,7 @@ pub use news::{
 };
 pub use person::{Language, LanguageLevel, Person, Pronouns};
 pub use personality::{Description, Personality, Trait};
+pub use season::{FIRST_SEASON, Seasons};
 pub use skill::{GeneralSkills, Skill};
 pub use start::StartDates;
 pub use talk::{Approach, Day, Listener, Outcome, TALKS_A_DAY, Topic};
@@ -76,10 +78,10 @@ pub use taunt::{
 };
 pub use team::{Region, RegionId, RegionKind, Tag, Team};
 pub use tournament::{
-    BadStage, Bracket, BracketMatch, BracketPart, BracketState, Decision, Entrants, Lead, Match,
-    MatchDay, Placed, Places, Play, Played, Round, RoundRobin, Score, Side, Span, Split, Stage,
-    Stages, Standing, TeamList, Tournament, TournamentId, TournamentKind, Way, Weekdays, decide,
-    decided_standings, standings,
+    BadLink, BadStage, Bracket, BracketMatch, BracketPart, BracketState, Decision, Elsewhere,
+    Entrants, Lead, Links, Match, MatchDay, Origin, Placed, Places, Play, Played, Pool, Round,
+    RoundRobin, Score, Side, Span, Split, SplitPart, Stage, Stages, Standing, TeamList, Tournament,
+    TournamentId, TournamentKind, Way, Weekdays, decide, decided_standings, standings,
 };
 
 pub use trust::{Trust, TrustStep};

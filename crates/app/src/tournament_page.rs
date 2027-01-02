@@ -4,12 +4,13 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Date, Entrants, Key, Play, Split, Stage, TeamId, TournamentId};
+use domain::{Date, Elsewhere, Entrants, Key, Play, Pool, Split, Stage, TournamentId};
 use serde::Serialize;
 use specta::Type;
 
 use crate::bracket::{self, BracketView};
-use crate::draw::{final_places, of_stage};
+use crate::calendar::Calendar;
+use crate::draw::{final_places, of_stage, with_arrivals};
 use crate::round_robin::RoundRobinView;
 use crate::tournaments::{split_on, stage_on};
 use crate::{
@@ -102,15 +103,16 @@ pub(crate) fn page_before(
         hidden.for_each(|one| one.score = None);
     }
     let mut teams = BTreeMap::new();
-    for team in kept.tournament.teams.as_slice() {
-        let (data, logo) = save.team(team)?;
-        let summary = TeamSummary::new(team, &data, logo.as_ref());
+    for team in with_arrivals(kept.tournament.teams.as_slice(), &matches) {
+        let (data, logo) = save.team(&team)?;
+        let summary = TeamSummary::new(&team, &data, logo.as_ref());
         teams.insert(team.to_string(), summary);
     }
     let shown = Shown {
         id,
         key,
         split,
+        elsewhere: &Calendar::open(save)?.elsewhere(save, &split.stages)?,
         matches: &matches,
     };
     Ok(shown.page(&kept, teams, &now))
@@ -139,6 +141,8 @@ struct Shown<'a> {
     id: &'a TournamentId,
     key: &'a Key,
     split: &'a Split,
+    /// Who finished where in the splits that it takes teams from.
+    elsewhere: &'a Elsewhere,
     matches: &'a [KeptMatch],
 }
 
@@ -155,7 +159,10 @@ impl Shown<'_> {
             logo,
         } = kept;
         let (stage, _) = stage_on(self.split, now.today)?;
-        let everyone = tournament.teams.as_slice();
+        let pool = Pool {
+            everyone: tournament.teams.as_slice(),
+            elsewhere: self.elsewhere,
+        };
         let stages = self.split.stages.all().iter();
         Some(TournamentPage {
             tournament: TournamentSummary::new(self.id, tournament, logo.clone()),
@@ -170,31 +177,31 @@ impl Shown<'_> {
                 .collect(),
             split: self.key.to_string(),
             stages: stages
-                .filter_map(|(key, stage)| self.stage(key, stage, everyone))
+                .filter_map(|(key, stage)| self.stage(key, stage, pool))
                 .collect(),
             stage: stage.to_string(),
         })
     }
 
-    fn stage(&self, key: &Key, stage: &Stage, everyone: &[TeamId]) -> Option<StageView> {
+    fn stage(&self, key: &Key, stage: &Stage, pool: Pool<'_>) -> Option<StageView> {
         let span = self.split.stages.span(key)?;
         let matches = of_stage(self.matches, key);
         let stages = &self.split.stages;
         let round_robin = match &stage.play {
             Play::RoundRobin(round_robin) => {
-                let view = RoundRobinView::new(round_robin, stages, key, everyone, &matches);
+                let view = RoundRobinView::new(round_robin, stages, key, pool.everyone, &matches);
                 Some(view)
             }
             Play::Bracket(_) => None,
         };
         let bracket = match &stage.play {
             Play::Bracket(bracket) if !self.matches.is_empty() => {
-                let places = final_places(stages, everyone, self.matches);
+                let places = final_places(stages, pool, self.matches);
                 let stage = bracket::Stage {
                     bracket,
                     stages,
                     key,
-                    teams: stages.entrants(key, everyone, &places),
+                    teams: stages.entrants(key, pool, &places),
                     matches: &matches,
                 };
                 Some(stage.view())

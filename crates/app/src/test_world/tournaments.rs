@@ -5,8 +5,8 @@
 //! Small tournaments of three teams.
 
 use domain::{
-    BestOf, Bracket, BracketMatch, Count, Entrants, Key, Keyed, Name, Places, Play, RoundRobin,
-    Side, Split, Stage, Stages, TeamList, Tournament, Weekday, Weekdays,
+    BestOf, Bracket, BracketMatch, Count, Entrants, Key, Keyed, Name, Origin, Places, Play,
+    RoundRobin, Side, Split, SplitPart, Stage, Stages, TeamList, Tournament, Weekday, Weekdays,
 };
 
 pub(crate) fn key(text: &str) -> Key {
@@ -19,6 +19,39 @@ fn name(text: &str) -> Name {
 
 fn seed(number: i64) -> Side {
     Side::Seed(Count::new(number).unwrap())
+}
+
+/// A tournament without teams of its own. Two teams play a final in it, and more
+/// of them a table.
+pub(crate) fn event(text: &str, date: &str, sources: &[(&str, i64, i64)]) -> Tournament {
+    let count = |place| Count::new(place).unwrap();
+    let places = sources.iter().map(|(of, from, to)| Places {
+        of: part(of).into(),
+        from: count(*from),
+        to: count(*to),
+    });
+    let teams: i64 = sources.iter().map(|(_, from, to)| to + 1 - from).sum();
+    let play = if teams == 2 {
+        let ranking = vec![Side::Winner(key("last")), Side::Loser(key("last"))];
+        bracket(vec![("last", date, seed(1), seed(2))], ranking)
+    } else {
+        round_robin(date)
+    };
+    let stages = vec![stage("First", Entrants::From(places.collect()), play)];
+    Tournament {
+        teams: TeamList::new(Vec::new()).unwrap(),
+        ..tournament(["team:us"], vec![split(text, stages)])
+    }
+}
+
+/// A split or a stage of it, such as `cup/one/all`.
+pub(crate) fn part(text: &str) -> SplitPart {
+    let parts: Vec<&str> = text.split('/').collect();
+    SplitPart {
+        tournament: format!("tournament:{}", parts[0]).parse().unwrap(),
+        split: key(parts[1]),
+        stage: parts.get(2).map(|stage| key(stage)),
+    }
 }
 
 fn round_robin(starts: &str) -> Play {
@@ -52,7 +85,7 @@ pub(crate) fn bracket(matches: Vec<(&str, &str, Side, Side)>, ranking: Vec<Side>
 
 fn best(stage: &str, last: i64) -> Entrants {
     Entrants::From(vec![Places {
-        stage: key(stage),
+        of: Origin::Stage(key(stage)),
         from: Count::new(1).unwrap(),
         to: Count::new(last).unwrap(),
     }])
@@ -75,7 +108,7 @@ fn split(text: &str, stages: Vec<(Key, Stage)>) -> (Key, Split) {
     (key(&text.to_lowercase()), split)
 }
 
-fn tournament(teams: [&str; 3], splits: Vec<(Key, Split)>) -> Tournament {
+fn tournament<const COUNT: usize>(teams: [&str; COUNT], splits: Vec<(Key, Split)>) -> Tournament {
     let teams = teams.map(|id| id.parse().unwrap());
     Tournament {
         name: name("Cup"),
@@ -84,6 +117,7 @@ fn tournament(teams: [&str; 3], splits: Vec<(Key, Split)>) -> Tournament {
         region: None,
         teams: TeamList::new(teams.into()).unwrap(),
         splits: Keyed::new(splits).unwrap(),
+        next_season: None,
     }
 }
 

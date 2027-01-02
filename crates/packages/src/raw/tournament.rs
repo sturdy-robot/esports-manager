@@ -4,7 +4,7 @@
 
 //! What a tournament can hold.
 
-use domain::{BestOf, Count, Date, Key, Name, RegionId, TeamId};
+use domain::{BestOf, Count, Date, Key, Name, RegionId, TeamId, TournamentId};
 use serde::Deserialize;
 
 use super::{Genders, Things};
@@ -25,11 +25,13 @@ pub(crate) struct Tournament<'a> {
     /// Where it is played, such as `"region:brazil"`. Leave it out for an
     /// international event.
     pub(crate) region: Option<Checked<RegionId>>,
-    /// The teams of its first season.
+    /// The teams of its first season. An event has none of its own: `[]`.
     pub(crate) teams: Vec<Checked<TeamId>>,
     /// The parts of its year, in order, such as `{"split_1": (...)}`.
     #[serde(borrow)]
     pub(crate) splits: Things<'a>,
+    /// The teams of each later season. Leave it out if the same teams play again.
+    pub(crate) next_season: Option<Vec<Source>>,
 }
 
 /// In `splits`: a part of the year with a champion of its own.
@@ -79,14 +81,21 @@ pub(crate) enum Stage {
     },
 }
 
-/// In `teams` of a stage: where some of its teams come from.
+/// In `teams` of a stage, or in `next_season`: where some of the teams come from.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) enum Source {
-    /// Some places of an earlier stage of the same split.
+    /// Some places of a stage or a whole split.
     Places {
-        /// The stage, such as `"regular"`.
-        stage: Checked<Key>,
+        /// Another tournament, such as `"tournament:cbloko"`. Leave it out for the
+        /// same one.
+        tournament: Option<Checked<TournamentId>>,
+        /// The split, such as `"cup"`. Leave it out for an earlier stage of the
+        /// same split.
+        split: Option<Checked<Key>>,
+        /// The stage, such as `"regular"`. Leave it out for the final places of
+        /// the split.
+        stage: Option<Checked<Key>>,
         /// The best place.
         from: Checked<Count>,
         /// The worst place.

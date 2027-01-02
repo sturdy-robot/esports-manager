@@ -7,6 +7,7 @@
 mod checked;
 mod convert;
 mod files;
+mod links;
 mod load;
 mod news;
 mod parse;

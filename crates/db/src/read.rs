@@ -5,13 +5,13 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use app::{
-    BrokenSave, CoachPicture, DueMatch, FIRST_SEASON, GameRecords, GenreContent, Image, KeptMatch,
-    KeptTalk, KeptTaunt, KeptTournament, MatchId, NewsChoices, Now, Save, Svg,
+    BrokenSave, CoachPicture, DueMatch, GameRecords, GenreContent, Image, KeptMatch, KeptTalk,
+    KeptTaunt, KeptTournament, MatchId, NewsChoices, Now, Save, Svg,
 };
 use diesel::prelude::*;
 use domain::{
     Background, Coach, Date, Effect, Key, Language, LanguageLevel, Match, Morale, Person,
-    Personality, PlayerId, Score, Team, TeamId, TournamentId, Trust,
+    Personality, PlayerId, Score, Seasons, Team, TeamId, TournamentId, Trust,
 };
 use moba::{Player, Role, RoleId};
 
@@ -59,6 +59,14 @@ impl Save for SaveFile {
         Ok(feelings::morale(&mut self.connection)?)
     }
 
+    fn seasons(&mut self) -> Result<Seasons, BrokenSave> {
+        let row: CareerRow = career::table
+            .select(CareerRow::as_select())
+            .first(&mut self.connection)
+            .map_err(SaveError::from)?;
+        Ok(row.seasons()?)
+    }
+
     fn trust(&mut self) -> Result<BTreeMap<PlayerId, Trust>, BrokenSave> {
         Ok(feelings::trust(&mut self.connection)?)
     }
@@ -92,20 +100,30 @@ impl Save for SaveFile {
     }
 
     fn tournaments(&mut self) -> Result<BTreeMap<TournamentId, KeptTournament>, BrokenSave> {
-        Ok(tournament_read::tournaments(&mut self.connection)?)
+        let (seasons, season) = (self.seasons()?, self.season()?);
+        Ok(tournament_read::tournaments(
+            &mut self.connection,
+            seasons,
+            season,
+        )?)
     }
 
     fn tournament(&mut self, id: &TournamentId) -> Result<Option<KeptTournament>, BrokenSave> {
-        Ok(tournament_read::tournament(&mut self.connection, id)?)
+        let (seasons, season) = (self.seasons()?, self.season()?);
+        Ok(tournament_read::tournament(
+            &mut self.connection,
+            id,
+            seasons,
+            season,
+        )?)
     }
 
-    fn matches(
+    fn season_matches(
         &mut self,
         tournament: &TournamentId,
         split: &Key,
+        season: u16,
     ) -> Result<Vec<KeptMatch>, BrokenSave> {
-        // No career has a second season yet.
-        let season = FIRST_SEASON;
         Ok(tournament_read::matches(
             &mut self.connection,
             tournament,

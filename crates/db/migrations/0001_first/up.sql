@@ -42,13 +42,29 @@ CREATE TABLE word_genders (
     PRIMARY KEY (thing, language)
 ) STRICT;
 
--- The teams of a tournament's first season, in order.
+-- The teams of a tournament in each season so far, in order. An event has none of
+-- its own.
 CREATE TABLE tournament_teams (
     tournament TEXT NOT NULL REFERENCES tournaments (id),
+    season INTEGER NOT NULL,
     place INTEGER NOT NULL,
     team TEXT NOT NULL REFERENCES teams (id),
-    PRIMARY KEY (tournament, place),
-    UNIQUE (tournament, team)
+    PRIMARY KEY (tournament, season, place),
+    UNIQUE (tournament, season, team)
+) STRICT;
+
+-- Who plays in the next season. The same teams play again in a tournament without
+-- rows here. Without a stage, the places are those of the whole split.
+CREATE TABLE next_season_sources (
+    tournament TEXT NOT NULL REFERENCES tournaments (id),
+    place INTEGER NOT NULL,
+    source_tournament TEXT NOT NULL
+        REFERENCES tournaments (id) DEFERRABLE INITIALLY DEFERRED,
+    source_split TEXT NOT NULL,
+    source_stage TEXT,
+    best INTEGER NOT NULL,
+    worst INTEGER NOT NULL,
+    PRIMARY KEY (tournament, place)
 ) STRICT;
 
 CREATE TABLE splits (
@@ -74,14 +90,19 @@ CREATE TABLE stages (
 ) STRICT;
 
 -- Where the teams of a stage come from. Every team of the tournament plays in a
--- stage without rows here.
+-- stage without rows here. A source is an earlier stage of the same split, or a
+-- split of any tournament and maybe one of its stages.
 CREATE TABLE stage_sources (
     stage INTEGER NOT NULL REFERENCES stages (id),
     place INTEGER NOT NULL,
-    source TEXT NOT NULL,
+    source_tournament TEXT REFERENCES tournaments (id) DEFERRABLE INITIALLY DEFERRED,
+    source_split TEXT,
+    source_stage TEXT,
     best INTEGER NOT NULL,
     worst INTEGER NOT NULL,
-    PRIMARY KEY (stage, place)
+    PRIMARY KEY (stage, place),
+    CHECK ((source_tournament IS NULL) = (source_split IS NULL)),
+    CHECK (source_split IS NOT NULL OR source_stage IS NOT NULL)
 ) STRICT;
 
 CREATE TABLE round_robins (
@@ -185,9 +206,11 @@ CREATE TABLE stamp (
     CHECK ((kind = 'named') = (name IS NOT NULL))
 ) STRICT;
 
--- Where the career is. It has one row.
+-- Where the career is. It has one row. Each later season begins whole weeks after
+-- the first one.
 CREATE TABLE career (
     id INTEGER NOT NULL PRIMARY KEY CHECK (id = 1),
+    first_season TEXT NOT NULL,
     today TEXT NOT NULL,
     team TEXT NOT NULL REFERENCES teams (id)
 ) STRICT;

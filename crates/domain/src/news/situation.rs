@@ -158,7 +158,8 @@ impl Situation {
             TeamFact::WinnerPlaysOn => matches!(self.stakes.winner, AfterWin::NextMatch { .. }),
             TeamFact::WinnerWaits => self.stakes.winner == AfterWin::NextMatch { is_known: false },
             TeamFact::LoserLastChance => self.stakes.loser == AfterLoss::LastChance,
-            // The game has no past seasons and no international events yet.
+            // The news doesn't know yet who won before the career, or what an
+            // international event is.
             TeamFact::LoserWasChampion
             | TeamFact::FirstTitle
             | TeamFact::TitleAgain

@@ -9,9 +9,9 @@ use std::collections::BTreeMap;
 
 use app::Svg;
 use domain::{
-    BestOf, Bracket, BracketMatch, Count, Entrants, Key, Keyed, Locale, Name, Places, Play,
-    RoundRobin, Side, Split, Stage, Stages, TeamId, TeamList, Tournament, TournamentId, Weekday,
-    Weekdays, WordGender,
+    BestOf, Bracket, BracketMatch, Count, Entrants, Key, Keyed, Locale, Name, Origin, Places, Play,
+    RoundRobin, Side, Split, SplitPart, Stage, Stages, TeamId, TeamList, Tournament, TournamentId,
+    Weekday, Weekdays, WordGender,
 };
 
 fn key(text: &str) -> Key {
@@ -30,11 +30,23 @@ fn best_of(games: i64) -> BestOf {
     BestOf::new(games).unwrap()
 }
 
-fn places(stage: &str, from: i64, to: i64) -> Places {
+fn places<Of>(of: Of, from: i64, to: i64) -> Places<Of> {
     Places {
-        stage: key(stage),
+        of,
         from: count(from),
         to: count(to),
+    }
+}
+
+fn in_split(stage: &str) -> Origin {
+    Origin::Stage(key(stage))
+}
+
+fn elsewhere(tournament: &str, split: &str, stage: Option<&str>) -> SplitPart {
+    SplitPart {
+        tournament: tournament.parse().unwrap(),
+        split: key(split),
+        stage: stage.map(key),
     }
 }
 
@@ -59,7 +71,8 @@ fn bracket(first: &str, second: &str) -> Play {
     })
 }
 
-fn stages() -> Stages {
+/// The last stage takes its teams from these places.
+fn stages(last: Vec<Places>) -> Stages {
     let regular = RoundRobin {
         starts: "2027-01-16".parse().unwrap(),
         days: Weekdays::new(vec![Weekday::Saturday, Weekday::Sunday]).unwrap(),
@@ -79,12 +92,12 @@ fn stages() -> Stages {
         stage("Regular", Entrants::Everyone, Play::RoundRobin(regular)),
         stage(
             "Playoffs",
-            Entrants::From(vec![places("regular", 1, 2)]),
+            Entrants::From(vec![places(in_split("regular"), 1, 2)]),
             bracket("2027-02-06", "2027-02-07"),
         ),
         stage(
             "Finals",
-            Entrants::From(vec![places("playoffs", 2, 2), places("regular", 1, 1)]),
+            Entrants::From(last),
             bracket("2027-02-13", "2027-02-14"),
         ),
     ];
@@ -108,13 +121,20 @@ pub(crate) fn both(ours: &TeamId, theirs: &TeamId) -> BTreeMap<TournamentId, Tou
 
 /// A league with two splits, in an order that isn't alphabetical.
 fn league(teams: [TeamId; 2]) -> Tournament {
-    let split = |text: &str| {
-        let split = Split {
-            name: name(text),
-            stages: stages(),
-        };
-        (key(&text.to_lowercase()), split)
+    let last = || {
+        vec![
+            places(in_split("playoffs"), 2, 2),
+            places(in_split("regular"), 1, 1),
+        ]
     };
+    let next_season = vec![
+        places(elsewhere("tournament:league", "summer", None), 1, 1),
+        places(
+            elsewhere("tournament:event", "winter", Some("finals")),
+            2,
+            2,
+        ),
+    ];
     Tournament {
         name: name("SML"),
         full_name: Some(name("Small League")),
@@ -123,17 +143,43 @@ fn league(teams: [TeamId; 2]) -> Tournament {
             .collect(),
         region: Some("region:brazil".parse().unwrap()),
         teams: TeamList::new(teams.into()).unwrap(),
-        splits: Keyed::new(vec![split("Winter"), split("Summer")]).unwrap(),
+        splits: Keyed::new(vec![split("Winter", last()), split("Summer", last())]).unwrap(),
+        next_season: Some(next_season),
     }
 }
 
-/// An event that belongs to no region and has nothing it could leave out.
+fn split(text: &str, last: Vec<Places>) -> (Key, Split) {
+    let split = Split {
+        name: name(text),
+        stages: stages(last),
+    };
+    (key(&text.to_lowercase()), split)
+}
+
+/// An event that belongs to no region and has nothing it could leave out. Its
+/// second split takes teams from the league, which the save has after it.
 fn event(teams: [TeamId; 2]) -> Tournament {
     Tournament {
         name: name("Event"),
         full_name: None,
         genders: domain::WordGenders::default(),
         region: None,
+        splits: Keyed::new(vec![
+            split("Winter", vec![places(in_split("regular"), 1, 2)]),
+            split(
+                "Summer",
+                vec![
+                    places(elsewhere("tournament:league", "winter", None).into(), 2, 2),
+                    places(
+                        elsewhere("tournament:league", "winter", Some("regular")).into(),
+                        1,
+                        1,
+                    ),
+                ],
+            ),
+        ])
+        .unwrap(),
+        next_season: None,
         ..league(teams)
     }
 }

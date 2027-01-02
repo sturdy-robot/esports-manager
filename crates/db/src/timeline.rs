@@ -107,6 +107,7 @@ impl SaveFile {
     fn take(&mut self, step: &Step, now: Stamp) -> Result<(), SaveError> {
         let Step {
             today,
+            new_season,
             new_matches,
             results,
             morale,
@@ -118,6 +119,9 @@ impl SaveFile {
             articles,
         } = step;
         self.connection.transaction(|connection| {
+            if let Some(season) = new_season {
+                tournament_write::season(connection, season)?;
+            }
             for one in new_matches {
                 tournament_write::due(connection, one)?;
             }

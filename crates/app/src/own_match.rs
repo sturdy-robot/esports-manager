@@ -6,18 +6,18 @@
 
 use std::collections::BTreeSet;
 
-use domain::{Date, Effect, TeamId};
+use domain::{Effect, TeamId};
 use moba::Member;
 use serde::Serialize;
 use specta::Type;
 
 use crate::bracket::{BracketMatchView, BracketOutcome, BracketView, RoundName};
 use crate::image::addresses;
+use crate::own_page::match_page;
 use crate::round_robin::LAST;
-use crate::tournament_page::page_before;
 use crate::{
-    BrokenSave, GenreContent, HiddenOvr, Now, OvrRange, Pictures, RoleSummary, RoundRobinView,
-    Save, TableLine, TeamSummary, TournamentPage, TournamentSummary,
+    BrokenSave, GenreContent, HiddenOvr, KeptMatch, Now, OvrRange, Pictures, RoleSummary,
+    RoundRobinView, Save, TableLine, TeamSummary, TournamentPage, TournamentSummary,
 };
 
 /// A match of the user's team.
@@ -132,7 +132,8 @@ pub struct Rival {
 ///
 /// Returns an error if the save is damaged.
 pub fn next_match(save: &mut impl Save) -> Result<Option<OwnMatch>, BrokenSave> {
-    let Some(page) = own_page(save, None)? else {
+    let is_ahead = |one: &KeptMatch| one.score.is_none();
+    let Some(page) = match_page(save, is_ahead, None)? else {
         return Ok(None);
     };
     let next = own_games(&page).into_iter().find(|one| one.score.is_none());
@@ -151,7 +152,7 @@ pub fn matches_today(save: &mut impl Save) -> Result<Vec<MatchToday>, BrokenSave
     if games.is_empty() {
         return Ok(Vec::new());
     }
-    let morning = own_page(save, Some(today))?;
+    let morning = match_page(save, |one| one.game.date == today, Some(today))?;
     let place_before = morning.and_then(|page| page.own_place());
     let mut all = Vec::new();
     for (game, after, them) in games {
@@ -178,30 +179,15 @@ pub fn rival_pictures(save: &mut impl Save) -> Result<Pictures, BrokenSave> {
     Ok(all)
 }
 
-/// The page of the league that the user's team plays in. Results from a day on
-/// can be hidden, to see how it was before.
-pub(crate) fn own_page(
-    save: &mut impl Save,
-    hidden_from: Option<Date>,
-) -> Result<Option<TournamentPage>, BrokenSave> {
-    let Now { team, .. } = save.now()?;
-    let league = save.tournaments()?.into_iter().find(|(_, kept)| {
-        kept.region.is_some() && kept.tournament.teams.as_slice().contains(&team)
-    });
-    match league {
-        Some((id, _)) => page_before(save, &id, None, hidden_from),
-        None => Ok(None),
-    }
-}
-
 /// A match of today, what comes after it, and the id of the other team.
 type Today = (OwnMatch, Option<AfterMatch>, TeamId);
 
 fn games_today(save: &mut impl Save) -> Result<Vec<Today>, BrokenSave> {
-    let today = save.now()?.today.to_string();
-    let Some(page) = own_page(save, None)? else {
+    let Now { today, .. } = save.now()?;
+    let Some(page) = match_page(save, |one| one.game.date == today, None)? else {
         return Ok(Vec::new());
     };
+    let today = today.to_string();
     let games = own_games(&page).into_iter().filter(|one| one.day == today);
     let game = |one: OwnGame<'_>| {
         let game = OwnMatch::new(&page, &one)?;
@@ -350,35 +336,57 @@ impl OwnMatch {
 
 impl MatchSide {
     /// The place and the record come from the last table with a result. The last
-    /// matches can also be from the brackets after it.
+    /// matches can also be from the brackets after it. Without a table, the record
+    /// is from the brackets too.
     fn new(page: &TournamentPage, team: &str) -> Option<Self> {
-        let tables = page
-            .stages
-            .iter()
-            .filter_map(|stage| stage.round_robin.as_ref());
-        let with_it: Vec<(&RoundRobinView, &TableLine)> = tables
-            .filter_map(|table| Some((table, table.line(team)?)))
-            .collect();
-        let has_begun = with_it.iter().rev().find(|(_, line)| !line.last.is_empty());
-        let (table, line) = has_begun.or(with_it.first())?;
         let brackets = page.stages.iter().filter_map(|stage| {
             let bracket = stage.bracket.as_ref()?;
             Some(of_bracket(&stage.name, bracket))
         });
-        let games = brackets
+        let results: Vec<bool> = brackets
             .flatten()
-            .filter(|one| one.teams.0 == team || one.teams.1 == team);
-        let results = games.filter_map(|one| one.has_won(team));
-        let last: Vec<bool> = line.last.iter().copied().chain(results).collect();
-        let recent = last.len().saturating_sub(LAST);
+            .filter(|one| one.teams.0 == team || one.teams.1 == team)
+            .filter_map(|one| one.has_won(team))
+            .collect();
+        let known = page.teams.get(team)?.clone();
+        let Some((table, line)) = last_table(page, team) else {
+            let won = results.iter().filter(|has_won| **has_won).count();
+            return Some(Self {
+                team: known,
+                place: None,
+                won: u32::try_from(won).ok()?,
+                lost: u32::try_from(results.len() - won).ok()?,
+                last: latest(results),
+            });
+        };
+        let last = line.last.iter().copied().chain(results).collect();
         Some(Self {
-            team: page.teams.get(team)?.clone(),
+            team: known,
             place: table.place(team),
             won: line.won,
             lost: line.lost,
-            last: last.into_iter().skip(recent).collect(),
+            last: latest(last),
         })
     }
+}
+
+/// The last table with a result of this team, or else its first one.
+fn last_table<'a>(
+    page: &'a TournamentPage,
+    team: &str,
+) -> Option<(&'a RoundRobinView, &'a TableLine)> {
+    let stages = page.stages.iter();
+    let tables = stages.filter_map(|stage| stage.round_robin.as_ref());
+    let with_it: Vec<_> = tables
+        .filter_map(|table| Some((table, table.line(team)?)))
+        .collect();
+    let has_begun = with_it.iter().rev().find(|(_, line)| !line.last.is_empty());
+    has_begun.or(with_it.first()).copied()
+}
+
+fn latest(results: Vec<bool>) -> Vec<bool> {
+    let recent = results.len().saturating_sub(LAST);
+    results.into_iter().skip(recent).collect()
 }
 
 #[cfg(test)]

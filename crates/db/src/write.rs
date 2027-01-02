@@ -4,7 +4,7 @@
 
 use app::{GenreContent, World};
 use diesel::{ExpressionMethods, RunQueryDsl, SqliteConnection, insert_into};
-use domain::{Morale, PlayerId, Trust};
+use domain::{Morale, PlayerId, Seasons, Trust};
 use moba::Player;
 
 use crate::career_rows::{BackgroundRow, CareerRow, CoachRow, EffectRow, StampRow};
@@ -28,8 +28,7 @@ pub(crate) fn world(
 ) -> Result<(), SaveError> {
     let World {
         packages,
-        // The career has begun, so only its own day matters.
-        start: _,
+        start,
         backgrounds,
         regions,
         teams,
@@ -73,7 +72,7 @@ pub(crate) fn world(
                 .execute(connection)?;
         }
     }
-    career(connection, beginning)?;
+    career(connection, Seasons::new(start.season()), beginning)?;
     moba(connection, content)?;
     for (id, listener) in beginning.characters {
         feelings::begin(connection, id, *listener)?;
@@ -86,7 +85,11 @@ pub(crate) fn world(
     news::begin(connection, made_of)
 }
 
-fn career(connection: &mut SqliteConnection, beginning: Beginning<'_>) -> Result<(), SaveError> {
+fn career(
+    connection: &mut SqliteConnection,
+    seasons: Seasons,
+    beginning: Beginning<'_>,
+) -> Result<(), SaveError> {
     let Beginning {
         stamp,
         coach,
@@ -106,7 +109,7 @@ fn career(connection: &mut SqliteConnection, beginning: Beginning<'_>) -> Result
         .values(CoachPictureRow::new(picture))
         .execute(connection)?;
     insert_into(career::table)
-        .values(CareerRow::new(now))
+        .values(CareerRow::new(seasons, now))
         .execute(connection)?;
     for one in draws {
         due(connection, one)?;

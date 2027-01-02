@@ -66,6 +66,13 @@ impl<T, K: Clone + PartialEq> Keyed<T, K> {
             .map(|(_, thing)| thing)
     }
 
+    /// The same keys, with other things.
+    #[must_use]
+    pub fn map<U>(self, change: impl Fn(T) -> U) -> Keyed<U, K> {
+        let things = self.0.into_iter();
+        Keyed(things.map(|(key, thing)| (key, change(thing))).collect())
+    }
+
     /// Everything, in order.
     pub fn iter(&self) -> impl Iterator<Item = (&K, &T)> {
         self.0.iter().map(|(key, thing)| (key, thing))
@@ -95,6 +102,8 @@ mod tests {
         assert_eq!(order, [1, 2]);
         assert_eq!(things.get(&key("final")), Some(&2));
         assert_eq!(things.get(&key("cup")), None);
+        let more = Keyed::new(vec![(key("regular"), 2), (key("final"), 3)]);
+        assert_eq!(Ok(things.map(|thing| thing + 1)), more);
     }
 
     #[test]
