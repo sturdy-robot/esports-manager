@@ -36,6 +36,7 @@ The game changes under the teams, as the real one does. A patch moves which cham
 - **The map of a match is the base map with every patch up to that day.** It can therefore change several times in one year.
 - A package's patch can add, change or remove an objective, and change the sides and the champions.
 - After a package's last patch, its map stays, and the game writes the next patches.
+- When two packages both write patches, all of them apply, in the order of their dates. A patch with the same id as one from an earlier package replaces it, as everywhere else.
 
 ### Ownership
 
@@ -81,6 +82,12 @@ The [design language](../design/README.md#meta) has the pictures. In compact, Me
 - **When** the date of the next big patch comes
 - **Then** the game writes that patch, and the objective doesn't come back
 
+### PTCH-006: Two packages with patches
+
+- **Given** a package with a patch on 5 May, and a later package with one patch on 2 June and another with the same id as the first
+- **When** both dates have passed
+- **Then** the later package's two patches applied, and the first package's didn't
+
 ## Open questions
 
-- **Two packages that both write patches.** I recommend that all of them apply, in the order of their dates. A patch with the same id as one from an earlier package replaces it, as everywhere else.
+None.
