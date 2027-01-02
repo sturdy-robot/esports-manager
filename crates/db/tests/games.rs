@@ -7,26 +7,19 @@
 #[cfg(test)]
 mod small;
 #[cfg(test)]
+mod stamp;
+#[cfg(test)]
 mod tamper;
 
-use std::io;
 use std::path::Path;
 
 use app::{Careers, GameRecords, MatchId, Now, PlayedMatch, Save, Step, Timeline};
-use db::{Saves, Stamp};
+use db::Saves;
 use domain::{BestOf, Key, Mark, Score};
 use moba::{Attempt, BadCall, GameRecord, Lead, PlayerRecord, TeamRecord};
 use small::{coach, drawn, now, world};
+use stamp::stamp;
 use tamper::tamper;
-
-#[expect(clippy::unnecessary_wraps, reason = "asking the system can fail")]
-const fn stamp() -> io::Result<Stamp> {
-    Ok(Stamp {
-        career: 1,
-        seed: 7,
-        made: 100,
-    })
-}
 
 #[cfg(test)]
 fn career(folder: &Path) -> Saves {

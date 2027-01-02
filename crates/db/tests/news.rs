@@ -7,30 +7,24 @@
 #[cfg(test)]
 mod small;
 #[cfg(test)]
+mod stamp;
+#[cfg(test)]
 mod tamper;
 
+use std::fs;
 use std::path::Path;
-use std::{fs, io};
 
 use app::{
     AboutMatch, Article, BrokenSave, Careers, KeptArticle, NewsArchive, NewsChoices, NotMoved,
     Save, Step, Timeline,
 };
-use db::{Saves, Stamp};
+use db::Saves;
 use domain::Colour;
 use small::{coach, drawn, now, world};
+use stamp::stamp;
 use tamper::tamper;
 
 const FIRST: &str = "0000000000000001-100.sqlite";
-
-#[expect(clippy::unnecessary_wraps, reason = "asking the system can fail")]
-const fn stamp() -> io::Result<Stamp> {
-    Ok(Stamp {
-        career: 1,
-        seed: 7,
-        made: 100,
-    })
-}
 
 #[cfg(test)]
 fn career(folder: &Path) -> Saves {
