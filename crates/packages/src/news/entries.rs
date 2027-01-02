@@ -139,22 +139,10 @@ impl<'a> NewsEntries<'a> {
             let Some(Entry { piece, .. }) = self.portals.get(id) else {
                 continue;
             };
-            for article in Written::ALL {
-                let parts = own.iter().copied();
-                let parts: Vec<_> = parts
-                    .filter(|one| Written::of(&one.rule) == article)
-                    .collect();
-                if parts.is_empty() {
-                    continue;
-                }
-                let needed = article.needed().iter();
-                let missing = needed.filter(|place| !always_fits(&parts, **place));
-                problems.extend(
-                    missing
-                        .map(|place| article.without(id, *place))
-                        .map(|problem| piece.problem(Reason::News(problem))),
-                );
-            }
+            let missing = Written::ALL
+                .into_iter()
+                .flat_map(|one| one.missing(id, &own));
+            problems.extend(missing.map(|problem| piece.problem(Reason::News(problem))));
             let languages: Vec<_> = own.iter().map(|one| excerpt::languages(one)).collect();
             if shared_language(&languages, &domain::Locale::english()).is_none() {
                 let reason = BadNews::NoSharedLanguage(id.to_string());
@@ -217,6 +205,16 @@ impl Written {
             Self::Result => &Place::NEEDED,
             Self::TrashTalk(_) => &Place::NEEDED_FOR_TRASH_TALK,
         }
+    }
+
+    /// The parts that a portal couldn't always write, if it has any text for these
+    /// articles.
+    fn missing(self, portal: &PortalId, own: &[&Excerpt<NewsFact>]) -> Vec<BadNews> {
+        let own = own.iter().copied();
+        let own: Vec<_> = own.filter(|one| Self::of(&one.rule) == self).collect();
+        let needed = self.needed().iter().filter(|_| !own.is_empty());
+        let missing = needed.filter(|place| !always_fits(&own, **place));
+        missing.map(|place| self.without(portal, *place)).collect()
     }
 
     /// What is wrong with a portal that has no text which always fits this part.

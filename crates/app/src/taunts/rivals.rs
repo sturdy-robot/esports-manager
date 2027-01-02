@@ -7,8 +7,8 @@
 use std::collections::BTreeMap;
 
 use domain::{
-    Chance, Date, History, Mark, Meeting, Moment, Personality, PlayerId, QUIET_DAYS, Reaction,
-    Rivalry, Stand, TARGET_REST, TAUNT_DAYS, TAUNT_REST, Taunt, TeamId, answers_taunt, days_before,
+    Chance, Date, History, Mark, Meeting, Personality, PlayerId, QUIET_DAYS, Reaction, Rivalry,
+    Stand, TARGET_REST, TAUNT_DAYS, TAUNT_REST, Taunt, TeamId, answers_taunt, days_before,
     taunt_weight,
 };
 use rand::Rng;
@@ -97,11 +97,8 @@ pub(super) fn duels(
         let (one, other) = (side(one, first)?, side(other, second)?);
         let duel = |talker: &Side, rival: &Side, history: History, is_talker_second| {
             let mark = |side: &Side| marks.get(&side.player);
-            let can_talk = of
-                .won
-                .as_ref()
-                .is_none_or(|won| won.winner == talker.team && mark(talker) > mark(rival));
-            if !can_talk {
+            let did_better = mark(talker) > mark(rival);
+            if of.won.is_some() && !(of.has_won(&talker.team) && did_better) {
                 return None;
             }
             let rivalry = Rivalry {
@@ -114,17 +111,7 @@ pub(super) fn duels(
                 weight: taunt_weight(&talker.personality, rivalry),
                 talker: talker.clone(),
                 rival: rival.clone(),
-                taunt: Taunt {
-                    is_about_team: false,
-                    moment: if of.won.is_some() {
-                        Moment::AfterWin
-                    } else {
-                        Moment::BeforeMatch
-                    },
-                    history,
-                    is_final: of.is_final,
-                    is_sweep: of.won.as_ref().is_some_and(|won| won.is_sweep),
-                },
+                taunt: of.taunt(history),
                 last_score,
                 can_answer: mark(rival).is_none_or(|mark| *mark > Mark::Bad),
                 is_talker_second,

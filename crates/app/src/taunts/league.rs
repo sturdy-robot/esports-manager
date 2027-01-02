@@ -9,8 +9,8 @@ use std::cmp::Ordering;
 use std::collections::BTreeSet;
 
 use domain::{
-    Date, History, Key, Meeting, Play, Score, TAUNT_DAYS, TeamId, TournamentId, days_later,
-    someone_taunts,
+    Date, History, Key, Meeting, Moment, Play, Score, TAUNT_DAYS, Taunt, TeamId, TournamentId,
+    days_later, someone_taunts,
 };
 use rand_chacha::ChaCha8Rng;
 
@@ -43,11 +43,33 @@ pub(super) struct Occasion {
     pub(super) is_close: bool,
 }
 
+impl Occasion {
+    pub(super) fn has_won(&self, team: &TeamId) -> bool {
+        self.won.as_ref().is_some_and(|won| won.winner == *team)
+    }
+
+    /// What is going on for a team with this history, before anyone chooses whom it
+    /// is about.
+    pub(super) fn taunt(&self, history: History) -> Taunt {
+        Taunt {
+            is_about_team: false,
+            moment: if self.won.is_some() {
+                Moment::AfterWin
+            } else {
+                Moment::BeforeMatch
+            },
+            history,
+            is_final: self.is_final,
+            is_sweep: self.won.as_ref().is_some_and(|won| won.is_sweep),
+        }
+    }
+}
+
 /// How a match of today ended.
 pub(super) struct JustWon {
-    pub(super) winner: TeamId,
+    winner: TeamId,
     /// Whether the winner lost no game, in a match that has more than one.
-    pub(super) is_sweep: bool,
+    is_sweep: bool,
 }
 
 /// A match that two teams already played.
