@@ -30,6 +30,7 @@ The design sessions write these, one topic at a time.
 | `EDIT` | [World Editor](world-editor.md) | Accepted |
 | `NEWS` | [Inbox and news](news.md) | Accepted |
 | `STRY` | [Storylines](storylines.md) | Accepted |
+| `PRES` | [Press and trash talk](press.md) | Accepted |
 | `COMM` | [Community](community.md) | Accepted |
 | `SETT` | [Settings](settings.md) | Accepted |
 | `BUGR` | [Bug report](bug-report.md) | Accepted |
