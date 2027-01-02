@@ -156,6 +156,24 @@ fn every_kill_is_a_death_and_can_be_an_assist() {
 }
 
 #[test]
+fn someone_who_helps_more_gets_more_assists() {
+    let [a, b] = &ids();
+    let helper = Performer {
+        hunts: 0,
+        helps: 5,
+        ..someone(b)
+    };
+    let mut ours = [someone(a), helper];
+    fight(&mut ours, &mut [someone(a)], 2000, &mut random(2));
+    // That is 70% of those of the other player.
+    let most = ours[0].kills;
+    assert!(
+        (66..=74).contains(&(ours[1].assists * 100 / most)),
+        "{most}"
+    );
+}
+
+#[test]
 fn a_multi_kill_needs_enough_opponents() {
     let mut random = random(3);
     let mut counts = |most| {
