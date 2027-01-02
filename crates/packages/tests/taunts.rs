@@ -273,75 +273,62 @@ fn a_portal_can_write_about_every_provocation() {
     assert!(problems.iter().all(|problem| problem.reason == reason));
 }
 
-/// The portal of `NEWS` with a second set of parts, for after a win.
-fn with_after_win(change: impl Fn(&str, String) -> String) -> String {
-    let parts = [
-        ("TauntTitle", "{$speaker}: {$said}"),
-        ("TauntSummary", "On {$weekday}."),
-        ("Opening", "{$speaker_team} beat {$target_team} {$score}."),
-        ("TalkerSays", "{$speaker}:"),
-    ];
-    let all = parts.iter().map(|(part, text)| {
-        let one = format!(
-            r#""excerpt:won_{part}": (portal: "portal:bode", part: {part}, when: [JustWon], text: {{"en": "{text}"}}), "#
-        );
-        change(part, one.to_lowercase().replace(
-            &format!("part: {}, when: [justwon]", part.to_lowercase()),
-            &format!("part: {part}, when: [JustWon]"),
-        ))
-    });
+/// What a portal needs for after a win, one part on each line.
+const AFTER_WIN: &str = r#"
+"excerpt:won_title": (portal: "portal:bode", part: TauntTitle, when: [JustWon], text: {"en": "{$said}"}),
+"excerpt:won_summary": (portal: "portal:bode", part: TauntSummary, when: [JustWon], text: {"en": "x"}),
+"excerpt:won_opening": (
+  portal: "portal:bode",
+  part: Opening, when: [JustWon],
+  text: {"en": "{$speaker_team} beat {$target_team} {$score}."},
+),
+"excerpt:won_talks": (portal: "portal:bode", part: TalkerSays, when: [JustWon], text: {"en": "{$speaker}:"}),
+"#;
+
+/// The portal of `NEWS`, which also has these parts.
+fn with_more(parts: &str) -> String {
     let start = "  excerpts: {\n";
-    NEWS.replace(start, &format!("{start}{}", all.collect::<String>()))
+    NEWS.replace(start, &format!("{start}{parts}"))
 }
 
 // spec: PKGE-043
 #[test]
 fn a_portal_with_words_for_after_a_win_has_all_of_them() {
     let load = |text: &str| with(text).load(&["base"]);
-    assert!(load(&with_after_win(|_, one| one)).is_ok());
+    assert!(load(&with_more(AFTER_WIN)).is_ok());
     for wanted in ["TauntTitle", "TauntSummary", "Opening", "TalkerSays"] {
-        let missing = |text: &str| {
-            let problem = with(text).problem();
+        let good = format!("part: {wanted}, when: [JustWon]");
+        let bad = [
+            format!("part: {wanted}, when: [JustWon, AboutPlayer]"),
+            format!("part: {wanted}, when: [JustWon], unless: [AboutTeam]"),
+            // Not every win is one in the final.
+            format!("part: {wanted}, when: [JustWonTitle]"),
+        ];
+        for bad in bad {
+            let problem = with(&with_more(&changed(AFTER_WIN, &good, &bad))).problem();
             let (portal, part) = ("portal:bode".to_owned(), wanted.to_owned());
-            assert_eq!(
-                problem.reason,
-                news(BadNews::NoPartAfterWin { portal, part })
-            );
-        };
-        let changed = |to: &str| {
-            with_after_win(|part, one| {
-                if part == wanted {
-                    one.replace("when: [JustWon]", to)
-                } else {
-                    one
-                }
-            })
-        };
-        missing(&with_after_win(|part, one| {
-            if part == wanted { String::new() } else { one }
-        }));
-        missing(&changed("when: [JustWon, AboutPlayer]"));
-        missing(&changed("when: [JustWon], unless: [AboutTeam]"));
-        // Not every win is one in the final.
-        missing(&changed("when: [JustWonTitle]"));
-    }
-    // One for after a win doesn't help before a match.
-    let all = with_after_win(|_, one| one);
-    let before = "part: Opening,\n";
-    let only_after = all.replace(before, "part: Opening, when: [JustWon],\n");
-    let (portal, part) = ("portal:bode".to_owned(), "Opening".to_owned());
-    let problem = with(&only_after).problem();
-    assert_eq!(problem.reason, news(BadNews::NoPart { portal, part }));
-    // One about a player and one about a team are enough.
-    let both = with_after_win(|part, one| {
-        if part != "TauntTitle" {
-            return one;
+            let reason = BadNews::NoPartAfterWin { portal, part };
+            assert_eq!(problem.reason, news(reason), "{bad}");
         }
-        let about = |fact: &str, id: &str| {
-            let one = one.replace("when: [JustWon]", &format!("when: [JustWon, {fact}]"));
-            one.replace("won_taunttitle", id)
-        };
-        about("AboutPlayer", "won_player") + &about("AboutTeam", "won_team")
-    });
-    assert!(load(&both).is_ok());
+    }
+    // One part alone needs all the others.
+    let title = AFTER_WIN.lines().nth(1).unwrap();
+    assert_eq!(with(&with_more(title)).problems(&["base"]).len(), 3);
+    // One for after a win doesn't help before a match.
+    let before = "part: Opening,\n";
+    let after = "part: Opening, when: [JustWon],\n";
+    let problem = with(&with_more(AFTER_WIN).replace(before, after)).problem();
+    let (portal, part) = ("portal:bode".to_owned(), "Opening".to_owned());
+    assert_eq!(problem.reason, news(BadNews::NoPart { portal, part }));
+}
+
+// spec: PKGE-042
+#[test]
+fn after_a_win_one_about_each_is_enough() {
+    let title = AFTER_WIN.lines().nth(1).unwrap();
+    let about = |fact: &str| title.replace("[JustWon]", &format!("[JustWon, {fact}]"));
+    let team = about("AboutTeam").replace("won_title", "won_team");
+    let both = about("AboutPlayer") + &team;
+    let news = with_more(&AFTER_WIN.replace(title, &both));
+    assert!(with(&news).load(&["base"]).is_ok());
 }
