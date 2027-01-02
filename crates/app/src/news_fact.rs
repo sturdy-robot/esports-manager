@@ -72,23 +72,23 @@ impl NewsFact {
         }
     }
 
-    /// Whether it is about what comes before a match, and not about its result.
+    /// Whether it is about a player who provokes a rival, and not about a result.
     #[must_use]
-    pub const fn is_before_match(&self) -> bool {
+    pub const fn is_trash_talk(&self) -> bool {
         matches!(self, Self::Taunt(_))
     }
 
     /// Everything that a text in this part of an article can name.
     #[must_use]
     pub fn gaps_in(place: Place, facts: &[Self]) -> Vec<Gap> {
-        if !place.is_before_match() {
+        if !place.is_trash_talk() {
             return if place.introduces() {
                 Self::gaps_before_quote(facts)
             } else {
                 Self::gaps_of(facts)
             };
         }
-        let mut gaps = Self::gaps_before_match(facts, place == Place::TargetSays);
+        let mut gaps = Self::gaps_of_trash_talk(facts, place == Place::TargetSays);
         if place == Place::TauntTitle {
             gaps.push(Gap::SAID);
         }
@@ -98,8 +98,8 @@ impl NewsFact {
     /// Everything that someone can name in a quote.
     #[must_use]
     pub fn gaps_said(voice: Voice, facts: &[Self]) -> Vec<Gap> {
-        if voice.is_before_match() {
-            return Self::gaps_before_match(facts, voice == Voice::Target);
+        if voice.is_trash_talk() {
+            return Self::gaps_of_trash_talk(facts, voice == Voice::Target);
         }
         // Nobody quotes someone inside of a quote.
         let own = Self::gaps_of(facts).into_iter();
@@ -108,9 +108,9 @@ impl NewsFact {
     }
 
     /// Someone who answers always talks about the player who provoked them.
-    fn gaps_before_match(facts: &[Self], is_answer: bool) -> Vec<Gap> {
+    fn gaps_of_trash_talk(facts: &[Self], is_answer: bool) -> Vec<Gap> {
         let own = facts.iter().flat_map(Fact::gaps).copied();
-        let mut gaps: Vec<Gap> = Gap::BEFORE_MATCH.into_iter().chain(own).collect();
+        let mut gaps: Vec<Gap> = Gap::OF_TRASH_TALK.into_iter().chain(own).collect();
         for gap in [Gap::TARGET, Gap::TARGET_ROLE] {
             if is_answer && !gaps.contains(&gap) {
                 gaps.push(gap);
@@ -198,7 +198,7 @@ impl Fact for NewsFact {
             (Self::Player(one), Self::Player(other)) => one.excludes(other),
             (Self::Moba(one), Self::Moba(other)) => one.excludes(other),
             (Self::Taunt(one), Self::Taunt(other)) => one.excludes(other),
-            // Before a match, nobody knows how it ends.
+            // They are in articles of their own.
             (Self::Taunt(_), _) => true,
             (Self::Team(_) | Self::Player(_) | Self::Moba(_), _) => false,
         }
@@ -352,8 +352,8 @@ mod tests {
     }
 
     #[test]
-    fn a_text_knows_whether_a_match_is_over() {
-        let before = NewsFact::names().filter(|name| fact(name).is_before_match());
+    fn facts_about_trash_talk_are_apart() {
+        let apart = NewsFact::names().filter(|name| fact(name).is_trash_talk());
         let expected = [
             "AboutPlayer",
             "AboutTeam",
@@ -363,7 +363,7 @@ mod tests {
             "TalkerWonFinals",
             "BeforeFinal",
         ];
-        assert_eq!(before.collect::<Vec<_>>(), expected);
+        assert_eq!(apart.collect::<Vec<_>>(), expected);
     }
 
     #[test]

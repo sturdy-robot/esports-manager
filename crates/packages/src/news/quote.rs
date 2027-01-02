@@ -37,7 +37,7 @@ pub(super) fn quote(piece: Piece<'_>, problems: &mut Vec<Problem>) -> Option<Quo
         when: when.ok()?,
         unless: unless.into_iter().flatten().map(|fact| fact.0).collect(),
     };
-    let wrong = excerpt::other_moment(&rule.when, &rule.unless, rule.voice.is_before_match());
+    let wrong = excerpt::other_moment(&rule.when, &rule.unless, rule.voice.is_trash_talk());
     if let Some((field, reason)) = wrong {
         problems.push(piece.problem_in(field, reason));
         return None;

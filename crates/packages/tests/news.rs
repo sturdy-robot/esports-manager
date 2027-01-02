@@ -310,7 +310,7 @@ fn every_word_of_the_format_is_read() {
     for name in NewsFact::names() {
         let plain = NewsFact::named(name, None).map(|fact| (name.to_owned(), fact));
         let (written, fact) = plain.unwrap_or_else(|_| (format!("{name}(7)"), fact(name, Some(7))));
-        if fact.is_before_match() {
+        if fact.is_trash_talk() {
             continue;
         }
         let text = NEWS.replace("when: [Upset]", &format!("when: [{written}]"));

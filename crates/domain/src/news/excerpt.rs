@@ -60,9 +60,9 @@ impl Place {
         )
     }
 
-    /// Whether it is in an article that comes before a match.
+    /// Whether it is in an article about a player who provokes a rival.
     #[must_use]
-    pub const fn is_before_match(self) -> bool {
+    pub const fn is_trash_talk(self) -> bool {
         matches!(
             self,
             Self::TauntTitle
@@ -95,7 +95,7 @@ impl Place {
     pub const NEEDED: [Self; 3] = [Self::Title, Self::Summary, Self::Result];
 
     /// What every article about a player who provokes a rival has.
-    pub const NEEDED_BEFORE_MATCH: [Self; 4] = [
+    pub const NEEDED_FOR_TRASH_TALK: [Self; 4] = [
         Self::TauntTitle,
         Self::TauntSummary,
         Self::Opening,
@@ -234,8 +234,8 @@ mod tests {
         let before = [false, false, false, true, true, false];
         assert_eq!(speaks[..7], of_match);
         assert_eq!(speaks[7..], before);
-        let is_before = Place::ALL.map(Place::is_before_match);
-        assert_eq!(is_before, std::array::from_fn(|place| place >= 7));
+        let is_trash_talk = Place::ALL.map(Place::is_trash_talk);
+        assert_eq!(is_trash_talk, std::array::from_fn(|place| place >= 7));
     }
 
     #[test]

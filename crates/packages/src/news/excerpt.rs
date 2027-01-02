@@ -91,7 +91,7 @@ pub(crate) fn excerpt(piece: Piece<'_>, problems: &mut Vec<Problem>) -> Option<E
         Subject::Facts(facts) => facts.as_slice(),
         Subject::Any | Subject::Storyline(_) => &[],
     };
-    let wrong = other_moment(when, &rule.unless, place.is_before_match());
+    let wrong = other_moment(when, &rule.unless, place.is_trash_talk());
     if let Some((field, reason)) = wrong {
         problems.push(piece.problem_in(field, reason));
         return None;
@@ -141,18 +141,18 @@ const fn place(part: raw::Part) -> Place {
     }
 }
 
-/// The field with a fact that isn't from before a match in a text that is, or the
-/// other way round.
+/// The field with a fact about a result in a text about trash talk, or the other
+/// way round.
 pub(super) fn other_moment(
     when: &[NewsFact],
     unless: &[NewsFact],
-    is_before_match: bool,
+    is_trash_talk: bool,
 ) -> Option<(&'static str, Reason)> {
     [("when", when), ("unless", unless)]
         .into_iter()
         .find_map(|(field, facts)| {
             let mut facts = facts.iter();
-            let other = facts.find(|fact| fact.is_before_match() != is_before_match)?;
+            let other = facts.find(|fact| fact.is_trash_talk() != is_trash_talk)?;
             Some((field, Reason::News(BadNews::OtherMoment(other.to_string()))))
         })
 }
@@ -169,7 +169,7 @@ fn subject(
         (None, None) if place == Place::Detail => wrong("part", BadNews::DetailForAny),
         (None, None) => Ok(Subject::Any),
         // A storyline is about a result.
-        (Some(_), None) if place.is_before_match() => wrong("storyline", BadNews::TwoSubjects),
+        (Some(_), None) if place.is_trash_talk() => wrong("storyline", BadNews::TwoSubjects),
         (Some(Checked(storyline)), None) => Ok(Subject::Storyline(storyline)),
         (None, when) => facts(when)
             .map(Subject::Facts)

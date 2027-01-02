@@ -87,7 +87,7 @@ fn every_fact_from_before_a_match_is_read() {
     let all = NewsFact::names().filter_map(|name| {
         let plain = NewsFact::named(name, None).map(|fact| (name.to_owned(), fact));
         let (written, fact) = plain.unwrap_or_else(|_| (format!("{name}(7)"), fact(name, Some(7))));
-        fact.is_before_match().then_some((written, fact))
+        fact.is_trash_talk().then_some((written, fact))
     });
     let mut count = 0;
     for (written, fact) in all {

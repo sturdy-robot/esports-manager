@@ -50,8 +50,8 @@ impl Gap {
     /// How the last match between the two teams ended.
     pub const LAST_SCORE: Self = Self::plain("last_score");
 
-    /// What any text before a match can name.
-    pub const BEFORE_MATCH: [Self; 6] = [
+    /// What any text about a player who provokes a rival can name.
+    pub const OF_TRASH_TALK: [Self; 6] = [
         Self::SPEAKER,
         Self::SPEAKER_ROLE,
         Self::SPEAKER_TEAM,
