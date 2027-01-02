@@ -89,6 +89,23 @@ fn a_title_is_about_what_matters_most() {
 }
 
 #[test]
+fn words_about_a_whole_team_are_only_for_that() {
+    let mut save = save(&[NEXT]);
+    let mut one = save.news.excerpts[&"excerpt:title".parse().unwrap()].clone();
+    one.rule.subject = Subject::Facts(vec![NewsFact::Taunt(TauntFact::AboutTeam)]);
+    save.news
+        .excerpts
+        .insert("excerpt:whole".parse().unwrap(), one);
+    let mut seen = BTreeSet::new();
+    for one in nights(&mut save, &[]) {
+        let is_about_team = one.about.is_about_team;
+        assert_eq!(excerpt(&one, "whole").is_some(), is_about_team);
+        seen.insert(is_about_team);
+    }
+    assert_eq!(seen.len(), 2);
+}
+
+#[test]
 fn someone_talks_the_way_they_are() {
     let mut save = save(&[NEXT]);
     save.personalities = [
