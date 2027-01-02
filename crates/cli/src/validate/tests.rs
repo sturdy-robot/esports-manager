@@ -85,7 +85,7 @@ fn bad_stages() -> [BadStage; 10] {
     ]
 }
 
-fn bad_news() -> [BadNews; 13] {
+fn bad_news() -> [BadNews; 14] {
     let text = || "x".to_owned();
     [
         BadNews::OtherPortal {
@@ -98,6 +98,10 @@ fn bad_news() -> [BadNews; 13] {
         BadNews::DetailForAny,
         BadNews::UnknownSpeaker,
         BadNews::OtherMoment(text()),
+        BadNews::NoPartAfterWin {
+            portal: text(),
+            part: text(),
+        },
         BadNews::NotInQuote,
         BadNews::SameFact(text()),
         BadNews::NeverTogether(text(), text()),

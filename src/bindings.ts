@@ -1265,8 +1265,8 @@ export type TalkerAside = {
 	player: ArticlePlayer,
 	/**  The team of the rival. */
 	rivals: TeamSummary,
-	/**  The day of the match. */
-	day: string,
+	/**  The day of the match ahead. Without one, they did it after winning. */
+	day?: string | null,
 	/**  Whether the other team will want revenge. */
 	will_want_revenge: boolean,
 	/**  Which of the wordings the player uses, from 0 to 2. */
@@ -1283,8 +1283,8 @@ export type TargetAside = {
 	player?: ArticlePlayer | null,
 	/**  The name of the rival who did it. */
 	rival: string,
-	/**  The day of the match. */
-	day: string,
+	/**  The day of the match ahead. Without one, the rival did it after winning. */
+	day?: string | null,
 	/**  How they took it. */
 	reaction: Reaction,
 	/**  Which of the wordings the player uses, from 0 to 2. */

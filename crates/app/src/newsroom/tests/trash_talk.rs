@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use domain::{Reaction, TeamId};
+use domain::{Moment, Reaction, TeamId};
 
 use super::*;
 use crate::{AboutTaunt, KeptTaunt, MatchId};
@@ -14,7 +14,7 @@ use crate::{AboutTaunt, KeptTaunt, MatchId};
 type Values = BTreeMap<String, Value>;
 
 /// Someone who provoked a rival two days ago, before this match.
-fn said(next: MatchId, talker: (&str, &str), rival: (&str, &str)) -> KeptTaunt {
+fn said(of_match: MatchId, talker: (&str, &str), rival: (&str, &str)) -> KeptTaunt {
     let side = |(player, team): (&str, &str)| {
         let team: TeamId = format!("team:{team}").parse().unwrap();
         (format!("player:{player}").parse().unwrap(), team)
@@ -23,7 +23,8 @@ fn said(next: MatchId, talker: (&str, &str), rival: (&str, &str)) -> KeptTaunt {
         article: 1,
         day: "2027-01-21".parse().unwrap(),
         about: AboutTaunt {
-            next,
+            of_match,
+            moment: Moment::BeforeMatch,
             talker: side(talker),
             rival: side(rival),
             is_about_team: false,
@@ -133,6 +134,14 @@ fn words_about_another_match_stay_out() {
         paragraph(vec![other, old], "WinnerTalked", &our_win()),
         None
     );
+}
+
+// spec: PRES-020
+#[test]
+fn words_from_after_a_win_do_not_come_back() {
+    let mut after = ana_talked();
+    after.about.moment = Moment::AfterWin;
+    assert_eq!(paragraph(vec![after], "WinnerTalked", &our_win()), None);
 }
 
 #[test]

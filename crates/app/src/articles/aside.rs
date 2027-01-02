@@ -31,8 +31,8 @@ pub struct TargetAside {
     pub player: Option<ArticlePlayer>,
     /// The name of the rival who did it.
     pub rival: String,
-    /// The day of the match.
-    pub day: String,
+    /// The day of the match ahead. Without one, the rival did it after winning.
+    pub day: Option<String>,
     /// How they took it.
     pub reaction: Reaction,
     /// Which of the wordings the player uses, from 0 to 2.
@@ -65,8 +65,8 @@ pub struct TalkerAside {
     pub player: ArticlePlayer,
     /// The team of the rival.
     pub rivals: TeamSummary,
-    /// The day of the match.
-    pub day: String,
+    /// The day of the match ahead. Without one, they did it after winning.
+    pub day: Option<String>,
     /// Whether the other team will want revenge.
     pub will_want_revenge: bool,
     /// Which of the wordings the player uses, from 0 to 2.
@@ -96,7 +96,7 @@ pub(super) fn read(
         super::facts::article_player(talker, &save.player(talker)?),
         super::facts::article_player(rival, &save.player(rival)?),
     );
-    let (day, wording) = (match_day.to_string(), article % WORDINGS);
+    let (day, wording) = (match_day.map(|day| day.to_string()), article % WORDINGS);
     let aside = match side {
         Side::Target => ArticleAside::Target(TargetAside {
             player: (!about.is_about_team).then_some(rival),

@@ -2,9 +2,9 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! What the news knows when a player provokes a rival before a match.
+//! What the news knows when a player provokes a rival.
 
-use crate::{Count, History};
+use crate::{Count, History, Moment};
 
 use super::Gap;
 use super::listed::{Fact, Form, Listed, Party, Theme, is_same_kind};
@@ -26,6 +26,12 @@ pub enum TauntFact {
     TalkerWonFinals(Count),
     /// The next match decides the title.
     BeforeFinal,
+    /// The talker's team has just won against the other one.
+    JustWon,
+    /// It has just won without losing a game.
+    JustSwept,
+    /// It has just won the title.
+    JustWonTitle,
 }
 
 /// What is going on when a player provokes a rival.
@@ -33,10 +39,15 @@ pub enum TauntFact {
 pub struct Taunt {
     /// Whether it is about the whole other team.
     pub is_about_team: bool,
-    /// How the talker's team did against the other one.
+    /// When the player does it.
+    pub moment: Moment,
+    /// How the talker's team did against the other one. After a win, that match is
+    /// the newest one.
     pub history: History,
-    /// Whether the next match decides the title.
+    /// Whether the match before or after it decides the title.
     pub is_final: bool,
+    /// Whether the talker's team has just won without losing a game.
+    pub is_sweep: bool,
 }
 
 impl Taunt {
@@ -45,17 +56,26 @@ impl Taunt {
     pub fn has(&self, fact: TauntFact) -> bool {
         let Self {
             is_about_team,
+            moment,
             history,
             is_final,
+            is_sweep,
         } = self;
+        let has_won = *moment == Moment::AfterWin;
         match fact {
             TauntFact::AboutPlayer => !is_about_team,
             TauntFact::AboutTeam => *is_about_team,
-            TauntFact::TalkerWonLast => history.has_won_last == Some(true) && !history.has_run(),
+            // After a win, that is no news.
+            TauntFact::TalkerWonLast => {
+                !has_won && history.has_won_last == Some(true) && !history.has_run()
+            }
             TauntFact::TalkerLostLast => history.has_won_last == Some(false),
             TauntFact::TalkerWon(least) => history.won >= least.get(),
             TauntFact::TalkerWonFinals(least) => history.finals >= least.get(),
-            TauntFact::BeforeFinal => *is_final,
+            TauntFact::BeforeFinal => !has_won && *is_final,
+            TauntFact::JustWon => has_won,
+            TauntFact::JustSwept => has_won && *is_sweep,
+            TauntFact::JustWonTitle => has_won && *is_final,
         }
     }
 
@@ -79,8 +99,13 @@ impl TauntFact {
         match self {
             Self::TalkerWonFinals(_) => 0,
             Self::TalkerWon(_) => 1,
-            Self::BeforeFinal => 2,
-            Self::AboutPlayer | Self::AboutTeam | Self::TalkerWonLast | Self::TalkerLostLast => 3,
+            Self::BeforeFinal | Self::JustWonTitle => 2,
+            Self::AboutPlayer
+            | Self::AboutTeam
+            | Self::TalkerWonLast
+            | Self::TalkerLostLast
+            | Self::JustWon
+            | Self::JustSwept => 3,
         }
     }
 }
@@ -98,14 +123,18 @@ impl Fact for TauntFact {
                     Self::TalkerLostLast,
                     Self::TalkerWonLast | Self::TalkerWon(_)
                 )
-        )
+        ) || (self.is_after_win()
+            && matches!(
+                other,
+                Self::TalkerLostLast | Self::TalkerWonLast | Self::BeforeFinal
+            ))
     }
 
     fn theme(&self) -> Theme {
         Theme::Match
     }
 
-    /// Nobody has won yet, and only an article about a result asks.
+    /// Only an article about a result asks.
     fn party(&self) -> Party {
         Party::Winner
     }
@@ -115,8 +144,13 @@ impl Fact for TauntFact {
             Self::AboutPlayer => &[Gap::TARGET, Gap::TARGET_ROLE],
             Self::TalkerWonLast | Self::TalkerLostLast => &[Gap::LAST_SCORE],
             Self::TalkerWon(_) | Self::TalkerWonFinals(_) => &[Gap::STREAK],
+            Self::JustWon | Self::JustSwept | Self::JustWonTitle => &[Gap::SCORE],
             Self::AboutTeam | Self::BeforeFinal => &[],
         }
+    }
+
+    fn is_after_win(&self) -> bool {
+        matches!(self, Self::JustWon | Self::JustSwept | Self::JustWonTitle)
     }
 }
 
@@ -129,6 +163,9 @@ impl Listed for TauntFact {
         ("TalkerWon", Form::Count(Self::TalkerWon)),
         ("TalkerWonFinals", Form::Count(Self::TalkerWonFinals)),
         ("BeforeFinal", Form::Plain(Self::BeforeFinal)),
+        ("JustWon", Form::Plain(Self::JustWon)),
+        ("JustSwept", Form::Plain(Self::JustSwept)),
+        ("JustWonTitle", Form::Plain(Self::JustWonTitle)),
     ];
 
     fn number(&self) -> Option<u32> {
@@ -143,7 +180,7 @@ impl Listed for TauntFact {
 #[cfg(test)]
 mod tests {
     use super::{Taunt, TauntFact};
-    use crate::{Count, Fact, History, Listed, Meeting};
+    use crate::{Count, Fact, History, Listed, Meeting, Moment};
 
     fn taunt(matches: &[(bool, bool)]) -> Taunt {
         let meetings = matches.iter().map(|(has_won, is_final)| Meeting {
@@ -204,6 +241,55 @@ mod tests {
         assert_eq!(streak(&many, "TalkerWonFinals"), Some(3));
         assert_eq!(many.streak(TauntFact::TalkerWonLast), None);
         assert!(!many.has(named("TalkerWon", Some(5))));
+    }
+
+    // spec: PRES-022
+    #[test]
+    fn a_taunt_after_a_win_knows_how_it_was() {
+        let after = |matches: &[(bool, bool)]| Taunt {
+            moment: Moment::AfterWin,
+            ..taunt(matches)
+        };
+        // The last match is the one that they have just won.
+        let once = after(&[(true, false), (false, false)]);
+        assert_eq!(all(&once), ["AboutPlayer", "JustWon"]);
+        let title = Taunt {
+            is_final: true,
+            is_sweep: true,
+            ..after(&[(true, true), (true, true)])
+        };
+        let expected = [
+            "AboutPlayer",
+            "TalkerWon",
+            "TalkerWonFinals",
+            "JustWon",
+            "JustSwept",
+            "JustWonTitle",
+        ];
+        assert_eq!(all(&title), expected);
+        // Nobody sweeps a match that is still to come.
+        let before = Taunt {
+            moment: Moment::BeforeMatch,
+            ..title
+        };
+        let expected = ["AboutPlayer", "TalkerWon", "TalkerWonFinals", "BeforeFinal"];
+        assert_eq!(all(&before), expected);
+    }
+
+    #[test]
+    fn a_win_of_today_never_goes_with_an_older_one() {
+        let after = ["JustWon", "JustSwept", "JustWonTitle"].map(|name| named(name, None));
+        for fact in after {
+            assert!(fact.is_after_win());
+            for other in ["TalkerWonLast", "TalkerLostLast", "BeforeFinal"] {
+                assert!(fact.excludes(&named(other, None)), "{fact:?} {other}");
+            }
+            assert!(!fact.excludes(&TauntFact::AboutPlayer));
+            assert!(!fact.excludes(&TauntFact::TalkerWon(Count::ONE)));
+            assert!(after.iter().all(|other| !fact.excludes(other)));
+        }
+        assert!(!TauntFact::BeforeFinal.is_after_win());
+        assert!(!TauntFact::BeforeFinal.excludes(&TauntFact::TalkerWonLast));
     }
 
     #[test]

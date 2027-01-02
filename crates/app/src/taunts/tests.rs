@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+mod after_win;
 mod coach;
 mod motivation;
 mod record;
@@ -11,8 +12,8 @@ mod words;
 use std::collections::BTreeSet;
 
 use domain::{
-    Available, AvailableQuote, Date, Description, Gap, NewsKind, Place, PlayerId, QuoteRule,
-    Reaction, Rule, Scene, Subject, TauntFact, TeamFact, Voice,
+    Available, AvailableQuote, Date, Description, Gap, Moment, NewsKind, Place, PlayerId,
+    QuoteRule, Reaction, Rule, Scene, Subject, TauntFact, TeamFact, Voice,
 };
 
 use super::{AboutTaunt, at_night};
@@ -187,18 +188,19 @@ fn set(names: &[&str]) -> BTreeSet<String> {
 fn someone_provokes_the_one_they_play_against() {
     let mut save = save(&[NEXT]);
     let all = nights(&mut save, &[]);
-    // Three nights of this week could have it, so it is every third one.
-    assert!((35..65).contains(&all.len()), "{}", all.len());
+    // Three evenings before the match and the one after it could have it, so it is
+    // every fourth one.
+    assert!((25..50).contains(&all.len()), "{}", all.len());
     assert_eq!(talkers(&all), set(&["ana", "bia"]));
     for article in &all {
         let AboutTaunt {
-            next,
+            of_match,
             talker,
             rival,
             is_talker_second,
             ..
         } = &article.about;
-        assert_eq!(*next, id("cup", 1));
+        assert_eq!(*of_match, id("cup", 1));
         let (ana, bia) = (
             (name("ana"), "team:us".parse().unwrap()),
             (name("bia"), "team:strong".parse().unwrap()),

@@ -145,12 +145,13 @@ problem-facts-without-match = Only a scene for Results can need facts.
 problem-two-subjects = An excerpt has a storyline or facts in when, and not both.
 problem-detail-for-any = A Detail has to be about something. Give it a storyline, or facts in when.
 problem-unknown-speaker = A quote by Player or Teammate needs a fact about a player in when. One by Winner or Loser can't have any.
-problem-other-moment = { $fact } doesn't go here. Facts about trash talk are only for texts that come before a match, and those can't have any others.
+problem-other-moment = { $fact } doesn't go here. Facts about trash talk are only for the parts and quotes of an article about it, and those can't have any others.
 problem-not-in-quote = A quote by Talker needs short in every language of text: a few of its words for a title, exactly as they are there. No other quote has short.
 problem-same-fact = { $fact } is here twice. Keep one of them.
 problem-never-together = { $one } and { $other } are never true in the same match.
 problem-missing-names = In { $language }, this text has to name { $names }, and it doesn't.
 problem-no-part = { $portal } needs at least one { $part } that always fits, with no storyline, when, unless, side or harsh. A TauntTitle or TauntSummary can also be one for AboutPlayer and one for AboutTeam.
+problem-no-part-after-win = { $portal } writes about trash talk after a win, so it needs at least one { $part } that always fits then, with JustWon alone in when and no unless. It can also be one with AboutPlayer and one with AboutTeam beside JustWon.
 problem-no-shared-language = The excerpts of { $portal } need at least one language that all of them have.
 problem-paragraphs = Write 1 to { $most } paragraphs.
 problem-team-id = { $found } isn't a team's id. Write it like team:jacare.
@@ -981,6 +982,35 @@ provoked-reaction =
        *[hurt] Lost some morale
     }
 provoked-team = Everyone is more motivated for { DATETIME($day, weekday: "long") }
+# The same after a defeat, when nobody knows whether the two teams meet again
+provoked-line-after-defeat =
+    { $reaction ->
+        [motivated]
+            { $wording ->
+                [0] “Did you see what { $rival } said in that interview? Tell me we get to play them again.”
+                [1] “Just read the article. No point replying, I just want to beat that team next time.”
+               *[2] “I just read the interview. I really hope we get to play that team again soon.”
+            }
+        [unmoved]
+            { $wording ->
+                [0] “I read what { $rival } said. Honestly doesn't bother me at all, we lost.”
+                [1] “Yeah, I saw the article. No big deal, we lost the match and that's all there is to it.”
+               *[2] “{ $rival } can talk all they want in interviews. It doesn't matter to me, we lost.”
+            }
+       *[hurt]
+            { $wording ->
+                [0] “I read what { $rival } said after we lost. Not gonna lie, that really got to me.”
+                [1] “Just saw the article, coach. Losing was already bad enough, and reading that didn't help.”
+               *[2] “Reading what { $rival } said after losing actually bothered me a lot. Just wanted to be honest.”
+            }
+    }
+provoked-reaction-after-defeat =
+    { $reaction ->
+        [motivated] More motivated if the teams meet again this split
+        [unmoved] Not bothered by it
+       *[hurt] Lost some morale
+    }
+provoked-team-after-defeat = Everyone is more motivated if the teams meet again this split
 provoked-talk = Talk to { $player }
 provoked-how = How do you talk to { $player }?
 provoked-none-left = You can't start more talks today. You can talk again tomorrow.
@@ -1009,8 +1039,8 @@ provoked-reply =
             }
        *[demand-more]
             { $outcome ->
-                [great] “I want to win this match too, coach. I really like that you expect it from me.”
-                [good] “Yeah, I agree. Winning this match is the plan.”
+                [great] “I want to win the next match too, coach. I really like that you expect it from me.”
+                [good] “Yeah, I agree. Winning the next match is the plan.”
                 [cold] “I want to win every match anyway. Saying that doesn't change how I play.”
                *[bad] “I didn't start any of this. Don't put extra pressure on me over an interview I had nothing to do with.”
             }
@@ -1049,6 +1079,7 @@ hurt-reply =
     }
 provoker-title = { $player } provoked { $team }
 provoker-revenge = { $team } will want revenge on { DATETIME($day, weekday: "long") }
+provoker-revenge-after-win = { $team } will want revenge if the teams meet again this split
 provoker-back = Back { $player }
 provoker-tone-down = Ask to tone it down
 provoker-quiet = If you ask for that, { $player } won't provoke anyone for { $days } days.
@@ -1071,6 +1102,12 @@ provoker-reply =
                 [1] “Fine, I'll keep my interviews quiet from now on. I still think it wasn't that bad.”
                *[2] “Okay, I won't do it again. I just wish I could say what I actually think.”
             }
+    }
+provoker-backed-after-win =
+    { $wording ->
+        [0] “Good to hear you agree, coach. We won, so I wasn't going to stay quiet in that interview.”
+        [1] “Thanks for supporting me on this. I thought you might tell me not to say things like that.”
+       *[2] “Appreciate that. It's nice to know you're okay with what I said after the win.”
     }
 news-older = Show older news
 news-none = No news yet

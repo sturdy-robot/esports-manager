@@ -15,7 +15,8 @@ pub(super) fn earlier(days: u8, talker: &str, rival: &str) -> KeptTaunt {
         (name(player), team.parse().unwrap())
     };
     let about = AboutTaunt {
-        next: id("cup", 9),
+        of_match: id("cup", 9),
+        moment: Moment::BeforeMatch,
         talker: team(talker),
         rival: team(rival),
         is_about_team: false,
@@ -58,13 +59,13 @@ fn two_players_have_one_article_before_their_match() {
     let answer = |about: fn(&mut AboutTaunt)| {
         let mut save = save(&[NEXT]);
         let mut one = earlier(1, "bia", "ana");
-        one.about.next = id("cup", 1);
+        one.about.of_match = id("cup", 1);
         about(&mut one.about);
         save.taunts = vec![one];
         talkers(&nights(&mut save, &[]))
     };
     assert_eq!(answer(|_| ()), set(&[]));
-    assert_eq!(answer(|one| one.next = id("cup", 2)), set(&["ana"]));
+    assert_eq!(answer(|one| one.of_match = id("cup", 2)), set(&["ana"]));
     assert_eq!(answer(|one| one.rival.0 = name("caio")), set(&["ana"]));
     assert_eq!(answer(|one| one.talker.0 = name("caio")), set(&["ana"]));
 }

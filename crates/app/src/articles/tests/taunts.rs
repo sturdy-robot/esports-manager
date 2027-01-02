@@ -57,7 +57,8 @@ pub(super) fn with_taunt(quote: &[(&str, &str)], is_talker_second: bool) -> OneT
     let target = ("target", Value::Player(player("bia")));
     kept[0].article.content = ArticleContent::Taunt(TauntArticle {
         about: AboutTaunt {
-            next: id("cup", 1),
+            of_match: id("cup", 1),
+            moment: domain::Moment::BeforeMatch,
             talker: (player("ana"), "team:strong".parse().unwrap()),
             rival: (player("bia"), "team:us".parse().unwrap()),
             is_about_team: false,

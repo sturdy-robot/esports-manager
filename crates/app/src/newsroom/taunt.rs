@@ -7,8 +7,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use domain::{
-    Date, Description, Exchange, Gap, NewsKind, Passage, PlayerId, QuoteId, Subject, TauntDraft,
-    compose_taunt,
+    Date, Description, Exchange, Gap, Moment, NewsKind, Passage, PlayerId, QuoteId, Subject,
+    TauntDraft, compose_taunt,
 };
 use rand::{Rng, RngExt};
 use rand_chacha::ChaCha8Rng;
@@ -90,7 +90,8 @@ impl<'a> TauntScoop<'a> {
         if gap == Gap::WEEKDAY {
             return Some(Value::Weekday(self.provocation.day.weekday()));
         }
-        if gap == Gap::LAST_SCORE {
+        // After a win, the last match is the one that is just over.
+        if [Gap::LAST_SCORE, Gap::SCORE].contains(&gap) {
             let (won, lost) = self.provocation.last_score?;
             return Some(Value::Text(format!("{won}\u{2013}{lost}")));
         }
@@ -113,6 +114,10 @@ impl<'a> TauntScoop<'a> {
 }
 
 impl Exchange<NewsFact> for TauntScoop<'_> {
+    fn moment(&self) -> Moment {
+        self.provocation.about.moment
+    }
+
     fn holds(&self, fact: &NewsFact) -> bool {
         match fact {
             NewsFact::Taunt(fact) => self.provocation.taunt.has(*fact),

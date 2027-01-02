@@ -206,7 +206,7 @@ quotes: {
 
 ### Trash talk
 
-An article about a player who [provokes a rival](press.md#trash-talk) before a match has parts and quotes of its own.
+An article about a player who [provokes a rival](press.md#trash-talk), before a match or after a win, has parts and quotes of its own.
 
 ```ron
 excerpts: {
@@ -242,7 +242,7 @@ quotes: {
   |---|---|---|
   | `TauntTitle` | The title | 100 characters |
   | `TauntSummary` | The summary | 160 |
-  | `Opening` | Who plays whom, and when. It has to name `speaker_team` and `target_team` | 500 |
+  | `Opening` | Who plays whom, and when, or who just won. It has to name `speaker_team` and `target_team` | 500 |
   | `TalkerSays` | The words before the quote. They have to name `speaker` | 160 |
   | `Record` | What happened between the two teams before | 500 |
   | `TargetSays` | The words before the rival's answer. They have to name `speaker` | 160 |
@@ -250,9 +250,10 @@ quotes: {
 - A quote is `by: Talker`, who provokes the rival, or `by: Target`, the rival who answers.
 - They use only the [facts about trash talk](storylines.md#facts-about-trash-talk), and have no `storyline`. Other texts can't use those facts.
 - **They can name** `speaker`, `speaker_role`, `speaker_team`, `target_team`, `league` and `weekday`, the day of the match. In `TargetSays` and a quote `by: Target`, the speaker is the rival, and the target is the one who provoked them.
-- With `AboutPlayer`, and in an answer, a text can also name `target` and `target_role`. With `TalkerWonLast` or `TalkerLostLast` it can name `last_score`, and with one of the runs `streak`.
+- With `AboutPlayer`, and in an answer, a text can also name `target` and `target_role`. With `TalkerWonLast` or `TalkerLostLast` it can name `last_score`, and with one of the runs `streak`. With `JustWon`, `JustSwept` or `JustWonTitle` it can name `score`, where the winner comes first.
+- **With one of those three in `when`, a text is for after a win. Every other one is for before a match.**
 - **`short` is a few words of the quote for a title,** at most 60 characters, in every language of the quote. They have to be in it exactly like that, outside any braces. A quote `by: Talker` needs them, and no other has them. A `TauntTitle` names them with `said`, and the game adds the quotation marks.
-- A portal with any of these parts writes `Interviews`. It has at least one `TauntTitle`, `TauntSummary`, `Opening` and `TalkerSays` that always fit, or one for `AboutPlayer` and one for `AboutTeam`.
+- A portal with any of these parts writes `Interviews`. It has at least one `TauntTitle`, `TauntSummary`, `Opening` and `TalkerSays` that always fit, or one for `AboutPlayer` and one for `AboutTeam`. The same goes for after a win, beside `JustWon`, if the portal has any text for that. A portal without one never writes about it.
 
 ### Stories
 
@@ -555,6 +556,12 @@ None. The CLI has `esm validate <folder>...`, which takes the packages in order.
 - **Given** a portal whose only `TauntTitle` is for `AboutPlayer`
 - **When** the game reads the world
 - **Then** the problem names the portal and the part
+
+### PKGE-043: Only an opening for after a win
+
+- **Given** a portal whose only text with `JustWon` is an `Opening`
+- **When** the game reads the world
+- **Then** the problem names each part that is missing for after a win
 
 ## Open questions
 

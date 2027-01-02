@@ -63,7 +63,7 @@ fn a_league_has_about_one_a_week_in_any_calendar() {
 }
 
 #[test]
-fn nobody_is_provoked_without_a_match_in_the_next_three_days() {
+fn nobody_is_provoked_without_a_match_today_or_in_the_next_three_days() {
     let dates = BTreeSet::from([day("2027-02-10")]);
     let mut random = random();
     let mut ever =
@@ -71,8 +71,9 @@ fn nobody_is_provoked_without_a_match_in_the_next_three_days() {
     assert!(!ever("2027-02-06"));
     assert!(ever("2027-02-07"));
     assert!(ever("2027-02-09"));
-    // A match of today can already be over.
-    assert!(!ever("2027-02-10"));
+    // Someone who has just won can do it.
+    assert!(ever("2027-02-10"));
+    assert!(!ever("2027-02-11"));
 }
 
 // spec: PRES-008

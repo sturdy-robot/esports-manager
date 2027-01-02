@@ -5,7 +5,7 @@
 //! What the coach does about a provocation.
 
 use domain::{
-    Approach, Date, PlayerId, Reaction, Stand, TALKS_A_DAY, TAUNT_DAYS, Topic, days_before,
+    Approach, Date, Moment, PlayerId, Reaction, Stand, TALKS_A_DAY, TAUNT_DAYS, Topic, days_before,
     days_later,
 };
 
@@ -15,11 +15,13 @@ use crate::random::stream;
 use crate::talks::hold;
 use crate::{BrokenSave, KeptTalk, MatchId, NotMoved, Save, Step, Talk, Timeline};
 
-/// A provocation that the coach's team is part of, until its match is over.
+/// A provocation that the coach's team is part of. One before a match is open until
+/// that match is over, and one after a win until the team plays again.
 pub(crate) struct OpenTaunt {
     pub(crate) kept: KeptTaunt,
-    /// The day of the match.
-    pub(crate) match_day: Date,
+    /// The day of the match ahead. After a win, nobody knows when the two teams
+    /// meet again.
+    pub(crate) match_day: Option<Date>,
     pub(crate) side: Side,
 }
 
@@ -39,7 +41,10 @@ pub(crate) fn open_taunt(
     article: u32,
 ) -> Result<Option<OpenTaunt>, BrokenSave> {
     let now = save.now()?;
-    let recent = save.taunts(days_before(now.today, TAUNT_DAYS))?;
+    let last = save.last_results(&now.team, 1)?;
+    let last = last.first().map(|(game, _)| game.date);
+    let soon = days_before(now.today, TAUNT_DAYS);
+    let recent = save.taunts(last.map_or(soon, |last| last.min(soon)))?;
     let Some(kept) = recent.into_iter().find(|one| one.article == article) else {
         return Ok(None);
     };
@@ -50,8 +55,14 @@ pub(crate) fn open_taunt(
     } else {
         return Ok(None);
     };
-    let match_day = day_of(save, now.today, &kept.about.next)?;
-    Ok(match_day.map(|match_day| OpenTaunt {
+    let (match_day, is_open) = match kept.about.moment {
+        Moment::BeforeMatch => {
+            let day = day_of(save, now.today, &kept.about.of_match)?;
+            (day, day.is_some())
+        }
+        Moment::AfterWin => (None, last <= Some(kept.day)),
+    };
+    Ok(is_open.then_some(OpenTaunt {
         kept,
         match_day,
         side,

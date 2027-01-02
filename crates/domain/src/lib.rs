@@ -71,8 +71,8 @@ pub use skill::{GeneralSkills, Skill};
 pub use start::StartDates;
 pub use talk::{Approach, Day, Listener, Outcome, TALKS_A_DAY, Topic};
 pub use taunt::{
-    History, Meeting, QUIET_DAYS, Reaction, Rivalry, Stand, TARGET_REST, TAUNT_DAYS, TAUNT_REST,
-    answers_taunt, someone_taunts, taunt_weight,
+    History, Meeting, Moment, QUIET_DAYS, Reaction, Rivalry, Stand, TARGET_REST, TAUNT_DAYS,
+    TAUNT_REST, answers_taunt, someone_taunts, taunt_weight,
 };
 pub use team::{Region, RegionId, RegionKind, Tag, Team};
 pub use tournament::{

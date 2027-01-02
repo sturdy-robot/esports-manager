@@ -516,5 +516,581 @@
                 "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $speaker_team}, não deixou a provocação de {$target} sem resposta:",
             },
         ),
+        "excerpt:bode_taunt_after_title_player_1": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "{$speaker} takes a shot at {$target} after the win: {$said}",
+                "pt-BR": "{$speaker} cutuca {$target} depois da vitória: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_player_2": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "After the win, {$speaker} has a go at {$target}: {$said}",
+                "pt-BR": "Depois de vencer, {$speaker} alfineta {$target}: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_player_3": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "{$speaker_team} win and {$speaker} calls out {$target}: {$said}",
+                "pt-BR": "{$speaker_team} vence e {$speaker} provoca {$target}: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_player_4": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Right after the match, {$speaker} goes after {$target}: {$said}",
+                "pt-BR": "Logo após o jogo, {$speaker} provoca {$target}: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_player_5": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "With the win, {$speaker} calls out {$target}: {$said}",
+                "pt-BR": "Com a vitória, {$speaker} alfineta {$target}: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_player_6": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Following the win, {$speaker} takes a shot at {$target}",
+                "pt-BR": "Após vencer, {$speaker} cutuca {$target} na entrevista",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_team_1": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "{$speaker} takes a shot at {$target_team} after the win: {$said}",
+                "pt-BR": "{$speaker} cutuca {$target_team} depois da vitória: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_team_2": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "After the win, {$speaker} goes after {$target_team}: {$said}",
+                "pt-BR": "Depois de vencer, {$speaker} provoca {$target_team}: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_team_3": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "{$speaker_team} beat {$target_team} and {$speaker} calls them out: {$said}",
+                "pt-BR": "{$speaker_team} vence e {$speaker} alfineta {$target_team}: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_team_4": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "Right after winning, {$speaker} has a go at {$target_team}: {$said}",
+                "pt-BR": "Logo após o jogo, {$speaker} alfineta {$target_team}: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_team_5": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "With the win, {$speaker} calls out {$target_team}: {$said}",
+                "pt-BR": "Com a vitória, {$speaker} cutuca {$target_team}: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_team_6": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "Following the win, {$speaker} takes a shot at {$target_team}",
+                "pt-BR": "Após vencer {$target_team}, {$speaker} provoca o adversário",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_champion_1": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWonTitle, AboutTeam],
+            text: {
+                "en": "{$speaker} has a go at {$target_team} after {$speaker_team} win the title: {$said}",
+                "pt-BR": "{$speaker} cutuca {$target_team} após título de {$speaker_team}: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_champion_2": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWonTitle, AboutTeam],
+            text: {
+                "en": "{$speaker_team} win the final and {$speaker} calls out {$target_team}: {$said}",
+                "pt-BR": "{$speaker_team} vence a final e {$speaker} alfineta {$target_team}: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_champion_3": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWonTitle, AboutTeam],
+            text: {
+                "en": "After {$speaker_team} take the title, {$speaker} goes after {$target_team}: {$said}",
+                "pt-BR": "Depois do título de {$speaker_team}, {$speaker} provoca {$target_team}: {$said}",
+            },
+        ),
+        "excerpt:bode_taunt_after_title_champion_4": (
+            portal: "portal:bode",
+            part: TauntTitle,
+            when: [JustWonTitle, AboutTeam],
+            text: {
+                "en": "With the title won by {$speaker_team}, {$speaker} takes a shot at {$target_team}",
+                "pt-BR": "Com a conquista de {$speaker_team}, {$speaker} cutuca {$target_team}",
+            },
+        ),
+        "excerpt:bode_taunt_after_summary_player_1": (
+            portal: "portal:bode",
+            part: TauntSummary,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "{$speaker} took a shot at {$target} right after {$speaker_team} beat {$target_team}.",
+                "pt-BR": "{$speaker} cutucou {$target} logo depois que {o|a $speaker_team} venceu {o|a $target_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_summary_player_2": (
+            portal: "portal:bode",
+            part: TauntSummary,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "{$speaker_team} beat {$target_team}, and {$speaker} went after {$target} in the interview.",
+                "pt-BR": "{O|A $speaker_team} bateu {o|a $target_team} e {$speaker} alfinetou {$target} depois do jogo.",
+            },
+        ),
+        "excerpt:bode_taunt_after_summary_player_3": (
+            portal: "portal:bode",
+            part: TauntSummary,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "After {$speaker_team} beat {$target_team}, {$speaker} had a go at {$target}.",
+                "pt-BR": "Depois da vitória {do|da $speaker_team} sobre {o|a $target_team}, {$speaker} provocou {$target}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_summary_player_4": (
+            portal: "portal:bode",
+            part: TauntSummary,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Following the win for {$speaker_team} over {$target_team}, {$speaker} called out {$target}.",
+                "pt-BR": "Com o resultado a favor {do|da $speaker_team} contra {o|a $target_team}, {$speaker} cutucou {$target}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_summary_player_5": (
+            portal: "portal:bode",
+            part: TauntSummary,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Right after {$speaker_team} got the win over {$target_team}, {$speaker} called out {$target}.",
+                "pt-BR": "Ao fim da partida em que {o|a $speaker_team} ganhou {do|da $target_team}, {$speaker} alfinetou {$target}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_summary_team_1": (
+            portal: "portal:bode",
+            part: TauntSummary,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "{$speaker} took a shot at {$target_team} right after {$speaker_team} beat them.",
+                "pt-BR": "{$speaker} cutucou {o|a $target_team} logo depois da vitória {do|da $speaker_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_summary_team_2": (
+            portal: "portal:bode",
+            part: TauntSummary,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "{$speaker_team} beat {$target_team}, and {$speaker} called them out after the match.",
+                "pt-BR": "{O|A $speaker_team} venceu {o|a $target_team} e {$speaker} provocou o adversário depois do jogo.",
+            },
+        ),
+        "excerpt:bode_taunt_after_summary_team_3": (
+            portal: "portal:bode",
+            part: TauntSummary,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "After {$speaker_team} beat {$target_team}, {$speaker} had a go at them.",
+                "pt-BR": "Depois de vencer {o|a $target_team}, {$speaker} alfinetou o adversário na entrevista.",
+            },
+        ),
+        "excerpt:bode_taunt_after_summary_team_4": (
+            portal: "portal:bode",
+            part: TauntSummary,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "Right after beating {$target_team}, {$speaker} went after them in an interview.",
+                "pt-BR": "Com a vitória {do|da $speaker_team} sobre {o|a $target_team}, {$speaker} provocou o outro time.",
+            },
+        ),
+        "excerpt:bode_taunt_after_summary_team_5": (
+            portal: "portal:bode",
+            part: TauntSummary,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "Following the win for {$speaker_team}, {$speaker} called out {$target_team}.",
+                "pt-BR": "Ao fim da vitória {do|da $speaker_team}, {$speaker} cutucou {o|a $target_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_opening_1": (
+            portal: "portal:bode",
+            part: Opening,
+            when: [JustWon],
+            text: {
+                "en": "{$speaker_team} beat {$target_team} {$score} in {$league}.",
+                "pt-BR": "{O|A $speaker_team} bateu {o|a $target_team} por {$score} {no|na $league}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_opening_2": (
+            portal: "portal:bode",
+            part: Opening,
+            when: [JustWon],
+            text: {
+                "en": "{$target_team} lost {$score} to {$speaker_team} in {$league}.",
+                "pt-BR": "{O|A $target_team} perdeu por {$score} para {o|a $speaker_team} {no|na $league}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_opening_3": (
+            portal: "portal:bode",
+            part: Opening,
+            when: [JustWon],
+            text: {
+                "en": "In {$league}, {$speaker_team} beat {$target_team} {$score}.",
+                "pt-BR": "{No|Na $league}, {o|a $speaker_team} ganhou {do|da $target_team} por {$score}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_opening_4": (
+            portal: "portal:bode",
+            part: Opening,
+            when: [JustWon],
+            text: {
+                "en": "It ended {$score} in {$league}, with {$speaker_team} beating {$target_team}.",
+                "pt-BR": "Deu {o|a $speaker_team} {no|na $league}. O time fez {$score} contra {o|a $target_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_opening_5": (
+            portal: "portal:bode",
+            part: Opening,
+            when: [JustWon],
+            text: {
+                "en": "The {$league} match went to {$speaker_team}, who beat {$target_team} {$score}.",
+                "pt-BR": "A vitória {no|na $league} ficou com {o|a $speaker_team}, que fez {$score} sobre {o|a $target_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_opening_6": (
+            portal: "portal:bode",
+            part: Opening,
+            when: [JustWon],
+            text: {
+                "en": "When the {$league} match finished, {$speaker_team} had beaten {$target_team} {$score}.",
+                "pt-BR": "O jogo {do|da $league} terminou {$score} para {o|a $speaker_team} contra {o|a $target_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_opening_7": (
+            portal: "portal:bode",
+            part: Opening,
+            when: [JustWon],
+            text: {
+                "en": "Playing in {$league}, {$speaker_team} beat {$target_team} {$score}.",
+                "pt-BR": "Quem levou a melhor {no|na $league} foi {o|a $speaker_team}. O time venceu {o|a $target_team} por {$score}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_opening_champion_1": (
+            portal: "portal:bode",
+            part: Opening,
+            when: [JustWonTitle],
+            text: {
+                "en": "{$speaker_team} beat {$target_team} {$score} in the final to win {$league}.",
+                "pt-BR": "{O|A $speaker_team} bateu {o|a $target_team} por {$score} na final e levou o título {do|da $league}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_opening_champion_2": (
+            portal: "portal:bode",
+            part: Opening,
+            when: [JustWonTitle],
+            text: {
+                "en": "The {$league} title belongs to {$speaker_team}, who beat {$target_team} {$score} in the final.",
+                "pt-BR": "Deu {o|a $speaker_team} na final {do|da $league}. O time fez {$score} contra {o|a $target_team} e ficou com o título.",
+            },
+        ),
+        "excerpt:bode_taunt_after_opening_champion_3": (
+            portal: "portal:bode",
+            part: Opening,
+            when: [JustWonTitle],
+            text: {
+                "en": "In the {$league} final, {$speaker_team} beat {$target_team} {$score} to take the title.",
+                "pt-BR": "O título {do|da $league} ficou com {o|a $speaker_team}, que venceu {o|a $target_team} por {$score} na final.",
+            },
+        ),
+        "excerpt:bode_taunt_after_opening_champion_4": (
+            portal: "portal:bode",
+            part: Opening,
+            when: [JustWonTitle],
+            text: {
+                "en": "{$target_team} lost {$score} in the {$league} final, and {$speaker_team} took the title.",
+                "pt-BR": "Na final {do|da $league}, {o|a $speaker_team} ganhou {do|da $target_team} por {$score} e garantiu o título.",
+            },
+        ),
+        "excerpt:bode_taunt_after_before_player_1": (
+            portal: "portal:bode",
+            part: TalkerSays,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "{$speaker_team} {$speaker_role} {$speaker} had this to say about {$target}:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $speaker_team}, falou sobre {$target}:",
+            },
+        ),
+        "excerpt:bode_taunt_after_before_player_2": (
+            portal: "portal:bode",
+            part: TalkerSays,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "After the win, {$speaker_team} {$speaker_role} {$speaker} called out {$target}:",
+                "pt-BR": "Depois da partida, {$speaker: o|a} {$speaker_role} {$speaker} provocou {$target}:",
+            },
+        ),
+        "excerpt:bode_taunt_after_before_player_3": (
+            portal: "portal:bode",
+            part: TalkerSays,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Right after the win for {$speaker_team}, {$speaker} went after {$target}:",
+                "pt-BR": "Na entrevista após a vitória {do|da $speaker_team}, {$speaker} cutucou {$target}:",
+            },
+        ),
+        "excerpt:bode_taunt_after_before_player_4": (
+            portal: "portal:bode",
+            part: TalkerSays,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "Asked about {$target}, {$speaker_team} {$speaker_role} {$speaker} didn't hold back:",
+                "pt-BR": "Ao falar sobre {$target}, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $speaker_team}, alfinetou:",
+            },
+        ),
+        "excerpt:bode_taunt_after_before_player_5": (
+            portal: "portal:bode",
+            part: TalkerSays,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "{$speaker} went straight after {$target} in the interview:",
+                "pt-BR": "{$speaker} cutucou {$target} na entrevista:",
+            },
+        ),
+        "excerpt:bode_taunt_after_before_player_6": (
+            portal: "portal:bode",
+            part: TalkerSays,
+            when: [JustWon, AboutPlayer],
+            text: {
+                "en": "In the interview after the win, {$speaker} took a shot at {$target}:",
+                "pt-BR": "Logo depois da vitória, {$speaker} citou {$target}:",
+            },
+        ),
+        "excerpt:bode_taunt_after_before_team_1": (
+            portal: "portal:bode",
+            part: TalkerSays,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "{$speaker_team} {$speaker_role} {$speaker} took a shot at {$target_team}:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $speaker_team}, cutucou {o|a $target_team}:",
+            },
+        ),
+        "excerpt:bode_taunt_after_before_team_2": (
+            portal: "portal:bode",
+            part: TalkerSays,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "After beating {$target_team}, {$speaker_team} {$speaker_role} {$speaker} called them out:",
+                "pt-BR": "Depois da vitória, {$speaker: o|a} {$speaker_role} {$speaker} falou sobre {o|a $target_team}:",
+            },
+        ),
+        "excerpt:bode_taunt_after_before_team_3": (
+            portal: "portal:bode",
+            part: TalkerSays,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "Right after {$speaker_team} won, {$speaker} went after {$target_team}:",
+                "pt-BR": "Na entrevista após a vitória {do|da $speaker_team}, {$speaker} provocou {o|a $target_team}:",
+            },
+        ),
+        "excerpt:bode_taunt_after_before_team_4": (
+            portal: "portal:bode",
+            part: TalkerSays,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "Asked about {$target_team}, {$speaker_team} {$speaker_role} {$speaker} had a go at them:",
+                "pt-BR": "Ao comentar sobre {o|a $target_team}, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $speaker_team}, alfinetou:",
+            },
+        ),
+        "excerpt:bode_taunt_after_before_team_5": (
+            portal: "portal:bode",
+            part: TalkerSays,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "{$speaker} had a go at {$target_team} after the match:",
+                "pt-BR": "{$speaker} provocou {o|a $target_team} na entrevista:",
+            },
+        ),
+        "excerpt:bode_taunt_after_before_team_6": (
+            portal: "portal:bode",
+            part: TalkerSays,
+            when: [JustWon, AboutTeam],
+            text: {
+                "en": "In the interview after the win, {$speaker} called out {$target_team}:",
+                "pt-BR": "Logo depois do jogo, {$speaker} alfinetou {o|a $target_team}:",
+            },
+        ),
+        "excerpt:bode_taunt_after_record_run_1": (
+            portal: "portal:bode",
+            part: Record,
+            when: [JustWon, TalkerWon(3)],
+            text: {
+                "en": "{$speaker_team} have won {$streak} straight matches against {$target_team}.",
+                "pt-BR": "{O|A $speaker_team} emendou {$streak} vitórias seguidas sobre {o|a $target_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_record_run_2": (
+            portal: "portal:bode",
+            part: Record,
+            when: [JustWon, TalkerWon(3)],
+            text: {
+                "en": "{$target_team} have lost their last {$streak} matches to {$speaker_team}.",
+                "pt-BR": "São {$streak} jogos seguidos sem {o|a $target_team} conseguir vencer {o|a $speaker_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_record_run_3": (
+            portal: "portal:bode",
+            part: Record,
+            when: [JustWon, TalkerWon(3)],
+            text: {
+                "en": "That makes {$streak} wins in a row for {$speaker_team} over {$target_team}.",
+                "pt-BR": "Com o resultado, {o|a $speaker_team} chegou a {$streak} vitórias em sequência diante {do|da $target_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_record_run_4": (
+            portal: "portal:bode",
+            part: Record,
+            when: [JustWon, TalkerWon(3)],
+            text: {
+                "en": "It is {$streak} wins in a row for {$speaker_team} against {$target_team}.",
+                "pt-BR": "Faz {$streak} partidas que {o|a $target_team} só perde quando enfrenta {o|a $speaker_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_record_run_5": (
+            portal: "portal:bode",
+            part: Record,
+            when: [JustWon, TalkerWon(3)],
+            text: {
+                "en": "With this win, {$speaker_team} have beaten {$target_team} {$streak} times in a row.",
+                "pt-BR": "{O|A $target_team} não vence {o|a $speaker_team} há {$streak} jogos.",
+            },
+        ),
+        "excerpt:bode_taunt_after_record_finals_1": (
+            portal: "portal:bode",
+            part: Record,
+            when: [JustWon, TalkerWonFinals(2)],
+            text: {
+                "en": "{$speaker_team} have won the last {$streak} finals against {$target_team}.",
+                "pt-BR": "{O|A $speaker_team} venceu as últimas {$streak} finais contra {o|a $target_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_record_finals_2": (
+            portal: "portal:bode",
+            part: Record,
+            when: [JustWon, TalkerWonFinals(2)],
+            text: {
+                "en": "That makes {$streak} straight finals won by {$speaker_team} over {$target_team}.",
+                "pt-BR": "São {$streak} finais seguidas em que {o|a $speaker_team} bate {o|a $target_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_record_finals_3": (
+            portal: "portal:bode",
+            part: Record,
+            when: [JustWon, TalkerWonFinals(2)],
+            text: {
+                "en": "{$target_team} have lost their last {$streak} finals to {$speaker_team}.",
+                "pt-BR": "{O|A $target_team} perdeu as últimas {$streak} finais que disputou contra {o|a $speaker_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_record_finals_4": (
+            portal: "portal:bode",
+            part: Record,
+            when: [JustWonTitle, TalkerWonFinals(2)],
+            text: {
+                "en": "With this title, {$speaker_team} have beaten {$target_team} in {$streak} straight finals.",
+                "pt-BR": "Com este título, {o|a $speaker_team} chegou a {$streak} finais vencidas em sequência diante {do|da $target_team}.",
+            },
+        ),
+        "excerpt:bode_taunt_after_answer_1": (
+            portal: "portal:bode",
+            part: TargetSays,
+            when: [JustWon],
+            text: {
+                "en": "After the loss, {$speaker_team} {$speaker_role} {$speaker} answered {$target}:",
+                "pt-BR": "Depois da derrota, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $speaker_team}, respondeu a {$target}:",
+            },
+        ),
+        "excerpt:bode_taunt_after_answer_2": (
+            portal: "portal:bode",
+            part: TargetSays,
+            when: [JustWon],
+            text: {
+                "en": "Following the defeat, {$speaker_team} {$speaker_role} {$speaker} replied to {$target}:",
+                "pt-BR": "Mesmo com a derrota {do|da $speaker_team}, {$speaker: o|a} {$speaker_role} {$speaker} devolveu a provocação de {$target}:",
+            },
+        ),
+        "excerpt:bode_taunt_after_answer_3": (
+            portal: "portal:bode",
+            part: TargetSays,
+            when: [JustWon],
+            text: {
+                "en": "{$speaker_team} {$speaker_role} {$speaker} responded to {$target}:",
+                "pt-BR": "{$speaker: O|A} {$speaker_role} {$speaker}, {do|da $speaker_team}, respondeu à provocação de {$target}:",
+            },
+        ),
+        "excerpt:bode_taunt_after_answer_4": (
+            portal: "portal:bode",
+            part: TargetSays,
+            when: [JustWon],
+            text: {
+                "en": "Asked about what {$target} said, {$speaker_team} {$speaker_role} {$speaker} answered:",
+                "pt-BR": "Sobre a provocação de {$target}, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $speaker_team}, rebateu:",
+            },
+        ),
+        "excerpt:bode_taunt_after_answer_5": (
+            portal: "portal:bode",
+            part: TargetSays,
+            when: [JustWon],
+            text: {
+                "en": "In an interview, {$speaker_team} {$speaker_role} {$speaker} answered what {$target} said:",
+                "pt-BR": "Na entrevista, {$speaker: o|a} {$speaker_role} {$speaker}, {do|da $speaker_team}, respondeu às falas de {$target}:",
+            },
+        ),
+        "excerpt:bode_taunt_after_answer_6": (
+            portal: "portal:bode",
+            part: TargetSays,
+            when: [JustWon],
+            text: {
+                "en": "{$speaker} had an answer for {$target}:",
+                "pt-BR": "{$speaker} não deixou a provocação de {$target} sem resposta:",
+            },
+        ),
     },
 )

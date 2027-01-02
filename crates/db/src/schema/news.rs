@@ -126,6 +126,7 @@ diesel::table! {
     taunts (id) {
         id -> Integer,
         of_match -> Integer,
+        after_win -> Bool,
         talker -> Text,
         talker_team -> Text,
         rival -> Text,

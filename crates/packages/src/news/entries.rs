@@ -8,9 +8,9 @@ use std::collections::BTreeMap;
 
 use app::{BadNews, News, NewsFact, Problem, Reason, Svg};
 use domain::{
-    Excerpt, ExcerptKind, Gap, NewsKind, Place, Portal, PortalId, PortalKind, Quote, QuoteKind,
-    Rule, Scene, SceneKind, Story, StoryKind, Storyline, StorylineKind, Subject, TauntFact,
-    shared_language,
+    Excerpt, ExcerptKind, Gap, Moment, NewsKind, Place, Portal, PortalId, PortalKind, Quote,
+    QuoteKind, Rule, Scene, SceneKind, Story, StoryKind, Storyline, StorylineKind, Subject,
+    TauntFact, shared_language,
 };
 
 use super::{excerpt, quote};
@@ -139,27 +139,22 @@ impl<'a> NewsEntries<'a> {
             let Some(Entry { piece, .. }) = self.portals.get(id) else {
                 continue;
             };
-            let needed = [
-                (false, &Place::NEEDED[..]),
-                (true, &Place::NEEDED_FOR_TRASH_TALK[..]),
-            ];
-            let writes = |is_before: bool| {
-                let mut own = own.iter();
-                own.any(|one| one.rule.place.is_trash_talk() == is_before)
-            };
-            let needed = needed
-                .into_iter()
-                .filter(|(is_before, _)| writes(*is_before));
-            let missing = needed.flat_map(|(_, places)| places);
-            let missing = missing.filter(|place| !always_fits(&own, **place));
-            problems.extend(
-                missing
-                    .map(|place| BadNews::NoPart {
-                        portal: id.to_string(),
-                        part: format!("{place:?}"),
-                    })
-                    .map(|problem| piece.problem(Reason::News(problem))),
-            );
+            for article in Written::ALL {
+                let parts = own.iter().copied();
+                let parts: Vec<_> = parts
+                    .filter(|one| Written::of(&one.rule) == article)
+                    .collect();
+                if parts.is_empty() {
+                    continue;
+                }
+                let needed = article.needed().iter();
+                let missing = needed.filter(|place| !always_fits(&parts, **place));
+                problems.extend(
+                    missing
+                        .map(|place| article.without(id, *place))
+                        .map(|problem| piece.problem(Reason::News(problem))),
+                );
+            }
             let languages: Vec<_> = own.iter().map(|one| excerpt::languages(one)).collect();
             if shared_language(&languages, &domain::Locale::english()).is_none() {
                 let reason = BadNews::NoSharedLanguage(id.to_string());
@@ -192,28 +187,87 @@ impl<'a> NewsEntries<'a> {
     }
 }
 
-/// Whether an excerpt fits every match. The table or the calendar doesn't have its
-/// gaps for each of them.
-fn is_for_every_match(excerpt: &Excerpt<NewsFact>) -> bool {
-    let mut gaps = excerpt.texts.iter().flat_map(|(_, text)| text.gaps());
-    let is_trash_talk = excerpt.rule.place.is_trash_talk();
-    excerpt.rule.is_for_any() && (is_trash_talk || gaps.all(|gap| Gap::IN_ARTICLE.contains(&gap)))
+/// What an article is about.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Written {
+    Result,
+    TrashTalk(Moment),
 }
 
-/// Whether one of these fits this place in every article. Before a match, one about
+impl Written {
+    const ALL: [Self; 3] = [
+        Self::Result,
+        Self::TrashTalk(Moment::BeforeMatch),
+        Self::TrashTalk(Moment::AfterWin),
+    ];
+
+    fn of(rule: &Rule<NewsFact>) -> Self {
+        if !rule.place.is_trash_talk() {
+            return Self::Result;
+        }
+        Self::TrashTalk(match &rule.subject {
+            Subject::Facts(facts) => Moment::of(facts),
+            Subject::Any | Subject::Storyline(_) => Moment::BeforeMatch,
+        })
+    }
+
+    /// The parts that each of these articles has.
+    const fn needed(self) -> &'static [Place] {
+        match self {
+            Self::Result => &Place::NEEDED,
+            Self::TrashTalk(_) => &Place::NEEDED_FOR_TRASH_TALK,
+        }
+    }
+
+    /// What is wrong with a portal that has no text which always fits this part.
+    fn without(self, portal: &PortalId, part: Place) -> BadNews {
+        let (portal, part) = (portal.to_string(), format!("{part:?}"));
+        match self {
+            Self::Result | Self::TrashTalk(Moment::BeforeMatch) => BadNews::NoPart { portal, part },
+            Self::TrashTalk(Moment::AfterWin) => BadNews::NoPartAfterWin { portal, part },
+        }
+    }
+}
+
+/// Whether one of these fits this place in every article. In trash talk, one about
 /// a player and one about a team are enough.
 fn always_fits(own: &[&Excerpt<NewsFact>], place: Place) -> bool {
     let own = || own.iter().filter(|one| one.rule.place == place);
     let is_only_about = |fact: TauntFact| {
-        own().any(|one| {
-            let Rule {
-                subject, unless, ..
-            } = &one.rule;
-            *subject == Subject::Facts(vec![NewsFact::Taunt(fact)]) && unless.is_empty()
-        })
+        own()
+            .any(|one| besides_win(&one.rule).is_some_and(|facts| facts == [NewsFact::Taunt(fact)]))
     };
     own().any(|one| is_for_every_match(one))
         || (is_only_about(TauntFact::AboutPlayer) && is_only_about(TauntFact::AboutTeam))
+}
+
+/// Whether an excerpt fits every match. The table or the calendar doesn't have its
+/// gaps for each of them.
+fn is_for_every_match(excerpt: &Excerpt<NewsFact>) -> bool {
+    let mut gaps = excerpt.texts.iter().flat_map(|(_, text)| text.gaps());
+    besides_win(&excerpt.rule).is_some_and(|facts| facts.is_empty())
+        && (excerpt.rule.place.is_trash_talk() || gaps.all(|gap| Gap::IN_ARTICLE.contains(&gap)))
+}
+
+/// The facts that an excerpt needs, besides the win that it comes after. Nothing
+/// means that something else can keep it out.
+fn besides_win(rule: &Rule<NewsFact>) -> Option<Vec<NewsFact>> {
+    let Rule {
+        subject,
+        unless,
+        side,
+        is_harsh,
+        ..
+    } = rule;
+    let facts = match subject {
+        Subject::Any => &[],
+        Subject::Facts(facts) => facts.as_slice(),
+        Subject::Storyline(_) => return None,
+    };
+    let is_free = unless.is_empty() && side.is_none() && !is_harsh;
+    let won = NewsFact::Taunt(TauntFact::JustWon);
+    let facts = facts.iter().copied().filter(|fact| *fact != won);
+    is_free.then(|| facts.collect())
 }
 
 /// What kind of news an excerpt is for.

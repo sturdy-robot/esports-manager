@@ -13,10 +13,12 @@ const OWN_TAUNT = 13;
 /** One in which Brasa provokes the whole team. */
 const TEAM_TAUNT = 15;
 
+/** The day of the match ahead. */
+const DAY = "2027-02-13";
+
 const TARGET = {
   player: PAVIO,
   rival: "Brasa",
-  day: "2027-02-13",
   reaction: "motivated",
   wording: 2,
   talk: "ready",
@@ -29,22 +31,25 @@ export class AsideStandIn {
   private problem: NotMoved | undefined;
 
   constructor(wanted: string | null) {
+    // After a win, nobody knows when the two teams meet again.
+    const day = wanted === "after-win" ? null : DAY;
     const target = {
       ...TARGET,
+      day,
       reaction: wanted === "hurt" ? "hurt" : "motivated",
       talk: wanted === "tired" ? "none_left" : "ready",
     } as const;
     this.problem = wanted === "unsaved" ? "full" : undefined;
     this.asides = new Map<number, ArticleAside>([
       [TAUNT, { target }],
-      [TEAM_TAUNT, { target: { ...TARGET, player: null } }],
+      [TEAM_TAUNT, { target: { ...TARGET, day, player: null } }],
       [
         OWN_TAUNT,
         {
           talker: {
             player: PAVIO,
             rivals: { id: "team:boitata", name: "Boitatá", logo: null },
-            day: "2027-02-13",
+            day,
             will_want_revenge: true,
             wording: 1,
             quiet_days: 28,

@@ -9,7 +9,7 @@ use rand_chacha::rand_core::SeedableRng;
 
 use super::{Exchange, TauntDraft, compose_taunt};
 use crate::{
-    Available, AvailableQuote, Count, Description, ExcerptId, Gap, History, Meeting, Place,
+    Available, AvailableQuote, Count, Description, ExcerptId, Gap, History, Meeting, Moment, Place,
     PlayerId, QuoteId, QuoteRule, Rule, Subject, Taunt, TauntFact, Voice, Words,
 };
 
@@ -24,6 +24,10 @@ struct Two {
 }
 
 impl Exchange<TauntFact> for Two {
+    fn moment(&self) -> Moment {
+        self.taunt.moment
+    }
+
     fn holds(&self, fact: &TauntFact) -> bool {
         self.taunt.has(*fact)
     }
@@ -279,6 +283,47 @@ fn a_quote_has_to_suit_the_talker_and_the_moment() {
     let score = not_now.change("any", |one| one.gaps = [Gap::LAST_SCORE].into());
     assert_eq!(score.bodies(&unknown), [""; 0]);
     assert_eq!(score.bodies(&two("")), ["says=any kuaze"]);
+}
+
+// spec: PRES-022
+#[test]
+fn a_text_from_before_a_match_never_comes_after_one() {
+    let won = TauntFact::JustWon;
+    let mut world = World::new()
+        .quote("easy", Voice::Talker, &[])
+        .quote("again", Voice::Talker, &[won])
+        .quote("wait", Voice::Target, &[])
+        .quote("fine", Voice::Target, &[won]);
+    let after = Two {
+        taunt: Taunt {
+            moment: Moment::AfterWin,
+            ..two("www").taunt
+        },
+        answers: true,
+        ..two("")
+    };
+    // Every paragraph that the portals have is for another moment.
+    assert_eq!(world.bodies(&after), [""; 0]);
+    for (name, place) in [
+        ("wontitle", Place::TauntTitle),
+        ("wonsummary", Place::TauntSummary),
+        ("wonopening", Place::Opening),
+        ("wonsays", Place::TalkerSays),
+        ("wonanswers", Place::TargetSays),
+    ] {
+        world.part("bode", name, place, &[won]);
+    }
+    assert_eq!(
+        world.bodies(&after),
+        ["wonsays=again kuaze, wonanswers=fine namoro"]
+    );
+    world.part("bode", "wonrun", Place::Record, &[won, run()]);
+    assert_eq!(
+        world.bodies(&after),
+        ["wonrun, wonsays=again kuaze, wonanswers=fine namoro"]
+    );
+    // And the other way round.
+    assert_eq!(world.bodies(&two("")), ["says=easy kuaze"],);
 }
 
 #[test]

@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use domain::{BeforeMatch, Date, PlayerId, QuoteId, TAUNT_DAYS, days_before};
+use domain::{BeforeMatch, Date, Moment, PlayerId, QuoteId, TAUNT_DAYS, days_before};
 
 use crate::{BrokenSave, MatchId, Save};
 
@@ -28,10 +28,10 @@ impl TrashTalk {
     ) -> Result<Self, BrokenSave> {
         let mut parts = BTreeMap::new();
         for kept in save.taunts(days_before(day, TAUNT_DAYS))? {
-            let (talker, rival) = (kept.about.talker.0, kept.about.rival.0);
-            if kept.about.next != *of {
+            if !kept.about.is_before(of) {
                 continue;
             }
+            let (talker, rival) = (kept.about.talker.0, kept.about.rival.0);
             let part = |did, other: &PlayerId| Part {
                 did,
                 other: other.clone(),
@@ -68,5 +68,6 @@ pub(super) fn matches_with_words(
     day: Date,
 ) -> Result<Vec<MatchId>, BrokenSave> {
     let taunts = save.taunts(days_before(day, TAUNT_DAYS))?.into_iter();
-    Ok(taunts.map(|kept| kept.about.next).collect())
+    let before = taunts.filter(|kept| kept.about.moment == Moment::BeforeMatch);
+    Ok(before.map(|kept| kept.about.of_match).collect())
 }

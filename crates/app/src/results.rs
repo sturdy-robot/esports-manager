@@ -124,7 +124,7 @@ pub(crate) fn play_day(
         if due.is_empty() {
             return Ok(all);
         }
-        let results = play_all(save, due, feelings)?;
+        let results = play_all(save, due, &all.results, feelings)?;
         let new = calendar.after(save, &results)?;
         all.results.extend(results);
         let is_next =
@@ -140,17 +140,19 @@ pub(crate) fn play_day(
 /// Plays these matches.
 ///
 /// A result depends only on the seed, the match, the line-ups, the morale with
-/// which the day began, and what was said before the match. So the order of a day's matches doesn't matter.
+/// which the day began, and what was said before the match. So the order of a
+/// day's matches doesn't matter. `earlier` has what was played before them today.
 fn play_all(
     save: &mut dyn Save,
     due: Vec<DueMatch>,
+    earlier: &[DayResult],
     feelings: &mut Feelings,
 ) -> Result<Vec<DayResult>, BrokenSave> {
     let seed = save.seed()?;
     let mut results = Vec::new();
     for due in due {
         let DueMatch { id, game } = &due;
-        let provoked = Provoked::before(save, game.date)?;
+        let provoked = Provoked::before(save, &due, earlier)?;
         let (first, second) = &game.teams;
         let (GenreContent::Moba(first_squad), GenreContent::Moba(second_squad)) =
             (save.players_of(first)?, save.players_of(second)?);
@@ -159,8 +161,8 @@ fn play_all(
             first_squad.best_line_up(first),
             second_squad.best_line_up(second),
         );
-        let mut motivated = provoked.motivated(id, (teams.0, &first));
-        motivated.extend(provoked.motivated(id, (teams.1, &second)));
+        let mut motivated = provoked.motivated((teams.0, &first));
+        motivated.extend(provoked.motivated((teams.1, &second)));
         let mood = |player: &PlayerId| Mood {
             morale: feelings.this_morning(player),
             is_motivated: motivated.contains(player),

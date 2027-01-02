@@ -23,8 +23,8 @@ use app::{
 };
 use db::Saves;
 use domain::{
-    Approach, Available, AvailableQuote, Colour, Excerpt, Gap, Key, Outcome, Reaction, Stand, Told,
-    Topic, Weekday,
+    Approach, Available, AvailableQuote, Colour, Excerpt, Gap, Key, Moment, Outcome, Reaction,
+    Stand, Told, Topic, Weekday,
 };
 use small::{coach, drawn, now, world};
 use stamp::stamp;
@@ -128,12 +128,17 @@ fn taunt(day: &str, reaction: Reaction) -> Article {
         scene: Some("scene:interviews".parse().unwrap()),
         content: ArticleContent::Taunt(TauntArticle {
             about: AboutTaunt {
-                next: MatchId {
+                of_match: MatchId {
                     tournament: "tournament:league".parse().unwrap(),
                     split: Key::new("winter").unwrap(),
                     stage: Key::new("regular").unwrap(),
                     season: 1,
                     number: 2,
+                },
+                moment: if reaction == Reaction::Hurt {
+                    Moment::AfterWin
+                } else {
+                    Moment::BeforeMatch
                 },
                 talker: (player, "team:us".parse().unwrap()),
                 rival: (rival, "team:them".parse().unwrap()),
@@ -452,7 +457,7 @@ fn a_provocation_needs_a_match() {
     let ArticleContent::Taunt(content) = &mut article.content else {
         panic!("{article:?}");
     };
-    content.about.next.number = 99;
+    content.about.of_match.number = 99;
     assert!(write(&saves, vec![article]).is_err());
     assert_eq!(
         saves.ask(|save| save.articles(None, 9)).unwrap().unwrap(),

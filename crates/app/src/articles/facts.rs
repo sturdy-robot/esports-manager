@@ -140,7 +140,9 @@ impl Facts {
         let faces = (face(&about.talker)?, face(&about.rival)?);
         let (first, second) = in_order(faces, about.is_talker_second);
         Ok(Self {
-            filled: league(save, &about.next.tournament)?.into_iter().collect(),
+            filled: league(save, &about.of_match.tournament)?
+                .into_iter()
+                .collect(),
             colours: [first.1, second.1],
             is_mirrored: false,
             shown: Shown::Rivals(ArticleRivals {

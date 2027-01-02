@@ -217,6 +217,10 @@ impl Fact for NewsFact {
         matches!(self, Self::Player(fact) if fact.is_about_words())
     }
 
+    fn is_after_win(&self) -> bool {
+        matches!(self, Self::Taunt(fact) if fact.is_after_win())
+    }
+
     fn party(&self) -> Party {
         match self {
             Self::Team(fact) => fact.party(),
@@ -362,6 +366,9 @@ mod tests {
             "TalkerWon",
             "TalkerWonFinals",
             "BeforeFinal",
+            "JustWon",
+            "JustSwept",
+            "JustWonTitle",
         ];
         assert_eq!(apart.collect::<Vec<_>>(), expected);
     }

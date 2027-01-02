@@ -76,7 +76,7 @@ A number in parentheses can be changed in each storyline.
 
 ### Facts about trash talk
 
-They are about what comes before a match, so they go only with each other, in an [excerpt or quote from before a match](packages.md#trash-talk). A storyline, a scene and a text about a result can't have them. "Talker" is the player who provokes the rival.
+They are about what a player says before a match or after a win, so they go only with each other, in an [excerpt or quote about trash talk](packages.md#trash-talk). A storyline, a scene and a text about a result can't have them. "Talker" is the player who provokes the rival.
 
 | Fact | When it is true |
 |---|---|
@@ -86,6 +86,11 @@ They are about what comes before a match, so they go only with each other, in an
 | `TalkerWon(3)` | The talker's team won the last ones between the two, that many in a row |
 | `TalkerWonFinals(2)` | The same, counting only the finals between the two |
 | `BeforeFinal` | The match ahead decides the title |
+| `JustWon` | The talker's team has just beaten the other one |
+| `JustSwept` | The same, in a match of more than one game in which the other team won none |
+| `JustWonTitle` | The same, in the match that decided the title |
+
+**A text without one of the last three is for before a match, and one with them is for after a win.** After a win, `TalkerWonLast`, `TalkerLostLast` and `BeforeFinal` are never true, and a run counts that win.
 
 ### Facts about a player
 
