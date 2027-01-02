@@ -173,7 +173,7 @@ test("a play-in says where its teams come from, and what a match is for", async 
   await expect(page.getByRole("list", { name: "Play-in" }).locator("> li")).toHaveText([
     /^.*5.*th.* against .*6.*th.*17 Feb.*5.*th.*Regular season.*6.*th.*The winner is in .Playoffs/,
     /^.*7.*th.* against .*8.*th.*17 Feb.*The loser is out$/,
-    /^Last place.*18 Feb.*Loser of .*5.*th.*Winner of .*7.*th.*The winner is in .Playoffs/,
+    /^Last spot.*18 Feb.*Loser of .*5.*th.*Winner of .*7.*th.*The winner is in .Playoffs/,
   ]);
   const facts = page.getByRole("region", { name: "How it works" }).getByRole("listitem");
   await expect(facts).toHaveText([

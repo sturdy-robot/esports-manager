@@ -611,7 +611,7 @@ bracket-round =
         [third_place] Third place
         [lower] Lower round { $number }
         [places] { $first } against { $second }
-        [last_place] Last place
+        [last_place] Last spot
        *[number] Round { $number }
     }
 # Tells two matches with the same name apart, such as "Semifinal A"
@@ -627,7 +627,7 @@ bracket-winner =
         [third_place] Winner of the third place match
         [lower] Winner of lower round { $number }
         [places] Winner of { $first } against { $second }
-        [last_place] Winner of the last place
+        [last_place] Winner of the last spot
        *[number] Winner of round { $number }
     }
 bracket-loser =
@@ -641,7 +641,7 @@ bracket-loser =
         [third_place] Loser of the third place match
         [lower] Loser of lower round { $number }
         [places] Loser of { $first } against { $second }
-        [last_place] Loser of the last place
+        [last_place] Loser of the last spot
        *[number] Loser of round { $number }
     }
 # $place is a place such as "5th"
