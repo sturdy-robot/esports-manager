@@ -86,6 +86,18 @@ A number in parentheses can be changed in each storyline.
 
 All the player facts of one storyline are about the same player. Its texts call them `player`, whoever it is.
 
+### Facts to come
+
+The game doesn't know these yet, and refuses a storyline with one of them. Each moves to its table above with the [change](#what-comes-when) that adds it.
+
+| Fact | When it is true |
+|---|---|
+| `LoserHadWonAgainst(3)` | The loser had won that many in a row against this winner, before this match |
+| `LostFinalsToWinner(3)` | The loser has now lost that many finals in a row to this winner |
+| `PerfectGame` | The losing team ended a game with no kills, towers or objectives |
+| `WinnerTalked` | A player of the winning team had [provoked](press.md#trash-talk) the other team, or someone in it, before this match |
+| `LoserTalked` | The same, for the losing team |
+
 ### The storylines of the base world
 
 | Storyline | Facts | Size |
@@ -123,6 +135,18 @@ All the player facts of one storyline are about the same player. Its texts call 
 | Revenge | `LoserWonLast` | Small |
 | A new leader | `WinnerFirst` | Small |
 
+### Storylines to come
+
+They need the [facts to come](#facts-to-come).
+
+| Storyline | Facts | Size |
+|---|---|---|
+| Always the same winner in the final | `Final`, `LostFinalsToWinner(3)` | Historic, instead of "a team wins the title" |
+| The end of a long run | `LoserHadWonAgainst(3)` | Big |
+| A perfect game | `PerfectGame` | Big |
+| Said it and did it | `WinnerTalked` | Big |
+| Talked too soon | `LoserTalked` | Big |
+
 ### What comes when
 
 - **From the results alone:** everything about the teams, and the sizes, runs and places.
@@ -130,9 +154,11 @@ All the player facts of one storyline are about the same player. Its texts call 
 - **With playoffs:** `Final`, `LoserOut` and `WinnerIn`. CBLOKO has playoffs in its first weeks, so these come first.
 - **With international events and next seasons:** the rest of what was at stake.
 - **With a table that knows which places are safe:** into the playoffs at the last moment.
+- **With [trash talk](press.md):** what was said.
+- **With the match engine:** perfect games.
 - **With transfers and retirement:** the old team, the debut and the return.
 
-A package can already use every fact. One that the game can't know yet is never true.
+A package can already use every fact in the tables above. One that the game can't know yet is never true.
 
 ### Ownership
 

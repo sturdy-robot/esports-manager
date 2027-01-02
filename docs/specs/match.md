@@ -55,6 +55,7 @@ How a MOBA game plays out once the draft is over. Every result has a cause that 
 |---|---|
 | Length in minutes | The game |
 | The biggest gold lead of each team, and the minute | The game |
+| Towers and objectives taken, once the engine is there | Each team |
 | Kills, deaths and assists | Each player |
 | The biggest multi kill | Each player |
 | The mark | Each player |

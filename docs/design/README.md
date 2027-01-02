@@ -194,6 +194,19 @@ Sizes are at 100% text and are written in rem. Digits have equal widths, so numb
 ![The forum on a phone](mockups/news-forum-compact-dark.webp)
 ![A thread on a phone](mockups/news-thread-compact-dark.webp)
 
+### Press and trash talk
+
+![The result, with the press conference](mockups/press-invite-dark.webp)
+![A question, dark](mockups/press-question-dark.webp)
+![A question, light](mockups/press-question-light.webp)
+![A question on a phone](mockups/press-question-compact-dark.webp)
+![After the press conference](mockups/press-done-dark.webp)
+![A player provokes one of the user's](mockups/news-trash-talk-dark.webp)
+![An article with quotes](mockups/news-quotes-dark.webp)
+![An article with quotes on a phone, with the assistant's answer](mockups/news-quotes-compact-dark.webp)
+![Trash talk before a fourth final](mockups/news-one-sided-dark.webp)
+![A perfect game in a final](mockups/news-perfect-game-dark.webp)
+
 ### People
 
 ![A streamer's page, dark](mockups/person-streamer-dark.webp)

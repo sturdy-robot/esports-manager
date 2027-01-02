@@ -140,6 +140,11 @@ The genre's names and rules come from its crate, so these only show what they ar
 | `Commentary` | A game in words | Newest first, with the time, what happened and why. Announced as the settings say | Native ordered list |
 | `GoldLead` | Who is ahead | One neutral line around zero, with both teams named | Ours |
 | `TeamTalk` | A talk with the whole team | Someone's words, what the talk can do, and the answers. Once used, it shows the reaction in words | `Card`, `AnswerGroup` |
+| `PressInvite` | The press conference on the result page | How many questions, the portals and what they want to hear about. Two equal buttons | `Card` |
+| `PressQuestion` | One question | The portal, the question as the heading, and the answers | `AnswerGroup` |
+| `QuestionList` | All the questions | The user's answers so far and what they changed. A line marks the current one | Native ordered list |
+| `Effect` | Who an answer affects | A picture, logo or icon, an arrow with the colours of `Morale`, and a word. Without an arrow, the words say it | Ours |
+| `Quote` | What someone said | A line at the side and quotation marks. The name is before or after it, never inside | Native `blockquote` |
 
 The pulse around the user's pick stops when the user prefers less motion.
 
